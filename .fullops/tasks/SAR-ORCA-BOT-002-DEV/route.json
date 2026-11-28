@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-ORCA-BOT-002-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "",
+  "request_file": ".fullops/tasks/SAR-ORCA-BOT-002-DEV/request.md",
+  "request_sha256": "b8ad722a78d5521aab71bb5a67a81b6d5578e403af971b3699982c87a4afcdf6",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "why": ""
+    }
+  },
+  "created_at": 1795881721,
+  "history": []
+}
