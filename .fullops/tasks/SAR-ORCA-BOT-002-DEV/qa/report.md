@@ -1,3 +1,11 @@
+---
+title: SAR-ORCA-BOT-002-DEV QA 보고
+status: draft
+updated: 2026-11-29
+owner: dev
+summary: SAR-ORCA-BOT-002-DEV 결정과 표적 검증
+---
+
 # SAR-ORCA-BOT-002-DEV QA 보고
 
 - base: abdcd58066a1a3b64aed92e33494a89b9d8bf3c6
