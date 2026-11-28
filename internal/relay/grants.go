@@ -197,7 +197,12 @@ func validGrantBody(kind, text string) bool {
 		}
 		return object(body, []string{"bot", "question"}, "item", "options") && filled("bot", 80) && filled("question", grantBodyLimit) && optional("item", item) && optional("options", options)
 	case "orca.answer.v1":
-		return object(body, []string{"answer", "by"}, "item") && filled("answer", grantBodyLimit) && filled("by", 80) && optional("item", item)
+		// choice (1-9) names the decision option the answer copies; an answer without it ("1" or free words) stays valid.
+		choice := func() bool {
+			n, ok := body["choice"].(float64)
+			return ok && n >= 1 && n <= 9 && n == float64(int64(n))
+		}
+		return object(body, []string{"answer", "by"}, "item", "choice") && filled("answer", grantBodyLimit) && filled("by", 80) && optional("item", item) && optional("choice", choice)
 	}
 	return false
 }

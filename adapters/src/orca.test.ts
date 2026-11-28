@@ -66,6 +66,10 @@ try {
     '{"bot":"coor","item":7,"options":["a","b"],"question":"q?"}',
   );
   orcaBody("orca.answer.v1", { answer: "1", by: "owner" });
+  assert.equal(
+    orcaBody("orca.answer.v1", { item: 7, choice: 2, answer: "b", by: "o" }),
+    '{"answer":"b","by":"o","choice":2,"item":7}',
+  );
   for (const [kind, body] of [
     ["orca.task.v1", { text: "x", extra: 1 }],
     ["orca.task.v1", { text: "  \n" }],
@@ -83,6 +87,9 @@ try {
     ["orca.answer.v1", { item: 0, answer: "1", by: "o" }],
     ["orca.answer.v1", { item: 1.5, answer: "1", by: "o" }],
     ["orca.answer.v1", { item: "1", answer: "1", by: "o" }],
+    ["orca.answer.v1", { choice: 0, answer: "a", by: "o" }],
+    ["orca.answer.v1", { choice: 10, answer: "a", by: "o" }],
+    ["orca.answer.v1", { choice: "1", answer: "a", by: "o" }],
     ["orca.answer.v1", { item: 2147483648, answer: "1", by: "o" }],
     ["orca.answer.v1", { answer: "1" }],
   ] as const)
@@ -190,6 +197,18 @@ try {
   assert.equal(plain.body, "plain text");
   assert.equal(plain.kind, null);
   assert.equal(plain.untrusted, true);
+
+  // 4a. A receive that takes the answer after the wake claim leaves nothing to ring, never a doorbell without --item.
+  const raced = msg(
+    orcaBody("orca.answer.v1", { item: 9, answer: "a", by: "owner" }),
+    "orca.answer.v1",
+  );
+  await inbox.store(raced);
+  assert(await inbox.claimWake(raced.id));
+  await inbox.take();
+  const before = calls.length;
+  assert.equal((await wake.ring([raced.id], 0)).state, "accepted_unverified");
+  assert.equal(calls.length, before, "a taken answer rang without --item");
 
   // 4b. Orca MCP tools: receive reads the watch's inbox as untrusted parsed JSON; a bad body is invalid_schema before any send.
   const tools: Record<

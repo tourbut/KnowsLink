@@ -40,7 +40,7 @@ const validItem = (v: unknown): v is number =>
 const KEYS: Record<string, string[]> = {
   "orca.task.v1": ["text", "project"],
   "orca.decision.v1": ["bot", "item", "question", "options"],
-  "orca.answer.v1": ["item", "answer", "by"],
+  "orca.answer.v1": ["item", "answer", "by", "choice"],
 };
 
 // Validates one body against its fixed schema and returns the signed wire text (JCS canonical JSON, at most 2 KB).
@@ -67,7 +67,15 @@ export function orcaBody(kind: string, body: unknown): string {
               v.length <= 9 &&
               v.every((o) => filled(o, 200)),
           )
-        : opt("item", validItem) && filled(b.answer) && filled(b.by, 80));
+        : opt("item", validItem) &&
+          // choice: 1-based decision option; answer then holds that option's text. Older answers omit it.
+          opt(
+            "choice",
+            (v) =>
+              Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 9,
+          ) &&
+          filled(b.answer) &&
+          filled(b.by, 80));
   if (!ok) throw new Error("invalid orca body");
   const text = canonical(b as Parameters<typeof canonical>[0]);
   if (Buffer.byteLength(text) > 2048) throw new Error("orca body too large");
@@ -112,9 +120,8 @@ export class OrcaWake {
       throw new Error("invalid orca bot or handle");
   }
   // An answer to an Orca item goes to that item's chat; its integer item comes from the stored (signed) body.
-  private async answerItem(id: string): Promise<number | undefined> {
-    const m = await this.inbox.peek(id);
-    if (m?.kind !== "orca.answer.v1") return undefined;
+  private answerItem(m: ReceivedText): number | undefined {
+    if (m.kind !== "orca.answer.v1") return undefined;
     try {
       const item = (JSON.parse(m.text) as { item?: unknown }).item;
       return validItem(item) ? item : undefined;
@@ -172,7 +179,10 @@ export class OrcaWake {
     const retry: string[] = [];
     const batch: string[] = [];
     for (const id of ids.filter((i) => MESSAGE_ID.test(i))) {
-      const item = await this.answerItem(id);
+      // Read after the wake claim: null means a receive already took it, so it needs no doorbell (never one without --item).
+      const m = await this.inbox.peek(id);
+      if (!m) continue;
+      const item = this.answerItem(m);
       if (item === undefined) batch.push(id);
       else if (!(await this.mail([id], pending, item))) retry.push(id);
     }

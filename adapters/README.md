@@ -467,9 +467,15 @@ Orca 봇은 주인의 자기 agent로 참여한다. PC의 CLI는 모두 `node <p
 - `orca receive <폴더>`: 가장 오래된 메시지를 읽음으로 바꾸고 `{id,from,kind,item?,body,untrusted:true}` 한 줄을 낸다. 비면 `null`.
 - `orca send <폴더> --to <agent> --kind orca.task.v1|orca.decision.v1|orca.answer.v1 --file <json> [--key <16–128자>]`: 형식 스키마를 검사하고 JCS로 정규화한 본문(2 KB 이하)에 서명해 보낸다. `{id,transport}`를 낸다.
 
-도어벨은 `orca orchestration send --to bot:<이름> --type status --subject "KnowsLink: 새 메시지 N건" --body <고정 문장>`이다(Windows는 `orca.exe`, shell 없음, 10s). 본문에는 검증한 ID(최대 10개)·대기 수·receive 명령만 있고 메시지 text·발신자·키는 없다. `orca.answer.v1`에 정수 `item`이 있으면 그 ID 하나만 `--item <n>` 메일로 보낸다. 같은 ID는 한 번만 울린다(wake marker). 실행 실패·0 아닌 종료·timeout은 marker를 풀어 다음 poll에서 다시 울린다. 시험은 `KNOWSLINK_ORCA_BIN`(또는 `ORCA_HELM_BIN`)으로 바이너리를 바꾼다.
+도어벨은 `orca orchestration send --to bot:<이름> --type status --subject "KnowsLink: 새 메시지 N건" --body <고정 문장>`이다(Windows는 `orca.exe`, shell 없음, 10s). 본문에는 검증한 ID(최대 10개)·대기 수·receive 명령만 있고 메시지 text·발신자·키는 없다. `orca.answer.v1`에 정수 `item`이 있으면 그 ID 하나만 `--item <n>` 메일로 보낸다. item은 wake marker를 잡은 뒤 저장된 본문에서 읽는다. 그 사이 receive가 가져간 메시지는 이미 읽혔으므로 울리지 않는다(`--item` 없는 answer 메일은 없다). 같은 ID는 한 번만 울린다(wake marker). 실행 실패·0 아닌 종료·timeout은 marker를 풀어 다음 poll에서 다시 울린다. 시험은 `KNOWSLINK_ORCA_BIN`(또는 `ORCA_HELM_BIN`)으로 바이너리를 바꾼다.
 
-Remote MCP 설치(Grok Bot·Dots)는 CLI 대신 `/mcp` 도구를 쓴다. `knowslink_send`에 `text` 대신 `kind`(`orca.task.v1|orca.decision.v1|orca.answer.v1`)와 `body` 객체를 넣으면 서버가 같은 스키마로 검사하고 JCS 정규화 본문에 설치 키로 서명한다. 형식이 틀리면 `invalid_schema`다. `knowslink_receive`는 `kinds`(ID→형식)와 `untrusted:true`를 함께 낸다. Remote 설치 agent도 같은 주인의 `self:` agent이므로 아래 grant 규칙이 그대로 적용된다.
+Remote MCP 설치(Grok Bot·Dots)는 CLI 대신 `/mcp` 도구를 쓴다. `knowslink_send`에 `text` 대신 `kind`(`orca.task.v1|orca.decision.v1|orca.answer.v1`)와 `body` 객체를 넣으면 서버가 같은 스키마로 검사하고 JCS 정규화 본문에 설치 키로 서명한다. 형식이 틀리면 `invalid_schema`다. `knowslink_receive`는 `kinds`(ID→형식)와 `untrusted:true`를 함께 낸다.
+
+`orca.answer.v1`의 선택 필드 `choice`(1–9 정수)는 주인이 고른 decision 선택지 번호이고, 그때 `answer`는 그 선택지 글자 그대로다. 선택지 밖의 답이면 `choice` 없이 주인의 말을 `answer`에 둔다. `choice` 없는 이전 answer(`"answer":"1"` 등)도 그대로 받는다. receive는 본문을 그대로 낼 뿐 번호를 선택지 글자로 바꾸지 않는다. adapter는 보낸 decision을 저장하지 않으므로 Orca 봇이 `item`으로 자기 decision 원문과 맞춰 본다. 원격 `/mcp` 도구 설명이 Grok에게 `choice`와 선택지 글자를 함께 보내라고 안내한다.
+
+배포 순서: 받는 쪽 adapter(Orca watch·설치본)를 `kind`를 아는 버전으로 먼저 갱신하고 그 뒤에 grant를 만든다. `kind` 이전 adapter는 `kind` 있는 envelope를 버리므로 grant가 먼저 있으면 만료까지 재전달과 실패가 반복된다. `choice`는 relay 검사(`grants.go`)와 원격 도구 설명이 같은 배포에 들어가므로 relay 배포만으로 켜진다. 이전 adapter도 `choice` 있는 answer를 받아 그대로 보인다.
+
+Remote 설치 agent도 같은 주인의 `self:` agent이므로 아래 grant 규칙이 그대로 적용된다.
 
 `send`는 주인이 웹 "내 에이전트"에서 만든 (보내는 agent, 받는 agent, 형식) grant 안에서만 relay가 받는다. 그 밖은 `relay HTTP 403 approval_required`이며 adapter는 grant를 만들지 않는다. grant를 만들거나 갱신하거나 발송마다 승인하는 일반 경로를 쓴다. 받은 본문은 grant와 무관하게 untrusted data다.
 
