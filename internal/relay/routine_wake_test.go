@@ -93,7 +93,7 @@ func TestRoutineRegistrationRefusesBadInputAndSealsKey(t *testing.T) {
 	if err := st.removeRoutine("agent_a", agent); err == nil {
 		t.Fatal("another owner removed the routine")
 	}
-	if err := st.removeRoutine("agent_b", agent); err != nil || st.Remote.Routines[agent] != nil {
+	if err := st.removeRoutine("agent_b", agent); err != nil || st.Remote.Routines[agent].URL != "" || st.Remote.Routines[agent].Key != "" {
 		t.Fatal("owner could not remove the routine", err)
 	}
 }
@@ -269,4 +269,51 @@ func must[T any](v T, err error) T {
 		panic(err)
 	}
 	return v
+}
+
+func TestRoutineRemoveThenRegisterKeepsCounters(t *testing.T) {
+	st, sealer, agent, arrive, now := routineFixture(t)
+	if err := st.setRoutine(sealer, "agent_b", agent, routineTestURL, routineTestKey, now); err != nil {
+		t.Fatal(err)
+	}
+	w := st.Remote.Routines[agent]
+	w.Window, w.Count = now, routineHourly
+	if err := st.removeRoutine("agent_b", agent); err != nil {
+		t.Fatal(err)
+	}
+	if views := st.routineViews([]humanAgent{{ID: agent}}, now, "ko"); len(views) != 1 || views[0].Registered {
+		t.Fatal("a removed routine still shows as registered", views)
+	}
+	if err := st.removeRoutine("agent_b", agent); err == nil {
+		t.Fatal("a removed routine was removed twice")
+	}
+	arrive(firstID, now)
+	if job, _ := st.claimRoutine(now); job != nil {
+		t.Fatal("a removed routine rang")
+	}
+	if err := st.setRoutine(sealer, "agent_b", agent, routineTestURL, routineTestKey, now); err != nil {
+		t.Fatal(err)
+	}
+	if job, next := st.claimRoutine(now.Add(time.Minute)); job != nil || !next.Equal(now.Add(time.Hour)) {
+		t.Fatalf("remove then register reset the hourly cap: next=%v", next)
+	}
+}
+
+func TestRoutineExpiredLeaseIsNotPostedAgain(t *testing.T) {
+	st, sealer, agent, arrive, now := routineFixture(t)
+	if err := st.setRoutine(sealer, "agent_b", agent, routineTestURL, routineTestKey, now); err != nil {
+		t.Fatal(err)
+	}
+	arrive(firstID, now)
+	if job, _ := st.claimRoutine(now); job == nil {
+		t.Fatal("first arrival did not ring")
+	}
+	// finishRoutine never runs (failed finish transaction or crash): the lease expires.
+	if job, _ := st.claimRoutine(now.Add(time.Minute)); job != nil {
+		t.Fatal("an unfinished POST was sent again for the same set")
+	}
+	arrive(secondID, now.Add(routineSpacing))
+	if job, _ := st.claimRoutine(now.Add(routineSpacing)); job == nil {
+		t.Fatal("a new arrival after a lost finish did not ring", job)
+	}
 }

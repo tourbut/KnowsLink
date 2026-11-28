@@ -882,7 +882,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | tester | c59537b, clean, liveness unverifiable | 깨끗함만으로 유휴 판정하지 않는다. 실제 상태 확인 뒤 동기화한다. |
 | coor | 5b94be5, 미추적 리뷰 증거 | 누적 미수락 제품 조상을 main에 일괄 병합하지 않는다. 운영 준비 main을 merge하고 미추적 증거는 보존한다. |
 | MEMO-TIDY-20261127 | 대기 | dev |
-| SAR-ORCA-BOT-002-DEV | 대기 선행: SAR-ORCA-BOT-001-DEV | dev |
+| SAR-ORCA-BOT-002-DEV | 완료(ca133a3) | dev |
 | SAR-ORCA-BOT-001-OPS | 완료(3a1df15) | ops |
 | SAR-GROK-INSTALL-002-DEV | 대기 선행: SAR-ORCA-BOT-001-OPS | dev |
 | SAR-MCP-UPGRADE-001 | 완료(6881d23) | dev |
@@ -2354,3 +2354,4 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-11-28 20:03 SAR-EVENTS-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_08a6c383bc4e | 재배정 0 | -
 - 2026-11-28 20:12 SAR-GROK-WAKE-002-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_08a6c383bc4e | 재배정 0 | -
 - 2026-11-28 20:29 SAR-GROK-WAKE-002-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_41d23d1c785c | 재배정 1 | -
+- 2026-11-29 01:02 SAR-ORCA-BOT-002-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_41d23d1c785c | 재배정 0 | -

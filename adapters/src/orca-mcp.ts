@@ -19,7 +19,7 @@ export function registerOrcaTools(
     "knowslink_send",
     {
       description:
-        "Send one Orca bot fixed form to another of the owner's agents: orca.decision.v1 {bot, item?, question, options?} to ask the owner a decision, orca.task.v1 {text, project?}, orca.answer.v1 {item?, answer, by}. It passes only under the owner's web pre-approval for this pair and form; approval_required means the owner must create or renew it on the web My agents page. Plain text goes through knowslink_text_send with per-send approval. Reuse the same idempotency_key and body for an uncertain retry.",
+        "Send one Orca bot fixed form to another of the owner's agents: orca.decision.v1 {bot, item?, question, options?} to ask the owner a decision, orca.task.v1 {text, project?}, orca.answer.v1 {item?, answer, by, choice?} (a picked option: choice is its number, answer its exact text). It passes only under the owner's web pre-approval for this pair and form; approval_required means the owner must create or renew it on the web My agents page. Plain text goes through knowslink_text_send with per-send approval. Reuse the same idempotency_key and body for an uncertain retry.",
       inputSchema: {
         to: z.string().min(1).max(128),
         kind: z.enum(ORCA_KINDS),

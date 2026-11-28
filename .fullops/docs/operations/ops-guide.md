@@ -77,6 +77,7 @@ relay가 Redis 메시지 사본 한 개를 32 MiB, 보내는 owner 하나를 6 M
 - **rollback(미실행):** 직전 코드는 `beta.sh deploy b4c76b646f315178852ce56650685ca64a4a343e`다. 태그는 `knowslink-rollback:{40aafe6f-{relay,migrate}-orcabot001,b4c76b64-{relay,migrate}-grokinstall001}`. `40aafe6f`까지 되돌리면 grant가 사라질 수 있다.
 - **agent:** Orca `쿠어` `agent_5513ec51367fed3748903d`(폴더 `%LOCALAPPDATA%\KnowsLink\orca-agent-20261128`), `Grok Bot` `agent_2b73608560c8ba6e8c3d06`(Remote HTTPS `https://link.knowslog.com/mcp`, D066).
 - **grant 3개:** Grok→쿠어 `orca.task.v1`·`orca.answer.v1`, 쿠어→Grok `orca.decision.v1`. 만료 2026-12-28T05:08Z이므로 그 전에 웹 "내 에이전트"에서 갱신한다.
+- **배포 순서(grant):** 받는 쪽 Orca adapter(watch·설치본)를 `kind`를 아는 버전으로 먼저 갱신한 뒤 grant를 만든다. 이전 adapter는 `kind` envelope를 버려 만료까지 재전달이 반복된다. `orca.answer.v1`의 `choice`(SAR-ORCA-BOT-002)는 relay 배포만으로 켜지며 마이그레이션이 없다.
 - **grant 생성·철회:** Google 재인증 후 5분 안에만 저장된다. "로그인 다시 확인"을 누르고 만든 뒤 목록의 줄 수를 확인한다. 재인증 없이 제출하면 '오류' 화면만 뜨고 바뀌지 않는다.
 - **수신기:** Orca 터미널에서 `node <ops worktree>\adapters\dist\plugin.js orca watch %LOCALAPPDATA%\KnowsLink\orca-agent-20261128 --bot 쿠어`. PC를 다시 켜면 다시 띄운다. ops worktree의 build를 쓰므로 그 worktree를 지우면 수신기와 도어벨의 `receive` 명령이 깨진다.
 - **agent를 철회한 경우:** 그 폴더는 다시 쓸 수 없다. 새 폴더에 `orca setup-connect`하고 수신기를 다시 띄운 뒤 grant를 새로 만든다. Remote(Grok) 쪽은 connector를 다시 추가한다.

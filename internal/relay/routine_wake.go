@@ -111,10 +111,13 @@ func (st *State) setRoutine(sealer *Sealer, owner, agent, target, key string, no
 
 func (st *State) removeRoutine(owner, agent string) error {
 	a := st.Agents[agent]
-	if a == nil || a.Owner != owner || st.Remote == nil || st.Remote.Routines[agent] == nil {
+	if a == nil || a.Owner != owner || st.Remote == nil || st.Remote.Routines[agent] == nil || st.Remote.Routines[agent].URL == "" {
 		return fault("sender_not_allowed")
 	}
-	delete(st.Remote.Routines, agent)
+	// Keep only the rate counters (URL empty means removed) so remove-then-register cannot reset the hourly cap;
+	// the remote sweep drops the entry with the agent's installation.
+	w := st.Remote.Routines[agent]
+	*w = routineWake{Last: w.Last, Window: w.Window, Count: w.Count}
 	return nil
 }
 
@@ -126,7 +129,7 @@ func (st *State) routineViews(own []humanAgent, now time.Time, lang string) []ro
 			continue
 		}
 		v := routineView{Agent: a}
-		if w := st.Remote.Routines[a.ID]; w != nil {
+		if w := st.Remote.Routines[a.ID]; w != nil && w.URL != "" {
 			v.Registered, v.Broken, v.Tail = true, w.Broken, w.URL[len(w.URL)-4:]
 			if !w.LastOK.IsZero() {
 				v.LastOK = humanClock(w.LastOK, now, lang)
@@ -169,7 +172,7 @@ func (st *State) claimRoutine(now time.Time) (*routineJob, time.Time) {
 	sort.Strings(agents)
 	for _, agent := range agents {
 		w := st.Remote.Routines[agent]
-		if w.Broken || !st.remoteAgent(agent, now) {
+		if w.URL == "" || w.Broken || !st.remoteAgent(agent, now) {
 			continue
 		}
 		pending := st.eventPending(agent, now)
@@ -188,8 +191,10 @@ func (st *State) claimRoutine(now time.Time) (*routineJob, time.Time) {
 			soon(w.LeaseUntil)
 			continue
 		}
-		if w.Attempts >= 2 {
-			// A crashed sender's lease expired after its retry: give up this set rather than risk a duplicate run.
+		if w.Lease != "" {
+			// The lease expired without finishRoutine (crash or failed finish transaction), so the POST may have started a
+			// run: give up this set rather than risk a duplicate run. The next new arrival rings again.
+			w.Lease, w.LeaseUntil = "", time.Time{}
 			w.Seen, w.Pending = w.Pending, ""
 			continue
 		}

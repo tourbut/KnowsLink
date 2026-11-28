@@ -66,6 +66,12 @@ func TestGrantAdmitsOnlyLiveOwnerForm(t *testing.T) {
 			t.Fatal("grant send kept a conversation copy", id)
 		}
 	}
+	// The choice form names the option by number and copies its text; the old number-only answer stays valid.
+	for _, body := range []string{`{"answer":"Ship it","by":"owner","choice":2,"item":7}`, `{"answer":"1","by":"owner","item":7}`} {
+		if !validGrantBody("orca.answer.v1", body) {
+			t.Fatal("answer form refused", body)
+		}
+	}
 	refused("other direction", send("orca", "grok", "orca.answer.v1", answerBody))
 	refused("other kind", send("grok", "orca", "orca.task.v1", `{"text":"x"}`))
 	refused("unknown kind", send("grok", "orca", "orca.other.v1", answerBody))
@@ -75,6 +81,9 @@ func TestGrantAdmitsOnlyLiveOwnerForm(t *testing.T) {
 		`{"answer":" ","by":"owner"}`,
 		`{"answer":"1","by":"owner","item":0}`,
 		`{"answer":"1","by":"owner","item":1.5}`,
+		`{"answer":"x","by":"owner","choice":0}`,
+		`{"answer":"x","by":"owner","choice":10}`,
+		`{"answer":"x","by":"owner","choice":"1"}`,
 		`{"answer":"` + strings.Repeat("a", grantBodyLimit) + `","by":"o"}`,
 		`not json`,
 	} {
