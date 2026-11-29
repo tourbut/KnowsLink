@@ -4,7 +4,7 @@ status: review
 updated: 2026-11-29
 owner: ops
 tasks: [SAR-GROK-WAKE-DEPLOY-001-OPS]
-summary: "c284e81c를 운영에 배포해 verify와 기동 로그를 확인했고 routine 실제 알림 1회를 확인했다. 배포 뒤 DB 재확인은 미실행이다"
+summary: c284e81c를 운영에 배포해 verify와 기동 로그를 확인했고 routine 실제 알림 1회를 확인했다. 배포 뒤 DB 재확인은 미실행이다
 ---
 
 # SAR-GROK-WAKE-DEPLOY-001-OPS 검증 보고
