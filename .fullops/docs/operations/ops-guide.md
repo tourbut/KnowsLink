@@ -2,29 +2,39 @@
 id: D12
 title: 운영자설명서
 status: draft
-updated: 2026-11-28
+updated: 2026-11-29
 owner: dev
-tasks: [SAR-PUBLISH-001-OPS, SAR-DEPLOY-001-OPS, SAR-BETA-001-OPS, SAR-MVP-002-BOT-CATALOG-DEV, SAR-MVP-002-BOT-CATALOG-DEV-FIX, SAR-MVP-003-BIDIRECTIONAL, SAR-MVP-003-BIDIRECTIONAL-OPS, SAR-MVP-003-BIDIRECTIONAL-OPS-RENEW, SAR-PUBLIC-SERVICE-OPS-READINESS, SAR-PUBLIC-SERVICE-OPEN-PREP, SAR-GOOGLE-CONNECT-001-DEV, SAR-GOOGLE-CONNECT-002-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-TESTER, SAR-SSE-INSTALL-001-OPS, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS, SAR-GROK-WEBHOOK-001-DEV, SAR-SERVICE-UI-001-OPS, SAR-HUMAN-PEER-001-DEV, SAR-HUMAN-PEER-001-OPS, SAR-REFACTOR-001-OPS, SAR-REFACTOR-002-OPS, SAR-RELEASE-001-OPS, SAR-RELEASE-002-OPS, SAR-RELEASE-003-OPS, SAR-PUBLISH-001-DEV, SAR-PUBLISH-001-RETENTION, SAR-PUBLISH-001-P03-DEPLOY, SAR-CONNECT-SIMPLE-001-DEV, SAR-CONNECT-SIMPLE-001-FIX-DEV, SAR-CONNECT-SIMPLE-001-OPS, SAR-CONNECT-SIMPLE-001-FOLLOWUP-DEV, SAR-AUTOSETUP-001-O04-DEV, SAR-AUTOSETUP-001-OPS, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-VULTR-MIGRATE-001, SAR-RELEASE-004-OPS, SAR-ORCA-BOT-001-OPS, SAR-ORCA-HOST-001-OPS, SAR-MCP-DEPLOY-001-OPS, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-EVENTS-DEPLOY-001-OPS, SAR-GROK-WAKE-002-DEV]
+tasks: [SAR-PUBLISH-001-OPS, SAR-DEPLOY-001-OPS, SAR-BETA-001-OPS, SAR-MVP-002-BOT-CATALOG-DEV, SAR-MVP-002-BOT-CATALOG-DEV-FIX, SAR-MVP-003-BIDIRECTIONAL, SAR-MVP-003-BIDIRECTIONAL-OPS, SAR-MVP-003-BIDIRECTIONAL-OPS-RENEW, SAR-PUBLIC-SERVICE-OPS-READINESS, SAR-PUBLIC-SERVICE-OPEN-PREP, SAR-GOOGLE-CONNECT-001-DEV, SAR-GOOGLE-CONNECT-002-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-TESTER, SAR-SSE-INSTALL-001-OPS, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS, SAR-GROK-WEBHOOK-001-DEV, SAR-SERVICE-UI-001-OPS, SAR-HUMAN-PEER-001-DEV, SAR-HUMAN-PEER-001-OPS, SAR-REFACTOR-001-OPS, SAR-REFACTOR-002-OPS, SAR-RELEASE-001-OPS, SAR-RELEASE-002-OPS, SAR-RELEASE-003-OPS, SAR-PUBLISH-001-DEV, SAR-PUBLISH-001-RETENTION, SAR-PUBLISH-001-P03-DEPLOY, SAR-CONNECT-SIMPLE-001-DEV, SAR-CONNECT-SIMPLE-001-FIX-DEV, SAR-CONNECT-SIMPLE-001-OPS, SAR-CONNECT-SIMPLE-001-FOLLOWUP-DEV, SAR-AUTOSETUP-001-O04-DEV, SAR-AUTOSETUP-001-OPS, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-VULTR-MIGRATE-001, SAR-RELEASE-004-OPS, SAR-ORCA-BOT-001-OPS, SAR-ORCA-HOST-001-OPS, SAR-MCP-DEPLOY-001-OPS, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-EVENTS-DEPLOY-001-OPS, SAR-GROK-WAKE-002-DEV, SAR-GROK-WAKE-DEPLOY-001-OPS]
 upstream: [D02, D03]
 summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검증·복귀 절차 및 held 항목을 기록한다
 ---
 
 # KnowsLink 운영자설명서 (D12) — 현재 서버 배포 계획
 
-## SAR-GROK-WAKE-002-DEV Grok Bot routine wake 배포와 확인 (2026-11-28, 운영 미적용)
+## SAR-GROK-WAKE-DEPLOY-001-OPS 운영 적용 결과 (2026-11-29)
+
+현재 운영 제품은 `c284e81c522dc5df528094ecd4f473942b1d4cd3`다. 직전 `65a752fe`에서 `beta.sh deploy`했다(2026-11-28T16:22Z, relay 기동 16:25:24Z = 11-29 01:25 KST). Grok Bot routine wake와 웹 등록 화면이 들어갔다. 마이그레이션은 없고 `.env`·Tunnel·DNS·방화벽·Redis 설정은 바꾸지 않았다. 근거는 [검증 보고](../../tasks/SAR-GROK-WAKE-DEPLOY-001-OPS/qa/report.md)다.
+
+- **백업:** `backups/65a752fe-20261128T162245Z.dump`(12716 bytes, SHA256 `6b276a4f298cb2f348959d3748a94b1b6875059fcdb5ab7d8d9b1848cfb96ed8`).
+- **rollback(미실행):** `beta.sh deploy 65a752fe2e88e0da1cbf1a844cb0000c51595295`. 태그는 `knowslink-rollback:65a752fe-{relay,migrate}-grokwakedeploy001`. routine 등록은 버려진다.
+- **실행 주체:** agent 세션의 배포 ssh가 auto mode 분류기에 거부됐다. 주인이 스크립트 sha256을 대조한 뒤 직접 실행했다.
+- **실제 알림:** 11-29 01:26 KST에 1회 확인했다(Grok Bot 진술, lead 전달).
+- **미확인:** 배포 뒤 agent·grant·평문 DB 재확인, routine key 봉인 저장. 확인 SQL은 검증 보고에 있다.
+
+## SAR-GROK-WAKE-002-DEV Grok Bot routine wake 배포와 확인 (2026-11-28, 2026-11-29 운영 적용)
 
 relay가 원격 connector agent의 text 대기 때 주인의 Grok Bot routine webhook을 부른다. 계약은 [D05](../design-docs/interface-design.md)·[D07](../design-docs/database-design.md), 사용 절차는 [README](../../../README.md#grok-bot-도착-알림-routine-wake)다.
 
 - **배포:** 새 env·DB migration·Tunnel·방화벽 변경이 없다. `KNOWSLINK_SEAL_KEY`는 `65a752fe`부터 운영 `.env`에 있다. 평소 순서로 배포한다.
 - **기동 확인:** 로그의 `events webhook configured=true`는 routine wake도 켜졌다는 뜻이다. `false`면 등록 폼 대신 안내가 보이고 배달하지 않는다. Google 로그인(remote origin)이 없으면 Events와 함께 돌지 않는다.
-- **주인 확인 항목(미실행):** (1) 웹 **내 에이전트 → Grok Bot 도착 알림**에서 원격 Grok agent에 routine을 등록한다. (2) 다른 agent에서 시험 text 한 건을 보내 Grok 채팅에 도착 알림 턴이 생기고 routine run이 `knowslink_receive`를 부르는지 본다. 화면의 마지막 성공 시각도 대조한다.
+- **주인 확인 항목(2026-11-29 알림 1회 확인, 위 절):** (1) 웹 **내 에이전트 → Grok Bot 도착 알림**에서 원격 Grok agent에 routine을 등록한다. (2) 다른 agent에서 시험 text 한 건을 보내 Grok 채팅에 도착 알림 턴이 생기고 routine run이 `knowslink_receive`를 부르는지 본다. 화면의 마지막 성공 시각도 대조한다.
 - **같은 agent 중복 금지:** 로컬 watcher의 `KNOWSLINK_GROK_WEBHOOK_FILE`과 같은 routine을 함께 쓰면 한 도착이 두 번 울릴 수 있다. 하나만 남긴다.
 - **장애 판별:** 화면이 '다시 등록 필요'면 routine이 401·403·404·410을 돌려줬거나 봉인 key가 열리지 않은 것이다. Grok Bot에서 routine·key를 확인하고 다시 등록한다. 429는 그 시간 창 끝까지 쉬고 저절로 재개한다.
 - **되돌리기:** 이전 코드는 저장된 등록(`Remote.Routines`)을 버린다. 다시 배포하면 주인이 다시 등록해야 한다. 메시지는 잃지 않는다.
 
 ## SAR-EVENTS-DEPLOY-001-OPS 운영 적용 결과 (2026-11-28)
 
-현재 운영 제품은 `65a752fe2e88e0da1cbf1a844cb0000c51595295`다. 직전 `d3670f2f`에서 `beta.sh deploy`했다(11:05:49Z, relay 기동 11:08:14Z). Redis 바이트 상한과 Events secret 봉인이 들어갔다. `.env`에 `KNOWSLINK_SEAL_KEY` 한 줄을 더했다(450→514 bytes, 0600, 값 길이 44). 마이그레이션은 없고 Tunnel·DNS·방화벽·Redis 설정은 바꾸지 않았다. 근거는 [검증 보고](../../tasks/SAR-EVENTS-DEPLOY-001-OPS/qa/report.md)다.
+당시 운영 제품은 `65a752fe2e88e0da1cbf1a844cb0000c51595295`였다. 직전 `d3670f2f`에서 `beta.sh deploy`했다(11:05:49Z, relay 기동 11:08:14Z). Redis 바이트 상한과 Events secret 봉인이 들어갔다. `.env`에 `KNOWSLINK_SEAL_KEY` 한 줄을 더했다(450→514 bytes, 0600, 값 길이 44). 마이그레이션은 없고 Tunnel·DNS·방화벽·Redis 설정은 바꾸지 않았다. 근거는 [검증 보고](../../tasks/SAR-EVENTS-DEPLOY-001-OPS/qa/report.md)다.
 
 - **백업:** `backups/d3670f2f-20261128T110546Z.dump`(12846 bytes, SHA256 `691d66b292d8cba400dede667d9f5a19914254e576df3727a0565d76e976442b`). 이전 env는 `eventsdeploy001-20261128/env.pre-eventsdeploy001`(0600, 키 없음).
 - **rollback(미실행):** `beta.sh deploy d3670f2fa3c85a8d320542055188296948aa783b`. 태그는 `knowslink-rollback:d3670f2f-{relay,migrate}-eventsdeploy001`. 키 줄은 남겨도 이전 코드가 읽지 않는다.

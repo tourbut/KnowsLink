@@ -153,3 +153,8 @@ adapter 빌드는 `.devtools`의 Node 22.22.2를 PATH 앞에 둔다. 시스템 N
 
 `.env`에 새 비밀을 더할 때는 서버 스크립트 변수와 `printf` builtin으로 append하고 `head -n -1 | cmp`로 나머지가 같은지 본다. 서버는 origin fetch가 다시 된다. [보고](../../tasks/SAR-EVENTS-DEPLOY-001-OPS/qa/report.md)
 1시간 뒤 확인 같은 시간 대기 항목은 Stop hook이 완료 보고를 먼저 요구한다. 배정할 때 후속 확인으로 나눈다.
+
+## 2026-11-29 — SAR-GROK-WAKE-DEPLOY-001-OPS
+
+배정 worker의 배포 ssh는 auto mode 분류기가 다시 거부했다(읽기 전용 점검은 통과). 스크립트와 sha256을 넘겨 주인이 직접 실행한다.
+배포 뒤 DB 확인도 막히므로 배포 스크립트 끝에 agent·grant·평문 확인을 함께 넣는다. [보고](../../tasks/SAR-GROK-WAKE-DEPLOY-001-OPS/qa/report.md)
