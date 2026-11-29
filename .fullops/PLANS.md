@@ -2355,3 +2355,4 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-11-28 20:12 SAR-GROK-WAKE-002-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_08a6c383bc4e | 재배정 0 | -
 - 2026-11-28 20:29 SAR-GROK-WAKE-002-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_41d23d1c785c | 재배정 1 | -
 - 2026-11-29 01:02 SAR-ORCA-BOT-002-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_41d23d1c785c | 재배정 0 | -
+- 2026-11-29 01:01 SAR-GROK-WAKE-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_41d23d1c785c | 재배정 0 | -
