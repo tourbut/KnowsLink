@@ -1,0 +1,162 @@
+backup 65a752fe-20261128T162245Z.dump bytes=12716 toc_lines=25 relay_state_rows=1 message_state_rows=0
+backup mode=600 bytes=12716 /home/shin/deploy/knowslink-state/backups/65a752fe-20261128T162245Z.dump
+6b276a4f298cb2f348959d3748a94b1b6875059fcdb5ab7d8d9b1848cfb96ed8  /home/shin/deploy/knowslink-state/backups/65a752fe-20261128T162245Z.dump
+knowslink-rollback:65a752fe-relay-grokwakedeploy001 sha256:a7bfb842088f90de5837446cbdddba6b607d733b88ec24f58fe9aec7a4621456
+knowslink-rollback:65a752fe-migrate-grokwakedeploy001 sha256:3faabc709bc66cb3fa2dfbbe77fe97955f931c0f5c48febc7edd8ef6a8784402
+backup 65a752fe-20261128T162247Z.dump bytes=12716 toc_lines=25 relay_state_rows=1 message_state_rows=0
+ Image knowslink-migrate Building 
+ Image knowslink-relay Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 933B done
+#1 DONE 0.0s
+
+#2 [relay internal] load build definition from Dockerfile
+#2 transferring dockerfile: 711B done
+#2 DONE 0.0s
+
+#3 [relay internal] load metadata for docker.io/library/golang:1.27.1-alpine@sha256:8a5910f31396cd4d89662f56c68b3ae31d374308270a1c3bd96672ee5ed43414
+#3 DONE 1.2s
+
+#4 [migrate internal] load metadata for docker.io/library/alpine:3.23@sha256:85fe1e81d6758c208f3e1eed4338a1997e19d4be002d4dd32d3100c9a8c010a0
+#4 DONE 1.2s
+
+#5 [migrate internal] load .dockerignore
+#5 transferring context: 187B done
+#5 DONE 0.0s
+
+#6 [relay internal] load build context
+#6 transferring context: 209.01kB 0.1s done
+#6 transferring context: 209.01kB 0.1s done
+#6 DONE 0.1s
+
+#7 [relay build 1/7] FROM docker.io/library/golang:1.27.1-alpine@sha256:8a5910f31396cd4d89662f56c68b3ae31d374308270a1c3bd96672ee5ed43414
+#7 resolve docker.io/library/golang:1.27.1-alpine@sha256:8a5910f31396cd4d89662f56c68b3ae31d374308270a1c3bd96672ee5ed43414 0.1s done
+#7 DONE 0.1s
+
+#8 [migrate build 3/7] COPY go.mod go.sum ./
+#8 CACHED
+
+#9 [migrate build 4/7] RUN go mod download
+#9 CACHED
+
+#10 [migrate build 2/7] WORKDIR /src
+#10 CACHED
+
+#11 [migrate build 5/7] COPY cmd ./cmd
+#11 CACHED
+
+#12 [relay stage-1 1/5] FROM docker.io/library/alpine:3.23@sha256:85fe1e81d6758c208f3e1eed4338a1997e19d4be002d4dd32d3100c9a8c010a0
+#12 resolve docker.io/library/alpine:3.23@sha256:85fe1e81d6758c208f3e1eed4338a1997e19d4be002d4dd32d3100c9a8c010a0 0.1s done
+#12 DONE 0.1s
+
+#13 [relay build 6/7] COPY internal ./internal
+#13 DONE 0.1s
+
+#14 [migrate build 7/7] RUN CGO_ENABLED=0 go build -trimpath -o /out/relay ./cmd/relay &&     CGO_ENABLED=0 go build -trimpath -o /out/migrate ./cmd/migrate
+#14 DONE 146.8s
+
+#15 [migrate stage-1 2/5] RUN apk add --no-cache ca-certificates
+#15 CACHED
+
+#16 [migrate stage-1 3/5] WORKDIR /app
+#16 CACHED
+
+#17 [migrate stage-1 4/5] COPY --from=build /out/relay /out/migrate ./
+#17 ...
+
+#15 [relay stage-1 2/5] RUN apk add --no-cache ca-certificates
+#15 CACHED
+
+#16 [relay stage-1 3/5] WORKDIR /app
+#16 CACHED
+
+#17 [relay stage-1 4/5] COPY --from=build /out/relay /out/migrate ./
+#17 DONE 0.2s
+
+#18 [relay stage-1 5/5] COPY db/migrations ./db/migrations
+#18 DONE 0.0s
+
+#19 [relay] exporting to image
+#19 exporting layers
+#19 exporting layers 2.8s done
+#19 exporting manifest sha256:d65f04401ef3973181c47bec649cf2484f764dd65ded5bf259d35b3156c2bbcb 0.0s done
+#19 exporting config sha256:a40b36461d31f2a53403402aeeb0924818038101c6a54dff8fe4c394fa91e1d9 done
+#19 exporting attestation manifest sha256:604d5721c1b2ddbf662fd3c0bbe687f3a7216b5c08236104df9b193865185630 0.0s done
+#19 exporting manifest list sha256:85f75bcc3ae356e944ef4ed15a1ff1ef42b2b10b9c5e1821a3f30ad156268d8d 0.0s done
+#19 naming to docker.io/library/knowslink-relay:latest done
+#19 unpacking to docker.io/library/knowslink-relay:latest
+#19 unpacking to docker.io/library/knowslink-relay:latest 1.0s done
+#19 DONE 4.0s
+
+#20 [migrate] exporting to image
+#20 exporting layers 2.8s done
+#20 exporting manifest sha256:3011e618d47dbb357570591eccc4984ace07fb65d9557aa3d0c241ddd2116217 0.0s done
+#20 exporting config sha256:1595b2121815921605616952e8909c0088216bf195c59ffee1fb767e4f88b0bf done
+#20 exporting attestation manifest sha256:14de6a37da6ff259075333f02adcf230ab858439a25e99294c73bf1dd8cc1460 0.0s done
+#20 exporting manifest list sha256:8fe4eacc0cea8f0334b516bf43357bd4a60ba8b1a6c2fc255a9a4bddc1c58f74 done
+#20 naming to docker.io/library/knowslink-migrate:latest done
+#20 unpacking to docker.io/library/knowslink-migrate:latest 1.1s done
+#20 DONE 4.0s
+
+#21 [relay] resolving provenance for metadata file
+#21 DONE 0.1s
+
+#22 [migrate] resolving provenance for metadata file
+#22 DONE 0.1s
+ Image knowslink-migrate Built 
+ Image knowslink-relay Built 
+ Container knowslink-postgres-1 Running 
+ Container knowslink-redis-1 Running 
+ Container knowslink-migrate-1 Recreate 
+ Container knowslink-migrate-1 Recreated 
+ Container knowslink-relay-1 Recreate 
+ Container knowslink-relay-1 Recreated 
+ Container knowslink-postgres-1 Waiting 
+ Container knowslink-redis-1 Waiting 
+ Container knowslink-postgres-1 Healthy 
+ Container knowslink-migrate-1 Starting 
+ Container knowslink-redis-1 Healthy 
+ Container knowslink-migrate-1 Started 
+ Container knowslink-migrate-1 Waiting 
+ Container knowslink-migrate-1 Exited 
+ Container knowslink-relay-1 Starting 
+ Container knowslink-relay-1 Started 
+ Container knowslink-migrate-1 Waiting 
+ Container knowslink-relay-1 Waiting 
+ Container knowslink-postgres-1 Waiting 
+ Container knowslink-redis-1 Waiting 
+ Container knowslink-migrate-1 Exited 
+ Container knowslink-redis-1 Healthy 
+ Container knowslink-postgres-1 Healthy 
+ Container knowslink-relay-1 Healthy 
+NAME                      IMAGE                                                                                                     COMMAND                  SERVICE       CREATED         STATUS                     PORTS
+knowslink-cloudflared-1   cloudflare/cloudflared:2026.9.1@sha256:b269e8abd07a5bf6f3f4be65d5050b2174eca89c56a0241a8ff32a16aec454e4   "cloudflared --no-au…"   cloudflared   2 weeks ago     Up 2 weeks                 
+knowslink-migrate-1       knowslink-migrate                                                                                         "/app/migrate"           migrate       7 seconds ago   Exited (0) 6 seconds ago   
+knowslink-postgres-1      postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24                "docker-entrypoint.s…"   postgres      2 weeks ago     Up 2 weeks (healthy)       5432/tcp
+knowslink-redis-1         redis:8.10.2-alpine@sha256:9f8d2d789b9a1d1e3f283f979aa9cbf393373806472e1ccd460e2f9c869b833b               "docker-entrypoint.s…"   redis         2 weeks ago     Up 2 weeks (healthy)       6379/tcp
+knowslink-relay-1         knowslink-relay                                                                                           "/app/relay"             relay         7 seconds ago   Up 5 seconds (healthy)     127.0.0.1:8080->8080/tcp
+local checks ok: health 200, unknown 404, owner/api 401, loopback-only relay, private Postgres, limits, 0600/0700
+redis used_memory 1.5 MiB / maxmemory 128 MiB (1%)
+backup mode=600 bytes=12716 /home/shin/deploy/knowslink-state/backups/65a752fe-20261128T162247Z.dump
+db540bb97591818a3490ccddf4daf6a8d93a3b3dcd04b97a700a170ef2a5f47a  /home/shin/deploy/knowslink-state/backups/65a752fe-20261128T162247Z.dump
+unauthenticated /healthz False -> 404
+unauthenticated /owner False -> 404
+unauthenticated /v1/registry False -> 404
+unauthenticated /healthz True -> 404
+unauthenticated /healthz True -> 404
+redis used_memory 1.5 MiB / maxmemory 128 MiB (1%)
+2026/11/28 16:25:24 relay starting; vendor effects and disclosure disabled; email login configured=false; google login configured=true; synthetic signup=false; events webhook configured=true
+relay_error_lines=0
+relay_restarts=0
+head=c284e81c522dc5df528094ecd4f473942b1d4cd3
+knowslink-relay-1 Up 7 seconds (healthy)
+knowslink-redis-1 Up 2 weeks (healthy)
+knowslink-cloudflared-1 Up 2 weeks
+knowslink-postgres-1 Up 2 weeks (healthy)
+binary_has[Grok Bot 도착 알림]=2
+binary_has[/home/routine-set]=1
+binary_has[/home/routine-remove]=1
+rollback if needed: bash /home/shin/deploy/knowslink/deploy/knowslink/beta.sh deploy 65a752fe2e88e0da1cbf1a844cb0000c51595295
+exit=0
+
+[exited with code 0]
