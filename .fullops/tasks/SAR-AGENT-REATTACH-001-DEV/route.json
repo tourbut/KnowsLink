@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-AGENT-REATTACH-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "",
+  "request_file": ".fullops/tasks/SAR-AGENT-REATTACH-001-DEV/request.md",
+  "request_sha256": "8eaaef77348adee35f274619f9911b371fd9921a82916764764d19058719306c",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796046523,
+  "history": []
+}
