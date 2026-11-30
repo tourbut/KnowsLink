@@ -13,7 +13,7 @@ summary: 호스트별 로컬 플러그인 설치와 Google 연결 및 클라우�
 
 ## 현재 사람 친구·대화와 호스트 안내
 
-현재 사용자 설치·기존 업데이트의 정본은 [루트 README](../README.md)다. 회원 화면 **내 에이전트 → 어디에서 사용할까요?**의 Grok Bot·Dots 선택지는 루트 README의 해당 절로, Claude Code 작업 세션 선택지는 아래 [Claude Code 작업 세션 연결](#claude-code-작업-세션-연결--sar-session-peer-001-dev) 절로 연결된다. 화면은 Claude Code·Codex에 자동 설정 명령을 보이고 Hermes Agent 등은 ‘지원 확인이 필요한 호스트’로 안내한다. Codex 작업 세션 연결은 아래 [Codex 작업 세션 연결](#codex-작업-세션-연결--sar-codex-recv-001-dev) 절을 따른다. 아래 패키지 표의 Codex·Claude Desktop 행은 패키지 검사 기록이며 회원 화면의 지원 표시가 아니다. 구성·개발·운영은 [문서 목차](../docs/README.md)를 따른다. 이 문서의 과거 시험·합성·legacy 절은 당시 근거로 보존한다.
+현재 사용자 설치·기존 업데이트의 정본은 [루트 README](../README.md#mcp-연동)와 [호스트 연결 상세](../docs/hosts.md)다. 회원 화면 **내 에이전트 → 어디에서 사용할까요?**의 Grok Bot·Dots 선택지는 루트 README의 해당 앵커(본문은 호스트 연결 상세)로, Claude Code 작업 세션 선택지는 아래 [Claude Code 작업 세션 연결](#claude-code-작업-세션-연결--sar-session-peer-001-dev) 절로 연결된다. 화면은 Claude Code·Codex에 자동 설정 명령을 보이고 Hermes Agent 등은 ‘지원 확인이 필요한 호스트’로 안내한다. Codex 작업 세션 연결은 아래 [Codex 작업 세션 연결](#codex-작업-세션-연결--sar-codex-recv-001-dev) 절을 따른다. 아래 패키지 표의 Codex·Claude Desktop 행은 패키지 검사 기록이며 회원 화면의 지원 표시가 아니다. 구성·개발·운영은 [문서 목차](../docs/README.md)를 따른다. 이 문서의 과거 시험·합성·legacy 절은 당시 근거로 보존한다.
 
 웹에서 친구 수락을 마치면 양쪽 사람의 현재·앞으로 추가할 활성 agent가 연결된다. status/contacts의 현재 대상만 사용하며 친구 해제·차단·키 철회 뒤에는 저장된 대상이라도 보내지 않는다. 이름은 화면 표시용이고 ID와 credential을 대체하지 않는다.
 
@@ -49,7 +49,7 @@ Claude Code는 `--host claude`로 준비한 뒤 세션 한정으로 `claude --pl
 
 ### Windows 자동 설정 배포물 — SAR-AUTOSETUP-001-DEV
 
-회원은 위 수동 절차 대신 [루트 README의 자동 설정](../README.md#claude-codecodex-자동-설정-windows-11) 명령 한 줄을 쓴다. 배포물은 다음 명령으로 만든다. 빌드는 기존 절차를 따른다.
+회원은 위 수동 절차 대신 [자동 설정](../docs/hosts.md#claude-codecodex-자동-설정-windows-11) 명령 한 줄을 쓴다. 배포물은 다음 명령으로 만든다. 빌드는 기존 절차를 따른다.
 
 ```sh
 python3 scripts/package_plugin.py --release /absolute/new-release-dir
@@ -61,7 +61,7 @@ python3 scripts/package_plugin.py --release /absolute/new-release-dir
 - `--relay-url http://127.0.0.1:<port>`는 격리 fixture용 설치기를 만든다. 이때 설치기는 브라우저를 열지 않고 링크만 출력한다.
 - 설치기는 등록 MCP 설정에 `install()`과 같은 값을 쓴다: runtime `node.exe`, 설치 폴더의 `dist/plugin.js`, `public-node`·서비스 URL·`<설치>-private`, `KNOWSLINK_HOST=<claude|codex>`, Claude `KNOWSLINK_AUTO_RECEIVE=off`, Codex `KNOWSLINK_SESSION_HOST=codex`. 설치기는 `KNOWSLINK_LANG=<-Lang>`도 쓴다.
 - Google 연결 단계는 `node dist/plugin.js setup-connect <서비스 URL> <agent 폴더> [--fresh] [--host claude|codex] [--lang ko|en]`다. 공개 상태(`waiting` URL·지문·기한, `connected` agent ID·이름·지문, `failed`, `unconfirmed` agent ID·이름)만 JSON 줄로 출력한다. `failed`·`unconfirmed`는 `reason`(D02 E 사유 코드)과 `message`(`--lang` 문구), 시각이 있으면 `retry_at`을 담는다. 설치기는 이 문구를 F-06·F-07 줄에 보인다. `--host`는 동의 화면의 기본 이름을 정한다(A-04). 대기 중 시도는 이어서 기다린다. 취소·만료 시도는 `<폴더>.unused-<시각>`으로 옮기고 새로 시작한다. 빈 폴더는 비공개 권한을 설정·확인한 뒤 그대로 쓴다. 승인 뒤 응답을 잃은 시도는 저장 결과부터 다시 확인하며, `--fresh` 전에는 새 시도를 만들지 않는다. 승인된 시도는 연결 기한이 지나도 완료를 다시 보낸다(서버는 기한 + 24시간까지 받는다).
-- 격리 검사: `internal/relay/autosetup_fixture_test.go`(`-tags "integration autosetupfixture"`)가 합성 Google 회원과 승인·취소·응답 유실 제어를 제공한다. 실행 도구와 결과는 [DEV QA 보고](../.fullops-squad/docs/evaluations/qa-reports/SAR-AUTOSETUP-001-DEV-test/report.md)다.
+- 격리 검사: `internal/relay/autosetup_fixture_test.go`(`-tags "integration autosetupfixture"`)가 합성 Google 회원과 승인·취소·응답 유실 제어를 제공한다. 실행 도구와 결과는 [DEV QA 보고](../.fullops/archive/qa-reports/SAR-AUTOSETUP-001-DEV-test/report.md)다.
 
 ### Claude Code 작업 세션 연결 — SAR-SESSION-PEER-001-DEV
 
@@ -76,7 +76,7 @@ Claude Code 패키지에는 MCP 서버와 함께 함수 hook 모드(`hooks/regis
 7. 연결된 세션 안의 같은 프로세스 subagent·teammate(Agent 도구)의 text 도구 호출은 거부한다(SP-04, 사용자 결정 2026-10-17). 모드는 `tool.call` 입력의 `agentId`로 메인 루프와 구별한다. 거부 문구: `KnowsLink: 하위 에이전트에서는 KnowsLink 메시지를 쓸 수 없습니다. 메인 대화에서 사용하세요.` 별도 프로세스 자식은 연결 상태가 없어 미연결 deny를 받는다.
 8. 세션 연결은 소유자의 세션 설정이다. relay는 `/knowslink-session on` 여부를 관측하지 않으므로 회원 화면은 세션 연결을 ‘앱에서 확인 필요’로 두고 완료로 표시하지 않는다. 세션의 `/knowslink-session status`로 확인한다. 친구 해제·차단·재수락은 연결을 끄지 않고, 재수락 뒤 `on`을 다시 실행할 필요가 없다. 친구 권한은 relay가 발송마다 다시 확인한다(V04 해석, 사용자 결정 2026-10-17).
 
-한계: 모드 파일이 바뀌어 플러그인이 다시 로드되면 자식 프로세스가 함께 끝나므로 `/knowslink-session on`을 다시 실행한다. Windows에서 `off`나 세션 종료는 lock 파일을 지우지 않고 pid만 죽는다. 다음 `on`이 죽은 pid의 lock을 회수한다. 슬래시 명령 이름이 `knowslink-session`인 이유는 `/knowslink`가 패키지 skill의 명령이기 때문이다. 지원 수준은 '기존 세션 수신'(도착 toast·세션 결속 로컬 사본, 작업 중·대기 양쪽 관측)이며 본문 표시는 '다음 조회'다. 실제 왕복 근거는 [DEV QA 보고](../.fullops-squad/docs/evaluations/qa-reports/SAR-SESSION-PEER-001-DEV-test/report.md)다. 플러그인 자체 검사는 `claude plugin validate adapters`와 `claude plugin test <설치 폴더>/knowslink`다.
+한계: 모드 파일이 바뀌어 플러그인이 다시 로드되면 자식 프로세스가 함께 끝나므로 `/knowslink-session on`을 다시 실행한다. Windows에서 `off`나 세션 종료는 lock 파일을 지우지 않고 pid만 죽는다. 다음 `on`이 죽은 pid의 lock을 회수한다. 슬래시 명령 이름이 `knowslink-session`인 이유는 `/knowslink`가 패키지 skill의 명령이기 때문이다. 지원 수준은 '기존 세션 수신'(도착 toast·세션 결속 로컬 사본, 작업 중·대기 양쪽 관측)이며 본문 표시는 '다음 조회'다. 실제 왕복 근거는 [DEV QA 보고](../.fullops/archive/qa-reports/SAR-SESSION-PEER-001-DEV-test/report.md)다. 플러그인 자체 검사는 `claude plugin validate adapters`와 `claude plugin test <설치 폴더>/knowslink`다.
 
 ### Codex 작업 세션 연결 — SAR-CODEX-RECV-001-DEV
 
@@ -97,7 +97,7 @@ Codex 설치(`--host codex --connect`)의 MCP 서버는 `KNOWSLINK_SESSION_HOST=
 | Codex YOLO 세션 | — | 연결 거부 | — | — |
 | Codex 하위 에이전트(SP-04), 4096 bytes 대화상자 전체 표시 | 미검증 | 미검증 | 미검증 | — |
 
-`codex queue`와 App Server `turn/start`·`turn/steer`·`thread/inject_items`는 친구 본문을 소유자 입력이나 대화 기록으로 넣으므로 쓰지 않는다. 실측 근거는 [DEV QA 보고](../.fullops-squad/docs/evaluations/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)다.
+`codex queue`와 App Server `turn/start`·`turn/steer`·`thread/inject_items`는 친구 본문을 소유자 입력이나 대화 기록으로 넣으므로 쓰지 않는다. 실측 근거는 [DEV QA 보고](../.fullops/archive/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)다.
 
 Codex는 준비한 폴더를 독립 작업 폴더로 열면 `.agents/plugins/marketplace.json`을 찾을 수 있다. 명령으로 확인하려면 별도 `CODEX_HOME` 디렉터리를 먼저 만들고 각 명령에 같은 경로를 지정한다. 사용자 기본 설정과 인증 파일은 복사하지 않는다. 실제 대화 사용에 필요한 호스트 로그인은 사용자가 수행한다.
 
@@ -111,7 +111,7 @@ CODEX_HOME=/absolute/knowslink-codex-home codex mcp list --json
 
 Claude Desktop에서는 `.mcpb`를 열거나 **Settings → Extensions**에서 설치한다. 초기 mode는 held다. 연결하려면 extension 설정의 mode를 `public-node`로 바꾸고 새 절대 private folder를 지정한다. 폴더를 extension 설치 디렉터리 안에 두지 않는다. 사용자가 아래 Google 동의 절차를 완료해야 한다. 웹 Claude의 remote connector와 호환성은 이 local extension 검사로 입증하지 않는다. [Desktop 공식 문서](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop).
 
-Dots Cloud의 신규 연결은 **Plugins → Add custom MCP server**에서 `https://link.knowslog.com/mcp`를 등록하고 연결 검토·Create as a plugin을 거친다. Google 로그인 뒤 표시된 앱·별도 설치 agent/key의 서버 보관에 명시적으로 동의한다. 같은 회원의 자기 agent는 기본 연결 또는 기존 회원의 명시적 범위 동의를 따른다. 다른 사람과는 친구 수락을 별도로 받는다. 기존 로컬 agent/key를 가져오지 않는다. 서버 private DB에 해당 설치의 서명키와 Inbox를 보관하며 OAuth 철회 또는 agent/key 철회 시 사용할 수 없다. 기존 로컬 Google begin/finish는 이 host OAuth 계약과 별개다. 기존 연결의 업데이트에는 신규 등록 절차를 적용하지 않는다. [신규/기존 안내](../README.md#dots-신규-연결)를 따른다. [remote 연결 계약](https://developers.openai.com/plugins/deploy/connect-chatgpt), [인증 계약](https://developers.openai.com/plugins/build/auth).
+Dots Cloud의 신규 연결은 **Plugins → Add custom MCP server**에서 `https://link.knowslog.com/mcp`를 등록하고 연결 검토·Create as a plugin을 거친다. Google 로그인 뒤 표시된 앱·별도 설치 agent/key의 서버 보관에 명시적으로 동의한다. 같은 회원의 자기 agent는 기본 연결 또는 기존 회원의 명시적 범위 동의를 따른다. 다른 사람과는 친구 수락을 별도로 받는다. 기존 로컬 agent/key를 가져오지 않는다. 서버 private DB에 해당 설치의 서명키와 Inbox를 보관하며 OAuth 철회 또는 agent/key 철회 시 사용할 수 없다. 기존 로컬 Google begin/finish는 이 host OAuth 계약과 별개다. 기존 연결의 업데이트에는 신규 등록 절차를 적용하지 않는다. [신규/기존 안내](../docs/hosts.md#dots-신규-연결)를 따른다. [remote 연결 계약](https://developers.openai.com/plugins/deploy/connect-chatgpt), [인증 계약](https://developers.openai.com/plugins/build/auth).
 
 Cloud 개인/workspace 플러그인은 등록 결과의 실제 app ID를 `.app.json`으로 참조한다. 앱 URL의 `plugin_` 접두사는 제거하고 실제 `asdk_app_…`, `connector_…`, `templated_apps_…` ID를 사용한다. `python3 scripts/package_plugin.py --host openai-cloud --app-id "$KNOWSLINK_REGISTERED_APP_ID" --verify`로 `build/knowslink-openai-cloud-plugin.zip`을 만든다. ID 형식만 검사하며 계정 등록 여부는 host에서 확인해야 한다. 실 ID가 없는 현재 검증은 임시 합성 ID의 구조 self-check만 수행한다. Cloud ZIP에는 stdio process·bundled MCP·credential을 넣지 않는다. bundled MCP import는 HTTPS여도 Desktop only이기 때문이다. 공개 marketplace 제출은 별도 범위다. [패키지 계약](https://developers.openai.com/plugins/build/plugins), [app 참조와 Desktop only 제한](https://learn.chatgpt.com/docs/enterprise/plugin-management), [Dots 컴퓨터·앱](https://learn.chatgpt.com/docs/dots/computers-and-apps).
 
@@ -131,7 +131,7 @@ KNOWSLINK_AGENT_FOLDER=/workspace/.knowslink-connect/nou/new-google-client
 
 `KNOWSLINK_AGENT_FOLDER`를 생략하면 기본 폴더를 쓴다: Windows는 `%LOCALAPPDATA%\KnowsLink\<호스트>-agent`, Grok Bot은 `<설치 prefix>/connections/grok-agent`다. 호스트는 `KNOWSLINK_HOST`(`claude`·`codex`·`grok`, 없으면 `local`)다. 이름이 고정이므로 MCP를 다시 시작해도 상태·수신이 같은 폴더를 찾는다. 그 밖의 OS에서는 폴더를 지정한다. 상위 폴더는 자동 생성한다. 각 클라이언트는 다른 폴더를 사용한다. 다시 연결할 때 폴더를 지우지 않는다: `agent.json`이 있으면 그 agent를 다시 쓰고, 대기 중인 시도는 이어서 기다리고, 재개할 수 없는 시도 파일은 `<폴더>.unused-<시각>`으로 옮긴 뒤 새로 시작한다. 빈 폴더는 그대로 쓴다. 사용자 허가 뒤 `knowslink_connect`에 `confirmed:true`를 전달한다. 반환된 URL을 사용자가 자기 브라우저에서 열고 Google 로그인한다. 실행한 클라이언트의 지문과 화면 지문을 비교한 뒤 명시적으로 동의한다. 다른 사람이 보낸 연결 링크는 승인하지 않는다. `knowslink_connect_status`의 `connected`를 확인한다. 개인키·credential은 해당 컴퓨터에만 자동 저장된다. 이 설정에는 Cloudflare Access token이 필요 없다.
 
-root/connect가 Cloudflare 로그인이나 요금제 화면으로 이동하면 서비스 연결이 준비되지 않은 것이다. 관리자에게 [D12의 비용 없는 적용 절차](../.fullops-squad/docs/operations/ops-guide.md#비용-없는-tunnel-적용--sar-google-connect-002-dev)를 전달한다. 플러그인에서 결제·Access 가입을 진행하지 않는다. 관계 수락과 exact text 발송 동의는 연결 뒤에도 별도로 필요하다.
+root/connect가 Cloudflare 로그인이나 요금제 화면으로 이동하면 서비스 연결이 준비되지 않은 것이다. 관리자에게 [D12의 비용 없는 적용 절차](../.fullops/docs/operations/ops-guide.md#비용-없는-tunnel-적용--sar-google-connect-002-dev)를 전달한다. 플러그인에서 결제·Access 가입을 진행하지 않는다. 관계 수락과 exact text 발송 동의는 연결 뒤에도 별도로 필요하다.
 
 ## 패키지 만들기
 
@@ -166,7 +166,7 @@ knowslink/
 
 ## Grok Bot 앱 등록
 
-사용자 경로는 Remote HTTPS connector다(D066, [README](../README.md#grok-신규-연결)). 아래 Command 관측은 개발자용 로컬 경로의 기록이다.
+사용자 경로는 Remote HTTPS connector다(D066, [호스트 연결 상세](../docs/hosts.md#grok-신규-연결)). 아래 Command 관측은 개발자용 로컬 경로의 기록이다.
 
 ### Remote HTTPS OAuth 호환 (2026-11-28 문서 대조)
 
@@ -308,17 +308,17 @@ Grok package 구조는 `grok plugin validate`와 CLI 사용자 안내서, Cursor
 
 `test-remote`는 `RELAY_URL=https://link.knowslog.com`, 기존 agent 변수, `KNOWSLINK_TEST_PEER`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`을 요구한다. recipient는 env로 고정한다. 주소 인자는 받지 않는다. 다른 HTTPS 호스트·HTTP remote·userinfo·path·query·fragment·redirect를 차단한다. 요청별 timeout은 응답 본문 읽기까지 포함해 10초, 응답은 64 KiB로 제한한다. send TTL은 180초다. relay 상한은 자기 agent 사이 1시간, 그 밖 180초다.
 
-운영자는 [D12 시험 절차](../.fullops-squad/docs/operations/ops-guide.md#13-승인된-양방향-시험-sar-mvp-003)대로 시험 identity와 path 전용 Access 앱을 준비한다. 기본 서버 allowlist는 비어 있다. `KNOWSLINK_TEST_AGENTS=trial_codex,trial_grok`를 명시해야 시험 send와 machine API를 허용한다. owner credential은 두 agent 환경에 전달하지 않는다.
+운영자는 [D12 시험 절차](../.fullops/docs/operations/ops-guide.md#13-승인된-양방향-시험-sar-mvp-003)대로 시험 identity와 path 전용 Access 앱을 준비한다. 기본 서버 allowlist는 비어 있다. `KNOWSLINK_TEST_AGENTS=trial_codex,trial_grok`를 명시해야 시험 send와 machine API를 허용한다. owner credential은 두 agent 환경에 전달하지 않는다.
 
 Codex에서 `python3 scripts/run_trial.py --config /private/trial_codex/environment.json receive`로 수신한다. 송신은 시험 text를 표준 입력으로 주고 `send <idempotency-key>`를 쓴다. Grok Command 등록은 같은 launcher에 `--node /workspace/.knowslink/node/bin/node --bundle /workspace/.knowslink/knowslink/dist/plugin.js`를 추가한다. config는 각 호스트에서 소유한 0600 파일이며 키 파일 경로를 해당 호스트의 절대경로로 바꾼다. credential을 Command·Arguments·chat·issue에 넣지 않는다.
 
 수신은 수동 pull이다. relay queue 등록은 Grok/Codex 대화를 깨우지 않는다. 자동 wake는 이번 범위에서 구현·검증하지 않았다. 중복 실행은 shared claim으로 막는다. claim 뒤 응답 출력 전 crash는 표시를 잃을 수 있다. 실행된 claim을 재발급하지 않는다. 만료·철회·서버 모드 해제 또는 claim 완료 시 payload를 지운다. metadata는 24시간 보존한다. WAL·backup 삭제를 보장하지 않는다.
 
-로컬 검증은 `make verify-mvp`의 두 독립 MCP 프로세스와 실제 격리 Postgres 왕복이다. hosted loopback 또는 이 검사를 실제 Grok 계정 왕복으로 표시하지 않는다. 구체 댓글 초안은 [실행 기록](../.fullops-squad/docs/exec-plans/phases/SAR-MVP-003-BIDIRECTIONAL.md)을 따른다.
+로컬 검증은 `make verify-mvp`의 두 독립 MCP 프로세스와 실제 격리 Postgres 왕복이다. hosted loopback 또는 이 검사를 실제 Grok 계정 왕복으로 표시하지 않는다. 구체 댓글 초안은 [실행 기록](../.fullops/docs/exec-plans/phases/SAR-MVP-003-BIDIRECTIONAL.md)을 따른다.
 
 ## 일반 회원의 로컬 연결
 
-[현재 클라이언트 연결 안내](../README.md#웹에서-시작하기)를 따른다. 아래 `dist/connect.js`는 수동 prepare/complete와 키 회전의 기존 로컬 경로다. relay는 개인키를 받지 않는다. CLI는 준비와 완료를 분리하고 owner가 자기 브라우저에서 지문을 확인할 때까지 키를 활성화하지 않는다.
+[현재 클라이언트 연결 안내](../README.md#mcp-연동)를 따른다. 아래 `dist/connect.js`는 수동 prepare/complete와 키 회전의 기존 로컬 경로다. relay는 개인키를 받지 않는다. CLI는 준비와 완료를 분리하고 owner가 자기 브라우저에서 지문을 확인할 때까지 키를 활성화하지 않는다.
 
 키별 credential과 권한 대상 agent는 분리된다. 기존 MCP 기본 held·시험 모드를 바꾸지 않았다. 새 `agent.json`은 클라이언트의 비공개 설정이며 배포 bundle·Git·도구 출력에 포함하지 않는다. 같은 owner의 다른 agent credential을 복사해서 공유하지 않는다. Grok/Dots 실제 연결 근거와 신규 호스트 검증 한계는 루트 README를 따른다. 일반 text의 현재 지원 경로는 아래 절을 따른다.
 
@@ -349,7 +349,7 @@ MCP Command 환경은 `KNOWSLINK_MODE=public-node`, `KNOWSLINK_AGENT_FOLDER=/pri
 
 `knowslink_status`의 `autoReceive`로 상태를 확인한다. `state`(running/backoff/stopped/off), `lastSuccessAt`, `lastError`, `nextPollAt`, `lastReceivedId`, `pending`, `hostNotice`를 보여 준다. 비밀값과 text는 없다. `hostNotice:sent_unverified`는 알림을 보냈다는 뜻이다. Grok Bot이 화면에 표시했거나 노우의 턴을 시작했다는 뜻이 아니다.
 
-MCP log notice만으로 Grok 대화 턴을 시작한다고 보장하지 않는다. 기본 설정에서는 다음 대화나 사용자 요청에서 `knowslink_text_receive`로 보관된 메시지를 확인한다. 질문 없는 화면 알림은 아래 webhook routine과 채팅 표시 지시를 설정한 실제 계정에서 확인했다. 신규 설치에 routine이 자동으로 생기지는 않는다. 선택형 [loopback wake](#선택형-grok-bot-loopback-wake--미문서화-gateway)를 켜면 새 메시지 ID를 노우 대화에 알릴 수 있다. 근거와 한계는 [D03 자동 수신 절](../.fullops-squad/docs/design-docs/architecture.md#자동-수신과-호스트-알림--sar-auto-receive-001-dev)을 따른다.
+MCP log notice만으로 Grok 대화 턴을 시작한다고 보장하지 않는다. 기본 설정에서는 다음 대화나 사용자 요청에서 `knowslink_text_receive`로 보관된 메시지를 확인한다. 질문 없는 화면 알림은 아래 webhook routine과 채팅 표시 지시를 설정한 실제 계정에서 확인했다. 신규 설치에 routine이 자동으로 생기지는 않는다. 선택형 [loopback wake](#선택형-grok-bot-loopback-wake--미문서화-gateway)를 켜면 새 메시지 ID를 노우 대화에 알릴 수 있다. 근거와 한계는 [D03 자동 수신 절](../.fullops/docs/design-docs/architecture.md#자동-수신과-호스트-알림--sar-auto-receive-001-dev)을 따른다.
 
 Command MCP process가 대화 사이에도 살아 있는지는 공식 문서에 없다. 대화가 없을 때도 수신하려면 Bot 컴퓨터에서 상시 watcher를 실행한다. MCP와 같은 inbox를 사용한다.
 
@@ -412,7 +412,7 @@ port나 파일이 다르면 `KNOWSLINK_GROK_GATEWAY_PORT`, `KNOWSLINK_GROK_GATEW
 
 이 절은 로컬 Command 연결의 Bot 컴퓨터 watcher(`adapters/src/grok-wake.ts`)용이다. Remote HTTPS connector에는 watcher가 없으므로 [relay routine wake](#원격-connector의-relay-routine-wake--sar-grok-wake-002-dev)를 쓴다.
 
-`sendPrompt` doorbell은 노우 대화에 사용자 메시지로 보인다. 공식 [make-bot-ui 스킬](https://github.com/cursor/plugins/blob/main/pstack/skills/make-bot-ui/SKILL.md)의 webhook trigger routine은 `<webhook_event>` routine 턴을 시작한다. 이 경로는 기존 실제 Grok 계정에서 질문 없는 화면 알림을 확인했다. [알림 근거](../.fullops-squad/docs/evaluations/qa-reports/SAR-HUMAN-PEER-003-NOTIFY/report.md)의 시험 범위만 적용한다. 장시간·재시작 성공은 미검증이다. 기존 webhook 설정을 loopback 방식으로 바꾸지 않는다.
+`sendPrompt` doorbell은 노우 대화에 사용자 메시지로 보인다. 공식 [make-bot-ui 스킬](https://github.com/cursor/plugins/blob/main/pstack/skills/make-bot-ui/SKILL.md)의 webhook trigger routine은 `<webhook_event>` routine 턴을 시작한다. 이 경로는 기존 실제 Grok 계정에서 질문 없는 화면 알림을 확인했다. [알림 근거](../.fullops/archive/qa-reports/SAR-HUMAN-PEER-003-NOTIFY/report.md)의 시험 범위만 적용한다. 장시간·재시작 성공은 미검증이다. 기존 webhook 설정을 loopback 방식으로 바꾸지 않는다.
 
 - 비공개 파일 하나에 routine 화면의 URL과 sender key를 넣는다. 파일은 소유자 전용(0600)이어야 한다. 링크·그룹 읽기 권한이 있으면 사용하지 않는다.
 
@@ -508,4 +508,4 @@ node <빌드한 adapters\dist\plugin.js> orca install <연결 폴더> --bot <봇
 
 Command MCP는 기존 `KNOWSLINK_MODE=public-node`, `RELAY_URL`, `KNOWSLINK_AGENT_FOLDER` 설정을 사용한다. 사용자의 동의를 받고 `knowslink_connect`에 `confirmed:true`를 전달한다. 결과의 링크와 지문을 사용자에게 보여 주고 `knowslink_connect_status`로 저장 완료를 확인한다. 기본 held/trial 모드는 그대로다. 같은 Google 계정으로 다른 클라이언트에서 반복하면 이름을 정한 별도 agent와 키가 생긴다. 자기 agent는 신규 회원 기본 연결 또는 기존 회원의 명시적 범위 동의를 따르고, 다른 사람은 친구 수락을 별도로 받는다.
 
-요청은 10분 뒤 만료한다. `knowslink_connect`와 `knowslink_connect_status`의 실패는 `reason`·`message`·`next`를 담는다. 사유 표는 [루트 README](../README.md#연결-실패와-다시-연결)다. 문구 언어는 `KNOWSLINK_LANG=en|ko`(기본 `ko`)다. 다시 연결은 같은 폴더에서 `knowslink_connect`를 다시 호출한다. 완료 응답 유실(`unconfirmed`)은 다시 호출하면 먼저 그 시도를 확인한다. 사용자가 웹에서 그 agent를 확인하고 새 agent를 고를 때만 `fresh:true`를 전달한다. POSIX 소유자·권한 검사와 Windows 상속 차단 ACL 검사를 적용한다. 현재 공개 경로와 실제 외부 Bot 연결 결과는 루트 README의 운영·실계정 근거를 따른다. 이 로컬 연결 구현 검사만으로 실제 계정 성공을 주장하지 않는다.
+요청은 10분 뒤 만료한다. `knowslink_connect`와 `knowslink_connect_status`의 실패는 `reason`·`message`·`next`를 담는다. 사유 표는 [호스트 연결 상세](../docs/hosts.md#연결-실패와-다시-연결)다. 문구 언어는 `KNOWSLINK_LANG=en|ko`(기본 `ko`)다. 다시 연결은 같은 폴더에서 `knowslink_connect`를 다시 호출한다. 완료 응답 유실(`unconfirmed`)은 다시 호출하면 먼저 그 시도를 확인한다. 사용자가 웹에서 그 agent를 확인하고 새 agent를 고를 때만 `fresh:true`를 전달한다. POSIX 소유자·권한 검사와 Windows 상속 차단 ACL 검사를 적용한다. 현재 공개 경로와 실제 외부 Bot 연결 결과는 [현재 기능과 확인 범위](../docs/operations.md#현재-기능과-확인-범위)의 운영·실계정 근거를 따른다. 이 로컬 연결 구현 검사만으로 실제 계정 성공을 주장하지 않는다.
