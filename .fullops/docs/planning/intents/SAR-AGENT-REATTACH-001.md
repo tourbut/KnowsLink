@@ -1,6 +1,6 @@
 ---
 title: SAR-AGENT-REATTACH-001 — 연결을 다시 만들 때 기존 에이전트를 이어 쓴다
-status: provisional
+status: draft
 updated: 2026-11-30
 owner: coor
 tasks: [SAR-AGENT-REATTACH-001-DEV]

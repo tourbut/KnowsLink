@@ -1,6 +1,6 @@
 ---
 title: SAR-AGENT-REATTACH-001-DEV QA
-status: done
+status: draft
 updated: 2026-11-30
 owner: dev
 summary: 기존 agent 이어 쓰기(원격·로컬)와 내 에이전트 연결 방식·마지막 사용 표시의 표적 검증
