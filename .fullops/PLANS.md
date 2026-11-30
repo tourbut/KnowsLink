@@ -903,6 +903,8 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-GRANT-UX-DEPLOY-001-OPS | 보류(D093). grant UX+README 개편+README MCP 전용(+이어 쓰기)을 묶어 배포. 다시 물을 때: SAR-README-MCP-ONLY-001-DEV 병합 뒤, 늦어도 grant 만료 12-28 전 | ops |
 | SAR-README-MCP-ONLY-001-DEV | 대기 선행: SAR-AGENT-REATTACH-001-DEV. 범위 확대(쿠어 msg_8fb08eaf0a84): 웹 안내 문구 간결화도 함께 — 랜딩, 내 에이전트(어디에서 사용할까요·연결 상태·사전 승인·Grok Bot 도착 알림), 친구·대화 화면. MCP 전용 방향, 로컬 설치·CLI·자동 설정은 웹에서 빼거나 '이전 방식' 링크 하나, 한두 줄 문장, 내부 용어 제거, 보안 안내(재인증·지문·untrusted) 짧게 유지, ko·en, 전후 주요 문구를 보고에 웹은 문구 위주로만, 화면 구조는 크게 바꾸지 않음(별도 UI 개편 시안 진행 중, msg_711e2a1547d0) | dev |
 | SAR-REMOTE-ROTATE-001-DEV | 대기 선행: SAR-README-MCP-ONLY-001-DEV | dev |
+| SAR-WEB-ASTRYX-API-001-DEV | 대기 선행: SAR-REMOTE-ROTATE-001-DEV | dev |
+| SAR-WEB-ASTRYX-UI-001-DEV | 대기 선행: SAR-WEB-ASTRYX-API-001-DEV | dev |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
 
