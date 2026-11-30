@@ -1,0 +1,141 @@
+{
+  "v": 1,
+  "key": "SAR-AGENT-REATTACH-001-DEV",
+  "base": "bd377fe99f6b4285db547510bf889da701689821",
+  "head": "0641ffc2e1a811906ee57a7cf6fdb434f0b030c3",
+  "reviewer_session": "d9831c4c-5dfb-46e9-a540-d59f5527ca66",
+  "implementer_session": "6b921eb6-01ca-49c5-a91e-27550bba3219",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-ecc4247d",
+  "snapshot_head": "0641ffc2e1a811906ee57a7cf6fdb434f0b030c3",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/database-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/planning/intents/SAR-AGENT-REATTACH-001.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-AGENT-REATTACH-001-DEV/dev.r1.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-AGENT-REATTACH-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    },
+    {
+      "path": "internal/relay/connect_browser_fixture_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    },
+    {
+      "path": "internal/relay/connections.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    },
+    {
+      "path": "internal/relay/device.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    },
+    {
+      "path": "internal/relay/grants.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_http.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    },
+    {
+      "path": "internal/relay/human_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member_agents.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    },
+    {
+      "path": "internal/relay/member_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/reattach_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    },
+    {
+      "path": "internal/relay/store.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "lead 지정 초점(수정분만): a0a3688 이후 변경 없음. a0a3688fbc2e 리뷰(accept)에서 확인했다."
+    }
+  ],
+  "findings": []
+}

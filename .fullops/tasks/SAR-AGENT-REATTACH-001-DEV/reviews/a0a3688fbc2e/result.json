@@ -1,0 +1,160 @@
+{
+  "v": 1,
+  "key": "SAR-AGENT-REATTACH-001-DEV",
+  "base": "df927994e30ff6ba9db41ac2dc821f123e43edbf",
+  "head": "a0a3688fbc2e967692feaa6a0ae3ba34ca4bb228",
+  "reviewer_session": "0091bdee-3c09-488c-b381-05041e7d4750",
+  "implementer_session": "271c8c11-6083-4f08-9801-ed9d1ceb6bea",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-0d627ccb",
+  "snapshot_head": "a0a3688fbc2e967692feaa6a0ae3ba34ca4bb228",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/database-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/planning/intents/SAR-AGENT-REATTACH-001.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-AGENT-REATTACH-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-AGENT-REATTACH-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_browser_fixture_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connections.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/device.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_http.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member_agents.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/reattach_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/store.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/remote_auth.go",
+      "start_line": 360,
+      "end_line": 366,
+      "severity": "medium",
+      "resolved": false,
+      "content": "[보안·동의] 원격 동의 화면은 호스트 기본 이름의 활성 agent가 하나면 '이어 쓰기'를 미리 고른다(reattachDefault, :365). host는 OAuth 클라이언트가 스스로 등록한 이름(`grok` 포함 여부)으로 정해진다. 공격자가 'Grok'이라는 이름의 클라이언트를 등록해 주인에게 인가 링크를 보내면, 5분 재확인을 마친 주인이 기본값 그대로 '승인' 한 번을 누를 때 기존 Grok Bot agent의 ID·친구 신뢰·grant·routine이 공격자 설치로 넘어가고 주인의 기존 연결은 즉시 끊긴다. 변경 전 같은 피싱은 새 agent 하나만 얻었다. 주인 세션·재확인·소유 검사는 모두 지켜지고 기본값은 지시서가 요구한 것이라 차단 사유는 아니다. 원격 동의에서는 기본값을 '새 에이전트'로 두거나, 이어 쓰기 선택 시 반환 주소를 강조한 경고를 보이는 것을 후속으로 권한다."
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "start_line": 447,
+      "end_line": 456,
+      "severity": "low",
+      "resolved": false,
+      "content": "[가용성] 원격 이어 쓰기는 동의 POST에서 바로 rekey·dropInstalls를 실행한다. 클라이언트가 1분 안에 인가 코드를 교환하지 못하면 옛 연결은 이미 끊겼고 새 install은 토큰 없이 남는다. 로컬 경로는 클라이언트가 키를 저장할 때(completeConnection) 교체해 이 차이가 없다. 보안 경계 위반은 아니며 다시 연결하면 복구된다. 코드 교환 시점으로 교체를 미루면 두 경로가 같아진다."
+    },
+    {
+      "path": "internal/relay/grants.go",
+      "start_line": 24,
+      "end_line": 26,
+      "severity": "low",
+      "resolved": false,
+      "content": "[문서 일치] Grant 주석은 '나중에 더한 키는 덮지 않아 아무것도 grant를 되살리지 않는다(generation rule)'고 적고, D05(interface-design.md:22)도 이어 쓰기가 '생성 규칙'을 유지한다고 적는다. 실제로는 rekey(connections.go:142-166)가 살아 있던 grant의 FromKeys/ToKeys를 새 키 하나로 옮긴다. 범위는 같은 agent·같은 kind·같은 상대로 넓어지지 않고 죽은 grant는 되살리지 않아 동작은 맞다. 다만 재확인한 주인의 이어 쓰기만 예외라는 점을 Grant 주석과 D05 '유지' 문장에 적어야 규칙과 코드가 어긋나지 않는다."
+    }
+  ]
+}

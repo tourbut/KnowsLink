@@ -2367,3 +2367,7 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-11-30 21:12 SAR-ORCA-BOT-002-DEPLOY-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_a5ac925a76c3 | 재배정 1 | -
 - 2026-11-30 21:24 SAR-ORCA-GRANT-UX-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_1260b77c4742 | 재배정 0 | -
 - 2026-11-30 21:34 SAR-README-REVAMP-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_1260b77c4742 | 재배정 0 | -
+- 2026-11-30 22:49 SAR-AGENT-REATTACH-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_1260b77c4742 | 재배정 0 | -
+- 2026-11-30 23:05 SAR-AGENT-REATTACH-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_1260b77c4742 | 재배정 1 | -
+- 2026-11-30 23:09 SAR-AGENT-REATTACH-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_1260b77c4742 | 재배정 2 | -
+- 2026-12-01 00:00 SAR-AGENT-REATTACH-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0f40156e7162 | 재배정 3 | -
