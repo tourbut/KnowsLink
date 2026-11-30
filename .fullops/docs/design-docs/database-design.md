@@ -16,6 +16,7 @@ summary: singleton Postgres 상태와 epoch CAS 및 처리량 한계를 정의�
 - migration 없음. `Agent.Used`(분 단위 절삭, `omitzero`)를 `relay_state.state` JSON에 더한다.
 - `Used`는 인증된 `/v1/` agent 요청과 원격 `/mcp` 요청의 admission 트랜잭션 안에서 쓴다. 이 트랜잭션이 이미 상태 행 전체를 commit하므로 추가 DB 쓰기는 없고 상태가 몇 byte 늘 뿐이다.
 - 이어 쓰기는 한 트랜잭션이다: agent의 옛 키 전부 폐기, legacy agent 자격 삭제, 그 agent의 원격 install 전부와 access/refresh 토큰·인가 코드·event 구독 삭제, 살아 있던 grant의 키 스냅샷을 새 키로 이동, 새 키(원격은 새 install) 기록. commit 실패 시 아무것도 바뀌지 않는다. 키·토큰은 로그·receipt에 남기지 않는다.
+- 원격 이어 쓰기의 교체는 동의 시점(인가 코드 발급 트랜잭션)에 일어난다. 이후 코드 교환이 실패하거나 일어나지 않으면 옛 연결은 이미 끊겼고 토큰 없는 새 install만 남는다. 다시 이어 쓰면 그 install도 지워지고 복구된다. 교환 시점으로 옮기려면 교환 전까지 옛 키와 새 키가 함께 살아 있는 보류 상태와 install sweep 예외가 필요해 그대로 둔다. 영향은 가용성뿐이고 보안 영향은 없다.
 
 ## SAR-MSG-EPHEMERAL-001 메시지 휘발 저장 (Redis)
 

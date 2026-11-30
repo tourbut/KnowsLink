@@ -210,6 +210,12 @@ func TestAgentListShowsConnectionKindAndLastUse(t *testing.T) {
 	if !strings.Contains(w.Body.String(), `name="reattach" value="grok" checked`) || strings.Contains(w.Body.String(), `value="" checked`) {
 		t.Fatal("device consent choice", w.Body.String())
 	}
+	// F-01: the remote consent never preselects a takeover, even with one default-named agent; reattach carries a warning.
+	w = httptest.NewRecorder()
+	render(w, 200, "remote", map[string]any{"Own": st.humanAgents("owner_1"), "Name": "Grok", "AgentName": "Grok Bot 2"})
+	if b := w.Body.String(); !strings.Contains(b, `name="reattach" value="" checked`) || strings.Contains(b, `value="grok" checked`) || !strings.Contains(b, "이 연결 요청을 직접 시작한 경우에만 이어 쓰세요. 기존 연결은 끊깁니다.") {
+		t.Fatal("remote consent choice", b)
+	}
 	st.Agents["orca"].Name = "Grok Bot"
 	if st.reattachDefault("owner_1", "grok") != "" {
 		t.Fatal("two same-name agents must default to a new agent")

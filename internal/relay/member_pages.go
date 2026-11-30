@@ -5,6 +5,7 @@ package relay
 // styles, so there are no fonts, images, or scripts; color, type, spacing, buttons, and badges all live here.
 const memberStyle = `<style>
 :root{--canvas:#FFFFFF;--ink:#182B31;--muted:#52646B;--accent:#005A62;--selected:#E8F3F3;--edge:#75868B;--danger:#A01616;--bg:var(--canvas);--surface:var(--canvas);--text:var(--ink);--line:var(--edge);--line-strong:var(--edge);--accent-soft:var(--selected);--danger-soft:var(--canvas);--mono:ui-monospace,SFMono-Regular,Consolas,monospace;color-scheme:light;accent-color:var(--accent)}
+.reattach-warn{margin-top:8px}fieldset:has(input[name=reattach][value=""]:checked) .reattach-warn{display:none}
 *,::before,::after{box-sizing:border-box}::selection{background:var(--selected);color:var(--ink)}
 body{max-width:1440px;margin:0 auto;padding:24px 32px 32px;background:var(--canvas);color:var(--ink);font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo","Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
 h1{font-size:28px;line-height:1.3;font-weight:700;margin:0 0 24px}h2{font-size:20px;line-height:1.3;margin:0 0 16px}h3,h4{font-size:18px;line-height:1.3;font-weight:600;margin:0 0 8px}h4{font-size:16px}p{max-width:64ch;margin:0 0 16px}ul,ol{margin:0 0 16px;padding-left:24px}
