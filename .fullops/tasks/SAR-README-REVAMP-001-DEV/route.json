@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-README-REVAMP-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "",
+  "request_file": ".fullops/tasks/SAR-README-REVAMP-001-DEV/request.md",
+  "request_sha256": "346a234ca26ca672912933d0229c2b7c356108ffe6511edd6608067064f747fc",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "why": ""
+    }
+  },
+  "created_at": 1796042055,
+  "history": []
+}
