@@ -120,6 +120,10 @@ func safeProblem(err error) string {
 		return "routine key를 확인하세요. Webhook 절의 key를 공백 없이 붙여 넣으세요. 저장된 설정은 그대로입니다."
 	case "routine_consent":
 		return "도착 알림에 동의해야 등록할 수 있습니다. 저장된 설정은 그대로입니다."
+	case "grant_consent":
+		return "사전 승인에 동의해야 만들 수 있습니다. 동의란을 선택한 뒤 다시 만드세요. 기존 사전 승인은 그대로입니다."
+	case "grant_pair":
+		return "사전 승인을 만들 수 없습니다. 보내는 에이전트와 받는 에이전트를 서로 다른 내 에이전트로 고르고, 형식은 목록에서 하나를 고르세요. 두 에이전트 모두 연결된 키가 있어야 합니다. 기존 사전 승인은 그대로입니다."
 	case "routine_unavailable":
 		return "이 서버에는 암호화 키가 설정되지 않아 지금은 도착 알림을 등록할 수 없습니다."
 	case "service_capacity":
