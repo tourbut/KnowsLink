@@ -886,7 +886,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-ORCA-BOT-001-OPS | 완료(3a1df15) | ops |
 | SAR-GROK-INSTALL-002-DEV | 대기 선행: SAR-ORCA-BOT-001-OPS | dev |
 | SAR-MCP-UPGRADE-001 | 완료(6881d23) | dev |
-| SAR-ORCA-GRANT-UX-001-DEV | 대기 선행: SAR-ORCA-BOT-001-OPS | dev |
+| SAR-ORCA-GRANT-UX-001-DEV | 완료(3fb376e) | dev |
 | SAR-ORCA-HOST-001-DEV | 완료(6943ee6) | dev |
 | SAR-ORCA-HOST-002-DEV | 완료(877ecf8) | dev |
 | SAR-MSG-TTL-1H-001-DEV | 완료(1bb4ae6) | dev |
@@ -2359,3 +2359,4 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-11-29 01:01 SAR-GROK-WAKE-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_41d23d1c785c | 재배정 0 | -
 - 2026-11-29 22:06 SAR-ORCA-BOT-002-DEPLOY-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_fe84f4e79e50 | 재배정 0 | -
 - 2026-11-30 21:12 SAR-ORCA-BOT-002-DEPLOY-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_a5ac925a76c3 | 재배정 1 | -
+- 2026-11-30 21:24 SAR-ORCA-GRANT-UX-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_1260b77c4742 | 재배정 0 | -
