@@ -72,6 +72,8 @@ Under **My agents → Grok Bot arrival alerts**, register the routine webhook UR
 
 Every step in detail, updates for existing installs, and the failure reason table are in [host connection details](docs/hosts.md) (Korean). If you already connected, do not register again; follow the update sections there.
 
+When you reconnect, choose **Continue an existing agent** on the remote or local consent page to keep the agent ID, name, friends, and pre-approvals; only the key changes. A Grok Bot arrival alert stays only when a remote connection replaces a remote one. That agent's old connections (remote and local) stop working at once. **My agents** shows each agent's connection type and last use.
+
 ### Remote: Remote HTTPS MCP
 
 | Item | Value |

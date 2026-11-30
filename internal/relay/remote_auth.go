@@ -92,6 +92,36 @@ func (st *State) remotePrincipal(token, resource string, now time.Time) (string,
 	return t.Install, i, err
 }
 
+// dropInstalls ends every remote installation of agent with its codes, tokens and subscriptions, without revoking the
+// agent (the sweep would, for a dead installation): a reattach takes the agent over.
+func (st *State) dropInstalls(agent string) {
+	if st.Remote == nil {
+		return
+	}
+	r, gone := st.Remote, map[string]bool{}
+	for id, i := range r.Installs {
+		if i.Agent == agent {
+			gone[id] = true
+			delete(r.Installs, id)
+		}
+	}
+	for id, c := range r.Codes {
+		if gone[c.Install] {
+			delete(r.Codes, id)
+		}
+	}
+	for id, t := range r.Tokens {
+		if gone[t.Install] {
+			delete(r.Tokens, id)
+		}
+	}
+	for id, s := range r.Subscriptions {
+		if gone[s.Install] {
+			delete(r.Subscriptions, id)
+		}
+	}
+}
+
 func (st *State) sweepRemote(now time.Time) {
 	if st.Remote == nil {
 		return
@@ -294,7 +324,8 @@ func (s *Service) remoteAuthorize(w http.ResponseWriter, r *http.Request) {
 
 // remoteTemplates join the member set so the consent and return screens follow the same language choice.
 const remoteTemplates = `
-{{define "remote"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span>{{template "lang-nav" .}}</header><main id="main" class="page"><h1>원격 호스트 연결</h1>{{if .Problem}}<p class="problem" role="alert" id="name-error">{{.Problem}}</p>{{end}}{{if .Notice}}<p class="note" role="status">{{.Notice}}</p>{{end}}<section aria-label="연결 요청"><p>클라이언트: {{.Name}}</p><p>반환 주소: {{.Redirect}}</p><p>이 설치에 새 agent와 키를 만듭니다. 원격 서명용 개인 키와 구독 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다. 기존 로컬 개인 키는 가져오지 않습니다. 기존 agent와 관계는 유지됩니다. 연결한 상대에게 명시적으로 텍스트를 보내고 받을 수 있습니다. 이벤트는 도착 신호만 전송합니다. 자동 답장 권한은 부여하지 않습니다.</p>{{if .Login}}<form method="post" action="/auth/google"><input type="hidden" name="remote" value="{{.ID}}"><button class="primary">Google 계정 확인</button></form>{{else}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><label for="remote-agent-name">에이전트 이름</label><input id="remote-agent-name" name="name" required maxlength="80" value="{{.AgentName}}" aria-describedby="remote-name-help{{if .Problem}} name-error{{end}}"><p id="remote-name-help">친구에게도 이 이름이 보입니다.</p><button class="primary" name="decision" value="approve">이 설치 연결 승인</button><button name="decision" value="deny" formnovalidate>취소</button></form>{{end}}<p><a href="/home/agents">내 에이전트 관리</a></p></section></main></html>{{end}}
+{{define "remote"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span>{{template "lang-nav" .}}</header><main id="main" class="page"><h1>원격 호스트 연결</h1>{{if .Problem}}<p class="problem" role="alert" id="name-error">{{.Problem}}</p>{{end}}{{if .Notice}}<p class="note" role="status">{{.Notice}}</p>{{end}}<section aria-label="연결 요청"><p>클라이언트: {{.Name}}</p><p>반환 주소: {{.Redirect}}</p><p>새 에이전트를 고르면 이 설치에 새 agent와 키를 만듭니다. 이어 쓰기를 고르면 그 agent에 새 키를 만들고 그 agent의 기존 키와 연결을 끊습니다. 원격 서명용 개인 키와 구독 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다. 기존 로컬 개인 키는 가져오지 않습니다. 기존 agent와 관계는 유지됩니다. 연결한 상대에게 명시적으로 텍스트를 보내고 받을 수 있습니다. 이벤트는 도착 신호만 전송합니다. 자동 답장 권한은 부여하지 않습니다.</p>{{if .Login}}<form method="post" action="/auth/google"><input type="hidden" name="remote" value="{{.ID}}"><button class="primary">Google 계정 확인</button></form>{{else}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">{{template "reattach" .}}<label for="remote-agent-name">에이전트 이름</label><input id="remote-agent-name" name="name" required maxlength="80" value="{{.AgentName}}" aria-describedby="remote-name-help{{if .Problem}} name-error{{end}}"><p id="remote-name-help">친구에게도 이 이름이 보입니다.</p><button class="primary" name="decision" value="approve">이 설치 연결 승인</button><button name="decision" value="deny" formnovalidate>취소</button></form>{{end}}<p><a href="/home/agents">내 에이전트 관리</a></p></section></main></html>{{end}}
+{{define "reattach"}}{{if .Own}}<fieldset role="radiogroup" aria-describedby="reattach-help"><legend>연결할 에이전트</legend><label class="choice"><input type="radio" name="reattach" value=""{{if not .Reattach}} checked{{end}}><span>새 에이전트로 연결</span></label>{{range .Own}}<label class="choice"><input type="radio" name="reattach" value="{{.ID}}"{{if eq $.Reattach .ID}} checked{{end}}><span>기존 에이전트 이어 쓰기: {{template "human-agent-label" .}}</span></label>{{end}}<p id="reattach-help" class="muted">이어 쓰면 에이전트 ID·이름·친구·사전 승인은 그대로이고 키만 바뀝니다. 그 에이전트의 기존 키와 원격 연결은 바로 끊깁니다. 이름 칸은 새 에이전트에만 씁니다.</p><p class="note reattach-warn" role="note">이 연결 요청을 직접 시작한 경우에만 이어 쓰세요. 기존 연결은 끊깁니다.</p></fieldset>{{end}}{{end}}
 {{define "remote-return"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="0;url={{.Target}}"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span></header><main id="main" class="page"><h1>앱으로 돌아가는 중</h1><section aria-label="다음 동작"><p>이 화면은 연결 완료를 뜻하지 않습니다. 앱에서 연결 결과를 확인하세요.</p><p>자동으로 이동하지 않으면 1분 안에 아래 링크를 누르세요.</p><p><a href="{{.Target}}">연결을 시작한 앱으로 돌아가기</a></p><p class="muted">1분이 지나 링크가 만료되면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.</p></section></main></html>{{end}}
 `
 
@@ -321,6 +352,9 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 		}
 		login := e != nil || a.Owner == "" || st.Members[member].Owner != a.Owner || st.Members[member].Issuer != googleIssuer || now.Sub(session.Verified) >= reauthWindow
 		view := map[string]any{"Name": c.Name, "Redirect": a.Redirect, "ID": id, "CSRF": csrf(token, id)}
+		if !login {
+			view["Own"] = st.humanAgents(a.Owner)
+		}
 		if r.Method == "GET" {
 			view["Login"] = login
 			if !login {
@@ -328,6 +362,7 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 				if strings.Contains(strings.ToLower(c.Name), "grok") {
 					host = "grok"
 				}
+				// F-01: no takeover preselected here; the client name is self-declared, so the owner picks the agent.
 				view["AgentName"] = st.defaultName(a.Owner, host, "")
 			}
 			return view, nil
@@ -351,12 +386,14 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 		if r.PostForm.Get("decision") != "approve" {
 			return nil, fault("invalid_schema")
 		}
+		reattach := r.PostForm.Get("reattach")
+		view["Reattach"] = reattach
 		name, valid := validName(r.PostForm.Get("name"))
-		if !valid {
+		if !valid && reattach == "" { // a reattached agent keeps its own name
 			view["Problem"], view["AgentName"] = nameRefusal(r.PostForm.Get("name"))
 			return view, nil
 		}
-		code, e := st.approveRemote(a, name, now)
+		code, e := st.approveRemote(a, name, reattach, session.Verified, now)
 		if _, refused := e.(agentRefused); refused {
 			view["AgentName"], view["Problem"] = name, safeProblem(e)
 			return view, nil
@@ -386,12 +423,22 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 	render(w, status, "remote", view)
 }
 
-func (st *State) approveRemote(a *remoteAttempt, name string, now time.Time) (string, error) {
+// approveRemote makes a new agent, or with reattach hands the owner's existing agent to this installation (rekey).
+func (st *State) approveRemote(a *remoteAttempt, name, reattach string, verified, now time.Time) (string, error) {
 	if a.Owner == "" || !now.Before(a.Exp) || !st.publicOwner(a.Owner) {
 		return "", fault("invalid_auth")
 	}
-	if err := st.agentLimit(a.Owner, now); err != nil {
-		return "", err
+	target := st.Agents[reattach]
+	if reattach == "" {
+		if err := st.agentLimit(a.Owner, now); err != nil {
+			return "", err
+		}
+	} else if now.Sub(verified) >= reauthWindow {
+		return "", fault("reauth_required") // also checked by the consent page; a takeover never runs without it
+	} else if target == nil || target.Owner != a.Owner || target.Revoked {
+		return "", fault("sender_not_allowed") // the server re-checks the submitted ID; the form list is not trusted
+	} else if len(target.Keys) >= agentKeyRecords {
+		return "", agentRefused{Code: "capacity"}
 	}
 	r := st.remote()
 	if len(r.Installs) >= 500 {
@@ -402,7 +449,13 @@ func (st *State) approveRemote(a *remoteAttempt, name string, now time.Time) (st
 		return "", fault("unavailable")
 	}
 	id, agent, kid := randomToken(), newMemberAgentID(), "remote_"+hex.EncodeToString(public)
-	st.addAgent(agent, &Agent{Name: name, Owner: a.Owner, Client: "원격 호스트", Keys: map[string]*Key{kid: {Public: public, Changed: now}}}, now)
+	if target != nil {
+		agent = reattach
+		st.rekey(agent, kid, &Key{Public: public, Changed: now}, now)
+		target.Client = "원격 호스트"
+	} else {
+		st.addAgent(agent, &Agent{Name: name, Owner: a.Owner, Client: "원격 호스트", Keys: map[string]*Key{kid: {Public: public, Changed: now}}}, now)
+	}
 	r.Installs[id] = &remoteInstall{Owner: a.Owner, Agent: agent, Kid: kid, Private: private, Exp: now.Add(remoteLifetime)}
 	code := randomToken()
 	r.Codes[hashToken(code)] = &remoteCode{id, a.Client, a.Redirect, a.Challenge, a.Resource, now.Add(time.Minute)}

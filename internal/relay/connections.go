@@ -40,6 +40,8 @@ type Connection struct {
 	Name    string    `json:",omitempty"`
 	Refused string    `json:",omitempty"`
 	Retry   time.Time `json:",omitzero"`
+	// Reattach hands the existing Agent to this key on completion (rekey); Mode stays what the client signed.
+	Reattach bool `json:",omitempty"`
 }
 
 // agentRefused is an L-03/L-04 refusal of a new agent; Retry is when agent_rate frees a slot.
@@ -137,6 +139,32 @@ func revokeKeys(a *Agent, now time.Time) {
 		}
 	}
 }
+
+// rekey makes key the only live credential of agent in the caller's transaction (SAR-AGENT-REATTACH-001): every older
+// key, the legacy agent-wide credential and each remote installation with its tokens end. Grants live before the
+// takeover follow the new key, since the same re-authenticated owner approves it; a dead grant is never revived.
+func (st *State) rekey(agent, kid string, key *Key, now time.Time) {
+	a := st.Agents[agent]
+	var live []*Grant
+	for _, g := range st.Grants {
+		if (g.From == agent || g.To == agent) && st.grantLive(g, now) {
+			live = append(live, g)
+		}
+	}
+	st.dropInstalls(agent)
+	revokeKeys(a, now)
+	a.Credential = ""
+	a.Keys[kid] = key
+	for _, g := range live {
+		if g.From == agent {
+			g.FromKeys = []string{kid}
+		}
+		if g.To == agent {
+			g.ToKeys = []string{kid}
+		}
+	}
+}
+
 func activeKeys(a *Agent) int {
 	n := 0
 	for _, k := range a.Keys {
@@ -228,14 +256,18 @@ func (st *State) completeConnection(token, client, proof string, now time.Time) 
 	if a.Keys[c.Kid] != nil {
 		return nil, fault("key_exists")
 	}
-	if (c.Mode == "register" && activeKeys(a) >= 3) || len(a.Keys) >= agentKeyRecords {
+	if (c.Mode == "register" && !c.Reattach && activeKeys(a) >= 3) || len(a.Keys) >= agentKeyRecords {
 		return nil, fault("capacity")
 	}
 	if c.Mode == "rotate" {
 		revokeKeys(a, now)
 	}
 	credential := randomToken()
-	a.Keys[c.Kid] = &Key{Public: public, Changed: now, Credential: hashToken(credential)}
+	key := &Key{Public: public, Changed: now, Credential: hashToken(credential)}
+	if c.Reattach {
+		st.rekey(c.Agent, c.Kid, key, now)
+	}
+	a.Keys[c.Kid] = key
 	// A public connection never retains the synthetic agent-wide credential.
 	a.Credential = ""
 	a.Client = c.Client

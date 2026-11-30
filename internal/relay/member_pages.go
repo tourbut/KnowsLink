@@ -5,6 +5,7 @@ package relay
 // styles, so there are no fonts, images, or scripts; color, type, spacing, buttons, and badges all live here.
 const memberStyle = `<style>
 :root{--canvas:#FFFFFF;--ink:#182B31;--muted:#52646B;--accent:#005A62;--selected:#E8F3F3;--edge:#75868B;--danger:#A01616;--bg:var(--canvas);--surface:var(--canvas);--text:var(--ink);--line:var(--edge);--line-strong:var(--edge);--accent-soft:var(--selected);--danger-soft:var(--canvas);--mono:ui-monospace,SFMono-Regular,Consolas,monospace;color-scheme:light;accent-color:var(--accent)}
+.reattach-warn{margin-top:8px}fieldset:has(input[name=reattach][value=""]:checked) .reattach-warn{display:none}
 *,::before,::after{box-sizing:border-box}::selection{background:var(--selected);color:var(--ink)}
 body{max-width:1440px;margin:0 auto;padding:24px 32px 32px;background:var(--canvas);color:var(--ink);font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo","Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
 h1{font-size:28px;line-height:1.3;font-weight:700;margin:0 0 24px}h2{font-size:20px;line-height:1.3;margin:0 0 16px}h3,h4{font-size:18px;line-height:1.3;font-weight:600;margin:0 0 8px}h4{font-size:16px}p{max-width:64ch;margin:0 0 16px}ul,ol{margin:0 0 16px;padding-left:24px}
@@ -77,9 +78,10 @@ const memberSource = `
 {{if .Google}}<form method="post" action="/auth/google"><input type="hidden" name="connection" value="{{.ConnectionID}}"><button class="primary">Google로 로그인하고 연결 계속</button></form>{{else}}<p class="problem" role="alert">Google 로그인을 준비 중입니다. 잠시 뒤 다시 시작하세요.</p>{{end}}
 {{else}}<section aria-label="연결 요청"><form method="post" action="/home/device-confirm"><input type="hidden" name="connection" value="{{.ConnectionID}}">
 <h2>1. 지문 비교</h2><p>내 컴퓨터에 표시된 지문과 같은지 확인하세요.</p><code class="fp big" aria-label="공개키 지문">{{.Fingerprint}}</code><p>다르면 취소하세요.</p>
+{{template "reattach" .}}
 <h2><label for="device-agent-name">2. 에이전트 이름</label></h2><input id="device-agent-name" name="name" required maxlength="80" value="{{name .Name}}" aria-describedby="device-name-help{{if .Problem}} problem{{end}}"><p id="device-name-help" class="muted">친구에게도 이 이름이 보입니다. 이름은 1–40자로 입력하세요.</p>
 <button class="primary">지문이 같습니다. 연결합니다</button></form><form method="post" action="/home/cancel"><input type="hidden" name="connection" value="{{.ConnectionID}}"><button>취소</button></form>
-<details><summary>승인하면 허용되는 것 · 기한 {{.Exp}}까지</summary><dl class="kv"><dt>클라이언트</dt><dd>{{tr .Client}}</dd></dl><ul><li>내 계정에 새 에이전트 하나를 연결합니다. 기존 에이전트의 키는 바뀌지 않습니다.</li><li>이 에이전트의 보내기·받기만 허용합니다.</li><li>현재 친구에게도 이 에이전트가 보입니다. 친구 동의 범위에서 대화할 수 있습니다.</li><li>개인키는 내 컴퓨터에만 보관합니다.</li></ul></details>{{end}}
+<details><summary>승인하면 허용되는 것 · 기한 {{.Exp}}까지</summary><dl class="kv"><dt>클라이언트</dt><dd>{{tr .Client}}</dd></dl><ul><li>새 에이전트를 고르면 내 계정에 새 에이전트 하나를 연결합니다. 이어 쓰기를 고르면 그 에이전트의 기존 키와 원격 연결만 이 키로 바뀝니다.</li><li>이 에이전트의 보내기·받기만 허용합니다.</li><li>현재 친구에게도 이 에이전트가 보입니다. 친구 동의 범위에서 대화할 수 있습니다.</li><li>개인키는 내 컴퓨터에만 보관합니다.</li></ul></details>{{end}}
 <p><a href="/home/agents">내 에이전트로 이동</a></p></section>{{end}}</main></html>{{end}}
 {{define "receipt"}}{{template "head" .}}<main id="main" class="page"><nav aria-label="현재 위치">{{if not .Anonymous}}<a href="/home/agents">내 에이전트</a> / {{end}}<a href="/home/receipts#receipt-form" aria-current="page">요청 상태 조회</a></nav><h1>요청 상태 조회</h1>
 <p>보낸 요청이나 답장의 ID로 전달 상태를 확인합니다. 현재 온라인 상태를 확인하는 기능은 아닙니다.</p>

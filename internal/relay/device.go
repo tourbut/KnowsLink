@@ -64,6 +64,27 @@ func (st *State) approveDevice(id, owner, name string, now time.Time) error {
 	return nil
 }
 
+// reattachDevice records the owner's consent to hand an existing live agent of theirs to this client's key; the old
+// keys and remote installations end only when the client saves the new key (completeConnection, rekey).
+func (st *State) reattachDevice(id, owner, agent string, verified, now time.Time) error {
+	c := st.Connections[id]
+	if c == nil || !c.Device || c.Owner != owner || c.State != "prepared" || !now.Before(c.Exp) || st.Owners[owner] == nil || !st.Owners[owner].Active {
+		return fault("invalid_auth")
+	}
+	if now.Sub(verified) >= reauthWindow {
+		return fault("reauth_required") // also checked by memberAction; a takeover never runs without it
+	}
+	a := st.Agents[agent]
+	if a == nil || a.Owner != owner || a.Revoked {
+		return fault("sender_not_allowed")
+	}
+	if len(a.Keys) >= agentKeyRecords {
+		return fault("capacity")
+	}
+	c.Agent, c.Name, c.State, c.Reattach = agent, a.Name, "approved", true
+	return nil
+}
+
 func (s *Service) deviceAPI(start bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var input struct{ Token, Client, Kid, Public, Proof, Host string }
@@ -158,6 +179,7 @@ func (s *Service) devicePage(w http.ResponseWriter, r *http.Request) {
 		v["Login"] = c.Owner == "" || e != nil || now.Sub(session.Verified) >= reauthWindow
 		if c.Owner != "" {
 			v["Name"] = st.defaultName(c.Owner, c.Host, responseLang(w))
+			v["Own"], v["Reattach"] = st.humanAgents(c.Owner), st.reattachDefault(c.Owner, c.Host)
 		}
 		return v, nil
 	})
