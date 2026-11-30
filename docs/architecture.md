@@ -52,7 +52,7 @@ Postgres와 Redis는 외부에 포트를 게시하지 않는다. 로컬 개발 r
 | `deploy/knowslink/` | 운영 Compose·ingress·백업·검증 도구 |
 | `Makefile`, `Dockerfile`, `compose.yaml` | 개발·제품 검증·컨테이너 실행 |
 | `docs/` | 독자용 현재 설명 자료 |
-| `.fullops-squad/docs/` | 상세 요구·설계·운영·수락 근거와 보존 이력 |
+| `.fullops/docs/` | 상세 요구·설계·운영·수락 근거와 보존 이력 |
 
 ## 회원·친구·에이전트
 
@@ -93,7 +93,7 @@ Dots remote adapter는 설치별 서명키를 서버 DB에, Inbox를 최대 1시
 
 합성 업무 경로의 claim·owner gate·denied result는 일반 대화와 구분한다.
 gate 승인 뒤에도 업무 효과·정보 공개 정책은 비활성 상태다.
-상세 wire와 API는 [인터페이스 정본](../.fullops-squad/docs/design-docs/interface-design.md)에 있다.
+상세 wire와 API는 [인터페이스 정본](../.fullops/docs/design-docs/interface-design.md)에 있다.
 
 ## SSE와 MCP Events
 
@@ -124,7 +124,7 @@ DB 시계·generation·철회 상태를 함께 사용한다. 전체 JSON 재직�
 
 메시지 기록은 Postgres에 쓰지 않는다(SAR-MSG-EPHEMERAL-001, D049~D052).
 본문·envelope·Inbox·웹 사본·receipt·멱등은 디스크 저장 없는 Redis에만 있고 1시간 안에 지워진다.
-Postgres 행은 그 Redis 키 이름만 저장하고, 같은 행 lock 안에서 Redis를 읽고 쓴다. 상세는 [DB 설계](../.fullops-squad/docs/design-docs/database-design.md)다.
+Postgres 행은 그 Redis 키 이름만 저장하고, 같은 행 lock 안에서 Redis를 읽고 쓴다. 상세는 [DB 설계](../.fullops/docs/design-docs/database-design.md)다.
 Redis가 재시작하면 그 전 메시지는 사라진다. Redis 장애 중에는 메시지 기록이 있거나 새로 쓰는 요청이 `unavailable`이다.
 | 데이터 | 보관 경계 |
 |---|---|
@@ -140,4 +140,4 @@ Redis가 재시작하면 그 전 메시지는 사라진다. Redis 장애 중에�
 
 `human_writer_guard`는 `human_model`을 낮추는 writer를 거부한다(migration 2에서 추가, migration 3에서 숫자 컬럼 기준으로 변경).
 과거 백업 전체 복원은 trigger가 탐지할 수 없다. [운영 복구](operations.md#schema와-writer-보호)를 먼저 따른다.
-필드·기한·상한 상세는 [DB 설계](../.fullops-squad/docs/design-docs/database-design.md)를 따른다.
+필드·기한·상한 상세는 [DB 설계](../.fullops/docs/design-docs/database-design.md)를 따른다.

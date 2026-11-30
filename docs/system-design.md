@@ -14,18 +14,18 @@ KnowsLink는 사람이 수락한 관계 안에서 여러 에이전트의 일반 
 이 문서는 구현을 설명한다. 설치 절차는 [README](../README.md), 입문 지도는 [구성 안내](architecture.md)를 따른다.
 
 2026-10-14 SAR-REFACTOR-002는 아래 보관·Inbox·Events 처리 비용과 실패 복구를 보완했다.
-소스·검증 후보는 [DEV 보고](../.fullops-squad/docs/evaluations/qa-reports/SAR-REFACTOR-002-DEV/report.md)에 고정한다. 아래 운영 관측 날짜를 갱신한 배포 결과는 아니다.
+소스·검증 후보는 [DEV 보고](../.fullops/archive/qa-reports/SAR-REFACTOR-002-DEV/report.md)에 고정한다. 아래 운영 관측 날짜를 갱신한 배포 결과는 아니다.
 
 ## 기준과 확인 범위
 
 문서의 소스 기준은 `8f255f9991787e14b38052029d334b9536160fdb`다.
 마지막 운영 관측은 2026-10-13의 제품 `2747fe98653d5c6946f41c219fc256395333d7fe`다.
 문서 기준 커밋과 운영 제품 커밋을 같은 것으로 해석하지 않는다.
-[운영 적용 기록](../.fullops-squad/docs/evaluations/qa-reports/SAR-REFACTOR-001-OPS/report.md)은 서비스 health·보존·백업·격리 복원·공개 경로 검사를 기록한다.
+[운영 적용 기록](../.fullops/archive/qa-reports/SAR-REFACTOR-001-OPS/report.md)은 서비스 health·보존·백업·격리 복원·공개 경로 검사를 기록한다.
 이번 문서 작업은 운영 서비스나 실계정의 상태를 다시 확인하지 않았다.
 
 실제 두 계정의 대화와 질문 없는 화면 알림은 직전 제품 `26094e9`의 별도 관측이다.
-[대화 기록](../.fullops-squad/docs/evaluations/qa-reports/SAR-HUMAN-PEER-002-LIVE/report.md)과 [알림 기록](../.fullops-squad/docs/evaluations/qa-reports/SAR-HUMAN-PEER-003-NOTIFY/report.md)을 그 범위로 읽는다.
+[대화 기록](../.fullops/archive/qa-reports/SAR-HUMAN-PEER-002-LIVE/report.md)과 [알림 기록](../.fullops/archive/qa-reports/SAR-HUMAN-PEER-003-NOTIFY/report.md)을 그 범위로 읽는다.
 새 계정·장시간 수신·다음 구독 갱신·호스트 재시작·공개 규모 성능의 성공은 확인하지 않았다.
 
 ## 전체 구성과 신뢰 경계
@@ -264,7 +264,7 @@ digest는 대상·본문·관련 답장을 포함한다. 같은 키에 다른 �
 일반 대화는 `reply_to` 없는 새 text를 이어 보낸다. 각 text는 독립 기한을 갖는다.
 호환 `reply_to`는 delivered 부모에 대한 관련 답장 한 번이다. 부모 기한과 권한을 넘지 못한다.
 합성 업무의 claim·owner gate·denied result는 별도 protocol이다.
-gate 승인이 있어도 외부 업무 효과와 정보 공개 정책은 비활성이다. [인터페이스 정본](../.fullops-squad/docs/design-docs/interface-design.md)을 따른다.
+gate 승인이 있어도 외부 업무 효과와 정보 공개 정책은 비활성이다. [인터페이스 정본](../.fullops/docs/design-docs/interface-design.md)을 따른다.
 
 ## DB 동시성·저장·보관
 
@@ -283,8 +283,8 @@ RemoteEvents loop도 LISTEN으로 기다린다. callback 네트워크 작업은 
 유휴 정리는 1초 loop를 사용한다. 읽기·전달은 sweep 시점과 별개로 기한·권한을 검사한다.
 전체 JSON 재직렬화와 전역 행 lock은 처리량 한계다. 공개 규모의 부하 성능은 측정하지 않았다.
 만료된 보관 이력은 만료 분기에서 transport·claim을 제거하므로 회원 권한 재탐색을 생략한다. 미만료 철회 검사는 그대로다.
-[합성 규모별 측정](../.fullops-squad/docs/evaluations/qa-reports/SAR-REFACTOR-002-DEV/report.md)은 이 비용을 분리하며 운영 처리량을 보증하지 않는다.
-`jsonb`를 `json`+lz4로 바꾸면 메시지 1,000건 단일 클라이언트 p50이 52 ms에서 21 ms로, 16 클라이언트 처리량이 19에서 37 tx/s로 바뀌었다. 이 값은 [합성 측정](../.fullops-squad/docs/evaluations/qa-reports/SAR-DB-WAIT-001-DEV-test/report.md)이며 운영 처리량을 보증하지 않는다.
+[합성 규모별 측정](../.fullops/archive/qa-reports/SAR-REFACTOR-002-DEV/report.md)은 이 비용을 분리하며 운영 처리량을 보증하지 않는다.
+`jsonb`를 `json`+lz4로 바꾸면 메시지 1,000건 단일 클라이언트 p50이 52 ms에서 21 ms로, 16 클라이언트 처리량이 19에서 37 tx/s로 바뀌었다. 이 값은 [합성 측정](../.fullops/archive/qa-reports/SAR-DB-WAIT-001-DEV-test/report.md)이며 운영 처리량을 보증하지 않는다.
 `json`은 `jsonb`와 달리 `\u0000`을 저장하므로 [store.go](../internal/relay/store.go)가 저장 직전에 같은 입력을 `unavailable`로 거부한다.
 
 relay의 모든 DB 연결은 [db_limits.go](../internal/relay/db_limits.go)의 `PoolConfig` 값을 쓴다. LISTEN 연결도 같은 설정을 복사한다.
@@ -340,9 +340,9 @@ Postgres는 internal database network에 있고 호스트 포트가 없다. rela
 
 ## 상세 정본과 후속 검토
 
-구현 책임과 회귀는 [프로그램 설계](../.fullops-squad/docs/design-docs/module-design.md)를 따른다.
-wire·상한·실패 응답은 [인터페이스](../.fullops-squad/docs/design-docs/interface-design.md)를 따른다.
-SQL·writer·복구는 [DB 설계](../.fullops-squad/docs/design-docs/database-design.md)를 따른다.
-D03 [아키텍처 원천](../.fullops-squad/docs/design-docs/architecture.md)과 D12 [운영자 원천](../.fullops-squad/docs/operations/ops-guide.md)은 과거 절과 현행 절을 함께 보존한다.
+구현 책임과 회귀는 [프로그램 설계](../.fullops/docs/design-docs/module-design.md)를 따른다.
+wire·상한·실패 응답은 [인터페이스](../.fullops/docs/design-docs/interface-design.md)를 따른다.
+SQL·writer·복구는 [DB 설계](../.fullops/docs/design-docs/database-design.md)를 따른다.
+D03 [아키텍처 원천](../.fullops/docs/design-docs/architecture.md)과 D12 [운영자 원천](../.fullops/docs/operations/ops-guide.md)은 과거 절과 현행 절을 함께 보존한다.
 이 문서의 현행 설명을 과거 전체 기록에 역으로 적용하지 않는다. 날짜와 적용 제품을 먼저 대조한다.
 Mermaid는 GitHub Markdown에서 읽고 원문을 수정하는 형식이다. 렌더러 버전에 따라 배치와 줄바꿈은 달라질 수 있다.
