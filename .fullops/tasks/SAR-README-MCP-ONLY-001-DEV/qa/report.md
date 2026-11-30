@@ -3,7 +3,7 @@ title: SAR-README-MCP-ONLY-001-DEV QA
 status: draft
 updated: 2026-12-01
 owner: dev
-summary: README·웹 문구를 원격 MCP 중심으로 줄이고 로컬 설치를 docs/hosts.md '이전 방식'으로 옮긴 결과와 Orca 원격 전환 도착 알림 제안
+summary: "README·웹 문구를 원격 MCP 중심으로 줄이고 로컬 설치를 docs/hosts.md '이전 방식'으로 옮긴 결과와 Orca 원격 전환 도착 알림 제안"
 ---
 
 # SAR-README-MCP-ONLY-001-DEV QA
