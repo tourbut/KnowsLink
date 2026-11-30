@@ -223,7 +223,7 @@ func TestConnectScreens(t *testing.T) {
 	if attempts < 0 || unnamed < attempts || list < unnamed {
 		t.Fatal("M-01 order")
 	}
-	for _, want := range []string{"Claude Code · 10:42 시작", `aria-label="이 시도 정리: Claude Code · 10:42 시작"`, `aria-label="이름 저장: 이름 없는 에이전트 · a1b2"`, "동의 완료 · 키 저장 확인 필요", `action="/home/attempt-remove"`, `value="attempt-1"`, "이름 없는 에이전트 · a1b2", `action="/home/agent-name"`, `value="agent_u"`} {
+	for _, want := range []string{"Claude Code · 10:42 시작", `aria-label="이 시도 정리: Claude Code · 10:42 시작"`, `aria-label="이름 저장: 이름 없는 에이전트 · a1b2"`, "동의 완료. 시작한 앱에서 키 저장을 확인하세요.", `action="/home/attempt-remove"`, `value="attempt-1"`, "이름 없는 에이전트 · a1b2", `action="/home/agent-name"`, `value="agent_u"`} {
 		if !strings.Contains(body, want) {
 			t.Fatal("missing", want)
 		}

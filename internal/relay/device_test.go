@@ -197,7 +197,7 @@ func TestDeviceConsentTemplate(t *testing.T) {
 		if state != "approved" && !strings.Contains(body, "<dd>Claude Code</dd>") {
 			t.Fatal("client line is not the host name")
 		}
-		if state == "approved" && !strings.Contains(body, "'내 에이전트'에서 Claude Code의 상태가") {
+		if state == "approved" && !strings.Contains(body, "앱이 키를 저장해야 Claude Code 연결이 끝납니다") {
 			t.Fatal("approved outcome text")
 		}
 		if state == "login" && !strings.Contains(body, "/auth/google") {

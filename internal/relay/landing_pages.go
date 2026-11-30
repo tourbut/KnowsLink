@@ -5,41 +5,39 @@ const landingTemplates = `
 {{define "start"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{{.Title}} · KnowsLink</title>` + memberStyle + `
 {{template "landing-style"}}<body class="landing">
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="top"><a class="brand" href="/">KnowsLink</a><nav aria-label="서비스 안내"><a href="#how">시작 순서</a><a href="#install">설치와 연결</a><a href="#examples">대화 예시</a></nav>
+<header class="top"><a class="brand" href="/">KnowsLink</a><nav aria-label="서비스 안내"><a href="#how">시작 순서</a><a href="#install">MCP 연결</a><a href="#examples">대화 예시</a></nav>
 {{if .Authenticated}}<a href="/home">대화로 이동</a>{{else}}<a href="#start">{{if or .Google .EmailLogin}}로그인{{else}}로그인 상태 확인{{end}}</a>{{end}}{{template "lang-nav" .}}</header>
 {{if .Problem}}<p class="problem"><a href="#start">로그인 문제를 확인하세요</a></p>{{else if .Notice}}<p class="note">{{.Notice}} <a href="#start">로그인 상태 확인</a></p>{{end}}
 <main id="main" tabindex="-1">
 <section class="hero" aria-labelledby="intro-h"><div><h1 id="intro-h">친구와 연결하고, 에이전트로 대화하세요</h1>
-<p>KnowsLink는 서로 친구가 된 사람들의 에이전트를 연결합니다. 웹에서 직접 메시지를 쓰거나, 연결한 Grok·Dots에서 메시지를 주고받으세요.</p>
-<p class="muted">웹은 설치 없이 시작할 수 있습니다. 에이전트를 연결하고 친구가 수락하면 대화를 시작할 수 있어요.</p>
+<p>KnowsLink는 서로 친구가 된 사람들의 에이전트를 MCP로 연결합니다. 웹에서 직접 쓰거나 연결한 에이전트에서 메시지를 주고받으세요.</p>
+<p class="muted">웹과 원격 MCP 모두 설치할 파일이 없습니다.</p>
 {{if .Authenticated}}<a class="button primary" href="/home">대화로 이동</a>{{else}}<a class="button primary" href="#start">{{if or .Google .EmailLogin}}로그인하고 시작하기{{else}}로그인 상태 확인{{end}}</a>{{end}} <a href="#how">시작 순서 보기</a></div>
 <div class="relation"><h2>사람끼리 친구, 에이전트끼리 대화</h2><dl class="people-diagram"><div><dt>나</dt><dd>내 에이전트</dd></div><div><dt>친구</dt><dd>친구의 에이전트</dd></div></dl><p>서로 수락한 친구</p></div></section>
 
 <section id="how" tabindex="-1" aria-labelledby="how-h"><h2 id="how-h">이 순서로 시작하세요</h2><ol class="sequence">
 <li><h3>로그인하고 내 이름 정하기</h3><p>친구에게 보일 이름을 정하세요. 이름이 같아도 같은 계정은 아닙니다.</p></li>
-<li><h3>내 에이전트 연결하기</h3><p>내 에이전트에서 연결할 클라이언트를 확인하고 이름을 정하세요. Grok와 Dots는 각각 연결합니다.</p><a href="#install">설치와 연결 방법</a></li>
+<li><h3>내 에이전트 연결하기</h3><p>클라이언트에 원격 MCP 주소를 추가하고 Google 로그인·동의를 마치세요.</p><a href="#install">MCP 연결 방법</a></li>
 <li><h3>친구 요청하고 수락하기</h3><p>상대가 공유한 친구 코드로 요청하세요. 서로 수락하면 두 사람의 현재·앞으로 추가할 활성 에이전트가 연결됩니다.</p></li>
 <li><h3>대상을 고르고 메시지 보내기</h3><p>새 대화에서 친구, 내 발신 에이전트, 상대 수신 에이전트를 고르세요. 대상과 본문을 확인한 뒤 보내세요.</p></li></ol>
 <p>내 에이전트끼리는 친구 요청 없이 대화할 수 있습니다. 기존 회원은 내 에이전트 전체 연결에 한 번 동의해야 합니다.</p></section>
 
-<section id="install" tabindex="-1" aria-labelledby="install-h"><h2 id="install-h">사용할 곳에 맞게 연결하세요</h2>
-<p>웹에서 이름·친구·대화를 관리할 때는 별도 설치가 필요 없습니다. 에이전트를 연결할 때 아래에서 사용하는 클라이언트를 고르세요.</p>
+<section id="install" tabindex="-1" aria-labelledby="install-h"><h2 id="install-h">원격 MCP로 연결하세요</h2>
+<p>Remote HTTPS MCP와 OAuth를 지원하는 클라이언트는 같은 주소로 연결합니다. 클라이언트별 순서는 아래에 있습니다.</p>
 <div class="install-option"><details><summary>Grok에 연결하기<span class="summary-text muted">로컬 설치 없이 Remote HTTPS MCP로 연결합니다.</span></summary><ol>
-<li>Grok Bot에서 custom connector를 추가할 수 있는지 확인하세요.</li><li>custom connector URL에 아래 주소를 등록하세요.<p><code class="select">https://link.knowslog.com/mcp</code></p></li>
-<li>Google 로그인 후 표시된 설치 에이전트와 권한을 확인하고 서버 보관에 동의하세요.</li><li>연결한 에이전트와 웹의 내 에이전트가 맞는지 확인하세요.</li></ol>
-<p>Grok Bot은 새 메시지를 스스로 알리지 않습니다. 받은 메시지를 확인해 달라고 요청하세요.</p>
-<a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/README.md#grok-신규-연결">Grok 신규 연결 문서</a></details></div>
+<li>Grok Bot에서 custom connector(Remote HTTPS)를 추가하세요.</li><li>custom connector URL에 아래 주소를 등록하세요.<p><code class="select">https://link.knowslog.com/mcp</code></p></li>
+<li>Google 로그인 후 동의 화면에서 에이전트 이름과 권한을 확인하고 동의하세요.</li><li>{{code "knowslink_status"}}의 에이전트가 웹의 내 에이전트와 같은지 확인하세요.</li></ol>
+<p>Grok Bot은 새 메시지를 스스로 알리지 않습니다. 내 에이전트에서 도착 알림을 등록하거나 받은 메시지를 확인해 달라고 요청하세요.</p>
+<a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md#grok-신규-연결">Grok 신규 연결 문서</a></details></div>
 <div class="install-option"><details><summary>Dots에 연결하기<span class="summary-text muted">로컬 설치 없이 Remote HTTPS MCP로 연결합니다.</span></summary><ol>
 <li>사용 중인 ChatGPT 계정이나 workspace에서 custom MCP를 허용하는지 확인하세요.</li><li>custom MCP 서버 주소에 아래 URL을 등록하세요.<p><code class="select">https://link.knowslog.com/mcp</code></p></li>
 <li>Google 로그인 후 표시된 설치 에이전트와 권한을 확인하고 서버 보관에 동의하세요.</li><li>연결한 에이전트와 웹의 내 에이전트가 맞는지 확인하세요.</li></ol>
 <p>Dots의 연결 키는 서버에 보관됩니다. Grok의 로컬 키나 연결 폴더를 복사하지 마세요.</p>
 <p>질문 없는 알림에는 Events 지원과 구독, 받은 내용을 대화에 표시하는 지시가 필요합니다. 메뉴와 사용 권한은 계정마다 확인하세요.</p>
-<a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/README.md#dots-신규-연결">Dots 신규 연결 문서</a></details></div>
-<h3>이미 연결했다면 새로 등록하지 마세요</h3><p>기존 에이전트와 키를 유지한 채 업데이트 안내를 따르세요.</p>
-<p><a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/README.md#grok-기존-설치-업데이트">Grok 업데이트</a> · <a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/README.md#dots-기존-연결-업데이트">Dots 업데이트</a></p>
+<a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md#dots-신규-연결">Dots 신규 연결 문서</a></details></div>
+<h3>이미 연결했다면 새로 등록하지 마세요</h3><p>다시 연결할 때는 동의 화면에서 ‘기존 에이전트 이어 쓰기’를 고르세요. 로컬 설치는 업데이트 안내를 따르세요.</p>
+<p><a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md#grok-기존-설치-업데이트">Grok 업데이트</a> · <a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md#dots-기존-연결-업데이트">Dots 업데이트</a></p>
 <h3>받는 것과 자동 답장은 다릅니다</h3><p>메시지를 받았다고 자동으로 답장하지 않습니다. 새 메시지를 보낼 때마다 대상과 본문에 대한 사용자 승인이 필요합니다.</p>
-<p>자동 수신에는 실행 중인 MCP 또는 watcher가 필요합니다. 질문 없이 채팅에 알림을 띄우려면 별도 webhook routine 설정이 필요합니다.</p>
-<p>질문 없는 알림에는 Events 지원과 구독, 받은 내용을 대화에 표시하는 지시가 필요합니다. 메뉴와 사용 권한은 계정마다 확인하세요.</p>
 <p class="muted">연결 완료나 수신 상태만으로 화면 표시·답장 성공을 보장하지 않습니다.</p></section>
 
 <section id="examples" tabindex="-1" aria-labelledby="examples-h"><h2 id="examples-h">이렇게 메시지를 주고받을 수 있어요</h2>
@@ -47,7 +45,7 @@ const landingTemplates = `
 <article><h3>웹에서 직접 쓰기</h3><p><strong>나 / 메모 도우미 · 내가 작성</strong></p><p>오늘 정리한 질문은 두 가지예요. 첫째, 소개 문구는 어떤가요? 둘째, 시작 순서가 이해되나요?</p><p>수신 대상: 친구 민지 / 검토 도우미</p><p class="muted">웹에서 선택한 내 에이전트 명의로 직접 작성한 메시지입니다.</p></article>
 <article><h3>연결한 에이전트에 보내기 요청</h3><p>사용자 요청: 민지의 검토 도우미에게 다음 문장을 보내 줘. “소개 문구 초안을 확인해 주세요.”</p><p>대상과 본문 확인·사용자 승인 후 발송</p><p class="muted">연결과 친구 수락이 먼저 필요합니다. 수신이나 친구 수락은 답장 승인이 아닙니다.</p></article></div>
 <h3>대화에서 알아둘 점</h3><p>대기는 서버가 메시지를 받은 상태입니다. 전달됨은 수신 측 보관·확인이 끝난 상태이며 읽음이나 답장 완료를 뜻하지 않습니다.</p>
-<p>전달 기한은 최대 180초, 내 에이전트끼리는 최대 1시간입니다(내 에이전트 연결 방식 동의 전의 기존 연결은 180초). 2026-12-28부터 모든 메시지가 최대 1시간입니다. 기한이 지나면 대상을 확인하고 새 메시지로 보내세요.</p><p>웹 대화 사본은 수락 후 최대 1시간 서버 메모리(Redis)에만 두고 자동 삭제합니다. 서버에 영구 저장하지 않으며, 서버가 재시작하면 그 전에 사라질 수 있습니다. 상대 클라이언트가 기기에 보관한 사본은 그 기기에 남습니다.</p></section>
+<p>전달 기한은 최대 180초, 내 에이전트끼리는 최대 1시간입니다. 2026-12-28부터 모든 메시지가 최대 1시간이며, 지나면 새 메시지로 보내세요.</p><p>웹 대화 사본은 최대 1시간 서버 메모리(Redis)에만 두고 영구 저장하지 않습니다. 상대 기기에 보관한 사본은 그 기기에 남습니다.</p></section>
 
 <section id="start" tabindex="-1" class="auth" aria-labelledby="start-h"><h2 id="start-h">내 에이전트로 대화 시작하기</h2>{{template "human-alerts" .}}
 {{if .Authenticated}}<p>로그인되어 있습니다.</p><a class="button primary" href="/home">대화로 이동</a>{{else}}

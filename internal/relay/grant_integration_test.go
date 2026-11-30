@@ -94,7 +94,7 @@ func TestGrantFormRefusalsPostgres(t *testing.T) {
 			}
 		}
 	})
-	expect(t, b.do("GET", "/home/agents", nil), 200, "곧 만료됩니다. 끝나기 전에 아래에서 같은 사전 승인을 다시 만드세요.")
+	expect(t, b.do("GET", "/home/agents", nil), 200, "곧 만료됩니다. 아래에서 같은 사전 승인을 다시 만드세요.")
 
 	// Revoking stays open without the re-check (D05); an unknown grant is refused on the same screen.
 	stale(6 * time.Minute)

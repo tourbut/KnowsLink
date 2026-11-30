@@ -186,7 +186,7 @@ func TestGoogleDeviceHTTP(t *testing.T) {
 	expect(t, do("GET", "/connect/"+id, "", true, false), 200, `value="Claude Code"`, "1. 지문 비교", "지문이 같습니다. 연결합니다")
 	expect(t, do("POST", "/home/device-confirm", "connection="+id+"&name=Claude+Code", true, false), 303)
 	expect(t, do("GET", "/connect/"+id, "", true, false), 200, "연결을 승인했습니다", "Claude Code")
-	expect(t, do("GET", "/home/agents", "", true, false), 200, "진행 중인 연결", "동의 완료 · 키 저장 확인 필요", "이 시도 정리")
+	expect(t, do("GET", "/home/agents", "", true, false), 200, "진행 중인 연결", "동의 완료. 시작한 앱에서 키 저장을 확인하세요.", "이 시도 정리")
 	s.mutateState(t, func(st *State) {
 		if len(st.Agents) != 2 {
 			t.Fatal("approval made an agent before its key was saved")
