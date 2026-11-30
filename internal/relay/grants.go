@@ -15,6 +15,7 @@ const (
 	grantBodyLimit = 2048
 	grantHourly    = 30
 	grantTTL       = 30 * 24 * time.Hour
+	grantSoon      = 7 * 24 * time.Hour
 	grantsPerOwner = 30
 )
 
@@ -211,13 +212,14 @@ func validGrantBody(kind, text string) bool {
 type humanGrant struct {
 	ID, From, To, Kind, Exp string
 	Sent                    int
+	Soon                    bool // ends within grantSoon: the owner makes it again (no extension exists)
 }
 
 func (st *State) ownGrants(owner string, now time.Time, lang string) []humanGrant {
 	rows := []humanGrant{}
 	for _, g := range st.Grants {
 		if g.Owner == owner {
-			rows = append(rows, humanGrant{g.ID, agentName(st.Agents[g.From]), agentName(st.Agents[g.To]), g.Kind, humanClock(g.Exp, now, lang), len(g.Sent)})
+			rows = append(rows, humanGrant{g.ID, agentName(st.Agents[g.From]), agentName(st.Agents[g.To]), g.Kind, humanClock(g.Exp, now, lang), len(g.Sent), g.Exp.Sub(now) <= grantSoon})
 		}
 	}
 	sort.Slice(rows, func(i, j int) bool {

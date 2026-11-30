@@ -45,8 +45,10 @@ summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 | 경로 | 입력과 결과 | 경계 |
 |---|---|---|
 | POST `/v1/text/send` (`kind` 있음) | 기존 서명·회원·관계 검사 뒤 grant 검사 → receipt | grant 없음·형식 밖·스키마·2 KB·시간당 30건·기한·다른 owner·철회 뒤는 403 `approval_required`. 같은 key·내용 재시도는 기존 receipt |
-| POST `/home/grant-create` | 회원 세션, `from`·`to`·`kind`·`consent=yes` → 303 `/home/agents#grants` | 5분 재확인 없으면 재확인 안내. 같은 owner의 `self:` 두 agent만. owner당 30개 |
-| POST `/home/grant-revoke` | 회원 세션, `grant` → 303 `/home/agents#grants` | 정리 예산으로 늘 받는다. 다른 owner의 grant는 거부 |
+| POST `/home/grant-create` | 회원 세션, `from`·`to`·`kind`·`consent=yes` → 303 `/home/agents?n=grant#grants` | 같은 owner의 `self:` 두 agent만. owner당 30개. 거부(재확인 없음 403, 동의 없음·잘못된 쌍/형식 422, 한도 409)는 "내 에이전트"를 다시 그리고 맨 위 `role="alert"`에 이유를 보이며 고른 from·to·kind를 유지한다. 재확인 전이면 `#grants` 절에 ‘로그인 다시 확인’을 미리 보인다 |
+| POST `/home/grant-revoke` | 회원 세션, `grant` → 303 `/home/agents?n=grant#grants` | 정리 예산으로 늘 받고 재확인을 요구하지 않는다. 다른 owner·없는 grant는 같은 화면 403 alert |
+
+`#grants` 목록은 행마다 기한을 보이고, 7일 안에 끝나면 다시 만들라고 안내한다. 연장 기능은 없다(다시 만들기가 새 30일 동의다).
 
 agent 자격(Bearer)으로 grant를 만들거나 끄는 경로는 없다. 모델의 `confirmed:true`도 grant를 만들지 않는다.
 

@@ -103,6 +103,8 @@ func (st *State) humanView(id string, session *Session, path string, r *http.Req
 		v["Notice"] = "언어를 저장했습니다. 다음 화면부터 이 언어로 표시합니다."
 	case "routine":
 		v["Notice"] = "도착 알림 설정을 바꿨습니다."
+	case "grant":
+		v["Notice"] = "사전 승인을 바꿨습니다."
 	}
 	own := st.humanAgents(m.Owner)
 	v["Own"] = own
@@ -461,23 +463,36 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 				}
 				view["FormTemplate"], view["FormStatus"], view["Problem"] = "human-account", 422, "지원하지 않는 언어입니다. 저장된 설정은 그대로입니다. 한국어 또는 English를 선택하세요."
 				return view, nil
-			case "grant-create":
+			case "grant-create", "grant-revoke":
 				// Only this owner session makes a grant: no agent route exists, and a model's confirmed:true never reaches here (S2).
-				if now.Sub(session.Verified) >= reauthWindow {
-					return refusal{status: 403, problem: safeProblem(fault("reauth_required")), reauth: true}, nil
+				// Revoking stays open without the re-check (D05). A refusal re-renders this screen with the reason at the top.
+				var e error
+				switch {
+				case path == "grant-revoke":
+					e = st.revokeGrant(m.Owner, r.FormValue("grant"))
+				case now.Sub(session.Verified) >= reauthWindow:
+					e = fault("reauth_required")
+				case r.FormValue("consent") != "yes":
+					e = fault("grant_consent")
+				default:
+					if e = st.createGrant(m.Owner, r.FormValue("from"), r.FormValue("to"), r.FormValue("kind"), now); e != nil && e.Error() == "sender_not_allowed" {
+						e = fault("grant_pair")
+					}
 				}
-				if r.FormValue("consent") != "yes" {
-					return fail(fault("invalid_schema"))
+				if e == nil {
+					return "/home/agents?n=grant#grants", nil
 				}
-				if e := st.createGrant(m.Owner, r.FormValue("from"), r.FormValue("to"), r.FormValue("kind"), now); e != nil {
+				view, ve := st.humanView(id, session, "agents", r, now)
+				if ve != nil {
 					return fail(e)
 				}
-				return "/home/agents#grants", nil
-			case "grant-revoke":
-				if e := st.revokeGrant(m.Owner, r.FormValue("grant")); e != nil {
-					return fail(e)
+				status := statusFor(e)
+				if e.Error() == "reauth_required" || e.Error() == "sender_not_allowed" {
+					status = 403
 				}
-				return "/home/agents#grants", nil
+				view["FormTemplate"], view["FormStatus"], view["Problem"] = "human-agents", status, safeProblem(e)
+				view["GrantFrom"], view["GrantTo"], view["GrantKind"] = r.FormValue("from"), r.FormValue("to"), r.FormValue("kind")
+				return view, nil
 			case "routine-set", "routine-remove":
 				// Only this owner session changes a routine, within the 5-minute re-check. A refusal re-renders this
 				// screen with the reason at the top, so a missed re-check never looks like a silent success.
