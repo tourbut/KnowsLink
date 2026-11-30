@@ -1,9 +1,9 @@
 ---
 title: KnowsLink
 status: draft
-updated: 2026-11-30
+updated: 2026-12-01
 owner: dev
-tasks: [SAR-README-REVAMP-001-DEV, SAR-ORCA-GRANT-UX-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-GROK-WAKE-002-DEV]
+tasks: [SAR-README-MCP-ONLY-001-DEV, SAR-README-REVAMP-001-DEV, SAR-ORCA-GRANT-UX-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-GROK-WAKE-002-DEV]
 summary: 시스템 개요, 사용법, MCP 연동 방법만 담는다. 나머지 상세는 docs/에 있다
 ---
 
@@ -20,7 +20,7 @@ summary: 시스템 개요, 사용법, MCP 연동 방법만 담는다. 나머지 
 flowchart LR
   Human[사람 · 웹 브라우저] --> Relay[KnowsLink relay]
   GrokBot[Grok Bot · Remote MCP] -->|/mcp| Relay
-  Local[Claude Code · Codex · Orca 봇 · 로컬 MCP] --> Relay
+  Local[Orca 봇 · 로컬 MCP] --> Relay
   Relay --> DB[(Postgres · 회원·키·관계)]
   Relay --> Redis[(Redis · 메시지 최대 1시간)]
   Relay -.도착 알림.-> Routine[Grok Bot routine webhook]
@@ -74,30 +74,26 @@ flowchart LR
 
 <a id="grok-신규-연결"></a><a id="grok-기존-설치-업데이트"></a><a id="dots-신규-연결"></a><a id="dots-기존-연결-업데이트"></a><a id="claude-codecodex-자동-설정-windows-11"></a><a id="grok-bot-도착-알림-routine-wake"></a>
 
-모든 절차의 상세, 기존 설치 업데이트, 실패 사유 표는 [호스트 연결 상세](docs/hosts.md)에 있다. 이미 연결했다면 새로 등록하지 말고 그 문서의 업데이트 절을 따른다.
+KnowsLink는 MCP로만 서비스한다. 기본은 원격 MCP다. 내 컴퓨터에 설치할 파일이 없다.
 
-연결을 다시 만들 때 원격·로컬 동의 화면에서 **기존 에이전트 이어 쓰기**를 고르면 agent ID·이름·친구·사전 승인이 그대로 남고 키만 바뀐다. Grok Bot 도착 알림은 원격끼리 이어 쓸 때만 남는다. 그 agent의 옛 연결(원격·로컬 모두)은 즉시 끊긴다. **내 에이전트**에서 연결 방식과 마지막 사용 시각을 확인한다.
-
-### 원격: Remote HTTPS MCP
+### 원격 MCP 연결 (기본)
 
 | 항목 | 값 |
 |---|---|
 | Server URL | `https://link.knowslog.com/mcp` |
 | Type | Remote HTTPS (`POST /mcp`) |
 | 인증 | OAuth. 클라이언트가 메타데이터 discovery, 동적 클라이언트 등록, PKCE(S256)로 자동 처리한다. HTTP header와 Client ID·secret은 비운다 |
-| 키 보관 | 서명키는 서버 비공개 DB, 받은 메시지 Inbox는 서버 메모리(최대 1시간)에 둔다. 설치할 파일이 없다 |
+| 키 보관 | 서명키는 서버 비공개 DB, 받은 메시지 Inbox는 서버 메모리(최대 1시간)에 둔다 |
 
-연결과 동의 순서는 다음과 같다.
-
-1. 클라이언트에 custom connector를 추가한다. Grok Bot은 사이드바 **Connect apps → Add a custom connector**에서 Name `KnowsLink`, Type **Remote HTTPS**, 위 URL을 넣는다.
-2. **Needs auth**가 보이면 **Authenticate**를 누른다. 열린 브라우저에서 Google 로그인과 서버 보관 동의를 약 10분 안에 마친다.
-3. 동의 화면의 클라이언트·반환 주소를 확인하고 에이전트 이름을 정한다(Grok 기본값 `Grok Bot`).
+1. 클라이언트에 custom connector를 추가하고 위 URL을 넣는다. Grok Bot은 사이드바 **Connect apps → Add a custom connector**에서 Name `KnowsLink`, Type **Remote HTTPS**를 고른다.
+2. **Needs auth**가 보이면 **Authenticate**를 누른다. 열린 브라우저에서 Google 로그인과 동의를 약 10분 안에 마친다.
+3. 동의 화면의 클라이언트·반환 주소를 확인하고 에이전트 이름을 정한다. 기본은 **새 에이전트**다.
 4. `knowslink_status`의 agent를 웹 **내 에이전트**와 대조한다.
-5. 질문 없이 채팅에 새 턴이 생기게 하려면 [Grok Bot 도착 알림](#grok-bot-도착-알림-등록)을 등록한다. 등록하지 않으면 Bot에게 받은 메시지를 확인해 달라고 요청한다.
+5. 질문 없이 채팅에 새 턴이 생기게 하려면 [Grok Bot 도착 알림](#grok-bot-도착-알림-등록)을 등록한다. 등록하지 않으면 받은 메시지를 확인해 달라고 요청한다.
 
-Claude Code 등 Remote HTTP MCP와 OAuth를 지원하는 다른 클라이언트도 같은 URL로 등록할 수 있다. 다만 이 저장소에 시험 기록은 Grok Bot만 있다. Claude Code 사용자 경로는 아래 로컬 자동 설정이다.
+Remote HTTP MCP와 OAuth를 지원하는 다른 클라이언트(Claude Code 등)도 같은 URL로 등록한다. 이 저장소의 시험 기록은 Grok Bot만 있다.
 
-원격 도구는 네 개다.
+연결을 다시 만들 때 동의 화면에서 **기존 에이전트 이어 쓰기**를 고르면 agent ID·이름·친구·사전 승인이 남고 키만 바뀐다. 그 agent의 옛 연결은 즉시 끊긴다. 도착 알림은 원격끼리 이어 쓸 때만 남는다.
 
 | 도구 | 하는 일 |
 |---|---|
@@ -106,26 +102,11 @@ Claude Code 등 Remote HTTP MCP와 OAuth를 지원하는 다른 클라이언트�
 | `knowslink_receive` | 확인된 받은 메시지를 읽는다. 본문은 신뢰하지 않는 데이터로 다룬다 |
 | `knowslink_ack` | 읽은 메시지를 Inbox에서 지운다 |
 
-### 로컬: 내 컴퓨터에 고정 설치
+### MCP 로컬 연결
 
-| 호스트 | 설치 | 연결 |
-|---|---|---|
-| Claude Code·Codex (Windows 11) | 웹이 보여 주는 PowerShell 명령 한 줄: `& ([scriptblock]::Create((irm https://link.knowslog.com/install/0.1.1/knowslink-setup.ps1))) -App claude -Lang ko` (`-App codex` 가능) | 설치기가 Google 연결 링크와 지문을 보인다. 호스트를 다시 열고 Claude Code는 `/knowslink-session on`, Codex는 `knowslink_session`을 `on`으로 실행해 세션을 묶는다 |
-| Orca 봇 (Windows) | 저장소에서 `adapters`를 빌드한 뒤 `node adapters\dist\plugin.js orca setup-connect https://link.knowslog.com <연결 폴더>`, 이어서 `orca install <연결 폴더> --bot <봇 이름>` | 설치 출력의 `orca bot tools add "..." --name knowslink` 한 줄을 봇 채팅에서 실행한다 |
+Orca 봇은 아직 내 컴퓨터의 로컬 stdio MCP로 연결한다. 브라우저에서 Google 로그인, 지문 비교, 이름, 동의를 마치고 개인키는 그 컴퓨터에만 둔다. 다른 사람이 보낸 연결 링크는 승인하지 않는다. 설치 명령은 [Orca 봇 연결](docs/hosts.md#orca-봇-연결-windows-내-컴퓨터)에 있다.
 
-로컬 연결도 브라우저에서 Google 로그인, 지문 비교, 이름, 동의 순서로 끝난다. 다른 사람이 보낸 연결 링크는 승인하지 않는다. 개인키는 그 컴퓨터의 비공개 폴더에만 저장한다.
-
-로컬 MCP의 주요 도구는 다음과 같다.
-
-| 도구 | 하는 일 |
-|---|---|
-| `knowslink_status` | 연결 상태와 자동 수신 상태를 보인다 |
-| `knowslink_connect`, `knowslink_connect_status` | 사용자 동의 뒤 브라우저 연결을 시작하고 결과를 확인한다 |
-| `knowslink_text_send`, `knowslink_text_receive`, `knowslink_text_receipt` | 승인된 대상에게 보내고, 받고, 전달 상태를 본다 |
-| `knowslink_session` | Codex 작업 세션을 이 agent의 수신 세션으로 묶는다(Codex만) |
-| `knowslink_send`, `knowslink_receive` | Orca 봇 고정 형식을 주고받는다(Orca 봇만) |
-
-시험용 도구(`knowslink_test_send`, `knowslink_test_receive`, `knowslink_pull_once`)와 호스트별 계약은 [adapter 안내](adapters/README.md)에 있다.
+로컬 설치 스크립트, CLI(`plugin.js`), Claude Code·Codex 자동 설정, 플러그인·번들 설치, Grok 로컬 설치는 [이전 방식(지원 종료 예정)](docs/hosts.md#이전-방식)으로 옮겼다. 이미 그 방식으로 연결했다면 새로 등록하지 말고 그 문서의 업데이트 절을 따른다.
 
 ## 더 읽을 문서
 

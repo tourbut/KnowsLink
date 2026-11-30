@@ -1,9 +1,9 @@
 ---
 title: 호스트 연결 상세
 status: draft
-updated: 2026-11-30
+updated: 2026-12-01
 owner: dev
-tasks: [SAR-README-REVAMP-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-GROK-WAKE-002-DEV]
+tasks: [SAR-README-MCP-ONLY-001-DEV, SAR-README-REVAMP-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-GROK-WAKE-002-DEV]
 summary: Grok·Claude Code·Codex·Orca 봇 연결과 기존 설치 업데이트, 보존한 Dots 절차의 상세 정본
 ---
 
@@ -41,7 +41,42 @@ Remote connector에는 Bot 컴퓨터의 watcher가 없다. 대신 relay가 메�
 - 같은 에이전트·routine에 [로컬 watcher의 webhook](#자동-수신과-화면-알림)을 함께 쓰지 않는다. 한 도착이 두 번 울릴 수 있다.
 - 실제 Grok 계정에서 알림 한 건을 확인하는 일은 배포 뒤 주인 확인 항목으로 남아 있다. 계약 세부는 [adapter 안내](../adapters/README.md#원격-connector의-relay-routine-wake--sar-grok-wake-002-dev)다.
 
+## 이전 방식(지원 종료 예정)
+
+<a id="이전-방식"></a>
+
+KnowsLink는 원격 MCP(`https://link.knowslog.com/mcp`)로만 서비스한다(주인 결정, 2026-12-01). 아래 로컬 설치 방식은 지원 종료 예정이며 기존 설치를 위해 보존한다.
+
+- [Grok 로컬 Command 설치](#grok-로컬-command-설치-개발자기존-설치용)와 [Grok 기존 설치 업데이트](#grok-기존-설치-업데이트): 플러그인·번들 설치, 로컬 설치 스크립트
+- [Claude Code·Codex 자동 설정](#claude-codecodex-자동-설정-windows-11): PowerShell 설치 명령 한 줄
+- [Orca 봇 연결](#orca-봇-연결-windows-내-컴퓨터): CLI(`plugin.js`) 설치. Orca 봇은 원격 전환 전까지 이 방식을 쓴다
+
+### 로컬 설치 요약 (README에서 옮김)
+
+2026-12-01 README를 MCP 전용으로 줄이며(SAR-README-MCP-ONLY-001-DEV) README `로컬: 내 컴퓨터에 고정 설치` 절을 옮긴 원문이다.
+
+| 호스트 | 설치 | 연결 |
+|---|---|---|
+| Claude Code·Codex (Windows 11) | 웹이 보여 주는 PowerShell 명령 한 줄: `& ([scriptblock]::Create((irm https://link.knowslog.com/install/0.1.1/knowslink-setup.ps1))) -App claude -Lang ko` (`-App codex` 가능) | 설치기가 Google 연결 링크와 지문을 보인다. 호스트를 다시 열고 Claude Code는 `/knowslink-session on`, Codex는 `knowslink_session`을 `on`으로 실행해 세션을 묶는다 |
+| Orca 봇 (Windows) | 저장소에서 `adapters`를 빌드한 뒤 `node adapters\dist\plugin.js orca setup-connect https://link.knowslog.com <연결 폴더>`, 이어서 `orca install <연결 폴더> --bot <봇 이름>` | 설치 출력의 `orca bot tools add "..." --name knowslink` 한 줄을 봇 채팅에서 실행한다 |
+
+로컬 연결도 브라우저에서 Google 로그인, 지문 비교, 이름, 동의 순서로 끝난다. 다른 사람이 보낸 연결 링크는 승인하지 않는다. 개인키는 그 컴퓨터의 비공개 폴더에만 저장한다.
+
+로컬 MCP의 주요 도구는 다음과 같다.
+
+| 도구 | 하는 일 |
+|---|---|
+| `knowslink_status` | 연결 상태와 자동 수신 상태를 보인다 |
+| `knowslink_connect`, `knowslink_connect_status` | 사용자 동의 뒤 브라우저 연결을 시작하고 결과를 확인한다 |
+| `knowslink_text_send`, `knowslink_text_receive`, `knowslink_text_receipt` | 승인된 대상에게 보내고, 받고, 전달 상태를 본다 |
+| `knowslink_session` | Codex 작업 세션을 이 agent의 수신 세션으로 묶는다(Codex만) |
+| `knowslink_send`, `knowslink_receive` | Orca 봇 고정 형식을 주고받는다(Orca 봇만) |
+
+시험용 도구(`knowslink_test_send`, `knowslink_test_receive`, `knowslink_pull_once`)와 호스트별 계약은 [adapter 안내](../adapters/README.md)에 있다.
+
 ## Grok 로컬 Command 설치 (개발자·기존 설치용)
+
+> **이전 방식(지원 종료 예정).** KnowsLink는 원격 MCP로만 서비스한다. 새 연결은 [Grok 신규 연결](#grok-신규-연결)처럼 원격 MCP를 쓴다. 이 절은 기존 설치를 위해 보존한다.
 
 사용자 경로는 [Grok 신규 연결](#grok-신규-연결)이다. 이 절은 레포를 clone해 Bot 컴퓨터에서 **Command MCP**를 실행하는 개발자용 경로다.
 Grok CLI의 plugin 설치·doctor 성공은 앱 등록 성공과 별개다.
@@ -177,6 +212,8 @@ KnowsLink 이벤트는 도착 metadata이며 본문은 receive로 읽는다. 구
 
 ## Claude Code·Codex 자동 설정 (Windows 11)
 
+> **이전 방식(지원 종료 예정).** KnowsLink는 원격 MCP로만 서비스한다. 새 연결은 [Grok 신규 연결](#grok-신규-연결)처럼 원격 MCP를 쓴다. 이 절은 기존 설치를 위해 보존한다.
+
 운영에는 0.1.1이 게시돼 있다. 0.1.0을 설치했거나 호스트 플러그인이 2개 이상인 환경은 0.1.1 명령을 한 번 다시 실행한다(O-05). 회원 화면 **어디에서 사용할까요?**에서 Claude Code 또는 Codex를 고르면 다음 형태의 명령 한 줄이 보인다. 그 컴퓨터의 PowerShell에 붙여 넣는다.
 
 ```powershell
@@ -196,6 +233,8 @@ KnowsLink 이벤트는 도착 metadata이며 본문은 receive로 읽는다. 구
 
 ## Orca 봇 연결 (Windows, 내 컴퓨터)
 
+> **이전 방식(지원 종료 예정).** CLI(`plugin.js`) 설치다. Orca 봇은 원격 MCP로 옮기기 전까지 이 로컬 stdio MCP를 쓴다.
+
 Orca 봇은 이 PC의 자기 agent로 참여한다. 지금은 수동 설치이며 KnowsLink 저장소에서 `adapters`를 빌드한다(Node `22.22.2`).
 
 1. 연결 동의: `node adapters\dist\plugin.js orca setup-connect https://link.knowslog.com <연결 폴더>`. 브라우저에서 Google 로그인·지문 비교·이름·동의를 마친다.
@@ -206,6 +245,8 @@ Orca 봇은 이 PC의 자기 agent로 참여한다. 지금은 수동 설치이�
 고정 형식 grant는 웹 **내 에이전트 → Orca 봇 사전 승인**에서 주인이 만든다. 상세·끄기·한계는 [고정 위치 설치와 자동 시작](../adapters/README.md#고정-위치-설치와-자동-시작--sar-orca-host-001-dev)이다.
 
 ## Grok 기존 설치 업데이트
+
+> **이전 방식(지원 종료 예정).** KnowsLink는 원격 MCP로만 서비스한다. 새 연결은 [Grok 신규 연결](#grok-신규-연결)처럼 원격 MCP를 쓴다. 이 절은 기존 설치를 위해 보존한다.
 
 서버 배포는 이미 실행 중인 Grok의 로컬 bundle을 바꾸지 않는다.
 수락 SHA `c6dfc39ac4f6dabddc5864ad611437b84ded383e`는 이전 bundle에 `defaults.json` 기본값, 실패 사유 코드, 재시도 폴더를 더한다.

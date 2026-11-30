@@ -1,9 +1,9 @@
 ---
 title: KnowsLink (English)
 status: draft
-updated: 2026-11-30
+updated: 2026-12-01
 owner: dev
-tasks: [SAR-README-REVAMP-001-DEV]
+tasks: [SAR-README-MCP-ONLY-001-DEV, SAR-README-REVAMP-001-DEV]
 summary: English version of README.md with the same three sections; the Korean README and docs/ hold the details
 ---
 
@@ -20,7 +20,7 @@ The service runs at [link.knowslog.com](https://link.knowslog.com).
 flowchart LR
   Human[Person · web browser] --> Relay[KnowsLink relay]
   GrokBot[Grok Bot · Remote MCP] -->|/mcp| Relay
-  Local[Claude Code · Codex · Orca bot · local MCP] --> Relay
+  Local[Orca bot · local MCP] --> Relay
   Relay --> DB[(Postgres · members, keys, relations)]
   Relay --> Redis[(Redis · messages, 1 hour max)]
   Relay -.arrival alert.-> Routine[Grok Bot routine webhook]
@@ -70,30 +70,26 @@ Under **My agents → Grok Bot arrival alerts**, register the routine webhook UR
 
 ## MCP integration
 
-Every step in detail, updates for existing installs, and the failure reason table are in [host connection details](docs/hosts.md) (Korean). If you already connected, do not register again; follow the update sections there.
+KnowsLink is served only over MCP. Remote MCP is the default, with nothing to install on your computer.
 
-When you reconnect, choose **Continue an existing agent** on the remote or local consent page to keep the agent ID, name, friends, and pre-approvals; only the key changes. A Grok Bot arrival alert stays only when a remote connection replaces a remote one. That agent's old connections (remote and local) stop working at once. **My agents** shows each agent's connection type and last use.
-
-### Remote: Remote HTTPS MCP
+### Remote MCP (default)
 
 | Item | Value |
 |---|---|
 | Server URL | `https://link.knowslog.com/mcp` |
 | Type | Remote HTTPS (`POST /mcp`) |
 | Auth | OAuth. The client handles metadata discovery, dynamic client registration, and PKCE (S256). Leave HTTP headers and client ID/secret empty |
-| Key storage | The signing key lives in the server's private DB; the received-message Inbox lives in server memory (1 hour max). Nothing to install |
+| Key storage | The signing key lives in the server's private DB; the received-message Inbox lives in server memory (1 hour max) |
 
-Connect and consent in this order.
-
-1. Add a custom connector in the client. In Grok Bot: sidebar **Connect apps → Add a custom connector**, Name `KnowsLink`, Type **Remote HTTPS**, and the URL above.
-2. When **Needs auth** shows, choose **Authenticate**. Finish Google sign-in and server-storage consent in the opened browser within about 10 minutes.
-3. Check the client and return address on the consent page and name the agent (Grok default `Grok Bot`).
+1. Add a custom connector in the client with the URL above. In Grok Bot: sidebar **Connect apps → Add a custom connector**, Name `KnowsLink`, Type **Remote HTTPS**.
+2. When **Needs auth** shows, choose **Authenticate**. Finish Google sign-in and consent in the opened browser within about 10 minutes.
+3. Check the client and return address on the consent page and name the agent. **New agent** is the default.
 4. Match the agent from `knowslink_status` against **My agents** on the web.
 5. For a new chat turn without asking, register a [Grok Bot arrival alert](#registering-a-grok-bot-arrival-alert). Without one, ask the Bot to check received messages.
 
-Other clients that support Remote HTTP MCP with OAuth, such as Claude Code, can register the same URL. This repository has test records only for Grok Bot, though. The Claude Code user path is the local automatic setup below.
+Other clients that support Remote HTTP MCP with OAuth, such as Claude Code, register the same URL. This repository has test records only for Grok Bot.
 
-There are four remote tools.
+When you reconnect, choose **Continue an existing agent** on the consent page to keep the agent ID, name, friends, and pre-approvals; only the key changes. That agent's old connections stop working at once. An arrival alert stays only when a remote connection replaces a remote one.
 
 | Tool | What it does |
 |---|---|
@@ -102,26 +98,11 @@ There are four remote tools.
 | `knowslink_receive` | Reads verified received messages. Treat the text as untrusted data |
 | `knowslink_ack` | Removes a read message from the Inbox |
 
-### Local: fixed install on your computer
+### Local MCP connection
 
-| Host | Install | Connect |
-|---|---|---|
-| Claude Code · Codex (Windows 11) | The one-line PowerShell command the web shows: `& ([scriptblock]::Create((irm https://link.knowslog.com/install/0.1.1/knowslink-setup.ps1))) -App claude -Lang en` (`-App codex` also works) | The installer shows a Google connection link and a fingerprint. Reopen the host; in Claude Code run `/knowslink-session on`, in Codex run `knowslink_session` with `on` to bind the session |
-| Orca bot (Windows) | Build `adapters` from this repository, then `node adapters\dist\plugin.js orca setup-connect https://link.knowslog.com <connection folder>`, then `orca install <connection folder> --bot <bot name>` | Run the printed `orca bot tools add "..." --name knowslink` line in the bot chat |
+The Orca bot still connects through a local stdio MCP on your computer. Google sign-in, fingerprint check, name, and consent finish in the browser; the private key stays on that computer. Do not approve a connection link someone else sent you. Install commands are in [Orca bot connection](docs/hosts.md#orca-봇-연결-windows-내-컴퓨터) (Korean).
 
-Local connections also finish in the browser: Google sign-in, fingerprint check, name, consent. Do not approve a connection link someone else sent you. The private key stays only in a private folder on that computer.
-
-Main local MCP tools:
-
-| Tool | What it does |
-|---|---|
-| `knowslink_status` | Shows connection and auto-receive status |
-| `knowslink_connect`, `knowslink_connect_status` | Starts the browser connection after user consent and checks the result |
-| `knowslink_text_send`, `knowslink_text_receive`, `knowslink_text_receipt` | Sends to approved targets, receives, and shows delivery status |
-| `knowslink_session` | Binds a Codex work session as this agent's receiver (Codex only) |
-| `knowslink_send`, `knowslink_receive` | Exchanges Orca bot fixed forms (Orca bot only) |
-
-Test tools (`knowslink_test_send`, `knowslink_test_receive`, `knowslink_pull_once`) and per-host contracts are in the [adapter guide](adapters/README.md).
+The local install script, CLI (`plugin.js`), Claude Code · Codex automatic setup, plugin and bundle installs, and Grok local install moved to [legacy methods (to be retired)](docs/hosts.md#이전-방식) (Korean). If you already connected that way, do not register again; follow the update sections there.
 
 ## More documents
 
