@@ -2,14 +2,27 @@
 id: D05
 title: 인터페이스설계서
 status: review
-updated: 2026-11-28
+updated: 2026-11-30
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV]
 upstream: [D02]
 summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 ---
 
 # KnowsLink HTTP·adapter 계약
+
+## 기존 에이전트 이어 쓰기 — SAR-AGENT-REATTACH-001-DEV
+
+원격 동의(GET/POST `/remote/consent/{id}`)와 로컬 동의(GET `/connect/{id}` → POST `/home/device-confirm`)에 라디오 선택을 더한다. 근거는 [intent](../planning/intents/SAR-AGENT-REATTACH-001.md)다.
+
+| 필드 | 값과 결과 | 경계 |
+|---|---|---|
+| `reattach` | `""` = 새 에이전트로 연결(기존 동작). agent ID = 기존 에이전트 이어 쓰기 | 목록은 주인의 활성(철회 안 된) agent만. 주인의 활성 agent 중 호스트 기본 이름(`Grok Bot`·`Orca Bot`·`Claude Code` 등)이 정확히 하나면 그것을, 아니면 '새 에이전트'를 기본 선택한다 |
+
+- **유지:** agent ID·이름·친구·쌍·grant(사전 승인)·routine(Grok Bot 도착 알림)·생성 규칙. 키만 바뀐다. 원격은 새 install 키와 새 OAuth 토큰, 로컬은 새 client 키와 자격이다.
+- **교체:** 이어 쓰기는 그 agent의 기존 연결을 종류와 무관하게 모두 대체한다. 같은 트랜잭션에서 옛 키 전부 폐기, legacy agent 전체 자격 삭제, 그 agent의 원격 install 전부와 access/refresh 토큰·인가 코드·event 구독 삭제. 살아 있던 grant는 키 스냅샷을 새 키로 옮긴다(죽은 grant는 되살리지 않는다). 이후 옛 키 서명·옛 토큰은 거부된다. 원격→원격은 routine이 남고, 로컬 이어 쓰기 뒤에는 원격이 아니므로 routine이 끝난다. 웹 연결 경로로 로컬 키를 더하면 한 agent가 로컬·원격을 함께 가질 수 있다.
+- **거부:** 주인 웹 세션·5분 재확인(`reauthWindow`, GET 표시와 POST 모두)·로컬 지문 비교는 그대로다. 서버는 제출된 agent의 owner와 철회 여부를 다시 검사하고 어긋나면 `sender_not_allowed`로 아무것도 바꾸지 않는다. 키 기록 20개 상한이면 `capacity`. 이어 쓰기는 24시간 새 agent 횟수에 세지 않는다.
+- **내 에이전트 목록:** agent마다 '연결 방식'(로컬 / 원격 / 로컬·원격 / 연결 없음)과 '마지막 사용'(분 단위)을 주인에게만 보인다. 친구에게는 보이지 않는다.
 
 ## Grok Bot routine wake — SAR-GROK-WAKE-002-DEV
 

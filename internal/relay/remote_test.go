@@ -29,7 +29,7 @@ func remoteFixture(t *testing.T, st *State, owner string, now time.Time) (string
 	verifier := strings.Repeat("A", 43)
 	sum := sha256.Sum256([]byte(verifier))
 	a := &remoteAttempt{Client: "client", Redirect: "https://chatgpt.com/callback", Challenge: base64.RawURLEncoding.EncodeToString(sum[:]), Resource: "https://relay.example/mcp", Owner: owner, Exp: now.Add(codeTTL)}
-	code, e := st.approveRemote(a, "Dots", now)
+	code, e := st.approveRemote(a, "Dots", "", now, now)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -429,7 +429,7 @@ func TestRemoteInstallCapIsCapacityRefusal(t *testing.T) {
 		st.Remote.Installs[randomToken()] = &remoteInstall{}
 	}
 	a := &remoteAttempt{Client: "client", Redirect: "https://chatgpt.com/callback", Resource: "https://relay.example/mcp", Owner: "agent_a", Exp: now.Add(codeTTL)}
-	if _, e := st.approveRemote(a, "Dots", now); e != (agentRefused{Code: "service_capacity"}) {
+	if _, e := st.approveRemote(a, "Dots", "", now, now); e != (agentRefused{Code: "service_capacity"}) {
 		t.Fatal("install cap refusal", e)
 	}
 }

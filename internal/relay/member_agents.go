@@ -183,6 +183,21 @@ func (st *State) defaultName(owner, host, lang string) string {
 	return name
 }
 
+// reattachDefault is the one live agent of owner named host's default name (A-04), preselected for reattaching;
+// with none or several it is "" and a new agent stays the default.
+func (st *State) reattachDefault(owner, host string) string {
+	found := ""
+	for id, a := range st.Agents {
+		if a.Owner == owner && !a.Revoked && hostNames[host] != "" && a.Name == hostNames[host] {
+			if found != "" {
+				return ""
+			}
+			found = id
+		}
+	}
+	return found
+}
+
 // ownAttempt is one client-started connection still waiting for its key on the agents page (M-02).
 type ownAttempt struct{ ID, Client, Started, State string }
 
@@ -261,17 +276,24 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 				if st.Members[id].Issuer != googleIssuer {
 					return fail(fault("invalid_auth"))
 				}
+				reattach := r.FormValue("reattach")
 				name, valid := validName(r.FormValue("name"))
-				if !valid {
+				if !valid && reattach == "" { // a reattached agent keeps its own name
 					c := st.Connections[r.FormValue("connection")]
 					if c == nil || !c.Device || c.Owner != owner {
 						return fail(fault("invalid_auth"))
 					}
 					public, _ := base64.RawURLEncoding.DecodeString(c.Public)
 					problem, kept := nameRefusal(r.FormValue("name"))
-					return map[string]any{"FormTemplate": "device", "FormStatus": 422, "Title": "내 클라이언트 연결", "ConnectionID": r.FormValue("connection"), "Name": kept, "Client": clientName(c.Host), "Here": "/connect/" + r.FormValue("connection"), "Fingerprint": fingerprint(public), "Exp": clock(c.Exp), "Problem": problem}, nil
+					return map[string]any{"FormTemplate": "device", "FormStatus": 422, "Title": "내 클라이언트 연결", "ConnectionID": r.FormValue("connection"), "Name": kept, "Client": clientName(c.Host), "Here": "/connect/" + r.FormValue("connection"), "Fingerprint": fingerprint(public), "Exp": clock(c.Exp), "Problem": problem, "Own": st.humanAgents(owner), "Reattach": ""}, nil
 				}
-				if e := st.approveDevice(r.FormValue("connection"), owner, name, now); e != nil {
+				approve := func() error { return st.approveDevice(r.FormValue("connection"), owner, name, now) }
+				if reattach != "" {
+					approve = func() error {
+						return st.reattachDevice(r.FormValue("connection"), owner, reattach, session.Verified, now)
+					}
+				}
+				if e := approve(); e != nil {
 					return fail(e)
 				}
 				return "/connect/" + r.FormValue("connection"), nil

@@ -43,6 +43,8 @@ func (s *Service) requestBuckets(st *State, r *http.Request, now time.Time, clea
 		var err error
 		principal, err = st.principal(bearer(r), "agent")
 		if err == nil {
+			// Admission commits the state row on every request anyway, so last use costs no extra write.
+			st.Agents[principal].Used = now.Truncate(time.Minute)
 			owner = agentsUnit(st.Agents[principal].Owner)
 		} else {
 			principal, _ = st.principal(ownerToken(r), "owner")
@@ -55,6 +57,7 @@ func (s *Service) requestBuckets(st *State, r *http.Request, now time.Time, clea
 		// Remote tokens are recognized only by /mcp admission, never by the local credential API.
 		if _, i, err := st.remotePrincipal(bearer(r), s.remoteOrigin()+"/mcp", now); err == nil {
 			principal = i.Agent
+			st.Agents[principal].Used = now.Truncate(time.Minute)
 		}
 	}
 	if principal == "" {

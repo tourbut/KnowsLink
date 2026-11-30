@@ -239,7 +239,7 @@ func (st *State) humanView(id string, session *Session, path string, r *http.Req
 				sent++
 			}
 		}
-		v["Resume"], v["SentRequests"] = resume, sent
+		v["Resume"], v["SentRequests"], v["Usage"] = resume, sent, st.agentUsage(own, now, lang)
 		// M-01: keyless attempts and agents needing a name come first; an empty list hides its whole section.
 		unnamed := []humanAgent{}
 		for _, a := range own {
@@ -332,6 +332,41 @@ func (st *State) humanView(id string, session *Session, path string, r *http.Req
 		}
 	}
 	return v, nil
+}
+
+// usage is how an agent is connected now and when it last made an authenticated request; only its owner sees it.
+type usage struct{ Via, When string }
+
+func (st *State) agentUsage(own []humanAgent, now time.Time, lang string) map[string]usage {
+	out := map[string]usage{}
+	for _, h := range own {
+		a, remote := st.Agents[h.ID], map[string]bool{}
+		if st.Remote != nil {
+			for id, i := range st.Remote.Installs {
+				if _, err := st.remoteInstall(id, now); err == nil && i.Agent == h.ID {
+					remote[i.Kid] = true
+				}
+			}
+		}
+		local := false
+		for kid, k := range a.Keys {
+			local = local || !k.Revoked && !remote[kid]
+		}
+		u := usage{Via: "연결 없음", When: tr(lang, "기록 없음")}
+		switch {
+		case local && len(remote) > 0:
+			u.Via = "로컬·원격"
+		case local:
+			u.Via = "로컬"
+		case len(remote) > 0:
+			u.Via = "원격"
+		}
+		if !a.Used.IsZero() {
+			u.When = humanClock(a.Used, now, lang)
+		}
+		out[h.ID] = u
+	}
+	return out
 }
 
 func humanTransport(state string) string {

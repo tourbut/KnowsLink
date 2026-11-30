@@ -2,14 +2,20 @@
 id: D07
 title: 데이터베이스설계서
 status: review
-updated: 2026-11-28
+updated: 2026-11-30
 owner: dev
-tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV]
+tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV]
 upstream: [D02]
 summary: singleton Postgres 상태와 epoch CAS 및 처리량 한계를 정의한다
 ---
 
 # KnowsLink DB 설계
+
+## SAR-AGENT-REATTACH-001-DEV 이어 쓰기 저장
+
+- migration 없음. `Agent.Used`(분 단위 절삭, `omitzero`)를 `relay_state.state` JSON에 더한다.
+- `Used`는 인증된 `/v1/` agent 요청과 원격 `/mcp` 요청의 admission 트랜잭션 안에서 쓴다. 이 트랜잭션이 이미 상태 행 전체를 commit하므로 추가 DB 쓰기는 없고 상태가 몇 byte 늘 뿐이다.
+- 이어 쓰기는 한 트랜잭션이다: agent의 옛 키 전부 폐기, legacy agent 자격 삭제, 그 agent의 원격 install 전부와 access/refresh 토큰·인가 코드·event 구독 삭제, 살아 있던 grant의 키 스냅샷을 새 키로 이동, 새 키(원격은 새 install) 기록. commit 실패 시 아무것도 바뀌지 않는다. 키·토큰은 로그·receipt에 남기지 않는다.
 
 ## SAR-MSG-EPHEMERAL-001 메시지 휘발 저장 (Redis)
 
