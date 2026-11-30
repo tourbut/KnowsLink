@@ -3,7 +3,7 @@ title: SAR-README-REVAMP-001-DEV QA
 status: draft
 updated: 2026-11-30
 owner: dev
-summary: README(.en) 세 절 개편, 옮긴 내용의 위치표, 링크 검사 결과
+summary: "README(.en) 세 절 개편, 옮긴 내용의 위치표, 링크 검사 결과"
 ---
 
 # SAR-README-REVAMP-001-DEV QA
@@ -70,4 +70,7 @@ broken=0
 
 ## lint
 
-`fullops lint --from 23166c2f` 결과는 아래에 덧붙인다.
+`fullops lint --from 23166c2f`: product-lint 통과, product-test 건너뜀(코드 변경 없음), ERROR 0.
+
+- WARNING SIZE-002(추가 400줄 초과): 추가분 대부분이 README에서 `docs/hosts.md`·`docs/operations.md`로 그대로 옮긴 기존 본문(약 250줄)과 새 `README.en.md`(약 140줄)다. 옮김과 번역을 나누면 중간 커밋에서 링크가 깨지므로 한 커밋으로 뒀다.
+- WARNING SIZE-001(`.fullops/PLANS.md` 길이): 이 과제 범위 밖(`.fullops/` 기록 정리)이다.
