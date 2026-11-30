@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-README-MCP-ONLY-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "",
+  "request_file": ".fullops/tasks/SAR-README-MCP-ONLY-001-DEV/request.md",
+  "request_sha256": "24f314edcab4c892cc124fd7254c3acdd7f910dc364eaee349f5aab6f35e8ef6",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "why": ""
+    }
+  },
+  "created_at": 1796051398,
+  "history": []
+}
