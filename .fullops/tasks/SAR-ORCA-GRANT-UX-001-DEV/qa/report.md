@@ -1,3 +1,11 @@
+---
+title: SAR-ORCA-GRANT-UX-001-DEV QA
+status: draft
+updated: 2026-11-30
+owner: dev
+summary: grant 거부 같은 화면 alert·만료 임박 안내 QA
+---
+
 # SAR-ORCA-GRANT-UX-001-DEV QA
 
 - 테스트 레벨: lite. 기준 `2085a71f`.
