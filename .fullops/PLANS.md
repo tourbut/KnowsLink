@@ -901,7 +901,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-ORCA-BOT-002-DEPLOY-OPS | 완료(98c32bf) | ops |
 | SAR-README-REVAMP-001-DEV | 완료(217895f) | dev |
 | SAR-GRANT-UX-DEPLOY-001-OPS | 보류(D093). grant UX+README 개편+README MCP 전용(+이어 쓰기)을 묶어 배포. 다시 물을 때: SAR-README-MCP-ONLY-001-DEV 병합 뒤, 늦어도 grant 만료 12-28 전 | ops |
-| SAR-README-MCP-ONLY-001-DEV | 대기 선행: SAR-AGENT-REATTACH-001-DEV. 범위 확대(쿠어 msg_8fb08eaf0a84): 웹 안내 문구 간결화도 함께 — 랜딩, 내 에이전트(어디에서 사용할까요·연결 상태·사전 승인·Grok Bot 도착 알림), 친구·대화 화면. MCP 전용 방향, 로컬 설치·CLI·자동 설정은 웹에서 빼거나 '이전 방식' 링크 하나, 한두 줄 문장, 내부 용어 제거, 보안 안내(재인증·지문·untrusted) 짧게 유지, ko·en, 전후 주요 문구를 보고에 웹은 문구 위주로만, 화면 구조는 크게 바꾸지 않음(별도 UI 개편 시안 진행 중, msg_711e2a1547d0) | dev |
+| SAR-README-MCP-ONLY-001-DEV | 완료(8191da2) | dev |
 | SAR-REMOTE-ROTATE-001-DEV | 대기 선행: SAR-README-MCP-ONLY-001-DEV | dev |
 | SAR-WEB-ASTRYX-API-001-DEV | 대기 선행: SAR-REMOTE-ROTATE-001-DEV | dev |
 | SAR-WEB-ASTRYX-UI-001-DEV | 대기 선행: SAR-WEB-ASTRYX-API-001-DEV | dev |
@@ -2371,3 +2371,4 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-11-30 23:05 SAR-AGENT-REATTACH-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_1260b77c4742 | 재배정 1 | -
 - 2026-11-30 23:09 SAR-AGENT-REATTACH-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_1260b77c4742 | 재배정 2 | -
 - 2026-12-01 00:00 SAR-AGENT-REATTACH-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0f40156e7162 | 재배정 3 | -
+- 2026-12-01 00:10 SAR-README-MCP-ONLY-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_53015eacc2a0 | 재배정 0 | -
