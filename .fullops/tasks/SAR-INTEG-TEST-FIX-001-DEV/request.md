@@ -1,0 +1,1 @@
+DB integration 실패 2건: (1) connect_guide_integration_test.go:99가 /home/agents?use=claude&start=continue에 옛 문구 '<code>/knowslink-session on</code>'을 단언(e2dc040c 웹 문구 변경 뒤 낡음). (2) TestSharedMessageCapacityHTTP public_messages_integration_test.go:307 seed 99건이 capacity로 거절(ce50dd4c부터 실패, 원인 미조사). 원인 확인 후 테스트를 고친다. 제품 버그면 고치지 말고 근거와 함께 보고.

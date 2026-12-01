@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-INTEG-TEST-FIX-001-DEV",
+  "class": "direct",
+  "role": "tester",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "테스트 코드 수정·재현, tester 범위",
+  "request_file": ".fullops/tasks/SAR-INTEG-TEST-FIX-001-DEV/request.md",
+  "request_sha256": "5566f9181a4564c59267d8ffbcca48031be69054bc2b45a67863b8bc7a5fcc77",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "tester": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796132921,
+  "history": []
+}
