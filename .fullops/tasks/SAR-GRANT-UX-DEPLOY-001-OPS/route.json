@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-GRANT-UX-DEPLOY-001-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "기존 배포 절차 반복",
+  "request_file": ".fullops/tasks/SAR-GRANT-UX-DEPLOY-001-OPS/request.md",
+  "request_sha256": "2ecf6e7c8d33411c62455ab2ce1d78f4ea07ed6ce902b4ce571f38fb55fd7959",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796130575,
+  "history": []
+}

@@ -1,0 +1,1 @@
+묶음 배포 준비(D098 승인): origin/main(grant UX·이어 쓰기·MCP 전용 웹 문구·README·원격 키 교체 9c738cc6)를 운영 ce50dd4c 위로. 배포 스크립트·sha256, Docker DB 통합 테스트, 롤백 확인 항목. 실행은 주인.
