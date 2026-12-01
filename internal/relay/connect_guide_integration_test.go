@@ -96,12 +96,11 @@ func TestConnectionResumeAndCodeTail(t *testing.T) {
 		if strings.Contains(a.do("GET", "/home/agents?use=%3Cscript%3E", nil).Body.String(), `id="use-guide"`) {
 			t.Fatal("unknown choice rendered a guide")
 		}
-		// First setup tells the person to turn the session on; continuing only re-runs the same install command (human_pages.go).
-		if claude := a.do("GET", "/home/agents?use=claude&start=first", nil).Body.String(); !strings.Contains(claude, "<code>/knowslink-session on</code>") {
-			t.Fatal("session guide lacks the documented command")
-		}
-		if claude := a.do("GET", "/home/agents?use=claude&start=continue", nil).Body.String(); !strings.Contains(claude, "같은 명령을 실행하면 기존 설치를 갱신합니다.") {
-			t.Fatal("continue guide lacks the update wording")
+		// Local install is one legacy-guide link: no PowerShell command box, for first setup and continue alike.
+		for _, start := range []string{"first", "continue"} {
+			if claude := a.do("GET", "/home/agents?use=claude&start="+start, nil).Body.String(); strings.Contains(claude, "PowerShell") || !strings.Contains(claude, "#이전-방식") {
+				t.Fatal("claude guide must link the legacy guide and show no PowerShell command", start)
+			}
 		}
 		if len(agentsOf("a")) != 0 {
 			t.Fatal("reading or refreshing the guide created an agent")

@@ -1,79 +1,58 @@
 ---
 id: handover-web
-title: SAR-WEB-ASTRYX-UI-001-DEV — 웹 화면 전부를 Astryx React 앱 소스(web/)로 옮긴다(배포 연결은 WIRE)
+title: "SAR-WEB-ASTRYX-UI-001-DEV — 리뷰 reject 수정: 같은 화면 응답마다 Page를 새로 그려 입력 상태를 비우고, 잘못된 hash 예외·web.md 깨짐을 고친다"
 status: draft
-updated: 2026-12-01
+updated: 2026-12-02
 owner: web
-summary: 웹 화면 전부를 Astryx React 앱 소스(web/)로 옮긴다(배포 연결은 WIRE)
+summary: "리뷰 reject 수정: 같은 화면 응답마다 Page를 새로 그려 입력 상태를 비우고, 잘못된 hash 예외·web.md 깨짐을 고친다"
 key: SAR-WEB-ASTRYX-UI-001-DEV
 role: web
-goal: 웹 화면 전부를 Astryx React 앱 소스(web/)로 옮긴다(배포 연결은 WIRE)
-base: cbeeae3fed6d4b393758b114b6c9c5aae6cf18a4
+goal: "리뷰 reject 수정: 같은 화면 응답마다 Page를 새로 그려 입력 상태를 비우고, 잘못된 hash 예외·web.md 깨짐을 고친다"
+base: 2508cc2471362466de3c661f8b4286599183c7d6
 route: direct
 from: lead
-round: 0
+round: 1
 budget: 2
 test_level: lite
 parallel: on
 ---
-# SAR-WEB-ASTRYX-UI-001-DEV — 웹 화면 전부를 Astryx React 앱 소스(web/)로 옮긴다(배포 연결은 WIRE)
+# SAR-WEB-ASTRYX-UI-001-DEV — 리뷰 reject 수정: 같은 화면 응답마다 Page를 새로 그려 입력 상태를 비우고, 잘못된 hash 예외·web.md 깨짐을 고친다
 
 
 현재 과제는 이 역할 인박스에서 관리한다. 끝나면 `fullops done` → `worker_done` 한 번.
 
-- 작성일: 2026-12-01
+- 작성일: 2026-12-02
 - From / To: lead(coor) / web
 - 상태: ready
 - 테스트 레벨 / 병렬 방침: lite / on
-- 승인된 범위: 주인 지시(쿠어 msg_26c0aa26b23a, msg_3cd1452bde00). `web/` 아래 React 앱 소스·`package.json`·`package-lock.json`, 필요한 만큼의 `/web/api` 보완(HTML 핸들러 쪽에 넣는 방식), 역할 브랜치 커밋.
-- 추가 승인이 필요한 행위: Dockerfile·compose·Go embed·CSP 변경(WIRE), `astryx init` 실행(AGENTS.md·CLAUDE.md를 덮어씀, 금지), 웹 글꼴 파일·외부 CDN, 인증 규칙 변경, 운영 접근.
-- 상위 의도: `docs/planning/intents/SAR-WEB-ASTRYX-001.md` — 구조 2·4·5, 과제 표 UI 행, `변경(2026-12-01)`
+- 승인된 범위: 원 지시서(`.fullops/tasks/SAR-WEB-ASTRYX-UI-001-DEV/web.r0.md`)와 같다. 이번은 리뷰 지적 수정과 QA 보고 위치 정리.
+- 추가 승인이 필요한 행위: 원 지시서와 같다. 로컬 Docker 정리는 이번에 만든 자원만(범위 없는 `docker volume prune`·`system prune` 금지).
+- 상위 의도: `docs/planning/intents/SAR-WEB-ASTRYX-001.md`
 
 ## 현재 상황과 확인 근거
 
-- `/web/api` 병합 `e8773d9`(adapter `web_api.go`: 기존 HTML 핸들러를 그대로 돌림, 세션·5분 재확인·CrossOriginProtection·HMAC 동의 CSRF 재사용). 사유 코드는 view 키 `Reason`. 설계는 D05.
-- Dots 안내 제거 병합 `72c5ade`. 웹 문구는 지금 Go 템플릿·ko/en 사전이 정본이다.
-- 시안 소스(커밋 안 됨, 읽기·복사 가능): `C:/Users/shin/orca/workspaces/KnowsLink/shipworm/.devtools/kl-astryx/` — Vite 8.4.0, React 19.3.1, `@astryxdesign/core`·`theme-neutral` 0.7.17, `@stylexjs/stylex` 0.19.2, 테마 정의 `src/themes/knowslink.mjs`(빌드본 `src/themes/built/`), 변형 `src/variants/brand.jsx`·`brand-dark.jsx`, 컴포넌트 문서 `docs/`. 시안 페이지: https://claude.ai/artifact/LaNuxQfswgh7yS29zwhbWL (기준 B).
-- `vite-plugin-singlefile`은 시안용이라 쓰지 않는다(CSP `script-src 'self'`라 인라인 금지).
-
-## 적용 기준과 예외
-
-- 공통 규칙. 의존성 버전 정확 고정(`^`·`~` 금지), lock 커밋. 인라인 스크립트·`eval`·외부 CDN·웹 글꼴 금지. 스타일은 빌드된 CSS 파일로(인라인 style 속성 최소, CSP `style-src`를 넓히지 않게).
-- 상태를 바꾸는 요청은 `/web/api`의 기존 CSRF 방식을 그대로 따른다.
-
-## 먼저 읽을 문서
-
-- `.fullops/guide/roles/web.md`, `.fullops/docs/planning/intents/SAR-WEB-ASTRYX-001.md`
-- D05 `/web/api` 절, 시안 `docs/index.md`·`theme.md`·`tokens.md`
-- 지금 템플릿: `landing_pages.go`, `human_pages.go`, `member_pages.go`, `member_agents.go`, `connect_guide.go`, 사전 `i18n_en_*.go`
+- 완료 SHA `51b8de8d`에 대한 독립 리뷰가 reject(high 1, low 2). 리뷰 기록: `.fullops/tasks/SAR-WEB-ASTRYX-UI-001-DEV/reviews/51b8de8d1079/`(report.md·result.json, 기본 브랜치에 들어간 뒤 읽을 수 있음. 없으면 리뷰 요약은 아래).
+  - high: `web/src/app.jsx:128-133`이 Page를 key 없이 그려, 같은 화면 응답이 오면 입력 상태가 남는다. 보낸 메시지 본문이 남아 새 attempt로 재전송되거나 다른 대화로 옮겨 가고, 사전 승인·도착 알림·친구 요청 동의 체크가 성공 뒤에도 켜져 있다.
+  - low: 잘못된 hash에서 `decodeURIComponent` 예외로 빈 화면(`app.jsx:122`). `.fullops/guide/roles/web.md` 18-19줄 깨짐.
+- QA 보고가 레포 루트 `tasks/SAR-WEB-ASTRYX-UI-001-DEV/qa/report.md`에 있다. 정본 위치는 `.fullops/tasks/SAR-WEB-ASTRYX-UI-001-DEV/qa/report.md`다.
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] `web/` Vite+React 앱: 화면 — 랜딩, 로그인·재인증, 원격·로컬 동의(이어 쓰기 경고), 내 에이전트(연결 방식·마지막 사용·키 교체), 사전 승인(grant), Grok Bot 도착 알림, 친구·대화, 정책 링크.
-- [ ] 테마: KnowsLink B 토큰, 라이트·다크(시스템 설정 따름 + 전환), 시스템 글꼴만.
-- [ ] 쿠어 배포 뒤 확인(msg_3614fe0e5ea6) 반영: 내 에이전트 '사용할 곳' 목록에 Dots(원격)를 넣지 않는다. Claude Code 등 로컬 설치는 "이전 방식 설치 명령" PowerShell 블록을 보이지 않고 `docs/hosts.md#이전-방식` 링크 하나로 줄인다(주인 방향: 원격 MCP 중심). 지금 Go 템플릿 쪽 같은 수정은 별도 과제 SAR-WEB-NO-DOTS-002-DEV다.
-- [ ] ko·en: 지금 사전의 문구를 그대로 옮긴다(새 문구를 만들지 않는다). 언어 전환은 지금 `/lang/(ko|en)` 쿠키와 맞춘다.
-- [ ] `/web/api` 호출 계층 하나(오류 객체 `{error:{code,message,data}}` 처리 한곳; 코드 값 확정은 WIRE).
-- [ ] 접근성: 키보드 이동·포커스 표시·레이블·대비(라이트·다크 모두).
-- [ ] `npm run build`가 `web/dist/`(커밋 안 함, .gitignore)를 만든다. 개발 서버 프록시로 로컬 relay에 붙여 화면을 확인할 수 있게.
-- [ ] 가벼운 시험: 빌드 통과, 타입/린트(쓰면), 호출 계층 단위 시험 몇 개.
-- 예상 규모: TS/JSX 2,000~3,000줄. SIZE-002가 나면 이유를 보고에.
+- [ ] 응답마다 번호(또는 attempt 등 응답 고유값)를 매겨 Page에 `key`로 준다. 같은 화면 POST 뒤 입력·체크 상태가 비워지는지 화면별로 확인(메시지 보내기, 사전 승인, 도착 알림, 친구 요청 동의). 이 동작을 시험으로 남긴다(node 시험 또는 렌더 시험 하나 이상).
+- [ ] 잘못된 hash에서 예외 대신 기본 화면 또는 오류 안내.
+- [ ] `web.md` 깨진 줄 정리.
+- [ ] `git mv tasks/SAR-WEB-ASTRYX-UI-001-DEV/qa/report.md .fullops/tasks/SAR-WEB-ASTRYX-UI-001-DEV/qa/report.md`, 빈 `tasks/` 폴더가 남지 않게. 보고에 `## 수정 1` 절을 덧붙인다.
 
 ## 완료 기준과 검증
 
-- `npm ci && npm run build` 통과(cwd `web/`), 결과물에 인라인 스크립트 없음(grep 결과).
-- 로컬 relay + Vite 개발 서버로 주요 화면 열림 확인(라이트·다크·ko·en). 캡처는 커밋하지 않는다(lite). 확인 목록을 qa 보고에.
-- `go test ./internal/relay/` 통과(API 보완을 했다면).
-- `fullops lint --from <base>` 통과. DEP-001이 나면 의존성별 필요성을 보고에.
-- 시각 검수(designer)와 보안 리뷰는 WIRE 뒤 묶음으로 lead가 배정한다.
+- `npm ci && npm run build && npm test`(cwd `web/`) 통과, 인라인 스크립트 0, 새 시험 PASS 발췌.
+- 로컬 relay + Vite로 위 네 화면의 POST 뒤 입력 비워짐 확인(캡처 커밋 안 함).
+- `fullops lint --from <base>` 통과.
+- 재리뷰는 lead가 배정(이전 리뷰 SHA의 후손이어야 함).
 
 ### UI 작업의 디자인 기준과 검증
 
-- 디자인 문서 / 테마·토큰 정본 경로: 시안 기준 B, `web/` 안으로 옮긴 `themes/knowslink.mjs`(정본은 이 레포 안 사본).
-- 재사용할 공용 컴포넌트: `@astryxdesign/core` 컴포넌트(AppShell·TopNav·Card·Field·Button·Banner·Table 등). 자체 컴포넌트는 Astryx로 안 되는 것만.
-- 디자인 lint: Astryx CLI에 검사 명령이 있으면 실행(`npm run astryx -- <검사>`), 없으면 없음으로 보고.
-- 테마 전환 확인: 라이트·다크에서 주요 화면 4개(랜딩, 내 에이전트, 동의, 사전 승인) 토큰 전파.
-- 피할 스타일: 크림 배경, 알약 모양 버튼 남발, 모노스페이스 라벨 장식, 그라디언트·글래스 효과. 시안 B를 넘는 장식은 넣지 않는다.
+원 지시서와 같다. 배치·스타일 변경 없음.
 
 ### 운영 배포 작업
 
@@ -87,17 +66,16 @@ parallel: on
 
 ## 갱신할 산출물
 
-- 화면 설계 문서(`docs/design-docs/mockups/service-member-ui.md` 등)에 React 전환 사실과 화면 목록을 짧게.
+없음.
 
 ## 기대 산출물
 
-- `web/` 소스·lock, 문서, `tasks/SAR-WEB-ASTRYX-UI-001-DEV/qa/report.md`.
+- `web/` 수정·시험, 옮긴 qa 보고.
 
 ## 제약·협업·후속
 
-- dev가 Rust MCP 서비스(`mcp/`, compose, ingress)를 만든다. 그 파일들은 건드리지 않는다.
-- 하위 에이전트로 화면 묶음을 나눠도 된다(파일 소유권을 나눠 적는다).
+- dev가 Go 화면 Dots 정리(SAR-WEB-NO-DOTS-002-DEV), ops가 Rust 배포 준비 중. `web/`·`web.md`·보고 외 파일은 건드리지 않는다.
 
 ## 완료 보고
 
-브랜치 / SHA / 화면 목록 / 검증한 것과 못 한 것 / 의존성 / 스스로 정한 선택 / 남은 일(WIRE에 넘길 것). `fullops done` 출력 한 줄을 worker_done 본문으로.
+`fullops done` 출력 한 줄을 worker_done 본문으로.
