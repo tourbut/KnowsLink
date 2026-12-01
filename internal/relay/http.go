@@ -223,6 +223,7 @@ func (s *Service) Handler() http.Handler {
 	}))
 	root := http.NewServeMux()
 	root.HandleFunc("GET /v1/text/events", s.textEvents)
+	root.Handle(webAPIPrefix+"/", webAPI(bounded))
 	root.Handle("/", bounded)
 	return root
 }

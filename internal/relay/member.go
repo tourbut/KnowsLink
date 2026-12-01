@@ -52,6 +52,10 @@ func render(w http.ResponseWriter, status int, name string, v map[string]any) {
 			v["Notice"] = tr(lang, "이 브라우저에 언어를 저장하지 못했습니다. 선택한 언어는 이 화면에만 적용됩니다.")
 		}
 	}
+	if api := apiOf(w); api != nil {
+		api.view(status, name, v)
+		return
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	_ = pages.ExecuteTemplate(w, name, v)
@@ -229,6 +233,10 @@ func (s *Service) authVerify(w http.ResponseWriter, r *http.Request) {
 
 func expired(w http.ResponseWriter, r *http.Request) {
 	setCookie(w, sessionCookie, "", -1)
+	if api := apiOf(w); api != nil {
+		api.fail(401, "invalid_auth", tr(responseLang(w), notices["expired"]), nil)
+		return
+	}
 	http.Redirect(w, r, "/?n=expired", http.StatusSeeOther)
 }
 
