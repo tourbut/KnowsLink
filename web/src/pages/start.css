@@ -10,3 +10,11 @@
 .landing-steps>li h3::before{content:counter(step) ". "}
 .landing-install{margin:0;padding-left:var(--spacing-5);display:grid;gap:var(--spacing-3)}
 .landing-select{user-select:all}
+/* Under 600px the header drops the sign-in link (the first-screen button does the same), the menu tightens to one
+   line and the language and screen choices sit left under it. */
+@media (max-width:599px){
+  .landing-start-link{display:none}
+  .landing-nav{column-gap:var(--spacing-2)}
+  .landing-nav a{font-size:.8125rem}
+  .astryx-top-nav:has(.landing-nav) div:has(>.shell-end){margin-left:0;justify-content:flex-start}
+}

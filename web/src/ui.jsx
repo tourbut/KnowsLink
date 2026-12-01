@@ -72,7 +72,10 @@ export function StateBadge({state}) {
 
 // AgentLabel is human-agent-label: name / client / short id.
 export function AgentLabel({agent}) {
-  const {lang} = useApp();
+  return agentLabelText(useApp().lang, agent);
+}
+
+export function agentLabelText(lang, agent) {
   const parts = [agent?.Name ? agentName(lang, agent.Name) : tr(lang, '이름 없는 에이전트')];
   if (agent?.Client) parts.push(tr(lang, agent.Client));
   if (agent?.Short) parts.push(agent.Short);
@@ -186,7 +189,7 @@ export function Footer({current}) {
 export function PublicShell({data, children, footer, nav}) {
   const t = useT();
   const end = (
-    <HStack gap={3} vAlign="center" wrap="wrap">
+    <HStack gap={3} vAlign="center" wrap="wrap" className="shell-end">
       {data.Member ? (
         <>
           <a href="/home/account">{t('설정')}</a>

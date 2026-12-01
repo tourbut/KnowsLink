@@ -59,7 +59,7 @@ function Start({data}) {
         <a href="#install">{t('MCP 연결')}</a>
         <a href="#examples">{t('대화 예시')}</a>
       </nav>
-      {data.Authenticated ? <a href="/home">{t('대화로 이동')}</a> : <a href="#start">{startLabel}</a>}
+      {data.Authenticated ? <a href="/home">{t('대화로 이동')}</a> : <a href="#start" className="landing-start-link">{startLabel}</a>}
     </HStack>
   );
   return (

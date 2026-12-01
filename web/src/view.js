@@ -54,3 +54,9 @@ export function reloadDone(storage = globalThis.sessionStorage) {
     // nothing to clear
   }
 }
+
+// browserLang names the page language before any answer does: ko for a Korean browser, otherwise en.
+export const browserLang = tag => (/^ko/i.test(tag ?? '') ? 'ko' : 'en');
+
+// asSelector: four or more choices are a selector box, fewer stay a radio list (mockup B).
+export const asSelector = count => count >= 4;

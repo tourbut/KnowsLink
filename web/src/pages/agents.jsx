@@ -13,12 +13,15 @@ import {Heading} from '@astryxdesign/core/Heading';
 import {HStack} from '@astryxdesign/core/HStack';
 import {MetadataList, MetadataListItem} from '@astryxdesign/core/MetadataList';
 import {RadioList, RadioListItem} from '@astryxdesign/core/RadioList';
+import {Selector} from '@astryxdesign/core/Selector';
 import {Text} from '@astryxdesign/core/Text';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
+import {appText} from '../app-text.js';
 import {agentName, tr} from '../i18n.js';
-import {ActionForm, AgentLabel, Alerts, MemberShell, NAME_MAX, PageTitle, StateBadge, T, useApp, useT} from '../ui.jsx';
+import {ActionForm, AgentLabel, Alerts, MemberShell, NAME_MAX, PageTitle, StateBadge, T, agentLabelText, useApp, useT} from '../ui.jsx';
+import {asSelector} from '../view.js';
 import './agents.css';
 
 const MCP = 'https://link.knowslog.com/mcp';
@@ -51,8 +54,14 @@ function Field({initial = '', ...props}) {
 }
 
 // Choice is a radio group posting under name; it starts at the server's earlier choice.
-function Choice({name, initial = '', label, items, description}) {
+// With plain-text items (agents) and asSelector many of them it is a selector box; the posted name and value are the same.
+function Choice({name, initial = '', label, items, description, plain}) {
   const [v, setV] = useState(initial);
+  const {lang} = useApp();
+  if (plain && asSelector(items.length)) {
+    const options = items.map(([value, text]) => ({value, label: text}));
+    return <Selector label={label} htmlName={name} value={v} onChange={setV} isRequired placeholder={appText(lang, '선택하세요')} options={options} />;
+  }
   return (
     <RadioList label={label} htmlName={name} value={v} onChange={setV} isRequired description={description}>
       {items.map(([value, text, note]) => (
@@ -422,7 +431,7 @@ function Grants({data}) {
   const {lang} = useApp();
   const t = useT();
   const help = t('내 에이전트 두 개 사이에서 고정 형식 하나를 발송별 승인 없이 보냅니다. 본문 2 KB·시간당 30건·30일까지이며 키나 에이전트를 철회하면 끝납니다. 받은 본문은 여전히 신뢰하지 않는 데이터입니다.');
-  const agents = data.Own.map(a => [a.ID, <AgentLabel key={a.ID} agent={a} />]);
+  const agents = data.Own.map(a => [a.ID, agentLabelText(lang, a)]);
   return (
     <Section id="grants" title={t('Orca 봇 사전 승인')}>
       <Muted>{help}</Muted>
@@ -471,8 +480,8 @@ function Grants({data}) {
           button={<Submit variant="primary" label={t('사전 승인 만들기')} />}
         >
           <Grid columns={{minWidth: 220, max: 3}} gap={4}>
-            <Choice name="from" initial={data.GrantFrom} label={t('보내는 에이전트')} items={agents} />
-            <Choice name="to" initial={data.GrantTo} label={t('받는 에이전트')} items={agents} />
+            <Choice name="from" initial={data.GrantFrom} label={t('보내는 에이전트')} items={agents} plain />
+            <Choice name="to" initial={data.GrantTo} label={t('받는 에이전트')} items={agents} plain />
             <Choice name="kind" initial={data.GrantKind} label={t('형식')} items={(data.GrantKinds ?? []).map(k => [k, <Code key={k}>{k}</Code>])} />
           </Grid>
         </ConsentForm>

@@ -1,7 +1,7 @@
 // Unit tests for screen state: every answer gets its own page key, and a malformed hash never throws.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {answerView, errorView, hashID, keepLang, reloadDone, reloadOnce} from '../src/view.js';
+import {answerView, asSelector, browserLang, errorView, hashID, keepLang, reloadDone, reloadOnce} from '../src/view.js';
 import {ApiError} from '../src/api.js';
 
 test('two answers naming the same page get different keys, so the page redraws and drops its inputs', () => {
@@ -50,4 +50,16 @@ test('a missing chunk reloads once, then shows the error page', () => {
   const broken = {getItem: () => { throw new Error('blocked'); }};
   assert.equal(reloadOnce(broken, () => reloads++), false);
   assert.equal(reloads, 2);
+});
+
+test('the first-load language follows the browser: ko-prefixed is ko, anything else en', () => {
+  assert.equal(browserLang('ko-KR'), 'ko');
+  assert.equal(browserLang('KO'), 'ko');
+  assert.equal(browserLang('en-US'), 'en');
+  assert.equal(browserLang('ja'), 'en');
+  assert.equal(browserLang(undefined), 'en');
+});
+
+test('three or fewer agents stay a radio list, four or more become a selector box', () => {
+  assert.deepEqual([0, 3, 4, 9].map(asSelector), [false, false, true, true]);
 });

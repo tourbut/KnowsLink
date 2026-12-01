@@ -11,14 +11,14 @@ import {appText} from './app-text.js';
 import {tr} from './i18n.js';
 import {AppContext, PageTitle, PublicShell} from './ui.jsx';
 import {loadPage, pages} from './pages/index.js';
-import {answerView, errorView, hashID, keepLang, reloadDone, reloadOnce} from './view.js';
+import {answerView, browserLang, errorView, hashID, keepLang, reloadDone, reloadOnce} from './view.js';
 
 const here = () => location.pathname + location.search;
 const MODE_KEY = 'kl-mode';
 // Astryx's own words (required marker, copy, close) in Korean; English is built in.
 const astryxMessages = {ko: koKR};
 // Before the first answer names the language, the loading line follows the browser.
-const firstLang = /^en/i.test(globalThis.navigator?.language ?? '') ? 'en' : 'ko';
+const firstLang = browserLang(globalThis.navigator?.language);
 
 function readMode() {
   try {
