@@ -906,7 +906,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-WEB-ASTRYX-API-001-DEV | 완료(e8773d9) | web |
 | SAR-WEB-ASTRYX-UI-001-DEV | 진행 | web |
 | SAR-MCP-RUST-API-001-DEV | 완료(dfad277) | dev |
-| SAR-MCP-RUST-SVC-001-DEV | 진행 | dev |
+| SAR-MCP-RUST-SVC-001-DEV | 완료(b552b05) | dev |
 | SAR-WEB-ASTRYX-WIRE-001-DEV | 대기 선행: SAR-WEB-ASTRYX-UI-001-DEV, SAR-MCP-RUST-SVC-001-DEV | web |
 | SAR-INTEG-TEST-FIX-001-DEV | 완료(8a64fe2) | tester |
 | SAR-WEB-NO-DOTS-001-DEV | 완료(72c5ade) | web |
@@ -2387,3 +2387,6 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-01 22:48 SAR-MCP-RUST-API-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -
 - 2026-12-01 22:49 SAR-WEB-NO-DOTS-001-DEV → web | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | web 후보 밖, 문구 정리
 - 2026-12-01 22:49 SAR-INTEG-TEST-FIX-001-DEV → tester | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
+- 2026-12-01 22:58 SAR-MCP-RUST-SVC-001-DEV → dev | claude/claude-fable-5-1/high | fresh | run run_53015eacc2a0 | 재배정 0 | Fable은 사용 크레딧이 필요해 worker가 시작 화면에서 멈춤(크레딧 없음). 큰 기능 구현 후보 중 다음 모델
+- 2026-12-01 23:08 SAR-MCP-RUST-SVC-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | Fable은 사용 크레딧이 필요해 worker가 시작 화면에서 멈춤(크레딧 없음). 큰 기능 구현 후보 중 다음 모델
+- 2026-12-02 01:03 SAR-MCP-RUST-SVC-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 2 | Fable은 사용 크레딧이 필요해 worker가 시작 화면에서 멈춤(크레딧 없음). 큰 기능 구현 후보 중 다음 모델

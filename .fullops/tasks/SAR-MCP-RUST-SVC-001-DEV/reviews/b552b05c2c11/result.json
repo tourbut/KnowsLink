@@ -1,0 +1,162 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-RUST-SVC-001-DEV",
+  "base": "cbeeae3fed6d4b393758b114b6c9c5aae6cf18a4",
+  "head": "b552b05c2c1148086c53055eaa71dd80ebfce111",
+  "reviewer_session": "df6e835c-9f11-4123-8ad9-a9e940f3c5c8",
+  "implementer_session": "8499e943-1696-49bc-8a7d-c78de93e3628",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-79bc1207",
+  "snapshot_head": "b552b05c2c1148086c53055eaa71dd80ebfce111",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/operations/ops-guide.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-MCP-RUST-SVC-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-MCP-RUST-SVC-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".gitignore",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "compose.yaml",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "deploy/knowslink/compose.ops.yaml",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "deploy/knowslink/test_public_config.sh",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "deploy/knowslink/tunnel/public-ingress.yml",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_catalog_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/.dockerignore",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/Cargo.lock",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/Cargo.toml",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/Dockerfile",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/rust-toolchain.toml",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/catalog.rs",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/json.rs",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/main.rs",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/shell.rs",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/shell_tests.rs",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/testdata/catalog.json",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "scripts/check_compose.py",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "scripts/check_public_ingress.py",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "start_line": 106,
+      "end_line": 107,
+      "severity": "low",
+      "resolved": false,
+      "content": "[문서 일치] '끝 `\n`'을 쓰려던 인라인 코드에 실제 줄바꿈이 들어가 106행이 '끝 `'로 끝나고 107행이 '`). 판정은…'으로 시작한다. 렌더링하면 코드 조각이 공백 하나로 보여 Go json.Encoder의 끝 개행이라는 뜻이 사라진다. 두 줄을 합치고 '`\n`'으로 적는다."
+    }
+  ]
+}
