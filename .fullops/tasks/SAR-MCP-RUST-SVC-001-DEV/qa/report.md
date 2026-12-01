@@ -24,7 +24,10 @@ go test ./internal/relay/ ./cmd/relay/   ok / ok   (TestRemoteCatalogGolden 포�
 TestMCPBlackbox* 대상 Go /mcp:   --- PASS: Legacy (1.08s) / Modern (0.63s) / AuthAndBoundary (0.31s)
 TestMCPBlackbox* 대상 Rust:      --- PASS: Legacy (0.33s) / Modern (0.32s) / AuthAndBoundary (0.19s)
 bash deploy/knowslink/test_public_config.sh   Public config: render-only, private, default deny, ...
+fullops lint --from 503db15c                   통과: ERROR 0 / WARNING 7 (product-lint·product-test passed)
 ```
+
+lint 경고: SIZE-002 추가 약 1,090줄(Rust 약 880줄로 예상 700~1,000 안, 나머지는 배포 구성·검사·문서; 시험과 서비스가 한 묶음이라 나누지 않음). SIZE-001 4건은 이 과제가 키운 `ops-guide.md`(+10줄) 외에는 기준 이후 다른 과제 변경이다. SLOP-004는 `check_compose.py`의 기존 결과 출력이다. `scripts/check_compose.py`·`scripts/check_public_ingress.py`는 mcp 서비스·규칙 순서 때문에 함께 고쳤다(F-02 단언 추가).
 
 Rust 대상 실행: Windows에서 debug 빌드 `knowslink-mcp.exe`(`KNOWSLINK_MCP_ADDR=127.0.0.1:18090`, `KNOWSLINK_MCP_INTERNAL_URL=http://127.0.0.1:18081`)를 띄우고 `KNOWSLINK_MCP_URL=http://127.0.0.1:18090/mcp KNOWSLINK_MCP_INTERNAL_ADDR=127.0.0.1:18081 KNOWSLINK_MCP_INTERNAL_SECRET=<64 hex>`로 같은 시험을 수정 없이 돌렸다. cargo 위치: Windows 로컬 cargo 1.99.1(target은 `D:/workspace/KnowsLink/.devtools/sar-mcp-rust-svc-001/target`).
 
