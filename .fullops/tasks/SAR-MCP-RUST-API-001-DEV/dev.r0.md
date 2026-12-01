@@ -90,3 +90,12 @@ parallel: on
 ## 완료 보고
 
 브랜치 / SHA / 변경 이유 / 스파이크 결론 / 검증한 것과 못 한 것 / 스스로 정한 선택 / 남은 일. `fullops done` 출력 한 줄을 worker_done 본문으로.
+
+### 결과(dev, 2026-12-01)
+
+- 브랜치 / SHA: `fullops/dev` / b21b00c6(코드), 0453721e·cb9a1400(시험 분리·QA). lint `--from a3778848` 통과.
+- 변경 이유: Rust `/mcp` 껍질이 부를 Go 내부 API와, 같은 시험을 Go·Rust 양쪽에 돌릴 블랙박스 기준선.
+- 스파이크 결론: 전 항목 가능, 단 rmcp 기본 응답이 Go와 많이 달라 axum 앞단이 오류 모양·재인코딩을 거의 다 맡는다([qa/spike.md](../tasks/SAR-MCP-RUST-API-001-DEV/qa/spike.md)). 과제 2 설계 때 "rmcp model만, transport 직접" 비교 권고.
+- 검증: `TestMCPBlackboxLegacy/Modern/AuthAndBoundary`, `TestInternalMCPAPI`, `TestInternalServer` PASS. 인접 integration 35개 PASS. 전체 integration의 `TestConnectionResumeAndCodeTail`·`TestSharedMessageCapacityHTTP` 실패는 기준 커밋에서도 같음(무관). 못 한 것: Rust 대상 실행, DB 장애 503 블랙박스.
+- 스스로 정한 선택: 비밀 헤더 `X-KnowsLink-Internal-Secret`, 틀리면 403 `internal_auth`(401은 껍질이 OAuth challenge로 전달하므로 피함), 비밀 32자 이상, 기본 주소 `:8081`, 내부 API는 modern 결과 장식을 붙이지 않음(껍질 몫). 되돌리기: `remote_internal.go`·`cmd/relay/main.go`의 상수.
+- 남은 일: 과제 2(Rust 서비스·compose·ingress), 보안 리뷰 1회. 기준 커밋 비교용 워크트리 `D:/workspace/KnowsLink/.devtools/sar-mcp-rust-api-001/base`와 스파이크 코드는 삭제 금지 규칙에 따라 보존.

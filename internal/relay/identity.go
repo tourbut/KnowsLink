@@ -165,8 +165,12 @@ func sixDigits() string {
 }
 
 func (s *Service) clientIP(r *http.Request) string {
-	if s.ClientIPHeader != "" {
-		if ip := net.ParseIP(strings.TrimSpace(r.Header.Get(s.ClientIPHeader))); ip != nil {
+	header := s.ClientIPHeader
+	if internalRequest(r) {
+		header = "CF-Connecting-IP" // only the /mcp shell, past the shared secret, reaches the internal listener
+	}
+	if header != "" {
+		if ip := net.ParseIP(strings.TrimSpace(r.Header.Get(header))); ip != nil {
 			return ip.String()
 		}
 	}

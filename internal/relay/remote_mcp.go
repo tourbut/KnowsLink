@@ -18,10 +18,28 @@ type remoteRequest struct {
 	Params  json.RawMessage `json:"params,omitempty"`
 }
 
+// remoteRefusal is a refusal whose JSON-RPC code is not the default -32602 "Request refused".
+type remoteRefusal struct {
+	code    int
+	message string
+	reason  error
+}
+
+func (e remoteRefusal) Error() string { return e.reason.Error() }
+
+// remoteErrorObject is the JSON-RPC error object of a refusal; /mcp and the internal API send the same one.
+func remoteErrorObject(err error) map[string]any {
+	code, message := -32602, "Request refused"
+	if r, ok := err.(remoteRefusal); ok {
+		code, message = r.code, r.message
+	}
+	return map[string]any{"code": code, "message": message, "data": map[string]string{"reason": err.Error()}}
+}
+
 func remoteResult(w http.ResponseWriter, id json.RawMessage, v any, err error) {
 	out := map[string]any{"jsonrpc": "2.0", "id": id}
 	if err != nil {
-		out["error"] = map[string]any{"code": -32602, "message": "Request refused", "data": map[string]string{"reason": err.Error()}}
+		out["error"] = remoteErrorObject(err)
 	} else {
 		out["result"] = v
 	}
@@ -47,14 +65,8 @@ func (s *Service) remoteMCP(w http.ResponseWriter, r *http.Request) {
 		install, _, e = st.remotePrincipal(bearer(r), o+"/mcp", now)
 		return nil, e
 	})
-	if err != nil && statusFor(err) == 503 {
-		respond(w, nil, err)
-		return
-	}
 	if o == "" || err != nil {
-		challenge := fmt.Sprintf(`Bearer resource_metadata="%s/.well-known/oauth-protected-resource", scope="%s", error="invalid_token", error_description="Connect your Google account"`, o, remoteScope)
-		w.Header().Set("WWW-Authenticate", challenge)
-		writeJSON(w, 401, map[string]string{"error": "invalid_token"})
+		remoteDenied(w, o, err)
 		return
 	}
 	if len(in.ID) == 0 {
@@ -71,7 +83,8 @@ func (s *Service) remoteMCP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if in.Method == "events/subscribe" || in.Method == "events/unsubscribe" {
-		s.remoteSubscription(w, r, install, in, modern)
+		v, err := s.remoteSubscription(r, install, in, modern)
+		remoteReply(w, in, modern, v, err)
 		return
 	}
 	v, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
@@ -102,29 +115,50 @@ func (s *Service) remoteMCP(w http.ResponseWriter, r *http.Request) {
 		case "tools/list":
 			return map[string]any{"tools": remoteTools()}, nil
 		case "events/list":
-			return map[string]any{"events": []any{remoteEventDefinition(modern && remoteDeclaresEvents(in.Params), s.Sealer != nil)}}, nil
+			return s.remoteEventList(in.Params, modern), nil
 		case "events/poll":
 			return st.remotePoll(id, i, in.Params, now)
 		case "tools/call":
-			var p struct {
-				Name      string          `json:"name"`
-				Arguments json.RawMessage `json:"arguments"`
-				Meta      json.RawMessage `json:"_meta,omitempty"`
-			}
-			if Strict(in.Params, &p) != nil {
-				return nil, fault("invalid_schema")
-			}
-			value, e := st.remoteTool(i, p.Name, p.Arguments, now)
-			if e != nil {
-				return nil, e
-			}
-			raw, _ := json.Marshal(value)
-			return map[string]any{"content": []any{map[string]string{"type": "text", "text": string(raw)}}, "structuredContent": value, "isError": false}, nil
+			return st.remoteCall(i, in.Params, "", now)
 		default:
 			return nil, fault("unsupported_method")
 		}
 	})
 	remoteReply(w, in, modern, v, err)
+}
+
+// remoteDenied answers a failed /mcp principal check: a store failure stays a retryable 503 (never a reason for the host
+// to drop its tokens), anything else is the OAuth challenge.
+func remoteDenied(w http.ResponseWriter, origin string, err error) {
+	if err != nil && statusFor(err) == 503 {
+		respond(w, nil, err)
+		return
+	}
+	challenge := fmt.Sprintf(`Bearer resource_metadata="%s/.well-known/oauth-protected-resource", scope="%s", error="invalid_token", error_description="Connect your Google account"`, origin, remoteScope)
+	w.Header().Set("WWW-Authenticate", challenge)
+	writeJSON(w, 401, map[string]string{"error": "invalid_token"})
+}
+
+// remoteCall runs tools/call params for installation i; a non-empty name must match params.name (the internal API's path).
+func (st *State) remoteCall(i *remoteInstall, params json.RawMessage, name string, now time.Time) (any, error) {
+	var p struct {
+		Name      string          `json:"name"`
+		Arguments json.RawMessage `json:"arguments"`
+		Meta      json.RawMessage `json:"_meta,omitempty"`
+	}
+	if Strict(params, &p) != nil || (name != "" && p.Name != name) {
+		return nil, fault("invalid_schema")
+	}
+	value, e := st.remoteTool(i, p.Name, p.Arguments, now)
+	if e != nil {
+		return nil, e
+	}
+	raw, _ := json.Marshal(value)
+	return map[string]any{"content": []any{map[string]string{"type": "text", "text": string(raw)}}, "structuredContent": value, "isError": false}, nil
+}
+
+func (s *Service) remoteEventList(params json.RawMessage, modern bool) map[string]any {
+	return map[string]any{"events": []any{remoteEventDefinition(modern && remoteDeclaresEvents(params), s.Sealer != nil)}}
 }
 
 func remoteUUID(now time.Time) string {
