@@ -1,0 +1,1 @@
+Astryx 재검수(SAR-WEB-ASTRYX-ART-002) 남은 low: N-01 375 en 랜딩 머리말 4줄(600px 미만에서 'Check sign-in status' 빼고 왼쪽 정렬), V-06 에이전트 4개 이상이면 선택 상자(서버 폼 값은 같게), V-09 첫 로드 문구를 navigator.language로.
