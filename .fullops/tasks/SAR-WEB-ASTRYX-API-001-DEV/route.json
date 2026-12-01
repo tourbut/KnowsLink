@@ -16,6 +16,12 @@
     "scope": 0.8
   },
   "tuples": {
+    "reviewer": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    },
     "web": {
       "agent": "claude",
       "model": "claude-opus-5-5",
