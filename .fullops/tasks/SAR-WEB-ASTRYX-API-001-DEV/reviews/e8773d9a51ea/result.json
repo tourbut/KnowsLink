@@ -1,0 +1,84 @@
+{
+  "v": 1,
+  "key": "SAR-WEB-ASTRYX-API-001-DEV",
+  "base": "268917b95b92e06b43d17585983f9d8cec86b15f",
+  "head": "e8773d9a51ea8d19fe1fde4882f70a63bd92a485",
+  "reviewer_session": "0861cc58-7c75-4704-8cd6-691aab1d357d",
+  "implementer_session": "ee236a4f-cbee-4df6-88cf-8ba0df1f5ea3",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-fcf7c09b",
+  "snapshot_head": "e8773d9a51ea8d19fe1fde4882f70a63bd92a485",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/guide/roles/web.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-WEB-ASTRYX-API-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-WEB-ASTRYX-API-001-DEV/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/http.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_http.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/web_api.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/web_api_integration_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/web_api_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/web_api.go",
+      "start_line": 48,
+      "end_line": 53,
+      "severity": "low",
+      "resolved": false,
+      "content": "[순서] webAPI는 POST 본문 읽기(최대 16384바이트)·JSON 검사와 열린 경로 404를 boundedHTTP 바깥에서 한다. 그래서 invalid_json·invalid_schema·not_found 응답은 admission·요청 예산에 세지 않고 boundedHTTP의 공통 보안 헤더(CSP 등)도 붙지 않는다. 설계서 '예산' 행은 접두어를 뗀 경로로 admission을 거친다고만 적어 이 예외가 드러나지 않는다. 응답이 JSON(nosniff)이고 본문 상한이 작아 실제 위험은 낮다. WIRE 과제에서 거절도 예산에 세거나 설계서에 예외를 한 줄 적기를 권한다."
+    }
+  ]
+}
