@@ -114,7 +114,7 @@ mcp/src/main.rs
 mcp/src/shell.rs
 mcp/src/shell_tests.rs
 mcp/testdata/catalog.json'
-actual=$(git -C "$D" diff --name-only "$OLD" "$NEW" -- compose.yaml Dockerfile db deploy go.mod go.sum mcp tunnel | sort)
+actual=$(git -C "$D" diff --name-only "$OLD" "$NEW" -- compose.yaml Dockerfile db deploy go.mod go.sum mcp tunnel | LC_ALL=C sort)
 [ "$actual" = "$expected" ] || { echo "ERROR: infra change list differs from the reviewed one:" >&2; diff <(echo "$expected") <(echo "$actual") >&2 || true; exit 1; }
 echo "infra change list matches (17 files: compose, deploy tools, mcp tree); db/Dockerfile/go.mod/go.sum unchanged"
 ! docker inspect knowslink-mcp-1 >/dev/null 2>&1 || { echo "ERROR: knowslink-mcp-1 already exists" >&2; exit 1; }
