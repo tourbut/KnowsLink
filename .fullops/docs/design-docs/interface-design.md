@@ -352,7 +352,7 @@ MCP `knowslink_test_send` 입력은 `{text,idempotency_key}`다. recipient·URL�
 | POST /v1/connect/prepare | token,client,kid,public,proof. 새 키 PoP 저장; 기존 kid 재사용 금지 |
 | POST /v1/connect/complete | token,client,proof. approved·PoP·기한·cap 재검사 뒤 key-specific credential을 한 번 반환 |
 
-연결 PoP는 UTF-8 `KNOWSLINK-CONNECT\0<token>\0<owner>\0<agent>\0<client>\0<mode>\0<kid>\0<public>`의 Ed25519 서명이다. public/proof는 base64url-no-pad다. private key 입력은 없다. grant는 10분·1회다. register는 활성 최대3개이며 rotate는 완료 때 기존 키 전체를 철회한다. 발급·준비 실패는 기존 활성 키를 철회하지 않는다.
+연결 PoP는 UTF-8 `KNOWSLINK-CONNECT\0<token>\0<owner>\0<agent>\0<client>\0<mode>\0<kid>\0<public>`의 Ed25519 서명이다. public/proof는 base64url-no-pad다. private key 입력은 없다. grant는 10분·1회다. register는 활성 최대3개이며 rotate는 완료 때 기존 로컬 키 전체를 철회한다. live 원격 install의 키·토큰·routine과 에이전트는 유지되고, 교체 전 live grant는 철회된 키 대신 새 키를 담는다. 원격만 있는 에이전트의 rotate는 첫 로컬 키 추가와 같다. 발급·준비 실패는 기존 활성 키를 철회하지 않는다.
 `/v1/connect/*` 입력은 8192 bytes이며 strict JSON이다. 유효 grant는 해당 회원 principal 40/60s, 무효 grant는 source IP 30/60s를 적용한다. 다른 agent API는 stable agent principal을 쓴다. 신규 전체200·정리 전체100/60s와 principal 정리20/60s를 적용한다. 성공은 200, 회원 상태 변경은303, invalid_auth401·권한403·cap409·입력422·rate429다.
 연결 완료 응답을 잃으면 token 재사용으로 credential을 복구하지 않는다. 새 회전으로 복구한다. grant 만료는 완료된 키를 철회하지 않는다. 일반 text·원격 MCP OAuth·외부 계정 성공은 별도 과제다.
 
