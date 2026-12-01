@@ -144,25 +144,11 @@ func revokeKeys(a *Agent, now time.Time) {
 // key, the legacy agent-wide credential and each remote installation with its tokens end. Grants live before the
 // takeover follow the new key, since the same re-authenticated owner approves it; a dead grant is never revived.
 func (st *State) rekey(agent, kid string, key *Key, now time.Time) {
+	st.dropInstalls(agent) // with no installation left, rotateLocal ends every key
+	st.rotateLocal(agent, kid, now)
 	a := st.Agents[agent]
-	var live []*Grant
-	for _, g := range st.Grants {
-		if (g.From == agent || g.To == agent) && st.grantLive(g, now) {
-			live = append(live, g)
-		}
-	}
-	st.dropInstalls(agent)
-	revokeKeys(a, now)
 	a.Credential = ""
 	a.Keys[kid] = key
-	for _, g := range live {
-		if g.From == agent {
-			g.FromKeys = []string{kid}
-		}
-		if g.To == agent {
-			g.ToKeys = []string{kid}
-		}
-	}
 }
 
 // rotateLocal ends every local key of agent for the new kid (SAR-REMOTE-ROTATE-001): the key of each live remote
@@ -178,8 +164,7 @@ func (st *State) rotateLocal(agent, kid string, now time.Time) {
 	}
 	for k, key := range a.Keys {
 		if !key.Revoked && !remote[k] {
-			key.Revoked = true
-			key.Changed = now
+			key.Revoked, key.Changed = true, now
 		}
 	}
 	swap := func(kids []string) []string {
@@ -298,13 +283,12 @@ func (st *State) completeConnection(token, client, proof string, now time.Time) 
 	if (c.Mode == "register" && !c.Reattach && activeKeys(a) >= 3) || len(a.Keys) >= agentKeyRecords {
 		return nil, fault("capacity")
 	}
-	if c.Mode == "rotate" {
-		st.rotateLocal(c.Agent, c.Kid, now)
-	}
 	credential := randomToken()
 	key := &Key{Public: public, Changed: now, Credential: hashToken(credential)}
 	if c.Reattach {
 		st.rekey(c.Agent, c.Kid, key, now)
+	} else if c.Mode == "rotate" {
+		st.rotateLocal(c.Agent, c.Kid, now)
 	}
 	a.Keys[c.Kid] = key
 	// A public connection never retains the synthetic agent-wide credential.
