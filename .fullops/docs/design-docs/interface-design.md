@@ -2,14 +2,28 @@
 id: D05
 title: 인터페이스설계서
 status: review
-updated: 2026-11-30
+updated: 2026-12-01
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV]
 upstream: [D02]
 summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 ---
 
 # KnowsLink HTTP·adapter 계약
+
+## 웹 JSON API `/web/api` — SAR-WEB-ASTRYX-API-001-DEV
+
+React 웹 앱([intent](../planning/intents/SAR-WEB-ASTRYX-001.md))이 쓰는 JSON 경로다. `/web/api<경로>`는 같은 `<경로>`의 HTML 화면·폼 핸들러를 그대로 실행하고 응답 모양만 바꾼다(`internal/relay/web_api.go`). 그래서 세션 쿠키, 5분 재확인, OAuth 동의 CSRF, 입력 검사, 상태 코드, 언어가 폼과 같다.
+
+| 항목 | 계약 |
+|---|---|
+| 열린 경로 | `/`, `/lang/{code}`, `/auth/*`(Google callback 제외), `/home*`, `/connect/{id}`, `/remote/consent/{id}`. 나머지(`/v1`, `/owner`, `/install`, `/mcp`, OAuth token·metadata, 정책 페이지)는 404 |
+| 요청 | GET은 query를 그대로 쓴다. POST는 `Content-Type: application/json`인 문자열 값 객체만 받는다(중복 키·뒤따르는 값·숫자 값 거부, 16384바이트 상한). 받은 값은 같은 이름의 폼 필드가 된다 |
+| 성공 | 화면: `200 {"page": 템플릿, "data": 화면 값}`. 폼 처리 뒤 이동: `200 {"next": 경로}`. `data` 키는 지금 템플릿 값 이름(Go 필드명) 그대로다 |
+| 오류 | 폼과 같은 상태 코드로 `{"error":{"code","message","data"}}`. `message`는 화면의 문제 문구(언어 반영), `data`는 `{"page","view"}`(입력 보존 값 포함) 또는 `null` |
+| 코드 | 세션 없음·만료 `invalid_auth`(401), 재확인 필요 `reauth_required`(폼과 같은 403·422), 사전 승인·도착 알림의 처리 사유(`grant_consent`, `grant_pair`, `routine_url` 등), 본문 오류 `invalid_json`·`invalid_schema`, 그 밖은 상태에서 정한 값. 최종 값은 SAR-WEB-ASTRYX-WIRE-001-DEV에서 Rust 내부 API 오류 객체에 맞춘다 |
+| CSRF | 상태를 바꾸는 요청은 폼과 같은 stdlib `CrossOriginProtection`(Sec-Fetch-Site·Origin)과 SameSite=Strict 세션 쿠키로 막는다. JSON 본문만 받으므로 다른 출처 페이지는 preflight 없이 보낼 수 없다. 원격 동의는 기존 HMAC `csrf` 필드를 그대로 돌려보낸다 |
+| 예산 | 접두어를 뗀 원래 경로로 admission·요청 예산·cleanup 분류를 거친다 |
 
 ## 기존 에이전트 이어 쓰기 — SAR-AGENT-REATTACH-001-DEV
 
