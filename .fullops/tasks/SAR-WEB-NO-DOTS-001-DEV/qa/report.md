@@ -1,3 +1,11 @@
+---
+title: SAR-WEB-NO-DOTS-001-DEV 검증 보고
+status: draft
+updated: 2026-12-02
+owner: web
+summary: Dots 연결 안내 제거 QA 보고
+---
+
 # SAR-WEB-NO-DOTS-001-DEV 검증 보고
 
 - 변경: 첫 화면(`/`)의 "Dots에 연결하기" 절과 "Dots 업데이트" 링크, 내 에이전트의 "Dots (원격)" 선택지·안내, ko→en 사전의 Dots 전용 키, README 앵커·`docs/hosts.md`의 Dots 신규/기존 절, `docs/README.md` 표 행, `docs/operations.md`·`adapters/README.md`·SKILL의 Dots 안내를 뺐다.

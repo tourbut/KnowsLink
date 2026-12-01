@@ -1,3 +1,11 @@
+---
+title: "SAR-GROK-INSTALL-001-DEV QA 보고 (2차, D066 Remote HTTPS)"
+status: draft
+updated: 2026-12-02
+owner: dev
+summary: Grok 설치 QA 보고
+---
+
 # SAR-GROK-INSTALL-001-DEV QA 보고 (2차, D066 Remote HTTPS)
 
 - 기준: `b3b9cc38` / 브랜치 `fullops/dev` / 테스트 레벨 lite
