@@ -5,5 +5,8 @@ import '@astryxdesign/core/astryx.css';
 import './themes/built/knowslink.css';
 import './page.css';
 import {App} from './app.jsx';
+import {adoptLayerRules} from './layer-rules.js';
+
+adoptLayerRules();
 
 createRoot(document.getElementById('root')).render(<App />);

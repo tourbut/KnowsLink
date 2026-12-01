@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -18,6 +19,7 @@ import (
 	"github.com/redis/go-redis/v9/maintnotifications"
 	"github.com/tourbut/KnowsLink/internal/config"
 	"github.com/tourbut/KnowsLink/internal/relay"
+	"github.com/tourbut/KnowsLink/web"
 )
 
 func main() {
@@ -107,6 +109,9 @@ func run(ctx context.Context) error {
 	default:
 		return errors.New("KNOWSLINK_CLIENT_IP_HEADER must be empty or CF-Connecting-IP")
 	}
+	if service.WebUI, err = webUI(os.Getenv("KNOWSLINK_WEB_UI")); err != nil {
+		return err
+	}
 	internal, err := internalServer(service, os.Getenv("KNOWSLINK_MCP_INTERNAL_SECRET"), os.Getenv("KNOWSLINK_MCP_INTERNAL_ADDR"))
 	if err != nil {
 		return err
@@ -122,7 +127,7 @@ func run(ctx context.Context) error {
 	for _, server := range servers {
 		go func() { result <- server.ListenAndServe() }()
 	}
-	log.Printf("relay starting; vendor effects and disclosure disabled; email login configured=%t; google login configured=%t; synthetic signup=%t; events webhook configured=%t; internal mcp listener=%t", service.Mail != nil, service.Google != nil, service.SyntheticSignup, service.Sealer != nil, internal != nil)
+	log.Printf("relay starting; vendor effects and disclosure disabled; email login configured=%t; google login configured=%t; synthetic signup=%t; events webhook configured=%t; internal mcp listener=%t; web app=%t", service.Mail != nil, service.Google != nil, service.SyntheticSignup, service.Sealer != nil, internal != nil, service.WebUI != nil)
 	select {
 	case err := <-result:
 		if !errors.Is(err, http.ErrServerClosed) {
@@ -153,6 +158,18 @@ func listener(address string, handler http.Handler) *http.Server {
 
 // internalServer is the /internal/mcp listener for the Rust /mcp shell (SAR-MCP-RUST-001). Without a secret it is off, so
 // an older compose file keeps a single public listener; the secret only proves the caller, never a principal.
+// webUI reads KNOWSLINK_WEB_UI: "1" serves the embedded web app on the page paths, "" or "0" keeps the
+// server-rendered pages (the default and the rollback). An app switched on in a binary without one stops startup.
+func webUI(v string) (fs.FS, error) {
+	switch v {
+	case "", "0":
+		return nil, nil
+	case "1":
+		return web.Dist()
+	}
+	return nil, errors.New("KNOWSLINK_WEB_UI must be empty, 0 or 1")
+}
+
 func internalServer(service *relay.Service, secret, address string) (*http.Server, error) {
 	if secret == "" {
 		return nil, nil

@@ -4,7 +4,7 @@ title: 인터페이스설계서
 status: review
 updated: 2026-12-02
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV]
 upstream: [D02]
 summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 ---
@@ -21,9 +21,22 @@ React 웹 앱([intent](../planning/intents/SAR-WEB-ASTRYX-001.md))이 쓰는 JSO
 | 요청 | GET은 query를 그대로 쓴다. POST는 `Content-Type: application/json`인 문자열 값 객체만 받는다(중복 키·뒤따르는 값·숫자 값 거부, 16384바이트 상한). 받은 값은 같은 이름의 폼 필드가 된다 |
 | 성공 | 화면: `200 {"page": 템플릿, "data": 화면 값}`. 폼 처리 뒤 이동: `200 {"next": 경로}`. `data` 키는 지금 템플릿 값 이름(Go 필드명) 그대로다 |
 | 오류 | 폼과 같은 상태 코드로 `{"error":{"code","message","data"}}`. `message`는 화면의 문제 문구(언어 반영), `data`는 `{"page","view"}`(입력 보존 값 포함) 또는 `null` |
-| 코드 | 세션 없음·만료 `invalid_auth`(401), 재확인 필요 `reauth_required`(폼과 같은 403·422), 사전 승인·도착 알림의 처리 사유(`grant_consent`, `grant_pair`, `routine_url` 등), 본문 오류 `invalid_json`·`invalid_schema`, 그 밖은 상태에서 정한 값. 최종 값은 SAR-WEB-ASTRYX-WIRE-001-DEV에서 Rust 내부 API 오류 객체에 맞춘다 |
+| 코드 | 내부 API와 같은 키(`code`,`message`,`data`)다. `/web/api`는 JSON-RPC가 아니어서 `code`는 숫자 대신 서버 사유 문자열이고, 내부 API가 `data.reason`에 담는 값과 같다. 순서: 거절 화면의 `Reason`(재확인 필요는 `reauth_required`, 사전 승인·도착 알림의 `grant_consent`·`grant_pair`·`routine_url` 등) → JSON 거절의 `error`(`invalid_json`·`invalid_schema`·`unavailable`·`rate_limited` 등, `writeJSON`이 넘김) → 상태 대응값(401 `invalid_auth`, 403 `forbidden`, 404 `not_found`, 422 `invalid_input`, 429 `rate_limited`, 503 `unavailable` 등) |
 | CSRF | 상태를 바꾸는 요청은 폼과 같은 stdlib `CrossOriginProtection`(Sec-Fetch-Site·Origin)과 SameSite=Strict 세션 쿠키로 막는다. JSON 본문만 받으므로 다른 출처 페이지는 preflight 없이 보낼 수 없다. 원격 동의는 기존 HMAC `csrf` 필드를 그대로 돌려보낸다 |
-| 예산 | 접두어를 뗀 원래 경로로 admission·요청 예산·cleanup 분류를 거친다 |
+| 예산 | 접두어를 뗀 원래 경로로 admission·요청 예산·cleanup 분류를 거친다. JSON 본문 수신·변환(`webBody`)은 `boundedHTTP`의 본문 수신 단계(10초 기한, 16384바이트)에서 하고, 본문 오류와 열린 경로 밖 404는 admission을 지난 뒤 답하므로 요청 예산에 세고 공용 보안 헤더를 단다(API 리뷰 low 반영) |
+
+### 웹 앱 서빙 — SAR-WEB-ASTRYX-WIRE-001-DEV
+
+`KNOWSLINK_WEB_UI=1`이면 relay가 바이너리에 embed한 앱(`web/dist`, `-tags webui`)을 같은 출처에서 낸다(`internal/relay/web_ui.go`). 비우거나 `0`이면 지금 템플릿 화면이다(기본, 롤백). `1`인데 앱 없이 빌드한 바이너리면 기동하지 않는다.
+
+| 항목 | 계약 |
+|---|---|
+| 앱 셸 | GET·HEAD이고 경로가 `/web/api` 열린 경로(`webAPIPath`)면 `index.html`(`Cache-Control: no-cache`). 앱이 같은 경로를 `/web/api`로 읽는다. 그 밖의 요청(POST, `/v1`, `/owner`, `/mcp`, OAuth, 정책 페이지, Google callback)은 지금 스택 그대로다 |
+| 빌드 파일 | `/assets/<이름>-<해시>`는 `Cache-Control: public, max-age=31536000, immutable`. 없는 파일과 디렉터리는 404 `no-store` |
+| admission | 앱 셸과 빌드 파일은 상태를 읽지 않으므로 `boundedHTTP`를 거치지 않는다. 한 화면이 청크 여러 개를 받아 회원 요청 예산을 쓰지 않게 하려는 것이다. 데이터는 모두 `/web/api`(admission 안)로만 온다 |
+| CSP(앱) | `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`. 인라인 스크립트·스타일, 외부 출처, `font-src`·`img-src` 없음. Astryx Layer의 인라인 `<style>`은 앱이 같은 규칙을 constructed stylesheet로 넣고 같은 id 표식을 두어 생기지 않는다(`web/src/layer-rules.js`) |
+| CSP(템플릿·API) | 그대로: `default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://accounts.google.com; frame-ancestors 'none'; base-uri 'none'` |
+| 세션 만료 | 앱은 열린 화면에서 `invalid_auth`(화면 값 없음)를 받으면 템플릿처럼 `/?n=expired`로 간다 |
 
 ## 기존 에이전트 이어 쓰기 — SAR-AGENT-REATTACH-001-DEV
 

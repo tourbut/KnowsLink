@@ -205,8 +205,16 @@ func (s *Service) boundedHTTP(next http.Handler) http.Handler {
 		if form && r.URL.Path == "/home/conversation/send" {
 			limit = 16384 // 4096 UTF-8 text bytes percent-encode to ~12 KB; matches humanAction's reader (HP-10)
 		}
-		raw, readErr := io.ReadAll(http.MaxBytesReader(inner, r.Body, limit))
-		r.Body = io.NopCloser(bytes.NewReader(raw))
+		var raw []byte
+		var readErr error
+		if apiOf(inner) != nil {
+			// The web app's JSON becomes the form body here, so cleanup classification and handlers see a form post.
+			raw, readErr = webBody(inner, r)
+			form = readErr == nil && r.Method == "POST"
+		} else if raw, readErr = io.ReadAll(http.MaxBytesReader(inner, r.Body, limit)); readErr != nil {
+			readErr = fault("invalid_json")
+		}
+		r.Body, r.ContentLength = io.NopCloser(bytes.NewReader(raw)), int64(len(raw))
 		r = r.WithContext(context.WithValue(r.Context(), requestBodyKey{}, raw))
 		var formErr error
 		if form {
@@ -307,7 +315,7 @@ func (s *Service) boundedHTTP(next http.Handler) http.Handler {
 			}
 		}
 		if readErr != nil {
-			respond(w, nil, fault("invalid_json"))
+			respond(w, nil, readErr)
 			return
 		}
 		next.ServeHTTP(w, r)

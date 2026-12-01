@@ -14,7 +14,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
 import {agentName, tr} from '../i18n.js';
-import {ActionForm, AgentLabel, Alerts, PageTitle, PublicShell, StateBadge, T, useApp, useT} from '../ui.jsx';
+import {ActionForm, AgentLabel, Alerts, NAME_MAX, PageTitle, PublicShell, StateBadge, T, useApp, useT} from '../ui.jsx';
 import './connect.css';
 
 const P = ({children, ...rest}) => <Text as="p" {...rest}>{children}</Text>;
@@ -90,6 +90,7 @@ function Remote({data}) {
                   label={t('에이전트 이름')}
                   description={t('친구에게도 이 이름이 보입니다.')}
                   htmlName="name"
+                  maxLength={NAME_MAX}
                   isRequired
                   value={name}
                   onChange={setName}
@@ -195,6 +196,7 @@ function Device({data}) {
                       isLabelHidden
                       description={t('친구에게도 이 이름이 보입니다. 이름은 1–40자로 입력하세요.')}
                       htmlName="name"
+                      maxLength={NAME_MAX}
                       isRequired
                       value={name}
                       onChange={setName}

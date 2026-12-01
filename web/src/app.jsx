@@ -8,7 +8,7 @@ import {call, inApp} from './api.js';
 import {appText} from './app-text.js';
 import {tr} from './i18n.js';
 import {AppContext, PageTitle, PublicShell} from './ui.jsx';
-import {pages} from './pages/index.js';
+import {loadPage, pages} from './pages/index.js';
 import {answerView, errorView, hashID} from './view.js';
 
 const here = () => location.pathname + location.search;
@@ -56,16 +56,32 @@ export function App() {
     const n = ++seq.current;
     setBusy(true);
     try {
-      const r = await call(path, fields);
-      if (n !== seq.current) return;
-      if (r.next !== undefined) {
-        follow(r.next, !fields);
-        return;
+      let v;
+      try {
+        const r = await call(path, fields);
+        if (n !== seq.current) return;
+        if (r.next !== undefined) {
+          follow(r.next, !fields);
+          return;
+        }
+        v = answerView(r, n);
+      } catch (e) {
+        if (n !== seq.current) return;
+        // An ended session opens the landing with its notice, like the server-rendered pages (expired in member.go).
+        if (e.code === 'invalid_auth' && !e.data && new URL(path, location.href).pathname !== '/') {
+          follow('/?n=expired', true);
+          return;
+        }
+        v = errorView(e, n);
       }
-      setView(answerView(r, n));
-    } catch (e) {
+      // The previous screen stays up (busy) until the new screen's chunk is in, so the view renders in one step.
+      try {
+        await loadPage(v.page);
+      } catch {
+        v = errorView({code: 'network', lang: v.lang}, n);
+      }
       if (n !== seq.current) return;
-      setView(errorView(e, n));
+      setView(v);
     } finally {
       if (n === seq.current) setBusy(false);
     }

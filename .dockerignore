@@ -1,4 +1,4 @@
-# Send only files required to build Go binaries and package SQL migrations.
+# Send only files required to build the web app and Go binaries and package SQL migrations.
 *
 !go.mod
 !go.sum
@@ -6,3 +6,9 @@
 !internal/**
 !db/migrations/**
 !Dockerfile
+!web/package.json
+!web/package-lock.json
+!web/index.html
+!web/vite.config.js
+!web/src/**
+!web/*.go

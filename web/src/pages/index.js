@@ -1,7 +1,26 @@
-// Screen components by the server's template name (the page field of a /web/api answer).
-import {pages as start} from './start.jsx';
-import {pages as connect} from './connect.jsx';
-import {pages as agents} from './agents.jsx';
-import {pages as talk} from './talk.jsx';
+// Screen components by the server's template name (the page field of a /web/api answer). Each page group is its own
+// chunk: loadPage fetches the group a template belongs to, and pages then holds its components for a synchronous render.
+// The name lists repeat each group's `export const pages` keys; test/pages.test.js checks they match.
+export const groups = {
+  start: ['start', 'verify', 'google-complete', 'refusal'],
+  connect: ['remote', 'remote-return', 'device', 'connection'],
+  agents: ['human-agents', 'human-account', 'human-name'],
+  talk: ['human-home', 'human-friends', 'human-friend', 'human-new', 'human-conversation', 'human-gate', 'receipt', 'legacy-home'],
+};
 
-export const pages = {...start, ...connect, ...agents, ...talk};
+const loaders = {
+  start: () => import('./start.jsx'),
+  connect: () => import('./connect.jsx'),
+  agents: () => import('./agents.jsx'),
+  talk: () => import('./talk.jsx'),
+};
+
+export const groupOf = name => Object.keys(groups).find(g => groups[g].includes(name));
+
+export const pages = {};
+
+// loadPage resolves once name's component is in pages; a name no group holds (the app's error page) resolves at once.
+export async function loadPage(name) {
+  const g = groupOf(name);
+  if (g && !(name in pages)) Object.assign(pages, (await loaders[g]()).pages);
+}

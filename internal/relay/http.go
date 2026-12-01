@@ -36,6 +36,12 @@ func ownerToken(r *http.Request) string {
 	return bearer(r)
 }
 func writeJSON(w http.ResponseWriter, status int, value any) {
+	if v, ok := value.(map[string]string); ok && v["error"] != "" {
+		if api := apiOf(w); api != nil { // keep the reason the JSON refusal names; the status alone may not say it
+			api.fail(status, v["error"], "", nil)
+			return
+		}
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(value)
@@ -215,6 +221,10 @@ func (s *Service) Handler() http.Handler {
 	bounded := s.boundedHTTP(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// boundedHTTP sets the shared security headers; admitted pages only widen form-action for the Google login form.
 		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self' https://accounts.google.com; frame-ancestors 'none'; base-uri 'none'")
+		if api := apiOf(w); api != nil && !webAPIPath(r.URL.Path) {
+			api.fail(404, "", "", nil)
+			return
+		}
 		if strings.HasPrefix(r.URL.Path, "/v1/test/") {
 			ratedTest.ServeHTTP(w, r)
 			return
@@ -224,7 +234,7 @@ func (s *Service) Handler() http.Handler {
 	root := http.NewServeMux()
 	root.HandleFunc("GET /v1/text/events", s.textEvents)
 	root.Handle(webAPIPrefix+"/", webAPI(bounded))
-	root.Handle("/", bounded)
+	root.Handle("/", s.webUI(bounded))
 	return root
 }
 func respond(w http.ResponseWriter, result any, err error) {

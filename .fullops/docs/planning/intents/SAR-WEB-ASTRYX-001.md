@@ -1,9 +1,9 @@
 ---
 title: SAR-WEB-ASTRYX-001 — KnowsLink 웹 UI를 Astryx React로 전면 전환
 status: draft
-updated: 2026-12-01
+updated: 2026-12-02
 owner: coor
-tasks: [SAR-WEB-ASTRYX-API-001-DEV, SAR-WEB-ASTRYX-UI-001-DEV, SAR-WEB-ASTRYX-DEPLOY-001-OPS]
+tasks: [SAR-WEB-ASTRYX-API-001-DEV, SAR-WEB-ASTRYX-UI-001-DEV, SAR-WEB-ASTRYX-DEPLOY-001-OPS, SAR-WEB-ASTRYX-WIRE-001-DEV]
 summary: "Go 서버에 웹용 JSON API를 붙이고, Vite로 빌드한 Astryx React 앱을 Go 바이너리에 embed해 같은 출처에서 서빙한다. MCP와 relay API는 그대로 둔다."
 ---
 
@@ -62,3 +62,8 @@ summary: "Go 서버에 웹용 JSON API를 붙이고, Vite로 빌드한 Astryx Re
 - 지금은 코드만: SAR-WEB-ASTRYX-API-001-DEV(Go `/web/api`) → SAR-WEB-ASTRYX-UI-001-DEV(React 앱 소스).
 - Dockerfile·compose·Go embed 연결·CSP와 `/web/api` 오류 객체 맞춤은 SAR-WEB-ASTRYX-WIRE-001-DEV로 떼어 Rust 분리가 main에 병합된 뒤에 한다. 오류 객체는 Rust 과제 내부 API 형식(`{error:{code,message,data}}`)을 따른다.
 - WIRE 과제에 넣을 것(API 리뷰 low, e8773d9a): `/web/api`의 JSON 본문 파싱과 404 응답이 `boundedHTTP` 밖이라 admission 계수와 공용 보안 헤더를 건너뛴다. WIRE에서 `boundedHTTP` 안으로 옮기고 설계 문서에 적는다.
+
+## 변경(2026-12-02) — WIRE 완료
+
+- SAR-WEB-ASTRYX-WIRE-001-DEV: Dockerfile Node 단계, `-tags webui` embed, 같은 출처 서빙, 앱 CSP(`script-src 'self'`, `style-src 'self'`), 오류 코드 확정, 본문 파싱·404를 `boundedHTTP` 안으로, 화면 묶음별 코드 분할(첫 JS 1.1MB → 824KB).
+- 새 UI는 `KNOWSLINK_WEB_UI=1`일 때만 켜진다. 기본은 템플릿이고, 끄는 것이 롤백이다(구조 6의 '직전 이미지 롤백'보다 가볍다). 설정·CSP는 [D05](../../design-docs/interface-design.md)·[D12](../../operations/ops-guide.md)에 있다.

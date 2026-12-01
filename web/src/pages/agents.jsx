@@ -17,7 +17,7 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
 import {agentName, tr} from '../i18n.js';
-import {ActionForm, AgentLabel, Alerts, MemberShell, PageTitle, StateBadge, T, useApp, useT} from '../ui.jsx';
+import {ActionForm, AgentLabel, Alerts, MemberShell, NAME_MAX, PageTitle, StateBadge, T, useApp, useT} from '../ui.jsx';
 import './agents.css';
 
 const MCP = 'https://link.knowslog.com/mcp';
@@ -330,7 +330,7 @@ function Unnamed({data}) {
             <ActionForm action="/home/agent-name" hidden={{agent: a.ID}}>
               <VStack gap={3}>
                 <Heading level={3}>{t('이름 없는 에이전트 · {{.Short}}', {'.Short': a.Short})}</Heading>
-                <Field label={t('에이전트 이름')} htmlName="name" isRequired />
+                <Field label={t('에이전트 이름')} htmlName="name" maxLength={NAME_MAX} isRequired />
                 <HStack>
                   <Submit label={t('이름 저장')} aria={t('이름 저장: 이름 없는 에이전트 · {{.Short}}', {'.Short': a.Short})} />
                 </HStack>
@@ -385,6 +385,7 @@ function Agent({a, data}) {
               <Field
                 label={t('에이전트 이름')}
                 htmlName="name"
+                maxLength={NAME_MAX}
                 isRequired
                 initial={editing ? data.EditName : name}
                 status={editing ? {type: 'error'} : undefined}
@@ -542,11 +543,12 @@ function Routines({data}) {
                       type="url"
                       label="routine webhook URL (POST to)"
                       htmlName="url"
+                      maxLength={200}
                       isRequired
                       autoComplete="off"
                       placeholder="https://api2.cursor.sh/automations/webhook/…"
                     />
-                    <Field type="password" label="routine key" htmlName="key" isRequired autoComplete="off" />
+                    <Field type="password" label="routine key" htmlName="key" maxLength={512} isRequired autoComplete="off" />
                   </ConsentForm>
                 )}
               </VStack>
@@ -598,7 +600,7 @@ function AgentsBody({data}) {
       <Section title={t('에이전트 추가')}>
         <ActionForm action="/home/agents" hidden={{attempt: data.Attempt}}>
           <VStack gap={3}>
-            <Field label={t('에이전트 이름')} htmlName="name" isRequired initial={data.NewName} description={newHelp} />
+            <Field label={t('에이전트 이름')} htmlName="name" maxLength={NAME_MAX} isRequired initial={data.NewName} description={newHelp} />
             <HStack>
               <Submit variant="primary" label={t('에이전트 추가')} />
             </HStack>
@@ -634,6 +636,7 @@ function AccountBody({data}) {
             <Field
               label={t('내 이름')}
               htmlName="name"
+              maxLength={NAME_MAX}
               isRequired
               autoComplete="nickname"
               initial={agentName(lang, data.Name)}
@@ -718,6 +721,7 @@ function NameBody({data}) {
           <Field
             label={t('내 이름')}
             htmlName="name"
+            maxLength={NAME_MAX}
             isRequired
             autoComplete="nickname"
             initial={agentName(lang, data.Name)}
