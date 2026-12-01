@@ -4,7 +4,7 @@ status: draft
 updated: 2026-12-01
 owner: coor
 tasks: [SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-MCP-RUST-DEPLOY-001-OPS]
-summary: /mcp 프로토콜 껍질만 Rust(rmcp) 별도 서비스로 옮기고, 인가 서버·토큰 검증·도구·Events 로직은 Go relay에 두고 내부 API로 부른다.
+summary: "/mcp 프로토콜 껍질만 Rust(rmcp) 별도 서비스로 옮기고, 인가 서버·토큰 검증·도구·Events 로직은 Go relay에 두고 내부 API로 부른다."
 ---
 
 # SAR-MCP-RUST-001 — 원격 MCP 층을 Rust(rmcp) 서비스로 분리
