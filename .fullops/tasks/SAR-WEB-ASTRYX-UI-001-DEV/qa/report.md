@@ -1,3 +1,11 @@
+---
+title: SAR-WEB-ASTRYX-UI-001-DEV 검증 보고
+status: draft
+updated: 2026-12-02
+owner: web
+summary: SAR-WEB-ASTRYX-UI-001-DEV 웹 화면 전환 검증과 리뷰 수정 1 확인
+---
+
 # SAR-WEB-ASTRYX-UI-001-DEV 검증 보고
 
 - 변경: `web/`에 Vite+React 앱을 만들고, 웹 화면 22개를 Astryx 0.7.17과 KnowsLink B 테마로 옮겼다. 앱은 현재 주소로 `/web/api`를 부르고, 응답의 `page`(템플릿 이름)에 맞는 화면을 그린다. 화면 목록은 `.fullops/docs/design-docs/mockups/service-member-ui.md`의 'React 전환' 절에 있다.
