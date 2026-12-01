@@ -72,7 +72,7 @@ flowchart LR
 
 ## MCP 연동
 
-<a id="grok-신규-연결"></a><a id="grok-기존-설치-업데이트"></a><a id="dots-신규-연결"></a><a id="dots-기존-연결-업데이트"></a><a id="claude-codecodex-자동-설정-windows-11"></a><a id="grok-bot-도착-알림-routine-wake"></a>
+<a id="grok-신규-연결"></a><a id="grok-기존-설치-업데이트"></a><a id="claude-codecodex-자동-설정-windows-11"></a><a id="grok-bot-도착-알림-routine-wake"></a>
 
 KnowsLink는 MCP로만 서비스한다. 기본은 원격 MCP다. 내 컴퓨터에 설치할 파일이 없다.
 

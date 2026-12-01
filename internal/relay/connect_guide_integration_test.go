@@ -70,14 +70,14 @@ func TestConnectionResumeAndCodeTail(t *testing.T) {
 	t.Run("choices_follow_host_table_and_reading_creates_nothing", func(t *testing.T) {
 		body := a.do("GET", "/home/agents", nil).Body.String()
 		last := -1
-		for _, value := range []string{"web", "grok", "dots", "claude", "codex", "orca", "other"} {
+		for _, value := range []string{"web", "grok", "claude", "codex", "orca", "other"} {
 			i := strings.Index(body, `name="use" value="`+value+`"`)
 			if i <= last {
 				t.Fatal("choice order", value)
 			}
 			last = i
 		}
-		for _, banned := range []string{"OpenClaw", "Meta Muse", `id="use-guide"`, "온라인</span>"} {
+		for _, banned := range []string{"OpenClaw", "Meta Muse", "Dots", `id="use-guide"`, "온라인</span>"} {
 			if strings.Contains(body, banned) {
 				t.Fatal("agents page shows", banned)
 			}
@@ -96,7 +96,7 @@ func TestConnectionResumeAndCodeTail(t *testing.T) {
 		if strings.Contains(a.do("GET", "/home/agents?use=%3Cscript%3E", nil).Body.String(), `id="use-guide"`) {
 			t.Fatal("unknown choice rendered a guide")
 		}
-		if claude := a.do("GET", "/home/agents?use=claude&start=continue", nil).Body.String(); !strings.Contains(claude, "<code>/knowslink-session on</code>") {
+		if claude := a.do("GET", "/home/agents?use=claude&start=first", nil).Body.String(); !strings.Contains(claude, "<code>/knowslink-session on</code>") {
 			t.Fatal("session guide lacks the documented command")
 		}
 		if len(agentsOf("a")) != 0 {
