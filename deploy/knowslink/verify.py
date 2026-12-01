@@ -8,6 +8,7 @@ import sys
 
 STATE = os.environ.get("KNOWSLINK_STATE_DIR", "/home/shin/deploy/knowslink-state")
 HOST = "link.knowslog.com"
+POSTGRES_IMAGE = "postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24"  # same pin as beta.sh; busybox wget for network probes
 SHARED = ["orca.knowslog.com", "s8.knowslog.com", "mcp.knowslog.com"]
 
 
@@ -61,8 +62,9 @@ def local():
     need(re.search(r"127\.0\.0\.1:8080\b", listeners) and not re.search(r"(0\.0\.0\.0|\[::\]|\*):8080\b", listeners),
          "relay must listen on 127.0.0.1:8080 only")
     ports = run("docker", "ps", "--filter", "label=com.docker.compose.project=knowslink", "--format", "{{.Names}} {{.Ports}}")
-    need("5432->" not in ports and ports.count("->") == 1, ports)
-    for name in ("postgres", "relay"):
+    mcp_up = "knowslink-mcp-1 " in ports  # the Rust /mcp service (SAR-MCP-RUST-001) publishes 127.0.0.1:8090 once deployed
+    need("5432->" not in ports and ports.count("->") == 1 + mcp_up and ports.count("127.0.0.1:") == 1 + mcp_up, ports)
+    for name in ("postgres", "relay") + ("mcp",) * mcp_up:
         inspect = json.loads(run("docker", "inspect", f"knowslink-{name}-1"))[0]
         need(inspect["HostConfig"]["RestartPolicy"]["Name"] == "unless-stopped" and inspect["HostConfig"]["Memory"] > 0,
              f"{name} restart policy/memory limit")
@@ -70,6 +72,51 @@ def local():
         need(os.stat(os.path.join(STATE, path)).st_mode & 0o077 == 0, f"{path} not private")
     print("local checks ok: health 200, unknown 404, owner/api 401, loopback-only relay, private Postgres, limits, 0600/0700")
     redis()
+
+
+def post_mcp(scheme, host, port, headers):
+    """POST /mcp tools/list without a token; returns status, WWW-Authenticate and body."""
+    connection = (http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection)(host, port, timeout=15)
+    connection.request("POST", "/mcp", body='{"jsonrpc":"2.0","id":1,"method":"tools/list"}',
+                       headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream", **headers})
+    response = connection.getresponse()
+    return response.status, response.getheader("WWW-Authenticate") or "", response.read(65536)
+
+
+def mcp_blackbox(scheme, host, port):
+    """Answers the Go /mcp and the Rust /mcp both give: no token is 401 with a Bearer challenge, an unsupported version is -32022."""
+    status, challenge, body = post_mcp(scheme, host, port, {})
+    need(status == 401 and challenge.startswith("Bearer ") and b"invalid_token" in body, f"/mcp without token: {status}")
+    status, _, body = post_mcp(scheme, host, port, {"MCP-Protocol-Version": "1900-01-01"})
+    need(status == 400 and json.loads(body)["error"]["code"] == -32022, f"/mcp unsupported version: {status}")
+    print(f"mcp {scheme}://{host}:{port or ''} no token -> 401 + Bearer challenge, unsupported version -> 400 -32022")
+
+
+def mcp(port="8090"):
+    """/mcp on a local port: 8090 is the Rust service, 8080 is the relay's own Go /mcp (the rollback target)."""
+    mcp_blackbox("http", "127.0.0.1", int(port))
+
+
+def mcp_public():
+    mcp_blackbox("https", HOST, None)
+
+
+def mcp_network():
+    """Rust service state and F-02: the relay's internal listener answers on mcp-internal only, never on the ingress network."""
+    inspect = json.loads(run("docker", "inspect", "knowslink-mcp-1"))[0]
+    need(inspect["State"]["Health"]["Status"] == "healthy" and inspect["HostConfig"]["RestartPolicy"]["Name"] == "unless-stopped"
+         and inspect["HostConfig"]["Memory"] > 0 and inspect["Config"]["User"] == "65532:65532", "mcp health/restart/memory/user")
+
+    def wget(network, url):
+        done = subprocess.run(["docker", "run", "--rm", "--network", network, "--entrypoint", "wget", POSTGRES_IMAGE, "-T", "3", "-q", "-O", "/dev/null", url],
+                              capture_output=True, text=True)
+        return done.returncode, done.stderr
+    need(wget("knowslink_ingress", "http://relay:8080/healthz")[0] == 0, "ingress network must reach relay:8080")
+    need("HTTP/" in wget("knowslink_mcp-internal", "http://relay-internal:8081/")[1], "mcp-internal network must reach the internal listener")
+    for url in ("http://relay:8081/", "http://relay-internal:8081/"):
+        code, error = wget("knowslink_ingress", url)  # refused or unresolvable; any HTTP answer means it was reached
+        need(code != 0 and error.strip() and "HTTP/" not in error, f"ingress network reached {url}")
+    print("mcp network ok: healthy, nonroot, limits; internal listener reachable on mcp-internal only")
 
 
 def redis_memory(info):
@@ -101,4 +148,5 @@ def public():
 
 
 if __name__ == "__main__":
-    {"baseline": baseline, "regression": regression, "local": local, "public": public, "redis": redis}[sys.argv[1] if len(sys.argv) > 1 else ""]()
+    {"baseline": baseline, "regression": regression, "local": local, "public": public, "redis": redis,
+     "mcp": mcp, "mcp-public": mcp_public, "mcp-network": mcp_network}[sys.argv[1] if len(sys.argv) > 1 else ""](*sys.argv[2:])

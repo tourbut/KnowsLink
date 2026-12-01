@@ -156,7 +156,7 @@ func TestDefaultNames(t *testing.T) {
 	if got := st.defaultName("owner", "claude", "en"); got != "Claude Code" {
 		t.Fatal("revoked agent holds its name", got)
 	}
-	for host, want := range map[string]string{"codex": "Codex", "grok": "Grok Bot", "dots": "Dots", "": "내 에이전트 1", "unknown": "내 에이전트 1"} {
+	for host, want := range map[string]string{"codex": "Codex", "grok": "Grok Bot", "dots": "내 에이전트 1", "": "내 에이전트 1", "unknown": "내 에이전트 1"} {
 		if got := st.defaultName("owner", host, "ko"); got != want {
 			t.Fatal(host, got)
 		}

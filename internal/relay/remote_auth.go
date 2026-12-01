@@ -371,7 +371,7 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 		if r.Method == "GET" {
 			view["Login"] = login
 			if !login {
-				host := "dots" // A-04: Dots, numbered when taken; a self-declared Grok client only changes the editable suggestion
+				host := "" // A-04: numbered "내 에이전트 N" when taken; a self-declared Grok client only changes the editable suggestion
 				if strings.Contains(strings.ToLower(c.Name), "grok") {
 					host = "grok"
 				}
