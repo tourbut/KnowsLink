@@ -61,3 +61,4 @@ summary: "Go 서버에 웹용 JSON API를 붙이고, Vite로 빌드한 Astryx Re
 - 주인 지시(쿠어 msg_26c0aa26b23a): Rust MCP 분리(SAR-MCP-RUST-001)와 병렬로 진행한다. 새 역할 `web`(워크트리 `fullops/web`)이 맡는다.
 - 지금은 코드만: SAR-WEB-ASTRYX-API-001-DEV(Go `/web/api`) → SAR-WEB-ASTRYX-UI-001-DEV(React 앱 소스).
 - Dockerfile·compose·Go embed 연결·CSP와 `/web/api` 오류 객체 맞춤은 SAR-WEB-ASTRYX-WIRE-001-DEV로 떼어 Rust 분리가 main에 병합된 뒤에 한다. 오류 객체는 Rust 과제 내부 API 형식(`{error:{code,message,data}}`)을 따른다.
+- WIRE 과제에 넣을 것(API 리뷰 low, e8773d9a): `/web/api`의 JSON 본문 파싱과 404 응답이 `boundedHTTP` 밖이라 admission 계수와 공용 보안 헤더를 건너뛴다. WIRE에서 `boundedHTTP` 안으로 옮기고 설계 문서에 적는다.
