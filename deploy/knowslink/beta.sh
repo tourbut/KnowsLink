@@ -28,7 +28,11 @@ ENV
   echo "prepared $(git -C "$DEPLOY" rev-parse HEAD); state $(stat -c %a "$STATE") env $(stat -c %a "$STATE/.env")"
 }
 
-up() { dc up -d --build --wait relay; dc ps -a; }
+up() { # mcp joins only when this checkout defines it; an older checkout (rollback) stops a leftover one
+  services=relay
+  if dc config --services | grep -qx mcp; then services="relay mcp"; else docker stop knowslink-mcp-1 >/dev/null 2>&1 || true; fi
+  dc up -d --build --wait $services; dc ps -a
+}
 stop() { dc --profile tunnel stop; }  # volumes and other projects untouched
 unexpose() { dc --profile tunnel stop cloudflared; }
 
