@@ -907,7 +907,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-WEB-ASTRYX-UI-001-DEV | 완료(47c23cb) | web |
 | SAR-MCP-RUST-API-001-DEV | 완료(dfad277) | dev |
 | SAR-MCP-RUST-SVC-001-DEV | 완료(b552b05) | dev |
-| SAR-WEB-ASTRYX-WIRE-001-DEV | 진행 | web |
+| SAR-WEB-ASTRYX-WIRE-001-DEV | 완료(493507d) | web |
 | SAR-INTEG-TEST-FIX-001-DEV | 완료(8a64fe2) | tester |
 | SAR-WEB-NO-DOTS-001-DEV | 완료(72c5ade) | web |
 | SAR-WEB-NO-DOTS-002-DEV | 완료(d444693) | dev |
@@ -2399,3 +2399,5 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-02 01:19 SAR-WEB-ASTRYX-UI-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 2 | -
 - 2026-12-02 01:36 SAR-WEB-ASTRYX-UI-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 3 | -
 - 2026-12-02 01:48 SAR-WEB-ASTRYX-UI-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 4 | -
+- 2026-12-02 02:00 SAR-WEB-ASTRYX-WIRE-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
+- 2026-12-02 02:27 SAR-WEB-ASTRYX-WIRE-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -

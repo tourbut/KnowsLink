@@ -1,0 +1,214 @@
+{
+  "v": 1,
+  "key": "SAR-WEB-ASTRYX-WIRE-001-DEV",
+  "base": "f31654dc320cbd8084569996616323a47c9ea84b",
+  "head": "493507d5c58b1a80dddcc47ea712359ad15b0def",
+  "reviewer_session": "27b8e9d2-7435-4349-8ef8-e657d63c0c1b",
+  "implementer_session": "7e597fa1-fde7-4c9d-816a-9ba713de181a",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-9b7bea1b",
+  "snapshot_head": "493507d5c58b1a80dddcc47ea712359ad15b0def",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/operations/ops-guide.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/planning/intents/SAR-WEB-ASTRYX-001.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-WEB-ASTRYX-WIRE-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-WEB-ASTRYX-WIRE-001-DEV/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "Dockerfile",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "cmd/relay/main.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "cmd/relay/main_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/http.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/store.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/web_api.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/web_api_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/web_api_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/web_ui.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/web_ui_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/embed.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/noembed.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/api.js",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/app.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/layer-rules.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/main.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/agents.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/connect.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/index.js",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/talk.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/ui.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/test/pages.test.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "cmd/relay/main.go",
+      "start_line": 159,
+      "end_line": 173,
+      "severity": "low",
+      "resolved": false,
+      "content": "[문서 주석] webUI를 internalServer의 doc 주석과 func 사이에 넣었다. 두 주석 블록이 빈 줄 없이 이어져 `internalServer is the /internal/mcp listener…` 두 줄이 webUI의 doc 주석이 되고 internalServer는 doc 주석이 없어진다(go doc·IDE에서 잘못 보임). 동작 영향은 없다. webUI 함수를 internalServer 뒤로 옮기거나 주석 순서를 바로잡으면 된다."
+    },
+    {
+      "path": "web/src/app.jsx",
+      "start_line": 79,
+      "end_line": 81,
+      "severity": "low",
+      "resolved": false,
+      "content": "[가용성·배포] 재배포로 해시 청크 이름이 바뀌면 이미 열린 탭이 다음 화면 묶음을 import할 때 404를 받고 '서버에 연결하지 못했습니다' 오류 화면이 된다(새로고침하면 복구). QA 보고 '못 한 것'에 이미 적혀 있고 데이터 손실은 없다. 청크 로드 실패일 때 한 번 location.reload()로 새 index.html을 받는 처리를 후속으로 권한다."
+    },
+    {
+      "path": "internal/relay/web_ui.go",
+      "start_line": 16,
+      "end_line": 29,
+      "severity": "info",
+      "resolved": false,
+      "content": "[설계 확인] 앱 셸·/assets는 boundedHTTP(admission·요청 예산) 밖이다. 메모리의 embed 파일만 내고 상태·DB를 읽지 않으며 공용 보안 헤더 4종(CSP·Referrer-Policy·nosniff·Cache-Control)을 직접 단다. 경로는 embed FS가 `..`를 거부하고 디렉터리는 404라 탐색 위험 없음을 확인했다. 결함 아님, 기록만 남긴다."
+    }
+  ]
+}
