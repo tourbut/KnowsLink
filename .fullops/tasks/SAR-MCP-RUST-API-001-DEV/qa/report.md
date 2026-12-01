@@ -3,7 +3,7 @@ title: SAR-MCP-RUST-API-001-DEV QA
 status: draft
 updated: 2026-12-01
 owner: dev
-summary: rmcp 스파이크 결과, /mcp 블랙박스 호환 시험 기준선, Go 내부 API(/internal/mcp) 시험
+summary: "rmcp 스파이크 결과, /mcp 블랙박스 호환 시험 기준선, Go 내부 API(/internal/mcp) 시험"
 ---
 
 # SAR-MCP-RUST-API-001-DEV QA
@@ -40,7 +40,7 @@ go test -tags integration ./internal/relay -run 'TestMCPBlackbox|TestInternalMCP
 
 - 인접 흐름: `-run 'TestRemote|Reattach|Rotate|TestMCPBlackbox|TestInternalMCPAPI|Admission|Remote|Key'` integration 35개 PASS(원격 동의·토큰 갱신, 이어 쓰기, 키 교체 포함). `go test ./internal/relay/ ./cmd/relay/` 통과.
 - 전체 integration(`./internal/relay ./cmd/relay`): `TestConnectionResumeAndCodeTail`(connect guide 문구)·`TestSharedMessageCapacityHTTP`(seed capacity) 2건 실패. 기준 커밋 a3778848에서도 같은 2건이 실패해 이번 변경과 무관하다(로그 `D:/workspace/KnowsLink/.devtools/sar-mcp-rust-api-001/integration-all.log`).
-- `fullops lint --from a3778848` 통과(ERROR 0, WARNING: SIZE-001 블랙박스 시험 365줄, SIZE-002 추가 696줄, LINT-002 product-test 267초).
+- `fullops lint --from a3778848` 통과. 남은 WARNING: SIZE-002 추가 약 690줄(예상 400~600줄보다 큰 몫은 블랙박스 시험 300줄; 과제 2가 그대로 재사용하므로 나누지 않음), LINT-002 product-test 실행 시간. SIZE-001은 내부 API 시험 파일 분리로 해소.
 
 ## 못 한 것
 

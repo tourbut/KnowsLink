@@ -1,3 +1,11 @@
+---
+title: "SAR-MCP-RUST-API-001 스파이크: rmcp 3.12.0으로 Go `/mcp`와 같은 응답을 낼 수 있는가"
+status: draft
+updated: 2026-12-01
+owner: dev
+summary: "rmcp 3.12.0 스파이크: Go /mcp 응답 모양을 낼 수 있는지 항목별 가능/불가와 방법"
+---
+
 # SAR-MCP-RUST-API-001 스파이크: rmcp 3.12.0으로 Go `/mcp`와 같은 응답을 낼 수 있는가
 
 **결론: 1번 과제(SAR-MCP-RUST-SVC)는 진행할 수 있다.** 다만 rmcp 기본 동작만으로는 Go 응답을 낼 수 없다. Go와 같은 모양을 만드는 일은 rmcp 앞에 두는 axum 레이어가 맡아야 한다(본문을 먼저 읽고, 검사하고, 직접 응답을 쓰고, rmcp 응답은 다시 인코딩한다). rmcp가 실제로 맡는 일은 `initialize`·`server/discover`·`tools/*` 디스패치와 `events/*`(`on_custom_request`)뿐이다.
