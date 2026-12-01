@@ -906,10 +906,11 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-WEB-ASTRYX-API-001-DEV | 완료(e8773d9) | web |
 | SAR-WEB-ASTRYX-UI-001-DEV | 진행 | web |
 | SAR-MCP-RUST-API-001-DEV | 완료(dfad277) | dev |
-| SAR-MCP-RUST-SVC-001-DEV | 진행 | dev |
+| SAR-MCP-RUST-SVC-001-DEV | 완료(b552b05) | dev |
 | SAR-WEB-ASTRYX-WIRE-001-DEV | 대기 선행: SAR-WEB-ASTRYX-UI-001-DEV, SAR-MCP-RUST-SVC-001-DEV | web |
 | SAR-INTEG-TEST-FIX-001-DEV | 완료(8a64fe2) | tester |
 | SAR-WEB-NO-DOTS-001-DEV | 완료(72c5ade) | web |
+| SAR-WEB-NO-DOTS-002-DEV | 대기 선행: SAR-WEB-ASTRYX-UI-001-DEV | web |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
 
@@ -2386,3 +2387,6 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-01 22:48 SAR-MCP-RUST-API-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -
 - 2026-12-01 22:49 SAR-WEB-NO-DOTS-001-DEV → web | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | web 후보 밖, 문구 정리
 - 2026-12-01 22:49 SAR-INTEG-TEST-FIX-001-DEV → tester | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
+- 2026-12-01 22:58 SAR-MCP-RUST-SVC-001-DEV → dev | claude/claude-fable-5-1/high | fresh | run run_53015eacc2a0 | 재배정 0 | Fable은 사용 크레딧이 필요해 worker가 시작 화면에서 멈춤(크레딧 없음). 큰 기능 구현 후보 중 다음 모델
+- 2026-12-01 23:08 SAR-MCP-RUST-SVC-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | Fable은 사용 크레딧이 필요해 worker가 시작 화면에서 멈춤(크레딧 없음). 큰 기능 구현 후보 중 다음 모델
+- 2026-12-02 01:03 SAR-MCP-RUST-SVC-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 2 | Fable은 사용 크레딧이 필요해 worker가 시작 화면에서 멈춤(크레딧 없음). 큰 기능 구현 후보 중 다음 모델

@@ -1,0 +1,106 @@
+{
+  "v": 1,
+  "base": "503db15cfa846cb51e7c0fb744aa1f3c9c4cf1fd",
+  "merge_base": "503db15cfa846cb51e7c0fb744aa1f3c9c4cf1fd",
+  "head": "7cda2c3d49f69bdcbc2336827d69db793cf81019",
+  "config_sha256": "a8f65c0b3f2c6487f49280a8952735c01e034a3a07ce8e93afec50e949a988f6",
+  "test_level": "lite",
+  "started_at": 1796140723,
+  "seconds": 245.9,
+  "commands": [
+    {
+      "name": "product-lint",
+      "kind": "lint",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "lint"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 23.7,
+      "reason": "",
+      "output_tail": "go vet ./cmd/... ./internal/...\ngo vet -tags=integration,approvalfixture,autosetupfixture,browser,connectfixture,landingfixture,langfixture,namesfixture,orcafixture,receiptfixture ./cmd/... ./internal/...\ngo mod verify\nall modules verified\nnpm run check --prefix adapters\n\n> @knowslink/adapters@0.0.0 check\n> npm run format:check && npm run lint && npm run typecheck\n\n\n> @knowslink/adapters@0.0.0 format:check\n> prettier --check src package.json tsconfig.json eslint.config.mjs mcp.json .cursor-plugin/plugin.json .mcp.json .grok-plugin/plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json config/local.mcp.json manifest.json hooks/hooks.json hooks/register.ts hooks/register.test.ts\n\nChecking formatting...\nAll matched files use Prettier code style!\n\n> @knowslink/adapters@0.0.0 lint\n> eslint src eslint.config.mjs\n\n\n> @knowslink/adapters@0.0.0 typecheck\n> tsc --noEmit\n\nnpm exec --prefix adapters -- prettier --check compose.yaml sqlc.yaml\nChecking formatting...\nAll matched files use Prettier code style!\npython3 scripts/check_compose.py\nCompose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, OPS override merges\npython3 scripts/check_public_ingress.py\nPublic ingress: Google/member and policy paths only; owner, administrative APIs and trial remain outside this rule\nbash deploy/knowslink/test_public_config.sh\nrendered public candidate; D12 review and edge app removal required before activation\nPublic config: render-only, private, default deny, no overwrite, validation failures propagated\nsh -n scripts/install_bot_mcp.sh\npython3 -m compileall -q -f scripts deploy\n--- stderr ---\n/src/deploy/knowslink/beta.sh: line 79: /tmp/tmp.9Il3jB26PU/state/tunnel/config.public.yml: cannot overwrite existing file\nERROR: candidate exists or cannot be written; live config unchanged\nERROR: invalid tunnel UUID",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/dev/fullops/lint/logs/product-lint.log"
+    },
+    {
+      "name": "product-test",
+      "kind": "test",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "test"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 221.9,
+      "reason": "",
+      "output_tail": "PASS: setup-connect new/resume/cancel/F-07 confirm-first/fresh restart/stored key without relay call/unreadable attempt file\nPASS: E reasons KO/EN with code/text/next, approved completion after expiry, host on start, release defaults with 0 requests before consent, env wins, leftovers aside and kept, empty folder used, default folder across restart, display names in connect/status/send/receive\nPASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, autostart argv, one watch per folder\npython3 scripts/test_shell_guard.py\npython3 scripts/autosetup/test_get_registered.py\n== powershell.exe\nPASS claude 0 plugins\nPASS claude 1 plugin (knowslink)\nPASS claude 1 plugin (other)\nPASS claude 2 plugins (knowslink first)\nPASS claude 2 plugins (knowslink last)\nPASS claude 3 plugins incl. null readFromFolder\nPASS claude 2 plugins without knowslink\nPASS codex 0 entries\nPASS codex 1 installed\nPASS codex many entries\nOK (Desktop 5.1.26100.9818)\n== pwsh\nPASS claude 0 plugins\nPASS claude 1 plugin (knowslink)\nPASS claude 1 plugin (other)\nPASS claude 2 plugins (knowslink first)\nPASS claude 2 plugins (knowslink last)\nPASS claude 3 plugins incl. null readFromFolder\nPASS claude 2 plugins without knowslink\nPASS codex 0 entries\nPASS codex 1 installed\nPASS codex many entries\nOK (Core 7.7.0)\n--- stderr ---\n\n  dist\\plugin.js  1.6mb\n\nDone in 124ms\nshell guard evidence workspace (kept): C:\\Users\\shin\\AppData\\Local\\Temp\\shell-guard-ws-lvs4hfw7\n....\n----------------------------------------------------------------------\nRan 4 tests in 21.212s\n\nOK",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/dev/fullops/lint/logs/product-test.log"
+    }
+  ],
+  "findings": [
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": ".fullops/PLANS.md",
+      "line": null,
+      "message": "2388줄(이전 2386, 상한 500).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": ".fullops/docs/operations/ops-guide.md",
+      "line": null,
+      "message": "791줄(이전 781, 상한 500).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/connect_guide_integration_test.go",
+      "line": null,
+      "message": "326줄(이전 323, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/public_messages_integration_test.go",
+      "line": null,
+      "message": "469줄(이전 459, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SLOP-004",
+      "severity": "WARNING",
+      "path": "scripts/check_compose.py",
+      "line": 60,
+      "message": "디버그 출력 잔재 의심",
+      "suggestion": "필요한 사용자 출력인지 확인하고 디버그 잔재는 제거한다"
+    },
+    {
+      "code": "SIZE-002",
+      "severity": "WARNING",
+      "path": "",
+      "line": null,
+      "message": "변경 추가 1094줄 > 상한 400줄.",
+      "suggestion": "지시서의 예상 변경 규모와 차이·분할하지 않은 이유를 검토한다"
+    },
+    {
+      "code": "LINT-002",
+      "severity": "WARNING",
+      "path": ".fullops/config/lint.json",
+      "line": null,
+      "message": "명령 product-test이 222초 걸렸다. 범위 없이 코드 변경마다 돈다.",
+      "suggestion": "개발 중 필요 없으면 `level`이나 `paths`로 범위를 좁힌다(예: `\"paths\": [\"backend/**\"]`. 그 경로가 바뀔 때만 돈다)"
+    }
+  ],
+  "errors": 0,
+  "warnings": 7,
+  "unrunnable": 0,
+  "passed": true
+}
