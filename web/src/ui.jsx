@@ -1,0 +1,228 @@
+// Shared pieces every screen uses: the app context (language, navigation, form submit), template text, alerts,
+// state badges, agent labels, forms and the two page frames (public and signed-in) of the Go templates.
+import {createContext, useContext} from 'react';
+import {Badge} from '@astryxdesign/core/Badge';
+import {Banner} from '@astryxdesign/core/Banner';
+import {Button} from '@astryxdesign/core/Button';
+import {Code} from '@astryxdesign/core/Code';
+import {Divider} from '@astryxdesign/core/Divider';
+import {Heading} from '@astryxdesign/core/Heading';
+import {HStack} from '@astryxdesign/core/HStack';
+import {Selector} from '@astryxdesign/core/Selector';
+import {Text} from '@astryxdesign/core/Text';
+import {TopNav, TopNavItem} from '@astryxdesign/core/TopNav';
+import {VStack} from '@astryxdesign/core/VStack';
+import {agentName, badge, split, tr} from './i18n.js';
+import {appText} from './app-text.js';
+
+// AppContext: {lang, page, data, status, busy, navigate(href), submit(action, fields), mode, setMode}.
+export const AppContext = createContext(null);
+export const useApp = () => useContext(AppContext);
+
+// fill puts view values into template actions: vars are keyed by the action text, e.g. {'.Masked': 'a***@x.com'}.
+function fill(text, vars) {
+  return split(text)
+    .map(p => (typeof p === 'string' ? p : String(vars?.[p.action] ?? '')))
+    .join('');
+}
+
+// useT returns t(key, vars): the template text in the page language as a string (labels, attributes, options).
+export function useT() {
+  const {lang} = useApp();
+  return (key, vars) => fill(tr(lang, key), vars);
+}
+
+// T renders template text whose actions may be elements: {{code "x"}} becomes <Code>, others come from v.
+export function T({k, v}) {
+  const {lang} = useApp();
+  return split(tr(lang, k)).map((p, i) => {
+    if (typeof p === 'string') return p;
+    const code = /^code "(.*)"$/.exec(p.action);
+    if (code) return <Code key={i}>{code[1].replace(/\\"/g, '"')}</Code>;
+    return <span key={i}>{v?.[p.action] ?? ''}</span>;
+  });
+}
+
+// Alerts show the handler's problem (role=alert) and notice (role=status); the server already translated both.
+export function Alerts({data}) {
+  const t = useT();
+  return (
+    <>
+      {data.Problem && (
+        <div role="alert" id="problem">
+          <Banner status="error" title={t('오류')} description={data.Problem} collapsible={false} />
+        </div>
+      )}
+      {data.Notice && (
+        <div role="status">
+          <Banner status="info" title={t('안내')} description={data.Notice} collapsible={false} />
+        </div>
+      )}
+    </>
+  );
+}
+
+const tones = {ok: 'success', warn: 'warning', off: 'neutral'};
+// StateBadge shows a stored state with its text label, so color never carries the meaning alone.
+export function StateBadge({state}) {
+  const {lang} = useApp();
+  const b = badge(lang, state);
+  return <Badge variant={tones[b.tone] ?? 'neutral'} label={b.label} />;
+}
+
+// AgentLabel is human-agent-label: name / client / short id.
+export function AgentLabel({agent}) {
+  const {lang} = useApp();
+  const parts = [agent?.Name ? agentName(lang, agent.Name) : tr(lang, '이름 없는 에이전트')];
+  if (agent?.Client) parts.push(tr(lang, agent.Client));
+  if (agent?.Short) parts.push(agent.Short);
+  return parts.join(' / ');
+}
+
+// ActionForm posts its named fields (Astryx inputs take htmlName) plus hidden values to /web/api as JSON.
+// The clicked submit button's name/value is included, as in a browser form post.
+export function ActionForm({action, hidden, children, label, id}) {
+  const {submit, busy} = useApp();
+  const onSubmit = e => {
+    e.preventDefault();
+    const fields = {};
+    for (const [k, v] of new FormData(e.currentTarget, e.nativeEvent.submitter)) if (typeof v === 'string') fields[k] = v;
+    submit(action, {...fields, ...hidden});
+  };
+  return (
+    <form id={id} onSubmit={onSubmit} aria-label={label} aria-busy={busy || undefined}>
+      {children}
+    </form>
+  );
+}
+
+// PageTitle is the page's one h1.
+export function PageTitle({children}) {
+  return <Heading level={1}>{children}</Heading>;
+}
+
+function Brand({href}) {
+  const content = (
+    <Text weight="bold" size="lg">
+      KnowsLink
+    </Text>
+  );
+  return href ? <a className="brand" href={href}>{content}</a> : <span className="brand">{content}</span>;
+}
+
+// ModeSelect switches light/dark or follows the system setting; the choice stays in this browser only.
+function ModeSelect() {
+  const {lang, mode, setMode} = useApp();
+  const options = [
+    {value: 'system', label: appText(lang, '시스템 설정')},
+    {value: 'light', label: appText(lang, '밝게')},
+    {value: 'dark', label: appText(lang, '어둡게')},
+  ];
+  return <Selector label={appText(lang, '화면 모드')} isLabelHidden size="sm" options={options} value={mode} onChange={setMode} />;
+}
+
+// LangNav is lang-nav: browser language links, or the saved setting with a link to change it.
+export function LangNav({data}) {
+  const {lang} = useApp();
+  const t = useT();
+  if (data.LangSaved) {
+    return (
+      <HStack gap={2} vAlign="center">
+        <Text>{lang === 'en' ? 'English' : '한국어'}</Text>
+        <a href="/home/account#language">{t('설정에서 변경')}</a>
+      </HStack>
+    );
+  }
+  const back = encodeURIComponent(data.Here || '/');
+  return (
+    <nav aria-label={t('언어')} className="lang">
+      <a href={`/lang/ko?back=${back}`} lang="ko" aria-current={lang === 'ko' ? 'true' : undefined}>한국어</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/lang/en?back=${back}`} lang="en" aria-current={lang === 'en' ? 'true' : undefined}>English</a>
+    </nav>
+  );
+}
+
+function Skip() {
+  const t = useT();
+  return <a className="skip" href="#main">{t('본문으로 건너뛰기')}</a>;
+}
+
+// Footer is landing-footer: policy links and the install document.
+export function Footer({current}) {
+  const t = useT();
+  return (
+    <footer className="footer">
+      <Divider />
+      <HStack gap={4} wrap="wrap">
+        <a href="/privacy" aria-current={current === 'privacy' ? 'page' : undefined}>{t('개인정보처리방침')}</a>
+        <a href="/terms" aria-current={current === 'terms' ? 'page' : undefined}>{t('서비스 약관')}</a>
+        {current && <a href="/">{t('홈')}</a>}
+        <a hrefLang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/README.md">{t('설치·사용 문서')}</a>
+        <a href="#main">{t('맨 위로')}</a>
+      </HStack>
+    </footer>
+  );
+}
+
+// PublicShell is the "head" frame: brand, then settings and sign-out for a member or the language links.
+export function PublicShell({data, children, footer}) {
+  const t = useT();
+  const end = (
+    <HStack gap={3} vAlign="center" wrap="wrap">
+      {data.Member ? (
+        <>
+          <a href="/home/account">{t('설정')}</a>
+          <ActionForm action="/auth/logout">
+            <Button type="submit" variant="ghost" size="sm" label={t('로그아웃')} />
+          </ActionForm>
+        </>
+      ) : (
+        data.Here && <LangNav data={data} />
+      )}
+      <ModeSelect />
+    </HStack>
+  );
+  return (
+    <>
+      <Skip />
+      <TopNav label="KnowsLink" heading={<Brand />} endContent={end} />
+      <main id="main" tabIndex={-1} className="page">
+        <VStack gap={5}>{children}</VStack>
+      </main>
+      {footer}
+    </>
+  );
+}
+
+const sections = [
+  ['conversations', '/home', '대화'],
+  ['friends', '/home/friends', '친구'],
+  ['agents', '/home/agents', '내 에이전트'],
+];
+
+// MemberShell is human-head + human-nav: brand to home, the three sections and settings.
+export function MemberShell({data, children}) {
+  const t = useT();
+  return (
+    <>
+      <Skip />
+      <TopNav
+        label={t('주요 메뉴')}
+        heading={<Brand href="/home" />}
+        startContent={sections.map(([key, href, label]) => (
+          <TopNavItem key={key} label={t(label)} href={href} isSelected={data.Section === key} />
+        ))}
+        endContent={
+          <HStack gap={3} vAlign="center">
+            <TopNavItem label={t('설정')} href="/home/account" isSelected={data.Section === 'account'} />
+            <ModeSelect />
+          </HStack>
+        }
+      />
+      <main id="main" tabIndex={-1} className="page">
+        <VStack gap={5}>{children}</VStack>
+      </main>
+    </>
+  );
+}

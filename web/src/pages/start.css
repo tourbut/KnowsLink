@@ -1,0 +1,12 @@
+/* Landing layout pieces Astryx has no component for: the section nav, the people diagram and the step lists. */
+.landing-nav{display:flex;flex-wrap:wrap;gap:var(--spacing-2) var(--spacing-4)}
+.landing-section{scroll-margin-top:var(--spacing-4);padding-top:var(--spacing-8)}
+.landing-section:focus{outline:none}
+.landing-people{display:flex;flex-wrap:wrap;gap:var(--spacing-4) var(--spacing-8);margin:0}
+.landing-people dt{font-weight:600}
+.landing-people dd{margin:var(--spacing-2) 0 0 var(--spacing-4)}
+.landing-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--spacing-4);counter-reset:step}
+.landing-steps>li{counter-increment:step}
+.landing-steps>li h3::before{content:counter(step) ". "}
+.landing-install{margin:0;padding-left:var(--spacing-5);display:grid;gap:var(--spacing-3)}
+.landing-select{user-select:all}

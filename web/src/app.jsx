@@ -1,0 +1,133 @@
+// The app mirrors the server's pages: it GETs /web/api + the current URL and draws the screen the answer names
+// (page), follows a redirect (next), or draws the refused page with its problem. Forms POST the same paths.
+import {useCallback, useEffect, useRef, useState} from 'react';
+import {Theme} from '@astryxdesign/core/theme';
+import {Text} from '@astryxdesign/core/Text';
+import {knowslinkTheme} from './themes/built/knowslink.js';
+import {call, inApp} from './api.js';
+import {appText} from './app-text.js';
+import {tr} from './i18n.js';
+import {AppContext, PageTitle, PublicShell} from './ui.jsx';
+import {pages} from './pages/index.js';
+import {answerView, errorView, hashID} from './view.js';
+
+const here = () => location.pathname + location.search;
+const MODE_KEY = 'kl-mode';
+
+function readMode() {
+  try {
+    const m = localStorage.getItem(MODE_KEY);
+    return m === 'light' || m === 'dark' ? m : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+// ErrorPage answers a failure that names no page (network, unknown route, a bare status).
+function ErrorPage({data}) {
+  const {lang} = data;
+  const message = data.code === 'network' ? appText(lang, '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.') : data.message;
+  return (
+    <PublicShell data={{}}>
+      <PageTitle>{appText(lang, '화면을 열지 못했습니다.')}</PageTitle>
+      <div role="alert">{message && <Text>{message}</Text>}</div>
+      <a href="/">{tr(lang, '홈으로 이동')}</a>
+    </PublicShell>
+  );
+}
+
+export function App() {
+  const [view, setView] = useState(null); // {page, data, status, lang, n}
+  const [busy, setBusy] = useState(false);
+  const [mode, setModeState] = useState(readMode);
+  const seq = useRef(0); // answers of a superseded request are dropped
+  const shown = useRef(false);
+
+  const setMode = useCallback(m => {
+    setModeState(m);
+    try {
+      localStorage.setItem(MODE_KEY, m);
+    } catch {
+      // the choice then lasts for this page only
+    }
+  }, []);
+
+  const run = useCallback(async (path, fields) => {
+    const n = ++seq.current;
+    setBusy(true);
+    try {
+      const r = await call(path, fields);
+      if (n !== seq.current) return;
+      if (r.next !== undefined) {
+        follow(r.next, !fields);
+        return;
+      }
+      setView(answerView(r, n));
+    } catch (e) {
+      if (n !== seq.current) return;
+      setView(errorView(e, n));
+    } finally {
+      if (n === seq.current) setBusy(false);
+    }
+  }, []); // follow (below) only calls this same run again
+
+  // follow opens a redirect target: inside the app when webAPIPath serves it, otherwise as a browser navigation
+  // (Google sign-in, an OAuth client's redirect, policy pages).
+  function follow(next, replace) {
+    const u = new URL(next, location.href);
+    if (u.origin !== location.origin || !inApp(u.pathname)) {
+      location.assign(u.href);
+      return;
+    }
+    history[replace ? 'replaceState' : 'pushState'](null, '', u.pathname + u.search + u.hash);
+    run(u.pathname + u.search);
+  }
+
+  const navigate = useCallback(href => follow(href, false), []);
+  const submit = useCallback((action, fields) => run(action, fields), [run]);
+
+  useEffect(() => {
+    // In-app links open without a page load; modified clicks, new tabs and other sites keep browser behaviour.
+    const onClick = e => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest?.('a[href]');
+      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin || !inApp(u.pathname)) return;
+      if (u.pathname === location.pathname && u.search === location.search && u.hash) return; // in-page anchor
+      e.preventDefault();
+      follow(u.pathname + u.search + u.hash, false);
+    };
+    const onPop = () => run(here());
+    document.addEventListener('click', onClick);
+    addEventListener('popstate', onPop);
+    run(here());
+    return () => {
+      document.removeEventListener('click', onClick);
+      removeEventListener('popstate', onPop);
+    };
+  }, [run]);
+
+  // Each new screen sets the document language and title, then moves focus to its main region (or the hash target)
+  // so keyboard and screen-reader users start at the new content.
+  useEffect(() => {
+    if (!view) return;
+    document.documentElement.lang = view.lang;
+    const title = view.data?.Title || '';
+    document.title = title ? `${title} · KnowsLink` : 'KnowsLink';
+    const target = (location.hash && document.getElementById(hashID(location.hash))) || document.getElementById('main');
+    if (location.hash && target) target.scrollIntoView();
+    if (shown.current) target?.focus({preventScroll: !!location.hash});
+    shown.current = true;
+  }, [view]);
+
+  const Page = view && (pages[view.page] ?? ErrorPage);
+  const data = view?.page in pages ? view.data : {...view?.data, lang: view?.lang};
+  return (
+    <Theme theme={knowslinkTheme} mode={mode}>
+      <AppContext.Provider value={{lang: view?.lang ?? 'ko', page: view?.page, data, status: view?.status, busy, navigate, submit, mode, setMode}}>
+        {Page ? <Page key={view.n} data={data} status={view.status} /> : <p role="status" className="loading">{appText(document.documentElement.lang, '불러오는 중')}</p>}
+      </AppContext.Provider>
+    </Theme>
+  );
+}

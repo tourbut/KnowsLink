@@ -10,6 +10,14 @@ summary: 이름과 대화 중심의 정보 구조·토큰·반응형 화면·상
 
 # 회원 웹 상용 UX·비주얼 명세와 개발 인계
 
+## React 전환 — SAR-WEB-ASTRYX-UI-001-DEV (2026-12-01)
+
+- 같은 화면을 Astryx React 앱(`web/`)으로 옮겼다. 정본 계획은 `docs/planning/intents/SAR-WEB-ASTRYX-001.md`다. 배포 연결(Go embed·Dockerfile·CSP)은 SAR-WEB-ASTRYX-WIRE-001-DEV가 하고, 그때까지 운영 화면은 Go 템플릿이다.
+- 앱은 서버 페이지를 그대로 따른다. 현재 주소로 `/web/api`를 불러 응답의 `page`(템플릿 이름)에 맞는 화면을 그린다. 화면 동작·권한·문구 판단은 서버에 남는다.
+- 화면: `start`(랜딩), `verify`·`google-complete`·`refusal`(로그인·재인증·거부), `remote`·`remote-return`(원격 동의와 이어 쓰기 경고), `device`·`connection`(로컬 동의·연결), `human-agents`(내 에이전트·사전 승인·Grok Bot 도착 알림), `human-account`·`human-name`, `human-home`·`human-friends`·`human-friend`·`human-new`·`human-conversation`(친구·대화), `human-gate`·`receipt`·`legacy-home`. 정책 문서(`/privacy`·`/terms`)는 Go 페이지 링크로 둔다.
+- 테마는 시안 B(청록 #005A62, 다크 #5CC2C7)이고 정의는 `web/src/themes/knowslink.mjs`다. 글꼴은 기존 사이트와 같은 시스템 글꼴뿐이다. 라이트·다크는 시스템 설정을 따르고 머리말의 화면 모드 선택으로 바꾼다(이 브라우저에만 저장).
+- 문구는 Go 사전을 `web/src/i18n/dict.json`으로 옮겨 쓴다(`TestWebDictionary`가 같음을 검사). 앱에만 있는 문구(화면 모드, 불러오는 중, 연결 실패)는 `web/src/app-text.js` 7개다.
+
 ## 공개 첫페이지 정본 — SAR-LANDING-GUIDE-001
 
 2026-10-14 최신 사용자 요청은 첫페이지에 서비스 소개·설치·사용 순서·실제 기능에 맞는 예시와 로그인 시작을 요구한다. 이 절은 공개 진입 화면에 한해 아래 기존 최소 로그인 설계보다 우선한다. 이전 '세 줄 서비스 소개 삭제'와 빈 회원 홈의 '가짜 예시 대화 금지'는 원문을 보존한다. 공개 안내에 명시된 설명용 예시는 허용하지만 회원 대화 목록에는 넣지 않는다. 회원의 사람·친구·agent·대화 구조와 권한은 바꾸지 않는다.
