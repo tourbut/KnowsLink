@@ -1,10 +1,10 @@
 ---
 title: SAR-WEB-ASTRYX-001 — KnowsLink 웹 UI를 Astryx React로 전면 전환
-status: provisional
-updated: 2026-11-30
+status: draft
+updated: 2026-12-01
 owner: coor
 tasks: [SAR-WEB-ASTRYX-API-001-DEV, SAR-WEB-ASTRYX-UI-001-DEV, SAR-WEB-ASTRYX-DEPLOY-001-OPS]
-summary: Go 서버에 웹용 JSON API를 붙이고, Vite로 빌드한 Astryx React 앱을 Go 바이너리에 embed해 같은 출처에서 서빙한다. MCP와 relay API는 그대로 둔다.
+summary: "Go 서버에 웹용 JSON API를 붙이고, Vite로 빌드한 Astryx React 앱을 Go 바이너리에 embed해 같은 출처에서 서빙한다. MCP와 relay API는 그대로 둔다."
 ---
 
 # SAR-WEB-ASTRYX-001 — KnowsLink 웹 UI를 Astryx React로 전면 전환
@@ -55,3 +55,9 @@ summary: Go 서버에 웹용 JSON API를 붙이고, Vite로 빌드한 Astryx Rea
 ## 승인
 
 - 잠정: 쿠어 msg_3cd1452bde00(주인 결정 전달, "계획을 보내고 바로 진행"). 운영 배포는 이 터미널에서 따로 승인받는다.
+
+## 변경(2026-12-01)
+
+- 주인 지시(쿠어 msg_26c0aa26b23a): Rust MCP 분리(SAR-MCP-RUST-001)와 병렬로 진행한다. 새 역할 `web`(워크트리 `fullops/web`)이 맡는다.
+- 지금은 코드만: SAR-WEB-ASTRYX-API-001-DEV(Go `/web/api`) → SAR-WEB-ASTRYX-UI-001-DEV(React 앱 소스).
+- Dockerfile·compose·Go embed 연결·CSP와 `/web/api` 오류 객체 맞춤은 SAR-WEB-ASTRYX-WIRE-001-DEV로 떼어 Rust 분리가 main에 병합된 뒤에 한다. 오류 객체는 Rust 과제 내부 API 형식(`{error:{code,message,data}}`)을 따른다.

@@ -34,6 +34,11 @@ branch = "fullops/ops"
 kind = "worker"
 about = "배포·운영·수락된 SHA의 기계적 통합·동기화. 제품 의미 충돌은 designer, 기술 충돌은 dev로 돌린다."
 
+[roles.web]
+branch = "fullops/web"
+kind = "worker"
+about = "웹 UI 전환(Astryx React)과 그 웹 JSON API. dev와 병렬로 돌 때 파일이 겹치지 않게 웹 화면·/web/api 범위만 맡는다. 2026-12-01 주인 지시(쿠어 msg_26c0aa26b23a)로 추가."
+
 [roles.tester]
 branch = "fullops/tester"
 kind = "tester"
@@ -59,6 +64,10 @@ ops = [
 ]
 reviewer = [
   { agent = "claude", model = "claude-opus-5-5", effort = "high", about = "병합 전 고정 SHA 독립 리뷰. 1.8.1 적용 2026-10-22, 기존 관행 유지" },
+]
+web = [
+  { agent = "claude", model = "claude-opus-5-5", effort = "high", about = "웹 JSON API·React 화면 구현, 기존 핸들러 재사용" },
+  { agent = "claude", model = "claude-fable-5-1", effort = "high", about = "여러 화면을 한 번에 옮기는 큰 UI 구현" },
 ]
 tester = [
   { agent = "claude", model = "claude-sonnet-5-5", effort = "medium", about = "명확한 재현·좁은 핵심 경로 검증. 사용자 2026-10-09 추가" },
