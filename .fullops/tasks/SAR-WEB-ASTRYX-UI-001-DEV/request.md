@@ -1,0 +1,1 @@
+SAR-WEB-ASTRYX-001 과제 UI. 모든 웹 화면을 Astryx React(Vite)로 옮긴 앱 소스를 web/ 아래에 만든다. 시안 B(KnowsLink 청록 토큰) 기준, 시스템 글꼴, 라이트·다크, ko·en, /web/api(e8773d9) 사용. 문구는 웹 문구 간결화·Dots 제거 결과 그대로. 의존성 정확 고정. Dockerfile·compose·Go embed·CSP는 WIRE 과제.
