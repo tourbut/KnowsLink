@@ -1,0 +1,1 @@
+쿠어 배포 뒤 확인(msg_3614fe0e5ea6): 지금 Go 화면의 내 에이전트 '사용할 곳' 목록에 Dots(원격)가 남음(member_agents.go hostNames 등), Claude Code 선택 시 '이전 방식 설치 명령' PowerShell 블록이 보임 → 로컬 설치는 docs/hosts.md#이전-방식 링크 하나로 줄인다. 기존 Dots 에이전트 기록·Events 기능은 그대로. 테스트(단위·통합 단언) 함께 맞춤. 배포는 다음 묶음.
