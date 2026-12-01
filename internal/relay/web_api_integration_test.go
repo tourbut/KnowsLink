@@ -72,6 +72,14 @@ func TestWebAPIPostgres(t *testing.T) {
 		}
 	}
 
+	// The path refusal and the body parse run inside boundedHTTP: they spend admission and carry the shared headers.
+	for _, c := range []struct{ method, path, body, code string }{{"GET", "/owner", "", "not_found"}, {"POST", "/home/profile", `{"name":1}`, "invalid_schema"}} {
+		w, out := webDo(b, c.method, c.path, c.body)
+		if errorCode(out) != c.code || w.Header().Get("Referrer-Policy") != "no-referrer" || !strings.Contains(w.Header().Get("Content-Security-Policy"), "default-src 'none'") {
+			t.Fatalf("%s %s: %d %v %v", c.method, c.path, w.Code, out, w.Header())
+		}
+	}
+
 	// Landing and login: no session is 401, the OTP flow answers the next screen and sets the same session cookie.
 	want(call("GET", "/", "", 200), "page", "start")
 	want(call("GET", "/home/agents", "", 401), "code", "invalid_auth")

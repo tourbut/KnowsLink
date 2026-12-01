@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/tourbut/KnowsLink/internal/relay"
+	"github.com/tourbut/KnowsLink/web"
 )
 
 func TestReadiness(t *testing.T) {
@@ -43,5 +44,23 @@ func TestInternalServer(t *testing.T) {
 	}
 	if s, err := internalServer(&relay.Service{}, strings.Repeat("s", 32), ""); err != nil || s.Addr != ":8081" {
 		t.Fatal("default internal address", err)
+	}
+}
+
+func TestWebUISetting(t *testing.T) {
+	for _, v := range []string{"", "0"} {
+		if app, err := webUI(v); app != nil || err != nil {
+			t.Fatalf("KNOWSLINK_WEB_UI=%q: %v %v", v, app, err)
+		}
+	}
+	for _, v := range []string{"true", "on"} {
+		if _, err := webUI(v); err == nil {
+			t.Fatalf("KNOWSLINK_WEB_UI=%q accepted", v)
+		}
+	}
+	// "1" in a binary without the app (no -tags webui) stops startup instead of serving templates.
+	_, built := web.Dist()
+	if app, err := webUI("1"); (err == nil) != (built == nil) || (err == nil) != (app != nil) {
+		t.Fatalf("KNOWSLINK_WEB_UI=1: %v %v (built: %v)", app, err, built)
 	}
 }

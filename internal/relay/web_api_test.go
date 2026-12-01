@@ -2,7 +2,9 @@
 package relay
 
 import (
+	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -36,8 +38,22 @@ func webAPIUnit(t *testing.T, method, path, contentType, body string, header ...
 	}
 	w := httptest.NewRecorder()
 	protected := crossOrigin.Handler(mux)
-	// boundedHTTP hands handlers a langMarks wrapper; render must still find the API writer under it.
-	webAPI(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { protected.ServeHTTP(langMarks{w}, r) })).ServeHTTP(w, req)
+	// Stands in for boundedHTTP's web API steps: the body conversion and, past admission, the path refusal. It hands
+	// handlers a langMarks wrapper; render must still find the API writer under it.
+	bounded := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, err := webBody(w, r)
+		if err != nil {
+			respond(langMarks{w}, nil, err)
+			return
+		}
+		r.Body = io.NopCloser(bytes.NewReader(raw))
+		if !webAPIPath(r.URL.Path) {
+			apiOf(w).fail(404, "", "", nil)
+			return
+		}
+		protected.ServeHTTP(langMarks{w}, r)
+	})
+	webAPI(bounded).ServeHTTP(w, req)
 	if got := w.Header().Get("Content-Type"); got != "application/json" {
 		t.Fatalf("%s %s content type %q: %s", method, path, got, w.Body)
 	}

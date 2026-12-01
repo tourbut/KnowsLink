@@ -34,52 +34,50 @@ func webAPIPath(p string) bool {
 	return false
 }
 
-// webAPI strips the prefix and hands the request to the HTML stack with a writer that answers in JSON.
+// webAPI strips the prefix and hands the request to the HTML stack with a writer that answers in JSON. It reads
+// nothing: boundedHTTP receives and converts the body (webForm) and the stack refuses paths outside webAPIPath, so
+// both pass admission and get the shared security headers. A refused path keeps its prefix so no route matches it.
 func webAPI(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		api := &apiWriter{ResponseWriter: w}
-		path := strings.TrimPrefix(r.URL.Path, webAPIPrefix)
-		if !webAPIPath(path) {
-			api.fail(404, "", "", nil)
-			return
+		if path := strings.TrimPrefix(r.URL.Path, webAPIPrefix); webAPIPath(path) {
+			r = r.Clone(r.Context())
+			r.URL.Path, r.URL.RawPath = path, ""
 		}
-		r = r.Clone(r.Context())
-		r.URL.Path, r.URL.RawPath = path, ""
-		if r.Method == http.MethodPost {
-			if err := webForm(w, r); err != nil {
-				api.fail(statusFor(err), err.Error(), "", nil)
-				return
-			}
-		}
-		next.ServeHTTP(api, r)
+		next.ServeHTTP(&apiWriter{ResponseWriter: w}, r)
 	})
+}
+
+// webBody receives a web API request body under its limit; a POST's JSON object becomes the urlencoded form body.
+func webBody(w http.ResponseWriter, r *http.Request) ([]byte, error) {
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, webAPIBodyLimit))
+	if err != nil {
+		return nil, fault("invalid_json")
+	}
+	if r.Method != "POST" {
+		return raw, nil
+	}
+	return webForm(r, raw)
 }
 
 // webForm turns a strict JSON object of strings into the urlencoded body the form handlers already parse. JSON is
 // required, so a cross-site page cannot send it without a CORS preflight this server never grants.
-func webForm(w http.ResponseWriter, r *http.Request) error {
+func webForm(r *http.Request, raw []byte) ([]byte, error) {
 	if t, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); t != "application/json" {
-		return fault("invalid_json")
-	}
-	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, webAPIBodyLimit))
-	if err != nil {
-		return fault("invalid_json")
+		return nil, fault("invalid_json")
 	}
 	if len(raw) == 0 {
 		raw = []byte("{}")
 	}
 	fields := map[string]string{}
 	if err := Strict(raw, &fields); err != nil {
-		return err
+		return nil, err
 	}
 	form := url.Values{}
 	for k, v := range fields {
 		form.Set(k, v)
 	}
-	body := form.Encode()
-	r.Body, r.ContentLength = io.NopCloser(strings.NewReader(body)), int64(len(body))
 	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	return nil
+	return []byte(form.Encode()), nil
 }
 
 // apiWriter answers in JSON what the HTML handler writes: a rendered page (see render), a redirect, or a bare status.
@@ -129,8 +127,8 @@ func (w *apiWriter) send(status int, body any) {
 	_, _ = w.ResponseWriter.Write(raw)
 }
 
-// shortcut: codes follow the HTTP status except reauth_required and handler codes; SAR-WEB-ASTRYX-WIRE-001-DEV fixes
-// the final values against the Rust internal API error object.
+// The error object has the internal API's keys (code, message, data). code is the server's reason string, the value the
+// internal API carries in data.reason: a refused page's Reason, a JSON refusal's error, or else this status code.
 var statusCodes = map[int]string{400: "invalid_json", 401: "invalid_auth", 403: "forbidden", 404: "not_found", 405: "method_not_allowed", 409: "conflict", 410: "gone", 413: "too_large", 422: "invalid_input", 429: "rate_limited", 503: "unavailable"}
 
 func (w *apiWriter) fail(status int, code, message string, data any) {

@@ -810,6 +810,7 @@ function ReceiptForm({data}) {
         <TextInput
           id="receipt-id"
           htmlName="id"
+          maxLength={128}
           label={t('요청 ID 또는 답장 ID')}
           value={id}
           onChange={setID}

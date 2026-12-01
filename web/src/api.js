@@ -1,6 +1,6 @@
 // The one call layer for /web/api. Every answer becomes {page, data}, {next}, or a thrown ApiError that carries the
 // server's {error:{code,message,data}} object, so screens never read a response themselves.
-// shortcut: error code values are provisional; SAR-WEB-ASTRYX-WIRE-001-DEV fixes them against the Rust internal API.
+// code is the server's reason string (the internal API's data.reason value); see D05 '/web/api'.
 export const PREFIX = '/web/api';
 
 export class ApiError extends Error {

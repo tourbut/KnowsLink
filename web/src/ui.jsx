@@ -96,6 +96,10 @@ export function ActionForm({action, hidden, children, label, id}) {
   );
 }
 
+// NAME_MAX is the Go templates' maxlength for human and agent names: HTML counts UTF-16 units, so 80 admits 40 astral
+// characters, and the server enforces 40 Unicode characters.
+export const NAME_MAX = 80;
+
 // PageTitle is the page's one h1.
 export function PageTitle({children}) {
   return <Heading level={1}>{children}</Heading>;
