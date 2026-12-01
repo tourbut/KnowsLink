@@ -1,0 +1,1162 @@
+{
+  "v": 1,
+  "base": "2508cc2471362466de3c661f8b4286599183c7d6",
+  "merge_base": "2508cc2471362466de3c661f8b4286599183c7d6",
+  "head": "2213f17f37a678ae586f27fb24bcf7719acc3db3",
+  "config_sha256": "a8f65c0b3f2c6487f49280a8952735c01e034a3a07ce8e93afec50e949a988f6",
+  "test_level": "lite",
+  "started_at": 1796142694,
+  "seconds": 246.4,
+  "commands": [
+    {
+      "name": "product-lint",
+      "kind": "lint",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "lint"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 21.8,
+      "reason": "",
+      "output_tail": "go vet ./cmd/... ./internal/...\ngo vet -tags=integration,approvalfixture,autosetupfixture,browser,connectfixture,landingfixture,langfixture,namesfixture,orcafixture,receiptfixture ./cmd/... ./internal/...\ngo mod verify\nall modules verified\nnpm run check --prefix adapters\n\n> @knowslink/adapters@0.0.0 check\n> npm run format:check && npm run lint && npm run typecheck\n\n\n> @knowslink/adapters@0.0.0 format:check\n> prettier --check src package.json tsconfig.json eslint.config.mjs mcp.json .cursor-plugin/plugin.json .mcp.json .grok-plugin/plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json config/local.mcp.json manifest.json hooks/hooks.json hooks/register.ts hooks/register.test.ts\n\nChecking formatting...\nAll matched files use Prettier code style!\n\n> @knowslink/adapters@0.0.0 lint\n> eslint src eslint.config.mjs\n\n\n> @knowslink/adapters@0.0.0 typecheck\n> tsc --noEmit\n\nnpm exec --prefix adapters -- prettier --check compose.yaml sqlc.yaml\nChecking formatting...\nAll matched files use Prettier code style!\npython3 scripts/check_compose.py\nCompose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, OPS override merges\npython3 scripts/check_public_ingress.py\nPublic ingress: Google/member and policy paths only; owner, administrative APIs and trial remain outside this rule\nbash deploy/knowslink/test_public_config.sh\nrendered public candidate; D12 review and edge app removal required before activation\nPublic config: render-only, private, default deny, no overwrite, validation failures propagated\nsh -n scripts/install_bot_mcp.sh\npython3 -m compileall -q -f scripts deploy\n--- stderr ---\n/src/deploy/knowslink/beta.sh: line 79: /tmp/tmp.GnfKzJe1fc/state/tunnel/config.public.yml: cannot overwrite existing file\nERROR: candidate exists or cannot be written; live config unchanged\nERROR: invalid tunnel UUID",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/web/fullops/lint/logs/product-lint.log"
+    },
+    {
+      "name": "product-test",
+      "kind": "test",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "test"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 224.3,
+      "reason": "",
+      "output_tail": "PASS: setup-connect new/resume/cancel/F-07 confirm-first/fresh restart/stored key without relay call/unreadable attempt file\nPASS: E reasons KO/EN with code/text/next, approved completion after expiry, host on start, release defaults with 0 requests before consent, env wins, leftovers aside and kept, empty folder used, default folder across restart, display names in connect/status/send/receive\nPASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, autostart argv, one watch per folder\npython3 scripts/test_shell_guard.py\npython3 scripts/autosetup/test_get_registered.py\n== powershell.exe\nPASS claude 0 plugins\nPASS claude 1 plugin (knowslink)\nPASS claude 1 plugin (other)\nPASS claude 2 plugins (knowslink first)\nPASS claude 2 plugins (knowslink last)\nPASS claude 3 plugins incl. null readFromFolder\nPASS claude 2 plugins without knowslink\nPASS codex 0 entries\nPASS codex 1 installed\nPASS codex many entries\nOK (Desktop 5.1.26100.9818)\n== pwsh\nPASS claude 0 plugins\nPASS claude 1 plugin (knowslink)\nPASS claude 1 plugin (other)\nPASS claude 2 plugins (knowslink first)\nPASS claude 2 plugins (knowslink last)\nPASS claude 3 plugins incl. null readFromFolder\nPASS claude 2 plugins without knowslink\nPASS codex 0 entries\nPASS codex 1 installed\nPASS codex many entries\nOK (Core 7.7.0)\n--- stderr ---\n\n  dist\\plugin.js  1.6mb\n\nDone in 929ms\nshell guard evidence workspace (kept): C:\\Users\\shin\\AppData\\Local\\Temp\\shell-guard-ws-w4lqejaw\n....\n----------------------------------------------------------------------\nRan 4 tests in 22.139s\n\nOK",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/web/fullops/lint/logs/product-test.log"
+    }
+  ],
+  "findings": [
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": ".fullops/docs/design-docs/mockups/service-member-ui.md",
+      "line": null,
+      "message": "1033줄(이전 1025, 상한 500).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "DOC-001",
+      "severity": "WARNING",
+      "path": "web/index.html",
+      "line": null,
+      "message": "새 코드 파일에 무엇을 하는지 적은 헤더 설명(docstring·주석 1~3줄)이 없다.",
+      "suggestion": "파일 맨 위에 설명을 적는다"
+    },
+    {
+      "code": "DEP-001",
+      "severity": "WARNING",
+      "path": "web/package.json",
+      "line": null,
+      "message": "의존성 선언 파일 변경.",
+      "suggestion": "완료 보고에 의존성 변경 여부와 필요성·표준 라이브러리 대안을 기록한다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "web/src/pages/agents.jsx",
+      "line": null,
+      "message": "710줄(이전 0, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "web/src/pages/connect.jsx",
+      "line": null,
+      "message": "328줄(이전 0, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "web/src/pages/start.jsx",
+      "line": null,
+      "message": "355줄(이전 0, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "web/src/pages/talk.jsx",
+      "line": null,
+      "message": "1180줄(이전 0, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.css",
+      "line": null,
+      "message": "642줄(이전 0, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.css",
+      "line": 533,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.css",
+      "line": 537,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": null,
+      "message": "546줄(이전 0, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 98,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 99,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 100,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 101,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 102,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 103,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 104,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 105,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 106,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 107,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 108,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 109,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 110,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 111,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 117,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 118,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 119,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 120,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 121,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 122,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 124,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 125,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 126,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 127,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 128,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 129,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 130,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 132,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 133,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 134,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 135,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 136,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 137,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 138,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 139,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 140,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 141,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 142,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 143,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 144,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 145,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 146,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 147,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 148,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 150,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 151,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 152,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 153,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 154,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 155,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 156,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 157,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 158,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 159,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 160,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 161,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 162,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 164,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 165,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 166,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 167,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 168,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 169,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 170,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 171,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 172,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 173,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 174,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 175,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 176,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 177,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 178,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 179,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 180,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 181,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 182,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 183,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 184,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 185,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 186,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 187,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 188,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 189,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 190,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 191,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 192,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 193,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 194,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 195,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 196,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 197,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 198,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 199,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 200,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 201,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 202,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 203,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 211,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 212,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 213,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 214,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 215,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 216,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 217,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 218,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 219,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 220,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 223,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 327,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 332,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 337,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 342,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 404,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 431,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 434,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 442,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 445,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 448,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 451,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 454,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 457,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 460,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 463,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 466,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 543,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "DESIGN-001",
+      "severity": "WARNING",
+      "path": "web/src/themes/built/knowslink.js",
+      "line": 544,
+      "message": "하드코딩 색 의심",
+      "suggestion": "프로젝트 테마 토큰을 사용하고 토큰 정의·브랜드 원본의 예외는 근거와 함께 좁게 설정한다"
+    },
+    {
+      "code": "SIZE-002",
+      "severity": "WARNING",
+      "path": "",
+      "line": null,
+      "message": "변경 추가 5654줄 > 상한 400줄.",
+      "suggestion": "지시서의 예상 변경 규모와 차이·분할하지 않은 이유를 검토한다"
+    },
+    {
+      "code": "LINT-002",
+      "severity": "WARNING",
+      "path": ".fullops/config/lint.json",
+      "line": null,
+      "message": "명령 product-test이 224초 걸렸다. 범위 없이 코드 변경마다 돈다.",
+      "suggestion": "개발 중 필요 없으면 `level`이나 `paths`로 범위를 좁힌다(예: `\"paths\": [\"backend/**\"]`. 그 경로가 바뀔 때만 돈다)"
+    }
+  ],
+  "errors": 0,
+  "warnings": 139,
+  "unrunnable": 0,
+  "passed": true
+}

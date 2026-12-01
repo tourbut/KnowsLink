@@ -1,0 +1,270 @@
+{
+  "v": 1,
+  "key": "SAR-WEB-ASTRYX-UI-001-DEV",
+  "base": "144a0dec3d7bf7d619b2c9cfe09449a33fec4019",
+  "head": "d0c7db9801e5da72736986a810e7d0b9c6e38da6",
+  "reviewer_session": "a2958368-8734-494d-816f-68ae0440706f",
+  "implementer_session": "b27ecab1-92dd-4a7d-a71e-367c22a1a614",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-4b5307e6",
+  "snapshot_head": "d0c7db9801e5da72736986a810e7d0b9c6e38da6",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/mockups/service-member-ui.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/guide/roles/web.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-WEB-ASTRYX-UI-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-WEB-ASTRYX-UI-001-DEV/web.r1.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/lang_browser_fixture_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/web_dict_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/index.html",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/package-lock.json",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/package.json",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/api.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/app-text.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/app.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/main.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/page.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/agents.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/agents.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/connect.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/connect.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/index.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/start.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/start.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/talk.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/talk.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/themes/built/knowslink.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/themes/built/knowslink.css.d.ts",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/themes/built/knowslink.d.ts",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/themes/built/knowslink.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/themes/built/knowslink.variants.d.ts",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/themes/knowslink.mjs",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/ui.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/view.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/test/api.test.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/test/i18n.test.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/test/view.test.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/vite.config.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "web/src/app.jsx",
+      "start_line": 129,
+      "end_line": 129,
+      "severity": "high",
+      "resolved": true,
+      "content": "[해결됨, 51b8de8d 1번] `<Page key={view.n}>`로 응답마다 화면을 새로 그린다. n은 run의 요청 번호라 성공 POST 뒤 redirect GET, popstate, 거절(422) 응답 모두 새 값이다. 페이지 상태는 모두 서버 data에서 시작하므로(talk.jsx:229·415·564·782, agents.jsx:48·54·66, connect.jsx:36) 거절 응답의 재표시도 템플릿과 같다. 주기적 갱신이 없어 입력 중 재마운트되는 경로는 없다. QA 보고 '수정 1'에 메시지 본문·사전 승인 동의·친구 요청 코드와 동의가 비워지는 브라우저 확인이 있다."
+    },
+    {
+      "path": "web/src/app.jsx",
+      "start_line": 118,
+      "end_line": 118,
+      "severity": "low",
+      "resolved": true,
+      "content": "[해결됨, 51b8de8d 2번] `hashID`가 잘못된 escape를 빈 값으로 돌려 `main`에 포커스한다. view.test.js가 `#%E0`를 검사한다."
+    },
+    {
+      "path": ".fullops/guide/roles/web.md",
+      "start_line": 18,
+      "end_line": 18,
+      "severity": "low",
+      "resolved": true,
+      "content": "[해결됨, 51b8de8d 3번] `newline='\n'`이 한 줄로 고쳐졌다."
+    },
+    {
+      "path": "web/src/pages/connect.jsx",
+      "start_line": 34,
+      "end_line": 38,
+      "severity": "low",
+      "resolved": false,
+      "content": "[정리] `useField`의 `useEffect(() => set(initial), [data])` 재설정은 이제 key 재마운트가 대신하므로 필요 없다. 동작 문제는 없고, 첫 렌더 뒤 같은 값으로 한 번 더 set할 뿐이다. 다음 손댈 때 `useState`로 줄이고 34줄 주석을 고치기를 권한다."
+    }
+  ]
+}
