@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-WEB-NO-DOTS-002-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "Go 화면 문구·목록 정리, 한 역할",
+  "request_file": ".fullops/tasks/SAR-WEB-NO-DOTS-002-DEV/request.md",
+  "request_sha256": "8245379f0805ce726d9b8c2a62339ed0aedac4b2575db24dcd967bff74254608",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796141590,
+  "history": []
+}

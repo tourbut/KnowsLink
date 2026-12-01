@@ -103,8 +103,7 @@ Rust `/mcp` 껍질([SAR-MCP-RUST-001](../planning/intents/SAR-MCP-RUST-001.md))�
 
 ## 원격 MCP Rust 껍질 — SAR-MCP-RUST-SVC-001-DEV
 
-`mcp/`(`knowslink-mcp`)가 공개 `POST /mcp`를 맡고 위 내부 API를 부른다. 응답은 Go `/mcp`와 바이트까지 같다(`json.Encoder`식 키 정렬·`<>&` 이스케이프·끝 `
-`). 판정은 `TestMCPBlackbox*`를 두 대상에 수정 없이 돌리는 것이다.
+`mcp/`(`knowslink-mcp`)가 공개 `POST /mcp`를 맡고 위 내부 API를 부른다. 응답은 Go `/mcp`와 바이트까지 같다(`json.Encoder`식 키 정렬·`<>&` 이스케이프·끝 `\n`). 판정은 `TestMCPBlackbox*`를 두 대상에 수정 없이 돌리는 것이다.
 
 - rmcp 범위: `rmcp =3.12.0`(feature 없음)의 model 타입(`Tool`·`ToolAnnotations`·`Implementation`·`ServerCapabilities`·`ProtocolVersion`·`ErrorCode`)만 쓴다. transport(`StreamableHttpService`)는 쓰지 않는다. 스파이크에서 Accept 406·413·modern ping 404·`2024-11-05` 수용·오류 문구·키 순서를 모두 앞단이 고쳐야 했고, 핸들러는 내부 API의 401·`WWW-Authenticate`를 HTTP로 낼 수 없어서다.
 - 껍질이 직접 하는 것: 본문 32768바이트(초과·10초 안 미도착 422 `invalid_json`), Go `Strict`와 같은 envelope 검사(UTF-8, 깊이 무관 중복 키, 모르는 키, 뒤 꼬리 → 400 `invalid_request`), era 헤더 검사(-32020·-32022·-32602), modern 404 `-32601`, `initialize`·`server/discover`·`ping`·`tools/list` 결과와 modern 장식.

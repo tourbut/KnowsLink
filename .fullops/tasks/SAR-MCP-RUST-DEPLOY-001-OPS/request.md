@@ -1,0 +1,1 @@
+SAR-MCP-RUST-001 배포 준비: 원격 MCP를 Rust mcp 서비스로 넘기는 운영 배포 스크립트·sha256. 운영 env에 KNOWSLINK_MCP_INTERNAL_SECRET 추가(값 출력 금지), beta.sh가 mcp 서비스도 올리게, ingress /mcp→mcp:8090 규칙 반영, 백업·rollback(ingress /mcp 규칙 제거 + mcp stop, 또는 직전 a3778848), 배포 뒤 블랙박스 확인. Dots 안내 제거·테스트 수정도 함께 실림. 실행은 주인.

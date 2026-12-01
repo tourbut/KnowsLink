@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-RUST-DEPLOY-001-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "운영 배포 준비",
+  "request_file": ".fullops/tasks/SAR-MCP-RUST-DEPLOY-001-OPS/request.md",
+  "request_sha256": "270cb0d775da98324ffc8542f1ad14af6f73b4e32561bb6520bdcc49a72b5f98",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796141537,
+  "history": []
+}
