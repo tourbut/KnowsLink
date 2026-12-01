@@ -1,0 +1,81 @@
+{
+  "v": 1,
+  "key": "SAR-REMOTE-ROTATE-001-DEV",
+  "base": "0f59bb3840b41e71562dbdff6045ed60f00d8bdf",
+  "head": "24b62be1cdb69f31624ff1272b6e461dbdf0d54e",
+  "reviewer_session": null,
+  "implementer_session": "7e9895c7-52b5-4f74-b44e-39eb3d4255c4",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-b033894d",
+  "snapshot_head": "24b62be1cdb69f31624ff1272b6e461dbdf0d54e",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/crud-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "Key 행 rotate 문구가 rotateLocal 동작(로컬 키만 철회, 원격 install 키·live grant 유지)과 맞다."
+    },
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "rotate 설명이 코드와 맞다: 로컬 키 전체 철회, live 원격 install·토큰·routine·에이전트 유지, live grant의 철회 kid를 새 kid로 교체, 원격만 있는 에이전트는 첫 로컬 키 추가. /home/connect 5분 재인증(342행)이 grant 이전의 근거다."
+    },
+    {
+      "path": ".fullops/docs/design-docs/mockups/service-member-ui.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "선택지·대조표 문구가 member_pages.go 두 곳의 새 문구와 일치한다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-REMOTE-ROTATE-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-REMOTE-ROTATE-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/connections.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "rotateLocal은 remoteKids(live install만) 밖의 미철회 키만 철회하고 Changed 첫 시각을 지킨다. live grant는 철회 전에 모으며, grantLive가 모든 스냅샷 kid의 활성을 요구하므로 swap은 원격 kid만 담은 grant를 넓히지 않는다. rekey는 dropInstalls가 키를 건드리지 않아 live grant 집합과 결과([kid])가 이전과 같다. createGrant는 빈 키 스냅샷을 만들지 않는다."
+    },
+    {
+      "path": "internal/relay/human_http.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "agentUsage 루프를 같은 의미의 remoteKids로 바꿨다. 동작 변화 없다."
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "새 ko 키에 en 번역을 맞췄다. 나머지 세 줄은 gofmt 정렬만 바뀌었다."
+    },
+    {
+      "path": "internal/relay/member_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "연결 확인 화면과 연결 추가 선택지 두 곳의 rotate 문구만 바뀌었고 en 사전 키와 일치한다."
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "remoteKids는 remoteInstall 검사(만료·owner·agent·키 활성·개인키 일치)를 통과한 install의 kid만 모은다. 만료 install의 키는 로컬로 간주돼 철회된다."
+    },
+    {
+      "path": "internal/relay/rotate_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": "원격만→원격+로컬→로컬만 세 경우를 덮는다: 원격 access·refresh·routine·에이전트 유지, 옛 로컬 credential·서명 거부, 새 credential 수락, grant kid 교체. 리뷰에서 go test -run 'Rotate|Reattach|Remote|Revoked|Grant' 통과."
+    }
+  ],
+  "findings": []
+}

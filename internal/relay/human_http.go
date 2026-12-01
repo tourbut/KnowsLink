@@ -340,14 +340,7 @@ type usage struct{ Via, When string }
 func (st *State) agentUsage(own []humanAgent, now time.Time, lang string) map[string]usage {
 	out := map[string]usage{}
 	for _, h := range own {
-		a, remote := st.Agents[h.ID], map[string]bool{}
-		if st.Remote != nil {
-			for id, i := range st.Remote.Installs {
-				if _, err := st.remoteInstall(id, now); err == nil && i.Agent == h.ID {
-					remote[i.Kid] = true
-				}
-			}
-		}
+		a, remote := st.Agents[h.ID], st.remoteKids(h.ID, now)
 		local := false
 		for kid, k := range a.Keys {
 			local = local || !k.Revoked && !remote[kid]

@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "key": "SAR-REMOTE-ROTATE-001-DEV",
+  "base": "0f59bb3840b41e71562dbdff6045ed60f00d8bdf",
+  "head": "24b62be1cdb69f31624ff1272b6e461dbdf0d54e",
+  "result_sha256": "585232ee974e5c7d5595b39f13aa8908de57f8b4b2652dc7a8bdd5e4a4adfa1e",
+  "lint_sha256": "febdc29d1ceba880db378f340b9e595a32c16864f3f11b73e8e0161a52b272b4",
+  "reviewer_session": "a03d6f2f-c0e2-4c24-ab9d-7770d72617a8",
+  "implementer_session": "7e9895c7-52b5-4f74-b44e-39eb3d4255c4",
+  "at": 1796128908
+}
