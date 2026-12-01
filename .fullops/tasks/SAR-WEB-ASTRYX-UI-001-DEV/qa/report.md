@@ -102,3 +102,15 @@ summary: SAR-WEB-ASTRYX-UI-001-DEV 웹 화면 전환 검증과 리뷰 수정 1 �
 - 도착 알림: fixture에 Grok 사용처 에이전트가 없어 폼이 보이지 않아 열지 못했다. 사전 승인과 같은 `ConsentForm`이고 key는 앱 최상위에 있어 같은 규칙을 따른다.
 - 잘못된 hash: `/home/agents#%E0`에서 화면이 정상으로 그려졌다(제목 'My agents').
 - Docker 자원과 fixture 사본은 확인 뒤 지웠다.
+
+## 수정 2 (main 병합 뒤 TestWebDictionary 실패 수정)
+
+- 역할 브랜치는 이미 origin/main(`d444693` 포함)을 병합한 상태였다(`git merge origin/main`: Already up to date).
+- `KL_WEB_DICT=write go test ./internal/relay -run TestWebDictionary`로 `web/src/i18n/dict.json`을 다시 만들었다. PowerShell 설치 블록 키 6개가 빠졌다. `web/src`에 그 키를 쓰는 곳은 없다.
+- 이 워크트리에 남아 있던 Vite 개발 서버(포트 5190)가 rolldown 바이너리를 잡아 `npm ci`가 EPERM으로 실패해서 그 프로세스를 멈췄다.
+
+| 항목 | 결과 |
+|---|---|
+| `npm ci && npm run build` (cwd `web/`) | 통과 (`✓ built in 2.59s`) |
+| `npm test` | 11개 통과, 실패 0 |
+| `go test ./internal/relay/` | ok |
