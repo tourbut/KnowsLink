@@ -1,0 +1,1 @@
+SAR-WEB-ASTRYX-001 WIRE: Vite 빌드 결과를 Go embed로 relay 바이너리에 넣어 같은 출처에서 서빙, 루트 Dockerfile에 버전·digest 고정 Node 빌드 단계, CSP script-src 'self'·style-src 최소·font-src 없음, 기존 템플릿 경로 유지하고 새 UI는 설정으로 기본 경로 전환, /web/api 오류 객체를 내부 API 형식으로 확정, API 리뷰 low(본문 파싱·404가 boundedHTTP 밖) 수정, 번들 분할.
