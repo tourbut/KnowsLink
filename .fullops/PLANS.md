@@ -900,7 +900,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-GROK-WAKE-003-DEV | SAR-ORCA-BOT-002-DEV에 합쳐 진행 | dev |
 | SAR-ORCA-BOT-002-DEPLOY-OPS | 완료(98c32bf) | ops |
 | SAR-README-REVAMP-001-DEV | 완료(217895f) | dev |
-| SAR-GRANT-UX-DEPLOY-001-OPS | 진행(D098 배포 준비, 스크립트까지. 실행은 주인) | ops |
+| SAR-GRANT-UX-DEPLOY-001-OPS | 완료(0b7e2c3) | ops |
 | SAR-README-MCP-ONLY-001-DEV | 완료(8191da2) | dev |
 | SAR-REMOTE-ROTATE-001-DEV | 완료(24b62be) | dev |
 | SAR-WEB-ASTRYX-API-001-DEV | 진행(주인 지시: Rust 분리와 병렬, 코드만) | web |
@@ -2378,3 +2378,4 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-01 00:10 SAR-README-MCP-ONLY-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_53015eacc2a0 | 재배정 0 | -
 - 2026-12-01 21:30 SAR-REMOTE-ROTATE-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
 - 2026-12-01 21:40 SAR-REMOTE-ROTATE-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -
+- 2026-12-01 22:10 SAR-GRANT-UX-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
