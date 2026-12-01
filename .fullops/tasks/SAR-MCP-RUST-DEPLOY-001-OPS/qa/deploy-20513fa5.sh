@@ -4,13 +4,17 @@
 # Prints counts, names, times and booleans only: no URLs, keys, secrets, tokens or env values.
 # Order: preflight (nothing changed) -> secret -> backup + rollback tags -> relay (beta.sh deploy) -> mcp (beta.sh up) -> local checks
 #        -> ingress (own backup, restored automatically if the tunnel or the public /mcp check fails) -> public checks -> state.
-set -o errexit -o nounset -o pipefail
+set -o errexit -o nounset -o pipefail -o errtrace
+# Every unexpected stop names its line and command (command text only, never expanded values).
+trap 'rc=$?; echo "ERROR: line $LINENO exited $rc: $BASH_COMMAND" >&2' ERR
 NEW=20513fa515d47d3f4d4f492ab233fb8948221fc4
 OLD=a377884880fac569f66bca971140d7253fef0e0e
 D=/home/shin/deploy/knowslink
 STATE=/home/shin/deploy/knowslink-state
 W=$STATE/mcprust001-ops-20261202
-CF=/home/shin/.local/bin/cloudflared
+# No cloudflared binary on the host: candidate checks run the image of the running tunnel container, offline and read-only.
+CF_IMAGE=
+cf() { docker run --rm --network none --user "$(id -u):$(id -g)" -v "$W:/w:ro" "$CF_IMAGE" "$@"; }
 LIVE=$STATE/tunnel/config.yml
 CAND=$W/config.candidate.yml
 BK=$W/config.yml.pre-mcprust001
@@ -77,16 +81,16 @@ assert live[start:at] == "  - hostname: link.knowslog.com\n    ", "unexpected ru
 open(out_path, "w").write(live[:start] + "".join("  " + line + "\n" for line in rules[0].splitlines()) + live[start:])
 print("candidate: only the /mcp rule inserted before the relay rule")
 PY
-  echo "changed lines: $(diff "$LIVE" "$CAND" | grep -c '^[<>]')"
-  "$CF" --version | head -1
-  "$CF" tunnel --config "$CAND" ingress validate
+  echo "changed lines: $({ diff "$LIVE" "$CAND" || true; } | grep -c '^[<>]')"
+  cf --version | head -1
+  cf tunnel --config /w/config.candidate.yml ingress validate
   for path in /mcp /mcp/x /.well-known/oauth-protected-resource/mcp /remote/oauth/token / /v1/text/pull /healthz /owner; do
     printf 'candidate %-45s ' "$path"
-    "$CF" tunnel --config "$CAND" ingress rule "https://link.knowslog.com$path" | grep -E 'Matched rule|service:' | tr '\n\t' '  '; echo
+    cf tunnel --config /w/config.candidate.yml ingress rule "https://link.knowslog.com$path" | grep -E 'Matched rule|service:' | tr '\n\t' '  '; echo
   done
-  [ "$("$CF" tunnel --config "$CAND" ingress rule https://link.knowslog.com/mcp | grep -c 'http://mcp:8090')" = 1 ]
-  [ "$("$CF" tunnel --config "$CAND" ingress rule https://link.knowslog.com/mcp/x | grep -c 'http://mcp:8090')" = 0 ]
-  [ "$("$CF" tunnel --config "$CAND" ingress rule https://link.knowslog.com/.well-known/oauth-protected-resource/mcp | grep -c 'http://relay:8080')" = 1 ]
+  [ "$(cf tunnel --config /w/config.candidate.yml ingress rule https://link.knowslog.com/mcp | grep -c 'http://mcp:8090')" = 1 ] || { echo "ERROR: candidate does not send /mcp to mcp" >&2; return 1; }
+  [ "$(cf tunnel --config /w/config.candidate.yml ingress rule https://link.knowslog.com/mcp/x | grep -c 'http://mcp:8090' || true)" = 0 ] || { echo "ERROR: candidate sends /mcp/x to mcp" >&2; return 1; }
+  [ "$(cf tunnel --config /w/config.candidate.yml ingress rule https://link.knowslog.com/.well-known/oauth-protected-resource/mcp | grep -c 'http://relay:8080')" = 1 ] || { echo "ERROR: candidate does not keep .well-known on relay" >&2; return 1; }
 }
 
 # 0. Preflight: nothing is changed except the new 0700 work directory.
@@ -121,9 +125,11 @@ echo "infra change list matches (17 files: compose, deploy tools, mcp tree); db/
 avail=$(df -BG --output=avail "$D" | tail -n 1 | tr -dc 0-9)
 echo "disk_avail_gib=$avail $(free -m | awk '/^Mem:/ {print "mem_available_mib=" $7}')"
 [ "$avail" -ge 5 ] || { echo "ERROR: need 5 GiB free for the Rust build image and cache" >&2; exit 1; }
-test ! -e "$W"; mkdir -m 0700 "$W"
-test -r "$LIVE"; test -x "$CF"
+test ! -e "$W" || { echo "ERROR: work directory $W already exists" >&2; exit 1; }
+mkdir -m 0700 "$W"
+test -r "$LIVE" || { echo "ERROR: live ingress $LIVE not readable" >&2; exit 1; }
 docker inspect -f 'cloudflared {{.State.Status}} restarts={{.RestartCount}}' knowslink-cloudflared-1
+CF_IMAGE=$(docker inspect -f '{{.Image}}' knowslink-cloudflared-1)
 LIVE_SHA=$(sha256sum <"$LIVE")
 make_candidate
 stat -c 'env mode=%a bytes=%s' "$STATE/.env"
@@ -153,7 +159,8 @@ done
 # 3. Relay: beta.sh deploy refuses migration changes, backs up again, checks out NEW, rebuilds relay and runs verify.py local.
 #    The running beta.sh is still the OLD one, so only relay comes up here (with the internal listener); mcp follows from the NEW beta.sh.
 ingress_applied=0
-trap 'echo "FAILED. Roll back on the server, in this order:" >&2
+trap 'rc=$?; echo "ERROR: line $LINENO exited $rc: $BASH_COMMAND" >&2
+      echo "FAILED. Roll back on the server, in this order:" >&2
       [ "$ingress_applied" = 1 ] && echo "  1) cp -p $BK $LIVE && docker restart knowslink-cloudflared-1" >&2
       echo "  2) docker stop knowslink-mcp-1" >&2
       echo "  3) only if relay itself must go back: bash $D/deploy/knowslink/beta.sh deploy $OLD" >&2' ERR
