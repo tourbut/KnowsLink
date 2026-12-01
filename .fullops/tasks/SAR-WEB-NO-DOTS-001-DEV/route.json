@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-WEB-NO-DOTS-001-DEV",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "문구 변경, 한 역할",
+  "request_file": ".fullops/tasks/SAR-WEB-NO-DOTS-001-DEV/request.md",
+  "request_sha256": "2910ace3761a2ddb3cf2ddfd747d1e9349d9d74d0de763db8156e142e8002e9a",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "web": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": "web 후보 밖, 문구 정리"
+    }
+  },
+  "created_at": 1796132897,
+  "history": []
+}

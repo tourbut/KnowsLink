@@ -1,0 +1,1 @@
+주인이 Dots를 더 쓰지 않는다(2026-11-29). 운영 첫 화면 MCP 연결 절의 'Dots에 연결하기' 안내와 웹 문구 ko·en, README·docs의 Dots 연결 안내를 뺀다. 기능 코드(remote_*.go Events·인증)는 그대로. 배포는 다음 묶음.
