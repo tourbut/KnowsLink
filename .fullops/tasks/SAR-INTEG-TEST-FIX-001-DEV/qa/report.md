@@ -1,3 +1,11 @@
+---
+title: SAR-INTEG-TEST-FIX-001-DEV QA 보고
+status: draft
+updated: 2026-12-01
+owner: tester
+summary: "통합 테스트 2건(connect guide 단언, 공용 큐 상한 seed)을 현재 동작에 맞춘 lite QA 보고"
+---
+
 # SAR-INTEG-TEST-FIX-001-DEV QA 보고
 
 테스트 레벨 lite. 제품 코드 변경 없음, 통합 테스트 2건의 단언·seed만 현재 동작에 맞췄다.
