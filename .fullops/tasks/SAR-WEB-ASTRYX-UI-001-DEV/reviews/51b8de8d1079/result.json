@@ -1,0 +1,250 @@
+{
+  "v": 1,
+  "key": "SAR-WEB-ASTRYX-UI-001-DEV",
+  "base": "ac7bee931c04e80c9e8d5308c0ef0f17e8db0e65",
+  "head": "51b8de8d10798c7974025720da4295ee05e836ef",
+  "reviewer_session": "617272a5-85d0-49de-ad7d-760c27832f4e",
+  "implementer_session": "c5005057-53f3-4e2f-8bf9-ee3db88a0b79",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-e990cbc3",
+  "snapshot_head": "51b8de8d10798c7974025720da4295ee05e836ef",
+  "read_only": true,
+  "conclusion": "reject",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/mockups/service-member-ui.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/guide/roles/web.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-WEB-ASTRYX-UI-001-DEV/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/lang_browser_fixture_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/web_dict_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "tasks/SAR-WEB-ASTRYX-UI-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/index.html",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/package-lock.json",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/package.json",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/api.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/app-text.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/app.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/main.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/page.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/agents.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/agents.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/connect.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/connect.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/index.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/start.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/start.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/talk.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/talk.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/themes/built/knowslink.css",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "astryx theme build 생성물이다. 원본 knowslink.mjs를 검토했다."
+    },
+    {
+      "path": "web/src/themes/built/knowslink.css.d.ts",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "astryx theme build 생성물이다. 원본 knowslink.mjs를 검토했다."
+    },
+    {
+      "path": "web/src/themes/built/knowslink.d.ts",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "astryx theme build 생성물이다. 원본 knowslink.mjs를 검토했다."
+    },
+    {
+      "path": "web/src/themes/built/knowslink.js",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "astryx theme build 생성물이다. 원본 knowslink.mjs를 검토했다."
+    },
+    {
+      "path": "web/src/themes/built/knowslink.variants.d.ts",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "astryx theme build 생성물이다. 원본 knowslink.mjs를 검토했다."
+    },
+    {
+      "path": "web/src/themes/knowslink.mjs",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/ui.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/test/api.test.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/test/i18n.test.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/vite.config.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "web/src/app.jsx",
+      "start_line": 128,
+      "end_line": 133,
+      "severity": "high",
+      "resolved": false,
+      "content": "[상태 유지] App은 `<Page data={data} />`를 key 없이 그린다. 같은 템플릿 이름의 새 응답(성공 POST 뒤 303으로 같은 화면, 목록에서 다른 대화·친구로 이동)이 오면 React가 화면을 다시 만들지 않고 useState 값을 그대로 둔다. 그래서 (1) talk.jsx:564 Composer의 메시지 본문이 보내기 성공 뒤에도 남고, hidden attempt는 서버의 새 값으로 바뀌어 한 번 더 누르면 같은 본문이 새 메시지로 다시 간다. (2) 대화 A에서 쓰던 본문이 목록에서 대화 B를 열어도 남아 from/to만 B로 바뀐 채 B에게 보낼 수 있다. (3) agents.jsx:66 ConsentForm의 동의 체크(사전 승인 만들기·도착 알림 등록·내 에이전트 연결 방식)와 talk.jsx:230 친구 요청 동의가 성공 뒤에도 켜져 있어 다음 동작이 새 체크 없이 consent=yes를 보낸다. HTML 폼은 페이지를 새로 읽어 모두 비워졌다. agents.jsx:46 주석(\"the page body remounts per view\")도 사실과 다르다. 구현자 QA 보고가 POST 왕복을 확인하지 못했다고 적은 범위다. 고칠 길: 응답마다 늘어나는 번호를 view에 넣고 `<Page key={view.n} …/>`로 그린다(connect.jsx useField의 [data] 재설정도 그러면 필요 없다). 같은 화면 POST 뒤 입력이 비워지는지 단위·브라우저 확인 하나를 둔다."
+    },
+    {
+      "path": "web/src/app.jsx",
+      "start_line": 122,
+      "end_line": 122,
+      "severity": "low",
+      "resolved": false,
+      "content": "[예외] `decodeURIComponent(location.hash.slice(1))`는 `#%E0` 같은 잘못된 hash에서 URIError를 던진다. effect 안 예외이고 오류 경계가 없어 앱 전체가 빈 화면이 된다. try/catch로 감싸거나 CSS.escape 없이 원문 id도 함께 찾게 하고, 최상위에 오류 경계를 두기를 권한다."
+    },
+    {
+      "path": ".fullops/guide/roles/web.md",
+      "start_line": 18,
+      "end_line": 19,
+      "severity": "low",
+      "resolved": false,
+      "content": "[문서] 새 교훈 줄의 `newline='\n'`이 실제 줄바꿈으로 들어가 `newline='`에서 줄이 끊기고 다음 줄이 `'`을 준다.`로 시작한다. 코드 표기가 깨져 교훈이 틀리게 읽힌다. `newline='\n'`으로 고친다."
+    }
+  ]
+}
