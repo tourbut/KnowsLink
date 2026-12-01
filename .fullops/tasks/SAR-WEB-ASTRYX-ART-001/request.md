@@ -1,0 +1,1 @@
+Astryx 새 웹 UI 시각 검수: web 브랜치 493507d5를 로컬 Docker(KNOWSLINK_WEB_UI=1)로 띄워 시안 B 기준으로 22화면을 라이트·다크·ko·en·좁은 폭에서 본다. critical/high/medium 지적과 수락 여부. 코드 수정 없음.

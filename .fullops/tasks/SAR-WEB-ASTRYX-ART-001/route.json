@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-WEB-ASTRYX-ART-001",
+  "class": "direct",
+  "role": "designer",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "새 화면 시각 검수(test_level lite에서도 새 화면은 배정)",
+  "request_file": ".fullops/tasks/SAR-WEB-ASTRYX-ART-001/request.md",
+  "request_sha256": "d5c82f9de49932352980fe272f05f2638896ecb3edf868cecf1e6854b7d817b0",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "designer": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796146060,
+  "history": []
+}
