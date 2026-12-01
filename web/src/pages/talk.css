@@ -1,0 +1,16 @@
+/* Conversation layout: the list beside the open conversation; on narrow screens the open one hides the list. */
+.talk-chat{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:var(--spacing-6);align-items:start}
+.talk-back{display:none}
+@media (max-width:760px){
+  .talk-chat{grid-template-columns:minmax(0,1fr)}
+  .talk-chat.has-conversation .talk-list{display:none}
+  .talk-back{display:inline}
+}
+.talk-messages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--spacing-3)}
+.talk-mine{margin-inline-start:var(--spacing-8)}
+.talk-text{margin:0;white-space:pre-wrap}
+.talk-nowrap{white-space:nowrap}
+.talk-wrap{overflow-wrap:anywhere}
+.talk-plain{margin:0;padding-inline-start:var(--spacing-5);display:flex;flex-direction:column;gap:var(--spacing-2)}
+.talk-row>summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:var(--spacing-3)}
+.talk-row[open]>summary{margin-bottom:var(--spacing-3)}
