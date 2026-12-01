@@ -906,7 +906,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-WEB-ASTRYX-API-001-DEV | 완료(e8773d9) | web |
 | SAR-WEB-ASTRYX-UI-001-DEV | 대기 선행: SAR-WEB-NO-DOTS-001-DEV | web |
 | SAR-MCP-RUST-API-001-DEV | 완료(dfad277) | dev |
-| SAR-MCP-RUST-SVC-001-DEV | 대기 선행: SAR-MCP-RUST-API-001-DEV | dev |
+| SAR-MCP-RUST-SVC-001-DEV | 진행 | dev |
 | SAR-WEB-ASTRYX-WIRE-001-DEV | 대기 선행: SAR-WEB-ASTRYX-UI-001-DEV, SAR-MCP-RUST-SVC-001-DEV | web |
 | SAR-INTEG-TEST-FIX-001-DEV | 진행 | tester |
 | SAR-WEB-NO-DOTS-001-DEV | 진행 | web |
