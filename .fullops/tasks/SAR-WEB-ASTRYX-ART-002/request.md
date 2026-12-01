@@ -1,0 +1,1 @@
+Astryx 새 UI 재검수: SAR-WEB-ASTRYX-FIX-001-DEV(434a9ef8, main 병합) 뒤 V-01~V-13 처리를 같은 ID로 확인, 375 랜딩 머리말 줄바꿈 포함. 수락 여부.
