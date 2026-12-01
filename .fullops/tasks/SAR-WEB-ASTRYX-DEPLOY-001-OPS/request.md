@@ -1,0 +1,1 @@
+Astryx 웹 UI 운영 배포 준비. 운영은 20513fa5(Rust MCP 분리, 2026-12-02). 대상 origin/main: Dockerfile Node 빌드 단계와 -tags webui embed(WIRE), KNOWSLINK_WEB_UI=1일 때만 새 UI. 스크립트·sha256·롤백(KNOWSLINK_WEB_UI 끄기 또는 직전 이미지)·로컬 검증, 실행은 주인.

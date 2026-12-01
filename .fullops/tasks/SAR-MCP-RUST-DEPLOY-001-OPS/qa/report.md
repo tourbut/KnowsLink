@@ -44,3 +44,25 @@ Rust 망:    mcp network ok: healthy, nonroot, limits; internal listener reachab
 ### 2026-12-02 cloudflared 경로 수정
 
 두 번째 실행은 사전 점검의 `test -x` cloudflared에서 멈췄다(서버 변경 없음, 빈 작업 폴더는 쿠어가 지움). 서버에는 cloudflared 실행 파일이 없고 컨테이너 `knowslink-cloudflared-1`로만 돈다. 그래서 ingress 후보 검증을 실행 중인 그 컨테이너의 이미지로 바꿨다: `docker run --rm --network none --user <shin> -v <작업 폴더>:/w:ro <같은 이미지> tunnel --config /w/config.candidate.yml ingress validate|rule`. 로컬에서 같은 이미지(cloudflared 2026.9.1)로 후보 파일의 validate OK, /mcp가 mcp:8090으로 가는 것을 확인했다. 실패 지점마다 `ERROR: line N exited rc: <명령>` 문구가 나오게 했다(ERR trap과 errtrace; 명령 글자만 나오고 값은 펼치지 않는다). 후보 검사 3개와 작업 폴더·live 읽기에도 따로 문구를 붙였다. 새 SHA256 `d59c8ba16812c8819b3b12067367ffde40d1c09ebd277aca306de857ec948000`.
+
+### 2026-12-02 배포 결과(D102)
+
+주인 승인, 쿠어 실행. 서버 sha256 `d59c8ba1…948000` 일치, 종료 코드 0. 출력 전체는 메인 체크아웃 `.devtools/d102-deploy-output.txt`(커밋 안 함).
+
+#### 배포 뒤 확인
+
+| 항목 | 결과 |
+|---|---|
+| 운영 head | 20513fa5 |
+| relay·mcp | healthy, 재시작 0, 오류 줄 0, 내부 mcp 리스너 true |
+| mcp 이미지·사용자 | sha256:359474eb…d3b9, 65532:65532 |
+| 내부 비밀 | 새로 생성(64자, 값 출력 없음) |
+| 백업 | a3778848-20261201T232429Z.dump, a3778848-20261201T232431Z.dump(모두 0600) + rollback 태그 |
+| ingress | 백업 뒤 /mcp 규칙만 추가, cloudflared 재시작, 연결 4개 등록, 후보 경로 8개 기대대로 |
+| 공개 /mcp | 401+Bearer, -32022 확인 |
+| 상태 전후 | 같음(agents 31/revoked 0, routines 1 sealed) |
+| 쿠어 실왕복(Grok Bot·Claude·Orca), Dots 안내 사라짐 | 쿠어 확인 대기 |
+
+D101 직후 agents 32/revoked 1이 이번 배포 전 31/0이 된 것은 정리 기능이다. 철회된 에이전트는 철회 24시간 뒤 지워진다(`internal/relay/connections.go`의 `revokedRetention = 24h`, 332행).
+
+롤백(서버, 순서대로): ingress 백업 `mcprust001-ops-20261202/config.yml.pre-mcprust001` 복원 + cloudflared 재시작 → `docker stop knowslink-mcp-1` → 필요할 때만 relay를 a3778848로.
