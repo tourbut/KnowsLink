@@ -62,15 +62,39 @@ services:
       KNOWSLINK_MAIL_FROM: ${KNOWSLINK_MAIL_FROM:-}
       KNOWSLINK_CLIENT_IP_HEADER: ${KNOWSLINK_CLIENT_IP_HEADER:-}
       KNOWSLINK_SEAL_KEY: ${KNOWSLINK_SEAL_KEY:-}
+      # The internal MCP listener opens only with the secret and binds only the mcp-internal alias, not ingress (F-02).
+      KNOWSLINK_MCP_INTERNAL_SECRET: ${KNOWSLINK_MCP_INTERNAL_SECRET:-}
+      KNOWSLINK_MCP_INTERNAL_ADDR: relay-internal:8081
     ports: ["127.0.0.1:${RELAY_PORT:-8080}:8080"]
     depends_on:
       migrate:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
-    networks: [database, ingress]
+    networks:
+      database:
+      ingress:
+      mcp-internal:
+        aliases: [relay-internal]
     healthcheck:
       test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  # Public /mcp shell (SAR-MCP-RUST-001); token checks and tools stay in relay behind the internal listener.
+  mcp:
+    build: ./mcp
+    environment:
+      KNOWSLINK_MCP_INTERNAL_SECRET: ${KNOWSLINK_MCP_INTERNAL_SECRET:-}
+      KNOWSLINK_MCP_INTERNAL_URL: http://relay-internal:8081
+      KNOWSLINK_MCP_ADDR: 0.0.0.0:8090
+    ports: ["127.0.0.1:${MCP_PORT:-8090}:8090"]
+    depends_on:
+      relay:
+        condition: service_healthy
+    networks: [ingress, mcp-internal]
+    healthcheck:
+      test: [CMD, /knowslink-mcp, health]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -83,6 +107,7 @@ services:
     depends_on:
       relay:
         condition: service_healthy
+    # Not on mcp: an mcp failure answers 502 on /mcp only and never keeps the tunnel down.
     networks: [ingress]
 volumes:
   postgres-data:
@@ -90,3 +115,5 @@ networks:
   database:
     internal: true
   ingress:
+  mcp-internal:
+    internal: true

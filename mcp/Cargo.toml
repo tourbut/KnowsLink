@@ -1,0 +1,24 @@
+[package]
+name = "knowslink-mcp"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Public /mcp shell: JSON-RPC and Streamable HTTP framing in front of the Go relay's internal MCP API (SAR-MCP-RUST-001)."
+
+# rmcp is pinned exactly; its majors broke every few months, so an upgrade is its own task. Only its model types are
+# used (no transport): the Go-compatible answers are built by hand, see src/shell.rs.
+[dependencies]
+rmcp = { version = "=3.12.0", default-features = false }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "time", "signal"] }
+hyper-util = { version = "0.1.21", features = ["client-legacy", "http1", "tokio"] }
+http-body-util = "0.1.5"
+serde = { version = "1", features = ["derive"] }
+# preserve_order must stay off: sorted maps are what makes our bytes equal Go's (tests/golden guard it).
+serde_json = { version = "1.0.154", features = ["raw_value"] }
+base64 = "0.22"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
