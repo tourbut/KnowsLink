@@ -1,5 +1,5 @@
 schema = 2
-applied_version = "2.3.3"
+applied_version = "2.4.0"
 mode = "coor"
 routing = "split"
 tech_plan_role = "dev"
@@ -9,6 +9,10 @@ parallel = "on"
 [git]
 base = "main"
 remote = "origin"
+
+[decision]
+# 쿠어(주인 대리 조율자) Orca 발신자. 쿠어 채팅이 바뀌면 갱신한다.
+relay = ["orca_session_id:3e9b5024-d99a-409f-985c-364a6a103c4e"]
 
 [roles.coor]
 branch = "fullops/coor"
