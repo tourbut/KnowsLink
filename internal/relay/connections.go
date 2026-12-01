@@ -165,6 +165,45 @@ func (st *State) rekey(agent, kid string, key *Key, now time.Time) {
 	}
 }
 
+// rotateLocal ends every local key of agent for the new kid (SAR-REMOTE-ROTATE-001): the key of each live remote
+// installation stays, so its tokens, routine and the agent live on. Like rekey, the re-authenticated owner approves it,
+// so a grant live before the rotation swaps its revoked kids for kid; a grant that only names remote kids is unchanged.
+func (st *State) rotateLocal(agent, kid string, now time.Time) {
+	a, remote := st.Agents[agent], st.remoteKids(agent, now)
+	var live []*Grant
+	for _, g := range st.Grants {
+		if (g.From == agent || g.To == agent) && st.grantLive(g, now) {
+			live = append(live, g)
+		}
+	}
+	for k, key := range a.Keys {
+		if !key.Revoked && !remote[k] {
+			key.Revoked = true
+			key.Changed = now
+		}
+	}
+	swap := func(kids []string) []string {
+		out := []string{}
+		for _, k := range kids {
+			if remote[k] {
+				out = append(out, k)
+			}
+		}
+		if len(out) < len(kids) {
+			out = append(out, kid)
+		}
+		return out
+	}
+	for _, g := range live {
+		if g.From == agent {
+			g.FromKeys = swap(g.FromKeys)
+		}
+		if g.To == agent {
+			g.ToKeys = swap(g.ToKeys)
+		}
+	}
+}
+
 func activeKeys(a *Agent) int {
 	n := 0
 	for _, k := range a.Keys {
@@ -260,7 +299,7 @@ func (st *State) completeConnection(token, client, proof string, now time.Time) 
 		return nil, fault("capacity")
 	}
 	if c.Mode == "rotate" {
-		revokeKeys(a, now)
+		st.rotateLocal(c.Agent, c.Kid, now)
 	}
 	credential := randomToken()
 	key := &Key{Public: public, Changed: now, Credential: hashToken(credential)}

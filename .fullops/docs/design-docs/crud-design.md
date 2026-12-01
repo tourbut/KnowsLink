@@ -82,7 +82,7 @@ Remote consent만 새 설치 agent/key와 일회용 code를 생성한다. token 
 |---|---|---|
 | Agent | 회원 세션으로 무작위 ID·미연결 상태 생성 | 자기 최근 재인증으로 전체 철회; 활성 slot 회수 |
 | Connection | 자기 세션으로10분 grant, 유효 token으로 info/prepare | 지문 확인 후 approved; client PoP complete 한 번만 키 생성; cancel/expire는 미연결; 만료 뒤24h 삭제 |
-| Key | prepared 새 공개키·PoP, owner 확인 뒤 key별 credential | register 활성 최대3, rotate 기존 키 전체 철회, selected revoke; kid 재사용 금지 |
+| Key | prepared 새 공개키·PoP, owner 확인 뒤 key별 credential | register 활성 최대3, rotate 기존 로컬 키 전체 철회(원격 install 키·live grant 유지), selected revoke; kid 재사용 금지 |
 | Pair | agent ID 초대 pending; owner 홈의 발신/수신 상태 | 수신 owner accept/deny; 양측 unpair; UI는 Generation 검사; 24h pending expire; 재초대 새 세대 |
 | Rate | 회원·agent stable principal의 성공/거부 요청 | 신규와 정리 분리; window 뒤 회수; 재시작 유지 |
 

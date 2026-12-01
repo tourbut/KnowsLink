@@ -80,6 +80,19 @@ func (st *State) remoteInstall(id string, now time.Time) (*remoteInstall, error)
 	return i, nil
 }
 
+// remoteKids holds the kid of each live remote installation of agent.
+func (st *State) remoteKids(agent string, now time.Time) map[string]bool {
+	kids := map[string]bool{}
+	if st.Remote != nil {
+		for id, i := range st.Remote.Installs {
+			if _, err := st.remoteInstall(id, now); err == nil && i.Agent == agent {
+				kids[i.Kid] = true
+			}
+		}
+	}
+	return kids
+}
+
 func (st *State) remotePrincipal(token, resource string, now time.Time) (string, *remoteInstall, error) {
 	if st.Remote == nil || len(token) != 43 {
 		return "", nil, fault("invalid_auth")
