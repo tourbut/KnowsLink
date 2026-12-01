@@ -2,9 +2,9 @@
 id: D05
 title: 인터페이스설계서
 status: review
-updated: 2026-12-01
+updated: 2026-12-02
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV]
 upstream: [D02]
 summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 ---
@@ -98,8 +98,19 @@ Rust `/mcp` 껍질([SAR-MCP-RUST-001](../planning/intents/SAR-MCP-RUST-001.md))�
 - 경로(모두 POST, 본문은 MCP `params` 원문): `/internal/mcp/auth`(도구 없는 메서드의 principal 확인), `/internal/mcp/tools/{name}`(`params.name`이 경로와 다르면 `invalid_schema`), `/internal/mcp/events/{list|poll|subscribe|unsubscribe}`.
 - 인증: `Authorization: Bearer`를 그대로 받아 `remotePrincipal`로 검증한다. auth·tools·list·poll은 검증과 실행이 한 transaction이다. subscribe·unsubscribe는 `/mcp`와 같이 확인 뒤 구독의 각 transaction이 다시 확인한다. 실패하면 `/mcp`와 같은 401 `{"error":"invalid_token"}` + `WWW-Authenticate`, 저장소 장애는 503이다. 껍질은 이 응답을 그대로 전달한다.
 - 응답: 200 `{"result":…}` 또는 200 `{"error":{"code","message","data":{"reason"}}}`. 코드·`data.reason`은 `/mcp`와 같은 함수(`remoteErrorObject`)가 만든다. modern 결과 장식(`resultType`·`_meta`·`ttlMs`)은 껍질 몫이라 붙이지 않는다. era는 `params._meta` 버전 유무로 읽는다(Events Beta 판정).
-- admission: 공개 리스너와 같은 `boundedHTTP`(본문 32768바이트, 동시 처리, 설치별 member budget)를 쓴다. 익명 요청의 IP는 이 리스너에서만 `CF-Connecting-IP`를 믿는다.
+- admission: 공개 리스너와 같은 `boundedHTTP`(본문 32768바이트, 동시 처리, 설치별 member budget)를 쓴다. 익명 요청의 IP는 내부 리스너에서는 `KNOWSLINK_CLIENT_IP_HEADER` 설정과 무관하게 항상 `CF-Connecting-IP`를 믿는다(공개 리스너는 그 설정을 따른다).
 - 호환 시험: `TestMCPBlackbox*`(`-tags integration`). `KNOWSLINK_MCP_URL`을 주면 그 `/mcp`를 대상으로, 시험이 띄운 relay 내부 리스너를 `KNOWSLINK_MCP_INTERNAL_ADDR`·`KNOWSLINK_MCP_INTERNAL_SECRET`로 연다. 기본 대상은 Go `/mcp`다.
+
+## 원격 MCP Rust 껍질 — SAR-MCP-RUST-SVC-001-DEV
+
+`mcp/`(`knowslink-mcp`)가 공개 `POST /mcp`를 맡고 위 내부 API를 부른다. 응답은 Go `/mcp`와 바이트까지 같다(`json.Encoder`식 키 정렬·`<>&` 이스케이프·끝 `
+`). 판정은 `TestMCPBlackbox*`를 두 대상에 수정 없이 돌리는 것이다.
+
+- rmcp 범위: `rmcp =3.12.0`(feature 없음)의 model 타입(`Tool`·`ToolAnnotations`·`Implementation`·`ServerCapabilities`·`ProtocolVersion`·`ErrorCode`)만 쓴다. transport(`StreamableHttpService`)는 쓰지 않는다. 스파이크에서 Accept 406·413·modern ping 404·`2024-11-05` 수용·오류 문구·키 순서를 모두 앞단이 고쳐야 했고, 핸들러는 내부 API의 401·`WWW-Authenticate`를 HTTP로 낼 수 없어서다.
+- 껍질이 직접 하는 것: 본문 32768바이트(초과·10초 안 미도착 422 `invalid_json`), Go `Strict`와 같은 envelope 검사(UTF-8, 깊이 무관 중복 키, 모르는 키, 뒤 꼬리 → 400 `invalid_request`), era 헤더 검사(-32020·-32022·-32602), modern 404 `-32601`, `initialize`·`server/discover`·`ping`·`tools/list` 결과와 modern 장식.
+- 내부 API 호출: 요청마다 한 번. `tools/call` → `tools/{name}`, `events/*` → `events/{op}`, 그 밖(알림·직접 답하는 메서드·모르는 메서드)은 먼저 `auth`. `Authorization`은 그대로, `CF-Connecting-IP`는 받은 값 또는 TCP 상대 주소로 늘 채운다(F-01). 200이 아닌 답(401+challenge·429·503)은 상태·헤더·본문 그대로 전달한다. 내부 API가 403(비밀 불일치)이거나 닿지 않으면 503 `{"error":"unavailable"}`.
+- Go와 다른 점(모두 거절끼리의 차이): `params.name`이 `[A-Za-z0-9._-]` 한 경로 조각이 아니면(빈 값 포함) `unsupported_method` 대신 `invalid_schema`. envelope 키는 대소문자를 정확히 맞춰야 한다(Go는 `JSONRPC`도 받음). 형식·era 오류는 내부 API에 닿지 않아 admission budget을 쓰지 않는다.
+- 도구 목록·`instructions`·`serverInfo`는 Rust 사본이다. `mcp/testdata/catalog.json`을 Go `TestRemoteCatalogGolden`과 Rust `catalog_matches_go`가 함께 비교하므로 한쪽만 바꾸면 시험이 깨진다(갱신: `UPDATE_MCP_CATALOG=1 go test ./internal/relay -run TestRemoteCatalogGolden`). 설정: `KNOWSLINK_MCP_ADDR`(기본 `0.0.0.0:8090`), `KNOWSLINK_MCP_INTERNAL_URL`(`http://relay-internal:8081`), `KNOWSLINK_MCP_INTERNAL_SECRET`(relay와 같은 값, 32자 미만이면 기동 거부). `GET /healthz`, 컨테이너 healthcheck는 `knowslink-mcp health`. 배포 구성은 D12.
 
 ## SAR-MSG-EPHEMERAL-001 저장 장애의 오류 의미
 

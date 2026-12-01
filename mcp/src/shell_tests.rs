@@ -1,0 +1,126 @@
+//! Shell unit tests: Go byte shapes, path safety, and what reaches the internal API.
+
+use super::*;
+
+fn raw(s: &str) -> Box<RawValue> {
+    RawValue::from_string(s.into()).unwrap()
+}
+
+async fn text(r: Response<Body>) -> (u16, String) {
+    let s = r.status().as_u16();
+    (s, String::from_utf8(axum::body::to_bytes(r.into_body(), usize::MAX).await.unwrap().to_vec()).unwrap())
+}
+
+fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
+    pairs.iter().map(|(k, v)| (HeaderName::from_static(k), HeaderValue::from_str(v).unwrap())).collect()
+}
+
+#[tokio::test]
+async fn era_refusals_match_go_bytes() {
+    let modern = raw(r#"{"name":"knowslink_status","_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}"#);
+    let id = raw("9");
+    let ok = headers(&[("mcp-protocol-version", "2026-07-28"), ("mcp-method", "tools/call"), ("mcp-name", "=?base64?a25vd3NsaW5rX3N0YXR1cw==?=")]);
+    assert!(era(&ok, "tools/call", Some(&id), Some(&modern)).unwrap());
+    let mismatch = headers(&[("mcp-method", "tools/call"), ("mcp-name", "knowslink_send")]);
+    let (s, b) = text(era(&mismatch, "tools/call", Some(&id), Some(&modern)).unwrap_err()).await;
+    assert_eq!((s, b.as_str()), (400, "{\"error\":{\"code\":-32020,\"message\":\"Header mismatch\"},\"id\":9,\"jsonrpc\":\"2.0\"}\n"));
+    let (s, b) = text(era(&headers(&[("mcp-protocol-version", "2024-11-05")]), "tools/list", None, None).unwrap_err()).await;
+    assert_eq!((s, b.as_str()), (400, "{\"error\":{\"code\":-32022,\"data\":{\"requested\":\"2024-11-05\",\"supported\":[\"2026-07-28\",\"2025-11-25\",\"2025-06-18\",\"2025-03-26\"]},\"message\":\"Unsupported protocol version\"},\"id\":null,\"jsonrpc\":\"2.0\"}\n"));
+    let no_caps = raw(r#"{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}"#);
+    let (s, b) = text(era(&headers(&[("mcp-method", "tools/list")]), "tools/list", Some(&id), Some(&no_caps)).unwrap_err()).await;
+    assert_eq!((s, b.as_str()), (400, "{\"error\":{\"code\":-32602,\"message\":\"Missing io.modelcontextprotocol/clientCapabilities\"},\"id\":9,\"jsonrpc\":\"2.0\"}\n"));
+    // A header alone keeps the legacy era; Mcp-Name is not compared for an unnamed method.
+    assert!(!era(&headers(&[("mcp-protocol-version", "2025-06-18"), ("mcp-name", "x")]), "tools/list", Some(&id), None).unwrap());
+}
+
+#[tokio::test]
+async fn modern_result_decoration_keeps_relay_bytes() {
+    // A relay result with a struct member (field order, not sorted) passes through unchanged.
+    let mut r: Object = serde_json::from_str(r#"{"events":[{"z":1,"a":2}],"cursor":"cur_x"}"#).unwrap();
+    modern_result("events/poll", &mut r);
+    let (_, b) = text(envelope(StatusCode::OK, Some(&raw(" \"<id>\" ")), Outcome::Result(r))).await;
+    assert_eq!(b, "{\"id\":\"\\u003cid\\u003e\",\"jsonrpc\":\"2.0\",\"result\":{\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"knowslink\",\"version\":\"1.0.0\"}},\"cursor\":\"cur_x\",\"events\":[{\"z\":1,\"a\":2}],\"resultType\":\"complete\"}}\n");
+    let mut r = Object::new();
+    modern_result("tools/list", &mut r);
+    assert!(r.contains_key("ttlMs") && r.contains_key("cacheScope"));
+    let (_, b) = text(envelope(StatusCode::OK, Some(&raw("3")), refused("unsupported_method"))).await;
+    assert_eq!(b, "{\"error\":{\"code\":-32602,\"data\":{\"reason\":\"unsupported_method\"},\"message\":\"Request refused\"},\"id\":3,\"jsonrpc\":\"2.0\"}\n");
+}
+
+#[test]
+fn tool_paths_stay_one_segment() {
+    let p = |s: &str| tool_path(Some(&raw(s)));
+    assert_eq!(p(r#"{"name":"knowslink_status"}"#), "/internal/mcp/tools/knowslink_status");
+    for bad in [r#"{"name":"../auth"}"#, r#"{"name":".."}"#, r#"{"name":""}"#, r#"{"name":5}"#, r#"{"name":"a b"}"#, "[]"] {
+        assert_eq!(p(bad), "/internal/mcp/tools/-", "{bad}");
+    }
+}
+
+/// A fake internal listener: echoes the forwarded headers, challenges /auth, refuses a wrong secret like the relay.
+async fn fake_relay() -> String {
+    use axum::extract::Request as Req;
+    let app = axum::Router::new().fallback(|r: Req| async move {
+        let h = r.headers();
+        let seen = json!({
+            "auth": h.get("authorization").map(|v| v.to_str().unwrap()),
+            "ip": h.get(CLIENT_IP).map(|v| v.to_str().unwrap()),
+            "path": r.uri().path(),
+        });
+        let mut res = Response::new(Body::empty());
+        if h.get(SECRET_HEADER).map(HeaderValue::as_bytes) != Some(&[b's'; 32][..]) {
+            *res.status_mut() = StatusCode::FORBIDDEN;
+        } else if r.uri().path() == "/internal/mcp/auth" {
+            *res.status_mut() = StatusCode::UNAUTHORIZED;
+            res.headers_mut().insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer error=\"invalid_token\""));
+            *res.body_mut() = Body::from("{\"error\":\"invalid_token\"}\n");
+        } else {
+            *res.body_mut() = Body::from(json::encode(&json!({"result": seen})));
+        }
+        res
+    });
+    let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", l.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
+    url
+}
+
+fn shell(internal: String, secret: &[u8]) -> Shell {
+    let client = Client::builder(hyper_util::rt::TokioExecutor::new()).build_http();
+    Shell { client, internal, secret: HeaderValue::from_bytes(secret).unwrap() }
+}
+
+fn post(body: &str, h: &[(&'static str, &str)]) -> Request<Body> {
+    let mut r = Request::post("/mcp").body(Body::from(body.to_string())).unwrap();
+    r.headers_mut().extend(headers(h));
+    r
+}
+
+#[tokio::test]
+async fn forwards_token_and_client_address_and_relays_refusals() {
+    let s = shell(fake_relay().await, &[b's'; 32]);
+    let peer: IpAddr = "10.0.0.7".parse().unwrap();
+    let call = r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"knowslink_status","arguments":{}}}"#;
+    let (st, b) = text(s.mcp(post(call, &[("authorization", "Bearer tok"), (CLIENT_IP, "203.0.113.9")]), peer).await).await;
+    assert_eq!((st, b.as_str()), (200, "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"auth\":\"Bearer tok\",\"ip\":\"203.0.113.9\",\"path\":\"/internal/mcp/tools/knowslink_status\"}}\n"));
+    // Without CF-Connecting-IP the peer address is sent, never nothing (review F-01).
+    let (_, b) = text(s.mcp(post(call, &[]), peer).await).await;
+    assert!(b.contains("\"auth\":null,\"ip\":\"10.0.0.7\""), "{b}");
+    // The relay's 401 challenge reaches the client unchanged.
+    let r = s.mcp(post(r#"{"jsonrpc":"2.0","id":2,"method":"ping"}"#, &[]), peer).await;
+    assert_eq!(r.headers()[header::WWW_AUTHENTICATE], "Bearer error=\"invalid_token\"");
+    assert_eq!(text(r).await, (401, "{\"error\":\"invalid_token\"}\n".to_string()));
+    // A secret the relay refuses is this deployment's fault: 503, not the relay's 403.
+    let wrong = shell(s.internal.clone(), &[b'x'; 32]);
+    assert_eq!(text(wrong.mcp(post(call, &[]), peer).await).await, (503, "{\"error\":\"unavailable\"}\n".to_string()));
+    // Too long a body is refused before any internal call.
+    let long = format!("{{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"ping\",\"params\":{{\"p\":\"{}\"}}}}", "x".repeat(BODY_LIMIT));
+    assert_eq!(text(s.mcp(post(&long, &[]), peer).await).await, (422, "{\"error\":\"invalid_json\"}\n".to_string()));
+}
+
+#[test]
+fn envelope_is_go_strict() {
+    let e = json::strict::<Envelope>(br#"{"jsonrpc":"2.0","id":null,"method":"ping"}"#).unwrap();
+    assert_eq!(e.id.0.unwrap().get(), "null");
+    assert!(json::strict::<Envelope>(br#"{"jsonrpc":"2.0","id":1,"method":"ping","extra":1}"#).is_none());
+    assert!(json::strict::<Envelope>(br#"{"jsonrpc":"2.0","id":1,"method":"ping","params":{"a":1,"a":2}}"#).is_none());
+}

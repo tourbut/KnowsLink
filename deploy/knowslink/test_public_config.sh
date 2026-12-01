@@ -30,6 +30,8 @@ fragment = (Path(sys.argv[2]) / 'deploy/knowslink/tunnel/public-ingress.yml').re
 assert candidate.endswith('  - service: http_status:404\n')
 assert ''.join('  ' + line + '\n' for line in fragment.splitlines()) in candidate
 assert candidate.count('service: http://relay:8080') == 1
+assert candidate.count('service: http://mcp:8090') == 1
+assert candidate.index('service: http://mcp:8090') < candidate.index('service: http://relay:8080')
 assert 'required: true' not in candidate and 'audTag:' not in candidate
 PY
 before=$(sha256sum "$candidate")

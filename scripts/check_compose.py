@@ -20,7 +20,7 @@ result = subprocess.run(command, env=environment, text=True, capture_output=True
 if result.returncode:
     raise SystemExit("Compose example configuration failed")
 services = json.loads(result.stdout)["services"]
-assert set(services) == {"postgres", "redis", "migrate", "relay", "cloudflared"}
+assert set(services) == {"postgres", "redis", "migrate", "relay", "mcp", "cloudflared"}
 assert not services["postgres"].get("ports"), "Postgres must not publish ports"
 redis = services["redis"]
 assert not redis.get("ports") and list(redis["networks"]) == ["database"], "Redis must stay on the internal network"
@@ -32,6 +32,13 @@ assert services["migrate"]["restart"] == "no"
 assert services["migrate"]["depends_on"]["postgres"]["condition"] == "service_healthy"
 assert services["relay"]["depends_on"]["migrate"]["condition"] == "service_completed_successfully"
 assert services["relay"]["ports"][0]["host_ip"] == "127.0.0.1"
+assert services["mcp"]["ports"][0]["host_ip"] == "127.0.0.1"
+# The relay's internal MCP listener binds only its mcp-internal alias; cloudflared must not share that network (F-02).
+config = json.loads(result.stdout)
+assert config["networks"]["mcp-internal"].get("internal"), "mcp-internal must be an internal network"
+assert services["relay"]["networks"]["mcp-internal"]["aliases"] == ["relay-internal"]
+assert services["relay"]["environment"]["KNOWSLINK_MCP_INTERNAL_ADDR"] == "relay-internal:8081"
+assert "mcp-internal" not in services["cloudflared"]["networks"], "cloudflared must not reach the internal listener"
 assert services["cloudflared"]["profiles"] == ["tunnel"]
 assert services["cloudflared"]["environment"]["TUNNEL_TOKEN"] == ""
 assert services["relay"]["environment"]["KNOWSLINK_SYNTHETIC_SIGNUP"] == "", "Synthetic signup must be closed by default"
@@ -46,8 +53,8 @@ if result.returncode:
     raise SystemExit("Compose OPS override configuration failed:\n" + result.stderr)
 merged = json.loads(result.stdout)["services"]
 assert set(merged) == set(services) and not merged["postgres"].get("ports"), "OPS override must keep the services and private Postgres"
-assert all(merged[name]["read_only"] for name in ("redis", "migrate", "relay", "cloudflared")), "OPS containers must be read-only"
+assert all(merged[name]["read_only"] for name in ("redis", "migrate", "relay", "mcp", "cloudflared")), "OPS containers must be read-only"
 assert not merged["redis"].get("ports") and merged["redis"]["mem_limit"], "OPS Redis must stay private and bounded"
 assert any(volume["target"] == "/install" and volume.get("read_only") for volume in merged["relay"]["volumes"]), "relay /install must be read-only"
 assert not (merged["cloudflared"].get("environment") or {}).get("TUNNEL_TOKEN"), "OPS cloudflared must use the config file, not a token"
-print("Compose: five services, one-shot migrate, private Postgres, volatile private Redis, loopback relay, optional Tunnel, synthetic signup closed, OPS override merges")
+print("Compose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, OPS override merges")
