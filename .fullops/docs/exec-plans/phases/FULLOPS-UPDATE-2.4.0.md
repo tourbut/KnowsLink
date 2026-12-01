@@ -1,3 +1,11 @@
+---
+title: FULLOPS-UPDATE-2.4.0
+status: draft
+updated: 2026-12-01
+owner: coor
+summary: fullops 2.4.0 적용 기록
+---
+
 # FULLOPS-UPDATE-2.4.0
 
 - 날짜: 2026-12-01, lead(coor) 세션
