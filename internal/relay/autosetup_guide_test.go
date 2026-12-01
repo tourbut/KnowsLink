@@ -34,7 +34,7 @@ func TestAutosetupGuideOnlyForClaudeAndCodex(t *testing.T) {
 		},
 	}
 	for lang, pages := range map[string]*template.Template{"ko": memberPages, "en": memberPagesEN} {
-		for _, use := range []string{"web", "grok", "dots", "claude", "codex", "orca", "other"} {
+		for _, use := range []string{"web", "grok", "claude", "codex", "orca", "other"} {
 			for _, start := range []string{"first", "continue"} {
 				v := humanPageFixture()
 				v["Use"], v["Start"] = use, start

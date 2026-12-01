@@ -10,7 +10,7 @@ summary: 현재 배포·백업·writer 보호와 클라이언트 갱신 및 복�
 # 운영·업데이트·복구
 
 2026-11-14 운영 제품은 `40aafe6f`다(goose 4, 메시지는 Redis. 정본: [D12 현재 운영 제품](../.fullops/docs/operations/ops-guide.md#sar-release-004-ops-운영-적용-결과-2026-11-14)).
-공개 주소는 `https://link.knowslog.com`이며 Dots MCP endpoint는 `/mcp`다.
+공개 주소는 `https://link.knowslog.com`이며 MCP endpoint는 `/mcp`다.
 2026-11-12부터 운영 서버는 Vultr 서울 인스턴스다. 홈서버 스택은 정지 상태로 보존한다([이전 기록](../.fullops/docs/operations/ops-guide.md#sar-vultr-migrate-001-운영-서버-vultr-이전-2026-11-12)).
 이 문서는 현재 절차의 설명이다. 명령 실행·계정 발송·배포 승인을 대신하지 않는다.
 실제 경로·비밀 설정·공유 자원 목록은 접근이 제한된 운영 자료에서 확인한다.
@@ -127,20 +127,14 @@ relay는 `lock_timeout` 1.5초, 유휴 transaction 종료 5초, 슬롯 대기 2�
 503 `unavailable`이 이어지면 `pg_stat_activity`에서 lock 대기와 `idle in transaction` 세션을 먼저 확인한다. 멈춘 유휴 세션은 5초 뒤 스스로 끝난다.
 잠금을 쥔 세션이 결과를 보내는 중에 상대 프로세스만 멈추면 keepalive로 감지하지 못한다. 이 경우 해당 relay를 재시작한다.
 
-## Grok·Dots 유지보수
+## Grok 유지보수
 
-설치 본문은 [Grok 기존 업데이트](hosts.md#grok-기존-설치-업데이트), [Dots 기존 업데이트](hosts.md#dots-기존-연결-업데이트)를 따른다. Dots는 더 이상 지원·시험하지 않는다(2026-11-29).
+설치 본문은 [Grok 기존 업데이트](hosts.md#grok-기존-설치-업데이트)를 따른다.
 Grok은 로컬 Node bundle이다. 서버만 배포하면 실행 중인 MCP·watcher는 바뀌지 않는다.
 Inbox 정리 오류의 본문 보존 수정은 로컬 bundle 갱신 뒤 적용된다. 서버 배포만으로 해당 수정이 적용됐다고 판단하지 않는다.
 같은 prefix·Command·연결 폴더·key·agent ID·Inbox·webhook routine을 유지한다.
 MCP와 정확한 해당 폴더 watcher를 재시작한다. 넓은 process 종료나 신규 connect를 적용하지 않는다.
 installer의 신규 폴더 안내는 업데이트 절차가 아니다.
-
-Dots는 기존 Remote HTTPS 연결을 유지한다. 변경된 서버 처리는 다음 remote 요청부터 적용된다.
-이번 리팩토링에는 tool·auth·UI·Events metadata 변경이 없으므로 Refresh·재등록·친구 재수락은 필수가 아니다.
-이 판단은 diff·서버 보존 관측에 근거한다. Dots cache·다음 자동 갱신을 새로 검증했다는 뜻은 아니다.
-향후 metadata가 바뀌면 [공식 Refresh 절차](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata)로 기존 연결을 새로 고친다.
-Events 목록 변경도 rescan한다. 기존 앱·설치·자동화를 삭제해서 갱신하지 않는다.
 
 ## 수신 알림 문제 판별
 
@@ -158,8 +152,6 @@ Events 목록 변경도 rescan한다. 기존 앱·설치·자동화를 삭제해
 | `hostNotice: sent_unverified` | MCP notice 전송만 의미. 화면 표시·새 턴 성공이 아님 |
 | `hostWake: accepted_unverified` | gateway/webhook HTTP 수락만 의미. routine 실행·알림 표시를 따로 확인 |
 | Grok 질문해야 보임 | watcher 하나의 생존·정확한 연결 폴더·webhook 파일 권한·routine의 채팅 표시 지시 확인 |
-| Dots Events 목록만 있음 | 실제 구독·callback Verified·만료/갱신·해당 대화 자동화 지시 확인 |
-| Dots delivered인데 화면 없음 | 서버 Inbox/ACK와 host 턴·표시 지연을 분리. receive 성공만으로 UI 성공 판정 금지 |
 | 중복 우려·불확실한 wake | `uncertain`·`rejected`는 자동 재발송하지 않음. 기존 ID·marker 보존 |
 
 Grok webhook routine은 고정 metadata doorbell 뒤 `knowslink_text_receive`로 본문을 읽는다.
@@ -168,8 +160,6 @@ Grok webhook routine은 고정 metadata doorbell 뒤 `knowslink_text_receive`로
 webhook 모드의 `plugin.js wake-check`는 파일 검사이며 발송하지 않는다.
 routine이 알림을 숨기도록 설정됐으면 수신이 성공해도 채팅에 보이지 않을 수 있다.
 
-Dots는 `knowslink.text.arrived` 구독 후 receive 결과를 실제 대화에 표시하고 성공 뒤 ACK하도록 명시한다.
-현재 구독 저장은 서버 재시작 전후 확인했다. 다음 host 갱신과 장시간 알림은 미검증이다.
 수신·ACK가 자동 답장 승인을 대신하지 않는다. 별도 승인 없는 새 시험 메시지도 보내지 않는다.
 
 ## 보호 경로와 인계

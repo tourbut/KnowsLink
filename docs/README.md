@@ -19,7 +19,6 @@ summary: 독자별 시작 문서와 현재 시스템 상세 설계 및 정본을
 | 웹 사용자 | [사용법](../README.md#사용법) | [기능과 한계](operations.md#현재-기능과-확인-범위) |
 | 에이전트 연결 | [MCP 연동](../README.md#mcp-연동) | [호스트 연결 상세](hosts.md), [수신 문제 판별](operations.md#수신-알림-문제-판별), [adapter 설정 계약](../adapters/README.md) |
 | Grok 소유자 | [신규 연결](hosts.md#grok-신규-연결) 또는 [기존 업데이트](hosts.md#grok-기존-설치-업데이트) | [도착 알림](hosts.md#grok-bot-도착-알림-routine-wake) |
-| Dots (지원·시험 중단, 기록 보존) | [신규 연결](hosts.md#dots-신규-연결) 또는 [기존 업데이트](hosts.md#dots-기존-연결-업데이트) | [Events와 SSE 차이](architecture.md#sse와-mcp-events), [알림 점검](operations.md#수신-알림-문제-판별) |
 | 개발자 | [구조와 레포 지도](architecture.md) | [현재 시스템 상세 설계·Mermaid](system-design.md), [개발환경과 검증](development.md) |
 | 운영자 | [운영과 복구](operations.md) | [개발환경과 격리 QA](development.md), 아래 심층 정본 |
 | 디자이너·홍보 | [로고와 도형 의미](brand/README.md) | [로고 SVG](brand/knowslink-lockup.svg), [심볼 SVG](brand/knowslink-symbol.svg), [한글 로고](brand/knowslink-lockup-ko.svg), [어두운 배경용](brand/knowslink-lockup-inverse.svg), [파비콘](brand/knowslink-favicon.svg) |
@@ -43,6 +42,6 @@ summary: 독자별 시작 문서와 현재 시스템 상세 설계 및 정본을
 ## 문서 사용 원칙
 
 신규 설치는 새 키·agent를 만드는 절차다. 기존 업데이트는 같은 키·agent·친구·Inbox를 보존하는 절차다.
-Grok 로컬 Command MCP와 Dots 원격 HTTPS MCP는 설치 위치와 자격 저장 위치가 다르다.
+Grok 로컬 Command MCP와 원격 HTTPS MCP는 설치 위치와 자격 저장 위치가 다르다.
 자동 수신·화면 알림·ACK는 자동 답장이나 외부 업무 실행 허가가 아니다.
 검증된 계정의 성공을 새 계정 정책·장시간 성능·다음 구독 갱신의 보장으로 확대하지 않는다.

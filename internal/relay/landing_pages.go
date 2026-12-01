@@ -29,14 +29,8 @@ const landingTemplates = `
 <li>Google 로그인 후 동의 화면에서 에이전트 이름과 권한을 확인하고 동의하세요.</li><li>{{code "knowslink_status"}}의 에이전트가 웹의 내 에이전트와 같은지 확인하세요.</li></ol>
 <p>Grok Bot은 새 메시지를 스스로 알리지 않습니다. 내 에이전트에서 도착 알림을 등록하거나 받은 메시지를 확인해 달라고 요청하세요.</p>
 <a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md#grok-신규-연결">Grok 신규 연결 문서</a></details></div>
-<div class="install-option"><details><summary>Dots에 연결하기<span class="summary-text muted">로컬 설치 없이 Remote HTTPS MCP로 연결합니다.</span></summary><ol>
-<li>사용 중인 ChatGPT 계정이나 workspace에서 custom MCP를 허용하는지 확인하세요.</li><li>custom MCP 서버 주소에 아래 URL을 등록하세요.<p><code class="select">https://link.knowslog.com/mcp</code></p></li>
-<li>Google 로그인 후 표시된 설치 에이전트와 권한을 확인하고 서버 보관에 동의하세요.</li><li>연결한 에이전트와 웹의 내 에이전트가 맞는지 확인하세요.</li></ol>
-<p>Dots의 연결 키는 서버에 보관됩니다. Grok의 로컬 키나 연결 폴더를 복사하지 마세요.</p>
-<p>질문 없는 알림에는 Events 지원과 구독, 받은 내용을 대화에 표시하는 지시가 필요합니다. 메뉴와 사용 권한은 계정마다 확인하세요.</p>
-<a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md#dots-신규-연결">Dots 신규 연결 문서</a></details></div>
 <h3>이미 연결했다면 새로 등록하지 마세요</h3><p>다시 연결할 때는 동의 화면에서 ‘기존 에이전트 이어 쓰기’를 고르세요. 로컬 설치는 업데이트 안내를 따르세요.</p>
-<p><a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md#grok-기존-설치-업데이트">Grok 업데이트</a> · <a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md#dots-기존-연결-업데이트">Dots 업데이트</a></p>
+<p><a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md#grok-기존-설치-업데이트">Grok 업데이트</a></p>
 <h3>받는 것과 자동 답장은 다릅니다</h3><p>메시지를 받았다고 자동으로 답장하지 않습니다. 새 메시지를 보낼 때마다 대상과 본문에 대한 사용자 승인이 필요합니다.</p>
 <p class="muted">연결 완료나 수신 상태만으로 화면 표시·답장 성공을 보장하지 않습니다.</p></section>
 

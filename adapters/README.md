@@ -13,7 +13,7 @@ summary: 호스트별 로컬 플러그인 설치와 Google 연결 및 클라우�
 
 ## 현재 사람 친구·대화와 호스트 안내
 
-현재 사용자 설치·기존 업데이트의 정본은 [루트 README](../README.md#mcp-연동)와 [호스트 연결 상세](../docs/hosts.md)다. 회원 화면 **내 에이전트 → 어디에서 사용할까요?**의 Grok Bot·Dots 선택지는 루트 README의 해당 앵커(본문은 호스트 연결 상세)로, Claude Code 작업 세션 선택지는 아래 [Claude Code 작업 세션 연결](#claude-code-작업-세션-연결--sar-session-peer-001-dev) 절로 연결된다. 화면은 Claude Code·Codex에 자동 설정 명령을 보이고 Hermes Agent 등은 ‘지원 확인이 필요한 호스트’로 안내한다. Codex 작업 세션 연결은 아래 [Codex 작업 세션 연결](#codex-작업-세션-연결--sar-codex-recv-001-dev) 절을 따른다. 아래 패키지 표의 Codex·Claude Desktop 행은 패키지 검사 기록이며 회원 화면의 지원 표시가 아니다. 구성·개발·운영은 [문서 목차](../docs/README.md)를 따른다. 이 문서의 과거 시험·합성·legacy 절은 당시 근거로 보존한다.
+현재 사용자 설치·기존 업데이트의 정본은 [루트 README](../README.md#mcp-연동)와 [호스트 연결 상세](../docs/hosts.md)다. 회원 화면 **내 에이전트 → 어디에서 사용할까요?**의 Grok Bot 선택지는 루트 README의 해당 앵커(본문은 호스트 연결 상세)로, Claude Code 작업 세션 선택지는 아래 [Claude Code 작업 세션 연결](#claude-code-작업-세션-연결--sar-session-peer-001-dev) 절로 연결된다. 화면은 Claude Code·Codex에 자동 설정 명령을 보이고 Hermes Agent 등은 ‘지원 확인이 필요한 호스트’로 안내한다. Codex 작업 세션 연결은 아래 [Codex 작업 세션 연결](#codex-작업-세션-연결--sar-codex-recv-001-dev) 절을 따른다. 아래 패키지 표의 Codex·Claude Desktop 행은 패키지 검사 기록이며 회원 화면의 지원 표시가 아니다. 구성·개발·운영은 [문서 목차](../docs/README.md)를 따른다. 이 문서의 과거 시험·합성·legacy 절은 당시 근거로 보존한다.
 
 웹에서 친구 수락을 마치면 양쪽 사람의 현재·앞으로 추가할 활성 agent가 연결된다. status/contacts의 현재 대상만 사용하며 친구 해제·차단·키 철회 뒤에는 저장된 대상이라도 보내지 않는다. 이름은 화면 표시용이고 ID와 credential을 대체하지 않는다.
 
@@ -33,7 +33,6 @@ summary: 호스트별 로컬 플러그인 설치와 Google 연결 및 클라우�
 | Claude Code | `build/knowslink-claude-plugin.zip` | `.claude-plugin/plugin.json`과 로컬 MCP 설정. 공식 CLI manifest 검증 통과; 실제 Claude 대화 호출은 미검증이다. |
 | Claude Desktop | `build/knowslink-claude-desktop.mcpb` | MCPB 0.3의 `manifest.json`이 archive root에 있다. 앱 Extensions에서 설치한다. 실제 앱 설치·내장 Node 호환성은 미검증이다. |
 | Codex / ChatGPT desktop 로컬 실행 | `build/knowslink-codex-plugin.zip` | `.codex-plugin/plugin.json`과 repo marketplace. 아래 설치 준비가 필수다. 격리된 Codex CLI 설치·MCP 도구 9개 discovery를 확인했다. |
-| Dots / ChatGPT Work Cloud / web | `https://link.knowslog.com/mcp` + 등록 app 참조 ZIP | 기존 Dots 실제 연결·대화·화면 알림을 확인했다. 신규 계정은 별도 Google 동의·설치 agent/key·Events 구독이 필요하다. 장시간/다음 갱신은 미검증이다. |
 
 Claude Code와 Codex는 다음처럼 **아직 없는 절대 설치 경로**로 준비한다. `--host`는 `claude`, `codex`, `grok` 중 하나다. `--connect`를 생략하면 held를 유지한다.
 
@@ -111,7 +110,6 @@ CODEX_HOME=/absolute/knowslink-codex-home codex mcp list --json
 
 Claude Desktop에서는 `.mcpb`를 열거나 **Settings → Extensions**에서 설치한다. 초기 mode는 held다. 연결하려면 extension 설정의 mode를 `public-node`로 바꾸고 새 절대 private folder를 지정한다. 폴더를 extension 설치 디렉터리 안에 두지 않는다. 사용자가 아래 Google 동의 절차를 완료해야 한다. 웹 Claude의 remote connector와 호환성은 이 local extension 검사로 입증하지 않는다. [Desktop 공식 문서](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop).
 
-Dots Cloud의 신규 연결은 **Plugins → Add custom MCP server**에서 `https://link.knowslog.com/mcp`를 등록하고 연결 검토·Create as a plugin을 거친다. Google 로그인 뒤 표시된 앱·별도 설치 agent/key의 서버 보관에 명시적으로 동의한다. 같은 회원의 자기 agent는 기본 연결 또는 기존 회원의 명시적 범위 동의를 따른다. 다른 사람과는 친구 수락을 별도로 받는다. 기존 로컬 agent/key를 가져오지 않는다. 서버 private DB에 해당 설치의 서명키와 Inbox를 보관하며 OAuth 철회 또는 agent/key 철회 시 사용할 수 없다. 기존 로컬 Google begin/finish는 이 host OAuth 계약과 별개다. 기존 연결의 업데이트에는 신규 등록 절차를 적용하지 않는다. [신규/기존 안내](../docs/hosts.md#dots-신규-연결)를 따른다. [remote 연결 계약](https://developers.openai.com/plugins/deploy/connect-chatgpt), [인증 계약](https://developers.openai.com/plugins/build/auth).
 
 Cloud 개인/workspace 플러그인은 등록 결과의 실제 app ID를 `.app.json`으로 참조한다. 앱 URL의 `plugin_` 접두사는 제거하고 실제 `asdk_app_…`, `connector_…`, `templated_apps_…` ID를 사용한다. `python3 scripts/package_plugin.py --host openai-cloud --app-id "$KNOWSLINK_REGISTERED_APP_ID" --verify`로 `build/knowslink-openai-cloud-plugin.zip`을 만든다. ID 형식만 검사하며 계정 등록 여부는 host에서 확인해야 한다. 실 ID가 없는 현재 검증은 임시 합성 ID의 구조 self-check만 수행한다. Cloud ZIP에는 stdio process·bundled MCP·credential을 넣지 않는다. bundled MCP import는 HTTPS여도 Desktop only이기 때문이다. 공개 marketplace 제출은 별도 범위다. [패키지 계약](https://developers.openai.com/plugins/build/plugins), [app 참조와 Desktop only 제한](https://learn.chatgpt.com/docs/enterprise/plugin-management), [Dots 컴퓨터·앱](https://learn.chatgpt.com/docs/dots/computers-and-apps).
 
@@ -469,7 +467,7 @@ Orca 봇은 주인의 자기 agent로 참여한다. PC의 CLI는 모두 `node <p
 
 도어벨은 `orca orchestration send --to bot:<이름> --type status --subject "KnowsLink: 새 메시지 N건" --body <고정 문장>`이다(Windows는 `orca.exe`, shell 없음, 10s). 본문에는 검증한 ID(최대 10개)·대기 수·receive 명령만 있고 메시지 text·발신자·키는 없다. `orca.answer.v1`에 정수 `item`이 있으면 그 ID 하나만 `--item <n>` 메일로 보낸다. item은 wake marker를 잡은 뒤 저장된 본문에서 읽는다. 그 사이 receive가 가져간 메시지는 이미 읽혔으므로 울리지 않는다(`--item` 없는 answer 메일은 없다). 같은 ID는 한 번만 울린다(wake marker). 실행 실패·0 아닌 종료·timeout은 marker를 풀어 다음 poll에서 다시 울린다. 시험은 `KNOWSLINK_ORCA_BIN`(또는 `ORCA_HELM_BIN`)으로 바이너리를 바꾼다.
 
-Remote MCP 설치(Grok Bot·Dots)는 CLI 대신 `/mcp` 도구를 쓴다. `knowslink_send`에 `text` 대신 `kind`(`orca.task.v1|orca.decision.v1|orca.answer.v1`)와 `body` 객체를 넣으면 서버가 같은 스키마로 검사하고 JCS 정규화 본문에 설치 키로 서명한다. 형식이 틀리면 `invalid_schema`다. `knowslink_receive`는 `kinds`(ID→형식)와 `untrusted:true`를 함께 낸다.
+Remote MCP 설치(Grok Bot)는 CLI 대신 `/mcp` 도구를 쓴다. `knowslink_send`에 `text` 대신 `kind`(`orca.task.v1|orca.decision.v1|orca.answer.v1`)와 `body` 객체를 넣으면 서버가 같은 스키마로 검사하고 JCS 정규화 본문에 설치 키로 서명한다. 형식이 틀리면 `invalid_schema`다. `knowslink_receive`는 `kinds`(ID→형식)와 `untrusted:true`를 함께 낸다.
 
 `orca.answer.v1`의 선택 필드 `choice`(1–9 정수)는 주인이 고른 decision 선택지 번호이고, 그때 `answer`는 그 선택지 글자 그대로다. 선택지 밖의 답이면 `choice` 없이 주인의 말을 `answer`에 둔다. `choice` 없는 이전 answer(`"answer":"1"` 등)도 그대로 받는다. receive는 본문을 그대로 낼 뿐 번호를 선택지 글자로 바꾸지 않는다. adapter는 보낸 decision을 저장하지 않으므로 Orca 봇이 `item`으로 자기 decision 원문과 맞춰 본다. 원격 `/mcp` 도구 설명이 Grok에게 `choice`와 선택지 글자를 함께 보내라고 안내한다.
 

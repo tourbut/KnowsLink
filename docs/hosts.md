@@ -4,7 +4,7 @@ status: draft
 updated: 2026-12-01
 owner: dev
 tasks: [SAR-README-MCP-ONLY-001-DEV, SAR-README-REVAMP-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-GROK-WAKE-002-DEV]
-summary: Grok·Claude Code·Codex·Orca 봇 연결과 기존 설치 업데이트, 보존한 Dots 절차의 상세 정본
+summary: Grok·Claude Code·Codex·Orca 봇 연결과 기존 설치 업데이트, 상세 정본
 ---
 
 # 호스트 연결 상세
@@ -14,8 +14,8 @@ README의 [MCP 연동](../README.md#mcp-연동)을 자세히 푼 문서다. 2026
 
 ## Grok 신규 연결
 
-Grok Bot은 Dots와 같은 **Remote HTTPS MCP**로 연결한다(D066). Bot 컴퓨터에 레포·Node·bundle을 설치하지 않는다.
-서명키와 받은 메시지 Inbox는 서버에 보관한다. 처리 방식은 [Dots 신규 연결](#dots-신규-연결)과 같다.
+Grok Bot은 **Remote HTTPS MCP**로 연결한다(D066). Bot 컴퓨터에 레포·Node·bundle을 설치하지 않는다.
+서명키와 받은 메시지 Inbox는 서버에 보관한다.
 
 1. Grok Bot 데스크톱 앱 사이드바 **Connect apps** 맨 아래의 **Add a custom connector**를 연다([공식 안내](https://docs.x.ai/grok-bot/computer-and-apps)).
 2. **Name**은 `KnowsLink`, **Type**은 **Remote HTTPS**, **Server URL**은 `https://link.knowslog.com/mcp`다. HTTP headers와 OAuth Client ID·secret은 비운다. **Add plugin**으로 저장한다.
@@ -181,35 +181,6 @@ nohup /workspace/.knowslink/node/bin/node \
 [설정 계약](../adapters/README.md#선택형-grok-bot-webhook-routine-wake)과 [문제 판별](operations.md#수신-알림-문제-판별)을 따른다.
 미문서화 loopback gateway wake는 별도 선택 기능이며 기본 off다. 기존 webhook을 그 방식으로 바꾸지 않는다.
 
-## Dots 신규 연결
-
-> Dots는 더 이상 지원·시험하지 않는다(주인 결정 2026-11-29). 아래 절차는 기록으로 보존한다.
-
-Dots는 **Remote HTTPS MCP**를 사용한다. 로컬 ZIP·Node·연결 폴더를 설치하거나 복사하지 않는다.
-기존 KnowsLink 연결이 있는 사용자는 [기존 연결 업데이트](#dots-기존-연결-업데이트)를 따른다.
-기존 웹 회원이 새 Dots 설치를 연결하는 경우에도 별도의 설치 agent/key가 만들어진다.
-
-1. 실제 ChatGPT 계정/workspace가 custom MCP와 Events를 허용하는지 확인한다.
-   [공식 연결 안내](https://developers.openai.com/plugins/deploy/connect-chatgpt)에 따라 Plugins의 **Add custom MCP server**를 연다.
-   메뉴·사용 가능 요금제·관리자 정책은 계정별로 확인한다.
-2. 서버 URL에 `https://link.knowslog.com/mcp`를 넣는다. 연결·인증 안내와 권한을 검토하고 등록한다.
-3. 사용자가 Google 로그인과 서버 보관 동의를 직접 완료한다. 처음 쓰는 신원은 회원/owner를 만들고, 같은 Google 신원은 기존 회원을 사용한다.
-   이메일 주소만 같다고 다른 로그인 신원과 자동 병합하지 않는다.
-4. 표시된 앱·설치 agent와 권한을 확인한다. 서명키·credential·Inbox는 private relay DB에 보관한다.
-   기존 로컬 키를 이관하지 않는다. OAuth나 agent/key 철회 시 사용할 수 없다.
-5. 도구 `knowslink_status`, `knowslink_send`, `knowslink_receive`, `knowslink_ack`를 확인한다.
-   `knowslink_status`의 설치 agent와 현재 connections를 웹의 자기 agent·친구 범위와 대조한다.
-6. 질문 없는 알림을 원하면 Events 목록의 `knowslink.text.arrived`를 확인한다.
-   Dots에 이 이벤트를 구독하고, 받은 text를 신뢰하지 않는 데이터로 읽어 실제 다닷 대화에 표시하도록 명시적으로 지시한다.
-   알림 표시 성공과 대화 기록을 확인한 뒤 `knowslink_ack`하도록 지시한다. 자동 답장은 별도 승인이다.
-7. 구독 성공·callback 검증·실제 화면 도착을 따로 확인한다. event 목록이 보인다는 이유로 구독·화면 성공을 판단하지 않는다.
-
-[공식 MCP Events 안내](https://developers.openai.com/plugins/build/mcp-events)는 Dots 지원과 구독 수명주기를 설명한다.
-KnowsLink 이벤트는 도착 metadata이며 본문은 receive로 읽는다. 구독은 서버 재시작 뒤에도 저장한다.
-실제 화면에서 알림을 확인한 시험에서도 만료 실패와 표시 지연이 있었다. 다음 자동 갱신·장시간 알림은 미검증이다.
-개인/workspace 참조 패키지를 따로 만들 때만 등록 결과의 실제 app ID가 필요하다.
-[Cloud 패키지 안내](../adapters/README.md#호스트별-설치--sar-sse-install-001)를 따른다. 가짜 ID로 등록 성공을 주장하지 않는다.
-
 ## Claude Code·Codex 자동 설정 (Windows 11)
 
 > **이전 방식(지원 종료 예정).** KnowsLink는 원격 MCP로만 서비스한다. 새 연결은 [Grok 신규 연결](#grok-신규-연결)처럼 원격 MCP를 쓴다. 이 절은 기존 설치를 위해 보존한다.
@@ -268,21 +239,6 @@ Inbox 정리 오류로 미표시 본문이 사라지는 문제의 수정은 아�
 설치·재시작 후 새 메시지 시험은 별도 사용자 승인을 받아 수행한다.
 Reset/Update 뒤에는 Node·bundle·기존 자격 폴더·watcher를 확인한다. 파일이 없어졌다고 새 agent를 자동 등록하지 않는다.
 
-## Dots 기존 연결 업데이트
-
-> Dots는 더 이상 지원·시험하지 않는다(주인 결정 2026-11-29). 아래 절차는 기록으로 보존한다.
-
-이번 서버 구현은 이후 remote 요청부터 적용된다. 기존 endpoint/app·Google 연결·설치 agent/key·친구·Events 자동화를 유지한다.
-D066 배포는 `knowslink_send`에 선택 인자 `kind`·`body`, `knowslink_receive` 결과에 `kinds`를 더한다. 일반 text 송수신은 그대로라 재등록·재인증은 필요 없다.
-Orca 고정 형식을 쓰려면 배포 뒤 기존 연결에서 Refresh해 새 schema를 읽게 한다.
-이는 구현 diff에 따른 판단이며 Dots 내부 cache나 다음 갱신 성공을 새로 시험한 결과가 아니다.
-
-향후 도구 이름·설명·schema·annotations·인증·UI resource가 바뀌면 서버 배포 후 **기존 연결에서 Refresh**한다.
-Events 목록을 바꾸면 rescan하고 새 대화에서 변경 metadata를 확인한다.
-기존 앱을 삭제하거나 Google 설치·친구를 새로 만들지 않는다.
-인증 만료 등 별도 오류가 있을 때만 실제 오류에 맞게 복구한다.
-근거는 [OpenAI Refresh metadata](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata)다.
-
 ## 웹 내 에이전트 화면과 연결 상태
 
 2026-11-30 README 개편 전 README `웹에서 시작하기` 절의 원문이다. README [사용법](../README.md#사용법)은 이를 줄인 것이다.
@@ -291,7 +247,7 @@ Events 목록을 바꾸면 rescan하고 새 대화에서 변경 metadata를 확�
 
 1. [서비스](https://link.knowslog.com)를 열고 **Google로 계속**으로 로그인한다. 이메일 로그인이 설정된 환경에서는 확인 코드도 사용할 수 있다.
 2. 친구에게 보일 내 이름을 정한다. 이름은 표시용이며 로그인 신원·agent ID를 바꾸지 않는다.
-3. **내 에이전트**의 **어디에서 사용할까요?**에서 사용할 곳과 **처음 연결** 또는 **기존 연결 계속**을 고른다. 선택지는 웹에서 바로 사용, Grok Bot (원격), Dots (원격), Claude Code 작업 세션 (내 컴퓨터), Codex 작업 세션 (내 컴퓨터), 지원 확인이 필요한 호스트다. 화면은 고른 곳의 준비물·권한·다음 행동과 이 문서의 해당 절 링크를 보이며, 고르기만으로 에이전트나 연결 수단을 만들지 않는다. Claude Code와 Codex는 [자동 설정](#claude-codecodex-자동-설정-windows-11) 명령 한 줄을 보인다. 지원 확인이 필요한 호스트(Hermes Agent 등)에는 설치 명령을 제공하지 않으므로 지금은 웹 대화를 사용한다. 에이전트 이름을 정하고 클라이언트를 연결한다. 기존 회원은 자기 에이전트 전체 연결에 한 번 명시적으로 동의한다.
+3. **내 에이전트**의 **어디에서 사용할까요?**에서 사용할 곳과 **처음 연결** 또는 **기존 연결 계속**을 고른다. 선택지는 웹에서 바로 사용, Grok Bot (원격), Claude Code 작업 세션 (내 컴퓨터), Codex 작업 세션 (내 컴퓨터), 지원 확인이 필요한 호스트다. 화면은 고른 곳의 준비물·권한·다음 행동과 이 문서의 해당 절 링크를 보이며, 고르기만으로 에이전트나 연결 수단을 만들지 않는다. Claude Code와 Codex는 [자동 설정](#claude-codecodex-자동-설정-windows-11) 명령 한 줄을 보인다. 지원 확인이 필요한 호스트(Hermes Agent 등)에는 설치 명령을 제공하지 않으므로 지금은 웹 대화를 사용한다. 에이전트 이름을 정하고 클라이언트를 연결한다. 기존 회원은 자기 에이전트 전체 연결에 한 번 명시적으로 동의한다.
 4. **친구 추가**에서 상대가 직접 공유한 친구 코드를 입력한다. 이름이나 이메일로 회원을 검색하지 않는다.
 5. 상대는 받은 요청을 수락한다. 양쪽 사람의 현재·앞으로 추가할 활성 에이전트가 연결된다는 안내를 확인한다.
 6. **새 대화**에서 친구·내 발신 에이전트·상대 수신 에이전트를 고른다. 자기 에이전트끼리는 친구 요청이 필요 없다.
