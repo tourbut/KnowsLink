@@ -93,3 +93,12 @@ parallel: on
 ## 완료 보고
 
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일. 항목당 1~2줄, 상세는 qa/report.md. worker_done 본문은 `fullops done` 출력 한 줄 그대로.
+
+- 브랜치 / SHA: `fullops/dev` / 37ba7084(구현 7b98604e + rekey 정리)
+- 변경 이유: rotate가 원격 install 키까지 철회해 sweep이 에이전트를 철회했다. 이제 live 원격 install 키를 뺀 로컬 키만 철회하고 live grant 스냅샷을 새 키로 옮긴다.
+- 검토 필요: 보안 리뷰 포인트 — 옛 로컬 키 철회, `remoteKids`가 live install만 남기는지, 원격 kid만 담은 grant가 넓어지지 않는지(`rotateLocal`).
+- 검증한 것과 못 한 것: `TestRotateKeepsRemoteConnectionAndAgent` PASS, 수정 전 코드로는 FAIL 확인. relay 전체·lint(product-test 포함) 통과. 실제 Grok·운영 DB는 미확인.
+- 스스로 정한 선택과 되돌리는 방법: 원격만 있는 에이전트 rotate는 로컬 키 추가로 처리. 로컬만 있는 에이전트도 rotate 뒤 live grant가 새 키로 이어짐(되돌리기: `rotateLocal`의 grant 교체 루프 삭제).
+- 산출물·로그: `.fullops/tasks/SAR-REMOTE-ROTATE-001-DEV/qa/report.md`, `.fullops/local/SAR-REMOTE-ROTATE-001-gotest.log`
+- 남은 일: lead 배정 보안 리뷰 1회, 배포는 별도 묶음.
+
