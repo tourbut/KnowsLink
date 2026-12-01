@@ -5,6 +5,7 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
+import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Code} from '@astryxdesign/core/Code';
 import {CodeBlock} from '@astryxdesign/core/CodeBlock';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
@@ -295,13 +296,13 @@ function HumanFriends({data}) {
         <VStack gap={3}>
           <Heading level={2} id="friends-h">{t('친구 목록')}</Heading>
           {some(data.Friends) ? (
-            <List hasDividers edge="flush">
+            <List hasDividers edge="flush" className="kl-links">
               {data.Friends.map(f => (
                 <ListItem key={f.ID} href={`/home/friends/${enc(f.ID)}`} label={agentName(lang, f.Name)} />
               ))}
             </List>
           ) : (
-            <P>{t('아직 친구가 없습니다. 친구가 공유한 코드로 요청을 보내세요.')}</P>
+            <EmptyState isCompact headingLevel={3} title={t('아직 친구가 없습니다. 친구가 공유한 코드로 요청을 보내세요.')} actions={<Button variant="primary" href="#friend-code" label={t('친구 추가')} />} />
           )}
         </VStack>
       </section>

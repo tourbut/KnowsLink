@@ -105,11 +105,23 @@ export function PageTitle({children}) {
   return <Heading level={1}>{children}</Heading>;
 }
 
+// LinkMark is mockup B's brand mark: two linked rings, drawn in the accent color (decorative).
+const LinkMark = () => (
+  <svg className="brand-mark" viewBox="0 0 28 16" width="24" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2.5">
+    <circle cx="7" cy="8" r="5" />
+    <circle cx="21" cy="8" r="5" />
+    <path d="M12 8h4" />
+  </svg>
+);
+
 function Brand({href}) {
   const content = (
-    <Text weight="bold" size="lg">
-      KnowsLink
-    </Text>
+    <>
+      <LinkMark />
+      <Text weight="bold" size="lg">
+        KnowsLink
+      </Text>
+    </>
   );
   return href ? <a className="brand" href={href}>{content}</a> : <span className="brand">{content}</span>;
 }
@@ -118,9 +130,9 @@ function Brand({href}) {
 function ModeSelect() {
   const {lang, mode, setMode} = useApp();
   const options = [
-    {value: 'system', label: appText(lang, '시스템 설정')},
-    {value: 'light', label: appText(lang, '밝게')},
-    {value: 'dark', label: appText(lang, '어둡게')},
+    {value: 'system', label: appText(lang, '화면: 시스템')},
+    {value: 'light', label: appText(lang, '화면: 밝게')},
+    {value: 'dark', label: appText(lang, '화면: 어둡게')},
   ];
   return <Selector label={appText(lang, '화면 모드')} isLabelHidden size="sm" options={options} value={mode} onChange={setMode} />;
 }
@@ -169,8 +181,9 @@ export function Footer({current}) {
   );
 }
 
-// PublicShell is the "head" frame: brand, then settings and sign-out for a member or the language links.
-export function PublicShell({data, children, footer}) {
+// PublicShell is the "head" frame: brand and an optional page menu (nav), then settings and sign-out for a member or
+// the language links.
+export function PublicShell({data, children, footer, nav}) {
   const t = useT();
   const end = (
     <HStack gap={3} vAlign="center" wrap="wrap">
@@ -190,7 +203,7 @@ export function PublicShell({data, children, footer}) {
   return (
     <>
       <Skip />
-      <TopNav label="KnowsLink" heading={<Brand />} endContent={end} />
+      <TopNav label="KnowsLink" heading={<Brand />} startContent={nav} endContent={end} />
       <main id="main" tabIndex={-1} className="page">
         <VStack gap={5}>{children}</VStack>
       </main>

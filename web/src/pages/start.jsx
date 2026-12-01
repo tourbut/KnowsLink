@@ -51,16 +51,19 @@ function Start({data}) {
   const [email, setEmail] = useState(data.Email ?? '');
   const signIn = data.Google || data.EmailLogin;
   const startLabel = t(signIn ? '로그인' : '로그인 상태 확인');
+  // The landing menu sits in the header band (mockup B), between the brand and the language links.
+  const nav = (
+    <HStack gap={4} wrap="wrap" vAlign="center">
+      <nav aria-label={t('서비스 안내')} className="landing-nav">
+        <a href="#how">{t('시작 순서')}</a>
+        <a href="#install">{t('MCP 연결')}</a>
+        <a href="#examples">{t('대화 예시')}</a>
+      </nav>
+      {data.Authenticated ? <a href="/home">{t('대화로 이동')}</a> : <a href="#start">{startLabel}</a>}
+    </HStack>
+  );
   return (
-    <PublicShell data={{...data, Here: data.Here || '/'}} footer={<Footer />}>
-      <HStack gap={4} wrap="wrap" vAlign="center">
-        <nav aria-label={t('서비스 안내')} className="landing-nav">
-          <a href="#how">{t('시작 순서')}</a>
-          <a href="#install">{t('MCP 연결')}</a>
-          <a href="#examples">{t('대화 예시')}</a>
-        </nav>
-        {data.Authenticated ? <a href="/home">{t('대화로 이동')}</a> : <a href="#start">{startLabel}</a>}
-      </HStack>
+    <PublicShell data={{...data, Here: data.Here || '/'}} footer={<Footer />} nav={nav}>
       {data.Problem ? (
         <Text as="p" weight="semibold">
           <a href="#start">{t('로그인 문제를 확인하세요')}</a>

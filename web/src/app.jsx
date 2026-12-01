@@ -3,16 +3,22 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Theme} from '@astryxdesign/core/theme';
 import {Text} from '@astryxdesign/core/Text';
+import {InternationalizationProvider} from '@astryxdesign/core/i18n';
+import koKR from '@astryxdesign/core/locales/ko-KR.generated.js';
 import {knowslinkTheme} from './themes/built/knowslink.js';
 import {call, inApp} from './api.js';
 import {appText} from './app-text.js';
 import {tr} from './i18n.js';
 import {AppContext, PageTitle, PublicShell} from './ui.jsx';
 import {loadPage, pages} from './pages/index.js';
-import {answerView, errorView, hashID} from './view.js';
+import {answerView, errorView, hashID, keepLang, reloadDone, reloadOnce} from './view.js';
 
 const here = () => location.pathname + location.search;
 const MODE_KEY = 'kl-mode';
+// Astryx's own words (required marker, copy, close) in Korean; English is built in.
+const astryxMessages = {ko: koKR};
+// Before the first answer names the language, the loading line follows the browser.
+const firstLang = /^en/i.test(globalThis.navigator?.language ?? '') ? 'en' : 'ko';
 
 function readMode() {
   try {
@@ -42,6 +48,7 @@ export function App() {
   const [mode, setModeState] = useState(readMode);
   const seq = useRef(0); // answers of a superseded request are dropped
   const shown = useRef(false);
+  const shownLang = useRef(null); // the language of the last screen the server drew for this person
 
   const setMode = useCallback(m => {
     setModeState(m);
@@ -72,15 +79,19 @@ export function App() {
           follow('/?n=expired', true);
           return;
         }
-        v = errorView(e, n);
+        v = keepLang(errorView(e, n), shownLang.current);
       }
       // The previous screen stays up (busy) until the new screen's chunk is in, so the view renders in one step.
       try {
         await loadPage(v.page);
       } catch {
+        // A screen opened by a link reloads once to pick up a new build; a form answer is not re-requested.
+        if (!fields && navigator.onLine !== false && reloadOnce()) return;
         v = errorView({code: 'network', lang: v.lang}, n);
       }
       if (n !== seq.current) return;
+      reloadDone();
+      if (v.status !== 429) shownLang.current = v.lang;
       setView(v);
     } finally {
       if (n === seq.current) setBusy(false);
@@ -140,10 +151,12 @@ export function App() {
   const Page = view && (pages[view.page] ?? ErrorPage);
   const data = view?.page in pages ? view.data : {...view?.data, lang: view?.lang};
   return (
-    <Theme theme={knowslinkTheme} mode={mode}>
-      <AppContext.Provider value={{lang: view?.lang ?? 'ko', page: view?.page, data, status: view?.status, busy, navigate, submit, mode, setMode}}>
-        {Page ? <Page key={view.n} data={data} status={view.status} /> : <p role="status" className="loading">{appText(document.documentElement.lang, '불러오는 중')}</p>}
-      </AppContext.Provider>
-    </Theme>
+    <InternationalizationProvider locale={view?.lang ?? firstLang} messages={astryxMessages}>
+      <Theme theme={knowslinkTheme} mode={mode}>
+        <AppContext.Provider value={{lang: view?.lang ?? 'ko', page: view?.page, data, status: view?.status, busy, navigate, submit, mode, setMode}}>
+          {Page ? <Page key={view.n} data={data} status={view.status} /> : <p role="status" className="loading">{appText(firstLang, '불러오는 중')}</p>}
+        </AppContext.Provider>
+      </Theme>
+    </InternationalizationProvider>
   );
 }

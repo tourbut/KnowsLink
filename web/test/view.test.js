@@ -1,7 +1,7 @@
 // Unit tests for screen state: every answer gets its own page key, and a malformed hash never throws.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {answerView, errorView, hashID} from '../src/view.js';
+import {answerView, errorView, hashID, keepLang, reloadDone, reloadOnce} from '../src/view.js';
 import {ApiError} from '../src/api.js';
 
 test('two answers naming the same page get different keys, so the page redraws and drops its inputs', () => {
@@ -26,4 +26,28 @@ test('hashID decodes a fragment and gives no target for a malformed escape', () 
   assert.equal(hashID('#use-guide'), 'use-guide');
   assert.equal(hashID('#%EC%95%88'), '안');
   assert.equal(hashID('#%E0'), '');
+});
+
+test('a 429 refusal keeps the language the app already showed', () => {
+  const v = {page: 'refusal', data: {Title: '요청 제한', Problem: '요청이 많습니다. 2026-12-01 10:00:00 KST 이후 다시 시도하세요.'}, status: 429, lang: 'ko', n: 5};
+  const en = keepLang(v, 'en');
+  assert.equal(en.lang, 'en');
+  assert.equal(en.data.Title, 'Request limit');
+  assert.equal(en.data.Problem, 'Too many requests. Try again after 2026-12-01 10:00:00 KST.');
+  assert.equal(keepLang(v, null), v);
+  assert.equal(keepLang({...v, status: 403}, 'en').lang, 'ko');
+});
+
+test('a missing chunk reloads once, then shows the error page', () => {
+  const store = new Map();
+  const storage = {getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k)};
+  let reloads = 0;
+  assert.equal(reloadOnce(storage, () => reloads++), true);
+  assert.equal(reloadOnce(storage, () => reloads++), false);
+  assert.equal(reloads, 1);
+  reloadDone(storage);
+  assert.equal(reloadOnce(storage, () => reloads++), true);
+  const broken = {getItem: () => { throw new Error('blocked'); }};
+  assert.equal(reloadOnce(broken, () => reloads++), false);
+  assert.equal(reloads, 2);
 });

@@ -6,7 +6,7 @@
 .landing-people dt{font-weight:600}
 .landing-people dd{margin:var(--spacing-2) 0 0 var(--spacing-4)}
 .landing-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--spacing-4);counter-reset:step}
-.landing-steps>li{counter-increment:step}
+.landing-steps>li{counter-increment:step;display:grid} /* the card fills the row, so a row's cards share one height */
 .landing-steps>li h3::before{content:counter(step) ". "}
 .landing-install{margin:0;padding-left:var(--spacing-5);display:grid;gap:var(--spacing-3)}
 .landing-select{user-select:all}

@@ -249,7 +249,7 @@ function Connection({data}) {
     return on ? 'step' : undefined;
   };
   const refresh = <P><a href={`/home/connections/${data.ConnectionID}`}>{t('상태 새로고침')}</a></P>;
-  const complete = <CodeBlock code={unesc(t('node adapters/dist/connect.js complete &lt;새 비공개 폴더&gt;'))} width="100%" />;
+  const complete = <CodeBlock code={unesc(t('node adapters/dist/connect.js complete &lt;새 비공개 폴더&gt;'))} width="100%" isWrapped />;
   const hidden = {connection: data.ConnectionID};
   return (
     <PublicShell data={data}>

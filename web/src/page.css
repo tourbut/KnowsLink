@@ -3,9 +3,22 @@ body{margin:0;background:var(--color-background-body);color:var(--color-text-pri
 .page{max-width:1180px;margin:0 auto;padding:24px 16px 64px;box-sizing:border-box}
 .page:focus{outline:none}
 .loading{padding:24px 16px}
-.brand{color:inherit;text-decoration:none}
-/* plain links only: Astryx link-mode buttons carry their own classes and colors */
-a:not([class]){color:var(--color-text-accent,var(--color-accent))}
+.brand{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:var(--spacing-2)}
+.brand-mark{color:var(--color-text-accent,var(--color-accent));flex:none}
+/* Header band: same max width and side gutter as .page, so the brand lines up with the content below. */
+.astryx-top-nav{padding-inline:max(16px,calc((100% - 1180px) / 2 + 16px))}
+/* Plain links only (Astryx link-mode buttons carry their own classes and colors): underlined, so they never rely on
+   color alone (WCAG 1.4.1). Header menus stay plain like nav items. */
+a:not([class]){color:var(--color-text-accent,var(--color-accent));text-decoration:underline;text-underline-offset:.2em}
+.astryx-top-nav a:not([class]){text-decoration:none}
+/* A link inside a banner takes the banner's text color, which meets 4.5:1 on its tinted background. */
+.astryx-banner a:not([class]){color:inherit}
+/* Linked list rows drawn in body color (the friend list) get the underline too. */
+.kl-links a{text-decoration:underline;text-underline-offset:.2em}
+/* The required/optional marker flows in the label's text line instead of a separate flex column. */
+.astryx-field-label{display:block}
+/* Disclosure triggers read as body text, below the card and section headings. */
+.astryx-collapsible-trigger{font-size:var(--text-body-size);font-weight:var(--font-weight-medium)}
 a:not([class]):focus-visible,.skip:focus{outline:2px solid var(--color-accent);outline-offset:2px}
 .skip{position:absolute;left:16px;top:-80px;background:var(--color-background-body);padding:8px 12px;z-index:10}
 .skip:focus{top:8px}

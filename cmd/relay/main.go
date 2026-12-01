@@ -156,8 +156,6 @@ func listener(address string, handler http.Handler) *http.Server {
 	}
 }
 
-// internalServer is the /internal/mcp listener for the Rust /mcp shell (SAR-MCP-RUST-001). Without a secret it is off, so
-// an older compose file keeps a single public listener; the secret only proves the caller, never a principal.
 // webUI reads KNOWSLINK_WEB_UI: "1" serves the embedded web app on the page paths, "" or "0" keeps the
 // server-rendered pages (the default and the rollback). An app switched on in a binary without one stops startup.
 func webUI(v string) (fs.FS, error) {
@@ -170,6 +168,8 @@ func webUI(v string) (fs.FS, error) {
 	return nil, errors.New("KNOWSLINK_WEB_UI must be empty, 0 or 1")
 }
 
+// internalServer is the /internal/mcp listener for the Rust /mcp shell (SAR-MCP-RUST-001). Without a secret it is off, so
+// an older compose file keeps a single public listener; the secret only proves the caller, never a principal.
 func internalServer(service *relay.Service, secret, address string) (*http.Server, error) {
 	if secret == "" {
 		return nil, nil

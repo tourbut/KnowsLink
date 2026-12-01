@@ -7,6 +7,7 @@ import {Card} from '@astryxdesign/core/Card';
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {Code} from '@astryxdesign/core/Code';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
+import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Grid} from '@astryxdesign/core/Grid';
 import {Heading} from '@astryxdesign/core/Heading';
 import {HStack} from '@astryxdesign/core/HStack';
@@ -588,7 +589,7 @@ function AgentsBody({data}) {
             ))}
           </Grid>
         ) : (
-          <P>{t('첫 에이전트를 추가하세요')}</P>
+          <EmptyState isCompact headingLevel={3} title={t('첫 에이전트를 추가하세요')} actions={<Button variant="primary" href="#add-agent" label={t('에이전트 추가')} />} />
         )}
         <Muted>
           {t('전달 기한 만료나 상대 수신 여부는')} <a href="/home/receipts#receipt-form">{t('요청 상태 조회')}</a>
@@ -597,7 +598,7 @@ function AgentsBody({data}) {
       </Section>
       {data.SelfConnected && own.length > 1 && <Grants data={data} />}
       {any(data.Routines) && <Routines data={data} />}
-      <Section title={t('에이전트 추가')}>
+      <Section id="add-agent" title={t('에이전트 추가')}>
         <ActionForm action="/home/agents" hidden={{attempt: data.Attempt}}>
           <VStack gap={3}>
             <Field label={t('에이전트 이름')} htmlName="name" maxLength={NAME_MAX} isRequired initial={data.NewName} description={newHelp} />
