@@ -89,3 +89,9 @@ parallel: on
 ## 완료 보고
 
 `fullops done` 출력 한 줄을 worker_done 본문으로 쓴다.
+
+- 대상 `a377884880fac569f66bca971140d7253fef0e0e`(이후 main `268917b9`는 `.fullops` 밖 변경 0). infra 무변경 확인.
+- integration 2건 실패: ① `connect_guide_integration_test.go:99` 낡은 단언(e2dc040c 문구, 새 실패) ② `TestSharedMessageCapacityHTTP`(ce50dd4c에서도 실패, 기존). lead 지시(A)로 진행. 테스트 수정은 lead의 별도 dev 과제.
+- 롤백 확인 통과: 대상→ce50dd4c 같은 DB에서 healthz 200, 인증 요청 200, agents 3·grants 3 유지, 내 에이전트 화면 200.
+- 스크립트 `.fullops/tasks/SAR-GRANT-UX-DEPLOY-001-OPS/qa/deploy-a3778848.sh` SHA256 `26d61de279f2013e409a6e85fd292f28fa60af300fd5cc94d5003634be5cfd2c`, `bash -n` 통과, 보고 `qa/report.md`, D12 준비 절 추가.
+- 선택: 보고 55→본문 위주로 압축. 되돌리기: 해당 없음(코드 변경 없음).
