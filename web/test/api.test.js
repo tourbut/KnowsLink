@@ -1,3 +1,4 @@
+// Unit tests for the /web/api call layer: page, redirect and error answers, and the in-app route list.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {call, inApp, ApiError} from '../src/api.js';

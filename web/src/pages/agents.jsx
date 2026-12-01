@@ -65,7 +65,7 @@ function Choice({name, initial = '', label, items, description}) {
 function ConsentForm({action, hidden, label, children, button}) {
   const [ok, setOk] = useState(false);
   return (
-    <ActionForm action={action} hidden={{...hidden, ...(ok ? {consent: 'yes'} : {})}}>
+    <ActionForm action={action} hidden={ok ? {...hidden, consent: 'yes'} : hidden}>
       <VStack gap={3}>
         {children}
         <CheckboxInput label={label} value={ok} onChange={setOk} isRequired />

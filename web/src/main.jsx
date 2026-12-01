@@ -1,3 +1,4 @@
+// Entry point: loads the Astryx and KnowsLink theme styles, then mounts the app.
 import {createRoot} from 'react-dom/client';
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';

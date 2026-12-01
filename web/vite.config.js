@@ -1,3 +1,4 @@
+// Vite build and dev server for the KnowsLink web app.
 import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
 

@@ -1,3 +1,4 @@
+// Keeps the web app dictionary (web/src/i18n/dict.json) equal to the Go English table and badge labels.
 package relay
 
 import (
