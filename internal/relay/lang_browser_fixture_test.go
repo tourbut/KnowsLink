@@ -108,11 +108,12 @@ func TestLanguageBrowserFixture(t *testing.T) {
 			w.WriteHeader(204)
 			return
 		}
+		path := strings.TrimPrefix(r.URL.Path, webAPIPrefix) // the web app reaches the same pages under /web/api
 		page := false
 		for _, p := range pagePrefixes {
-			page = page || strings.HasPrefix(r.URL.Path, p)
+			page = page || strings.HasPrefix(path, p)
 		}
-		if !(r.Method == "GET" && (allowedGET[r.URL.Path] || page)) && !(r.Method == "POST" && allowedPOST[r.URL.Path]) {
+		if !(r.Method == "GET" && (allowedGET[path] || page)) && !(r.Method == "POST" && allowedPOST[path]) {
 			http.Error(w, "outside language fixture scope", 403)
 			return
 		}

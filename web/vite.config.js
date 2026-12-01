@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 // (KL_RELAY, default http://127.0.0.1:8080). The build is plain files for Go embed: no inline script (CSP script-src 'self').
 const relay = process.env.KL_RELAY || 'http://127.0.0.1:8080';
 const proxied = ['/web/api', '/auth/google/callback', '/privacy', '/terms'];
+if (process.env.KL_FIXTURE === '1') proxied.push('/fixture'); // synthetic sign-in of TestLanguageBrowserFixture
 
 export default defineConfig({
   plugins: [react()],
