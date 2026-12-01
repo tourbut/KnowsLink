@@ -905,7 +905,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-REMOTE-ROTATE-001-DEV | 완료(24b62be) | dev |
 | SAR-WEB-ASTRYX-API-001-DEV | 완료(e8773d9) | web |
 | SAR-WEB-ASTRYX-UI-001-DEV | 대기 선행: SAR-WEB-NO-DOTS-001-DEV | web |
-| SAR-MCP-RUST-API-001-DEV | 진행(D100 승인) | dev |
+| SAR-MCP-RUST-API-001-DEV | 완료(dfad277) | dev |
 | SAR-MCP-RUST-SVC-001-DEV | 대기 선행: SAR-MCP-RUST-API-001-DEV | dev |
 | SAR-WEB-ASTRYX-WIRE-001-DEV | 대기 선행: SAR-WEB-ASTRYX-UI-001-DEV, SAR-MCP-RUST-SVC-001-DEV | web |
 | SAR-INTEG-TEST-FIX-001-DEV | 진행 | tester |
@@ -2382,3 +2382,5 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-01 22:10 SAR-GRANT-UX-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
 - 2026-12-01 22:19 SAR-WEB-ASTRYX-API-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
 - 2026-12-01 22:39 SAR-WEB-ASTRYX-API-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -
+- 2026-12-01 22:11 SAR-MCP-RUST-API-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
+- 2026-12-01 22:48 SAR-MCP-RUST-API-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -

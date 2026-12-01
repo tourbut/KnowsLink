@@ -1,0 +1,124 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-RUST-API-001-DEV",
+  "base": "ce621503f2f49a7c6e4f5d0d38125c21c349994b",
+  "head": "dfad2770c4c6d06f8916db6d230e3cdd4fac1541",
+  "reviewer_session": null,
+  "implementer_session": "588e3ad5-adda-4b0b-8658-c3e92d1a628e",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-5c36a977",
+  "snapshot_head": "dfad2770c4c6d06f8916db6d230e3cdd4fac1541",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-MCP-RUST-API-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-MCP-RUST-API-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-MCP-RUST-API-001-DEV/qa/spike.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "cmd/relay/main.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "cmd/relay/main_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/identity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/mcp_blackbox_integration_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_events.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_internal.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_internal_integration_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_mcp.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/seal_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/identity.go",
+      "start_line": 167,
+      "end_line": 181,
+      "severity": "low",
+      "resolved": false,
+      "content": "[가용성·과제 2 계약] 내부 리스너는 CF-Connecting-IP를 늘 믿지만 헤더가 없거나 IP가 아니면 RemoteAddr(곧 Rust 껍질 주소)로 떨어진다. 그러면 껍질을 거친 익명 요청 전부가 anonymousRate의 IP 버킷 하나(분당 30, identity.go:126)를 나눠 쓴다. 틀린 토큰 요청만으로 다른 사용자의 첫 연결 401(OAuth 시작)이 429로 바뀔 수 있다. 이 과제 범위에서 껍질이 없어 지금 영향은 없다. 과제 2에서 껍질이 cloudflared의 CF-Connecting-IP를 항상 덮어써 전달하도록 하고 블랙박스 시험에 넣기를 권한다. Go 쪽에서 내부 요청에 헤더가 없으면 거부하는 방법도 있다."
+    },
+    {
+      "path": "cmd/relay/main.go",
+      "start_line": 156,
+      "end_line": 170,
+      "severity": "low",
+      "resolved": false,
+      "content": "[경계] 기본 주소 :8081은 relay 컨테이너의 모든 인터페이스에 뜬다. relay는 cloudflared와 같은 ingress 망에 있다(compose.yaml:71). 그래서 비밀이 설정되면 의도(SAR-MCP-RUST-001 §10: mcp-internal 망에만)와 달리 cloudflared 망에서도 :8081에 닿는다. 남는 방어는 공유 비밀과 tunnel 규칙 부재다. 지금 compose는 비밀을 주지 않아 리스너가 없고, 이 과제의 결함은 아니다. 과제 2에서 KNOWSLINK_MCP_INTERNAL_ADDR를 mcp-internal 쪽 주소로 묶거나 ingress 망에서 닿지 않음을 확인하기를 권한다."
+    },
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "start_line": 87,
+      "end_line": 87,
+      "severity": "low",
+      "resolved": false,
+      "content": "[문서 일치] '익명 요청의 IP는 이 리스너에서만 CF-Connecting-IP를 믿는다'는 공개 리스너가 이 헤더를 절대 믿지 않는다고 읽힌다. 실제로 공개 리스너는 KNOWSLINK_CLIENT_IP_HEADER=CF-Connecting-IP면 믿는다(identity.go:168, 같은 문서 :343). 코드가 하는 일은 '내부 리스너는 KNOWSLINK_CLIENT_IP_HEADER와 무관하게 항상 CF-Connecting-IP를 믿는다'이다. 문장만 고친다."
+    }
+  ]
+}
