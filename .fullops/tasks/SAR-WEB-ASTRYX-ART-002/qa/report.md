@@ -3,7 +3,7 @@ title: SAR-WEB-ASTRYX-ART-002 시각 재검수 보고
 status: draft
 updated: 2026-12-02
 owner: designer
-summary: Astryx 새 UI 수정본(main, 90c01f68 포함)을 재검수했다. medium 5건이 모두 고쳐져 수락한다. low로 V-06, V-09 첫 로드 절반, 새 N-01이 남는다.
+summary: "Astryx 새 UI 수정본(main, 90c01f68 포함)을 재검수했다. medium 5건이 모두 고쳐져 수락한다. low로 V-06, V-09 첫 로드 절반, 새 N-01이 남는다."
 ---
 
 # SAR-WEB-ASTRYX-ART-002 시각 재검수 보고
