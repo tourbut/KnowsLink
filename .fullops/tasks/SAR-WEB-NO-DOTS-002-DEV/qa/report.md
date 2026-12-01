@@ -1,3 +1,11 @@
+---
+title: SAR-WEB-NO-DOTS-002-DEV 검증 보고
+status: draft
+updated: 2026-12-02
+owner: dev
+summary: Go 화면 PowerShell 설치 명령 블록과 Dots 기본 이름 제거 검증
+---
+
 # SAR-WEB-NO-DOTS-002-DEV 검증 보고
 
 ## 변경
