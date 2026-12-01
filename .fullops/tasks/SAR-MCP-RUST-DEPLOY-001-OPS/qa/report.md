@@ -12,7 +12,7 @@ summary: Rust mcp 서비스 분리 배포 스크립트와 sha256을 준비했다
 ops는 서버에 접속하지 않았다. 실행은 주인이 한다.
 
 ## 대상
-- 대상 `d3d90fae056c5c34d5e5c56c94aa30637975cd84`(`fullops/ops`의 코드 커밋, `beta.sh up`·`verify.py` 변경 포함). 직전 운영 `a377884880fac569f66bca971140d7253fef0e0e`. lead 병합·푸시 뒤 origin에 있어야 서버가 가져간다. squash·rebase하지 않는다.
+- 대상 `20513fa515d47d3f4d4f492ab233fb8948221fc4`(`fullops/ops`, origin/main `ac80863c`(Dots 정리 `d444693` 포함)에 `beta.sh up`·`verify.py` 변경 커밋 `d3d90fae`를 합친 병합 커밋). 직전 운영 `a377884880fac569f66bca971140d7253fef0e0e`. lead 병합·푸시 뒤 origin에 있어야 서버가 가져간다. squash·rebase하지 않는다.
 - `a3778848..대상` 인프라 변경 17개(compose 2, public-ingress.yml, test_public_config.sh, beta.sh, verify.py, `mcp/` 10). `db`·Dockerfile·go.mod·go.sum 0이라 migration 없음. 스크립트가 이 목록과 정확히 대조한다.
 
 ## 결정
@@ -32,7 +32,7 @@ Rust 망:    mcp network ok: healthy, nonroot, limits; internal listener reachab
 - 못 한 것: 서버에서 전체 스크립트 실행, `verify.py local`의 `ss` 부분(Windows), 실제 live config 모양(불일치면 스크립트가 변경 전에 멈춤), 서버 Rust 빌드 시간·메모리.
 
 ## 스크립트·실행
-- [deploy-d3d90fae.sh](deploy-d3d90fae.sh) SHA256 `c97f5e5b68a0b30aa7a1857be7bbaae7c7e211e51ce75de6d803a1475a1fd4ab`. `bash -n` 통과.
-- 주인 실행: `scp .fullops/tasks/SAR-MCP-RUST-DEPLOY-001-OPS/qa/deploy-d3d90fae.sh shin@64.176.237.173:/tmp/ && ssh shin@64.176.237.173 'sha256sum /tmp/deploy-d3d90fae.sh && bash /tmp/deploy-d3d90fae.sh'`. 실행 전 서버 sha256 대조. 손 단계 없음(ingress·비밀 모두 스크립트).
+- [deploy-20513fa5.sh](deploy-20513fa5.sh) SHA256 `72e7a8f1748205f18aec8b975904b46769d2e61c621bdd3020db801001e1b4ea`. `bash -n` 통과.
+- 주인 실행: `scp .fullops/tasks/SAR-MCP-RUST-DEPLOY-001-OPS/qa/deploy-20513fa5.sh shin@64.176.237.173:/tmp/ && ssh shin@64.176.237.173 'sha256sum /tmp/deploy-20513fa5.sh && bash /tmp/deploy-20513fa5.sh'`. 실행 전 서버 sha256 대조. 손 단계 없음(ingress·비밀 모두 스크립트).
 - 롤백(서버, 순서대로): `cp -p /home/shin/deploy/knowslink-state/mcprust001-ops-20261202/config.yml.pre-mcprust001 /home/shin/deploy/knowslink-state/tunnel/config.yml && docker restart knowslink-cloudflared-1` → `docker stop knowslink-mcp-1` → relay까지 필요할 때만 `bash /home/shin/deploy/knowslink/deploy/knowslink/beta.sh deploy a377884880fac569f66bca971140d7253fef0e0e`. relay `/mcp`는 그대로라 재연결·토큰 재발급 없음.
 - 위험: 서버에서 Rust를 컴파일한다(실패해도 relay는 새 코드로 서 있고 `/mcp`는 Go가 처리). 배포 뒤 쿠어 실왕복은 아직이다.

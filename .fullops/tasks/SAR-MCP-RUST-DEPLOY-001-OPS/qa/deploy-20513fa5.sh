@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# SAR-MCP-RUST-DEPLOY-001-OPS: deploy d3d90fae (Rust /mcp service + relay internal listener) on knowslink-relay-01 as shin, then read-only state check.
+# SAR-MCP-RUST-DEPLOY-001-OPS: deploy 20513fa5 (Rust /mcp service + relay internal listener) on knowslink-relay-01 as shin, then read-only state check.
 # Upload and run as a file: piping into `ssh ... bash -s` lets `docker compose exec` eat the rest of the script.
 # Prints counts, names, times and booleans only: no URLs, keys, secrets, tokens or env values.
 # Order: preflight (nothing changed) -> secret -> backup + rollback tags -> relay (beta.sh deploy) -> mcp (beta.sh up) -> local checks
 #        -> ingress (own backup, restored automatically if the tunnel or the public /mcp check fails) -> public checks -> state.
 set -o errexit -o nounset -o pipefail
-NEW=d3d90fae056c5c34d5e5c56c94aa30637975cd84
+NEW=20513fa515d47d3f4d4f492ab233fb8948221fc4
 OLD=a377884880fac569f66bca971140d7253fef0e0e
 D=/home/shin/deploy/knowslink
 STATE=/home/shin/deploy/knowslink-state
