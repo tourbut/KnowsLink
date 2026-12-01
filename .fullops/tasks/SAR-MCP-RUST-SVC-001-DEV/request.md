@@ -1,0 +1,1 @@
+SAR-MCP-RUST-001 과제 2. Rust(rmcp =3.12.0) MCP 서비스 mcp/ 구현: axum 앞단이 Go와 같은 응답 모양을 만들고 도구·events는 Go 내부 API(/internal/mcp, 과제 1 dfad277)로 위임. 블랙박스 시험(KNOWSLINK_MCP_URL)을 수정 없이 통과. mcp/Dockerfile, compose mcp 서비스·internal 망, ingress /mcp 조각. 리뷰 low F-01(CF-Connecting-IP 전달), F-02(:8081을 internal 망에만), F-03(D05 문장) 반영.

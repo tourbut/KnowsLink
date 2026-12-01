@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-RUST-SVC-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "승인된 계획의 과제 2",
+  "request_file": ".fullops/tasks/SAR-MCP-RUST-SVC-001-DEV/request.md",
+  "request_sha256": "ecce67d90be3cd5bb1660c99a98dcb642e7c0e45d91c618ad58a758e11c6e748",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-fable-5-1",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796133449,
+  "history": []
+}
