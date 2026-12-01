@@ -53,8 +53,8 @@ func (s *Service) requestBuckets(st *State, r *http.Request, now time.Time, clea
 	case strings.HasPrefix(r.URL.Path, "/owner"):
 		principal, _ = st.principal(ownerToken(r), "owner")
 		owner = principal
-	case r.URL.Path == "/mcp":
-		// Remote tokens are recognized only by /mcp admission, never by the local credential API.
+	case r.URL.Path == "/mcp" || internalMCPPath(r):
+		// Remote tokens are recognized only by /mcp admission (and the internal API the /mcp shell forwards them to), never by the local credential API.
 		if _, i, err := st.remotePrincipal(bearer(r), s.remoteOrigin()+"/mcp", now); err == nil {
 			principal = i.Agent
 			st.Agents[principal].Used = now.Truncate(time.Minute)

@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -106,19 +107,22 @@ func run(ctx context.Context) error {
 	default:
 		return errors.New("KNOWSLINK_CLIENT_IP_HEADER must be empty or CF-Connecting-IP")
 	}
+	internal, err := internalServer(service, os.Getenv("KNOWSLINK_MCP_INTERNAL_SECRET"), os.Getenv("KNOWSLINK_MCP_INTERNAL_ADDR"))
+	if err != nil {
+		return err
+	}
 	go service.Cleanup(ctx)
 	go service.RemoteEvents(ctx)
 	mux.Handle("/", service.Handler())
-	server := &http.Server{
-		Addr: address, Handler: mux,
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      10 * time.Second,
-		IdleTimeout:       30 * time.Second,
+	servers := []*http.Server{listener(address, mux)}
+	if internal != nil {
+		servers = append(servers, internal)
 	}
-	result := make(chan error, 1)
-	go func() { result <- server.ListenAndServe() }()
-	log.Printf("relay starting; vendor effects and disclosure disabled; email login configured=%t; google login configured=%t; synthetic signup=%t; events webhook configured=%t", service.Mail != nil, service.Google != nil, service.SyntheticSignup, service.Sealer != nil)
+	result := make(chan error, len(servers))
+	for _, server := range servers {
+		go func() { result <- server.ListenAndServe() }()
+	}
+	log.Printf("relay starting; vendor effects and disclosure disabled; email login configured=%t; google login configured=%t; synthetic signup=%t; events webhook configured=%t; internal mcp listener=%t", service.Mail != nil, service.Google != nil, service.SyntheticSignup, service.Sealer != nil, internal != nil)
 	select {
 	case err := <-result:
 		if !errors.Is(err, http.ErrServerClosed) {
@@ -128,11 +132,41 @@ func run(ctx context.Context) error {
 	case <-ctx.Done():
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		if err := server.Shutdown(shutdownCtx); err != nil {
-			return errors.New("relay shutdown failed")
+		for _, server := range servers {
+			if err := server.Shutdown(shutdownCtx); err != nil {
+				return errors.New("relay shutdown failed")
+			}
 		}
 		return nil
 	}
+}
+
+func listener(address string, handler http.Handler) *http.Server {
+	return &http.Server{
+		Addr: address, Handler: handler,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       30 * time.Second,
+	}
+}
+
+// internalServer is the /internal/mcp listener for the Rust /mcp shell (SAR-MCP-RUST-001). Without a secret it is off, so
+// an older compose file keeps a single public listener; the secret only proves the caller, never a principal.
+func internalServer(service *relay.Service, secret, address string) (*http.Server, error) {
+	if secret == "" {
+		return nil, nil
+	}
+	if len(secret) < 32 {
+		return nil, errors.New("KNOWSLINK_MCP_INTERNAL_SECRET must be at least 32 characters")
+	}
+	if address == "" {
+		address = ":8081"
+	}
+	if _, port, err := net.SplitHostPort(address); err != nil || port == "" {
+		return nil, errors.New("KNOWSLINK_MCP_INTERNAL_ADDR must contain a port")
+	}
+	return listener(address, service.InternalHandler(secret)), nil
 }
 
 func healthHandler(ping func(context.Context) error) http.Handler {

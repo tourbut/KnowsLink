@@ -88,13 +88,14 @@ func remoteSubscriptionID(install string, in remoteSubscriptionInput) string {
 	return "sub_" + hashToken(install+"\x00"+remoteEvent+"\x00"+in.Delivery.URL+"\x00{}")
 }
 
-func (s *Service) remoteSubscription(w http.ResponseWriter, r *http.Request, install string, in remoteRequest, modern bool) {
+// remoteSubscription runs events/subscribe or events/unsubscribe for a verified installation; /mcp and the internal API
+// write its answer, so every transaction here re-checks the token itself.
+func (s *Service) remoteSubscription(r *http.Request, install string, in remoteRequest, modern bool) (any, error) {
 	var p remoteSubscriptionInput
 	beta := modern && remoteDeclaresEvents(in.Params)
 	// The Beta spec's unsubscribe names only delivery.url.
 	if Strict(in.Params, &p) != nil || p.Name != remoteEvent || !(p.Delivery.Mode == "webhook" || (in.Method == "events/unsubscribe" && p.Delivery.Mode == "")) || !remoteURL(p.Delivery.URL) || !remoteEmpty(p.Arguments) || (len(p.Cursor) > 0 && string(p.Cursor) != "null") {
-		remoteResult(w, in.ID, nil, fault("invalid_schema"))
-		return
+		return nil, fault("invalid_schema")
 	}
 	id := remoteSubscriptionID(install, p)
 	if in.Method == "events/unsubscribe" {
@@ -106,23 +107,19 @@ func (s *Service) remoteSubscription(w http.ResponseWriter, r *http.Request, ins
 			delete(st.remote().Subscriptions, id)
 			return nil, nil
 		})
-		remoteReply(w, in, modern, map[string]any{}, err)
-		return
+		return map[string]any{}, err
 	}
 	// Without a seal key a secret could only be stored in plain text, so new webhook subscriptions are refused.
 	if s.Sealer == nil {
-		remoteResult(w, in.ID, nil, fault("events_webhook_unavailable"))
-		return
+		return nil, fault("events_webhook_unavailable")
 	}
 	if _, err := remoteSecret(p.Delivery.Secret); err != nil {
-		remoteResult(w, in.ID, nil, err)
-		return
+		return nil, err
 	}
 	ttl := time.Hour
 	if p.TTL != nil {
 		if *p.TTL <= 0 {
-			remoteResult(w, in.ID, nil, fault("invalid_schema"))
-			return
+			return nil, fault("invalid_schema")
 		}
 		ttl = max(time.Duration(min(*p.TTL, 3600000))*time.Millisecond, time.Minute)
 	}
@@ -161,8 +158,7 @@ func (s *Service) remoteSubscription(w http.ResponseWriter, r *http.Request, ins
 		return nil, nil
 	})
 	if err != nil {
-		remoteResult(w, in.ID, nil, err)
-		return
+		return nil, err
 	}
 	if verify {
 		if err = verifyRemoteCallback(r.Context(), remoteHTTPClient(), id, p.Delivery.URL, p.Delivery.Secret); err != nil {
@@ -182,8 +178,7 @@ func (s *Service) remoteSubscription(w http.ResponseWriter, r *http.Request, ins
 			if beta {
 				code = -32027
 			}
-			writeJSON(w, 200, map[string]any{"jsonrpc": "2.0", "id": in.ID, "error": map[string]any{"code": code, "message": "Callback verification failed", "data": map[string]string{"reason": err.Error()}}})
-			return
+			return nil, remoteRefusal{code, "Callback verification failed", err}
 		}
 	}
 	v, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
@@ -213,7 +208,7 @@ func (s *Service) remoteSubscription(w http.ResponseWriter, r *http.Request, ins
 	if err == nil {
 		s.remoteNotify(r.Context())
 	}
-	remoteReply(w, in, modern, v, err)
+	return v, err
 }
 
 // remoteHookID follows OpenAI (webhook-id = eventId) unless the subscriber is Beta, whose webhook-id must not derive from it.

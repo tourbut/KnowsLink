@@ -75,11 +75,10 @@ func TestRemoteSecretMigrationReadsPlainTextUntilResealed(t *testing.T) {
 func TestRemoteSubscribeRefusedWithoutSealKey(t *testing.T) {
 	s := &Service{}
 	params := `{"name":"knowslink.text.arrived","arguments":{},"delivery":{"mode":"webhook","url":"https://callback.example/e","secret":"whsec_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}`
-	w := httptest.NewRecorder()
 	// Refused before any transaction, so a nil Pool proves no state (and no plain-text secret) is written.
-	s.remoteSubscription(w, httptest.NewRequest("POST", "/mcp", nil), "install", remoteRequest{ID: json.RawMessage(`1`), Method: "events/subscribe", Params: json.RawMessage(params)}, false)
-	if !strings.Contains(w.Body.String(), "events_webhook_unavailable") || strings.Contains(w.Body.String(), "whsec_") {
-		t.Fatal("subscribe without seal key", w.Body.String())
+	v, err := s.remoteSubscription(httptest.NewRequest("POST", "/mcp", nil), "install", remoteRequest{ID: json.RawMessage(`1`), Method: "events/subscribe", Params: json.RawMessage(params)}, false)
+	if v != nil || err == nil || err.Error() != "events_webhook_unavailable" {
+		t.Fatal("subscribe without seal key", v, err)
 	}
 }
 

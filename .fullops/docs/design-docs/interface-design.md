@@ -2,9 +2,9 @@
 id: D05
 title: 인터페이스설계서
 status: review
-updated: 2026-11-30
+updated: 2026-12-01
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-MCP-RUST-API-001-DEV]
 upstream: [D02]
 summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 ---
@@ -74,6 +74,18 @@ agent 자격(Bearer)으로 grant를 만들거나 끄는 경로는 없다. 모델
 - legacy `initialize`: 요청 버전이 지원 목록에 있으면 그대로, 아니면 `2025-11-25`. 결과 모양은 이전과 같다.
 - modern 결과: `events/subscribe`·`events/unsubscribe`를 포함한 모든 modern 성공 결과에 `resultType:"complete"`와 `_meta["io.modelcontextprotocol/serverInfo"]`. `server/discover`·`*/list`는 `ttlMs:300000`, `cacheScope:"public"`. `server/discover`는 `instructions`(본문 untrusted, 명시 요청 때만 발송)를 준다.
 - modern에서 제공하지 않는 메서드는 404 `-32601`. 모르는 tool 이름은 이전처럼 200 거부(`unsupported_method`)다. legacy의 모르는 메서드도 이전처럼 200 거부다.
+
+## 원격 MCP 내부 API — SAR-MCP-RUST-API-001-DEV
+
+Rust `/mcp` 껍질([SAR-MCP-RUST-001](../planning/intents/SAR-MCP-RUST-001.md))이 부르는 Go 두 번째 리스너다. Go `POST /mcp`는 바뀌지 않는다(롤백 경로).
+
+- 기동: `KNOWSLINK_MCP_INTERNAL_SECRET`(32자 이상)이 있을 때만 `KNOWSLINK_MCP_INTERNAL_ADDR`(기본 `:8081`)에 뜬다. 비밀이 없으면 리스너가 없다. 공개 리스너에는 `/internal/*` 경로가 없다(404).
+- 공유 비밀: 요청마다 `X-KnowsLink-Internal-Secret`를 SHA-256 뒤 상수 시간 비교한다. 틀리면 403 `{"error":"internal_auth"}`. 비밀은 호출자만 증명하고 principal을 대신하지 않는다.
+- 경로(모두 POST, 본문은 MCP `params` 원문): `/internal/mcp/auth`(도구 없는 메서드의 principal 확인), `/internal/mcp/tools/{name}`(`params.name`이 경로와 다르면 `invalid_schema`), `/internal/mcp/events/{list|poll|subscribe|unsubscribe}`.
+- 인증: `Authorization: Bearer`를 그대로 받아 `remotePrincipal`로 검증한다. auth·tools·list·poll은 검증과 실행이 한 transaction이다. subscribe·unsubscribe는 `/mcp`와 같이 확인 뒤 구독의 각 transaction이 다시 확인한다. 실패하면 `/mcp`와 같은 401 `{"error":"invalid_token"}` + `WWW-Authenticate`, 저장소 장애는 503이다. 껍질은 이 응답을 그대로 전달한다.
+- 응답: 200 `{"result":…}` 또는 200 `{"error":{"code","message","data":{"reason"}}}`. 코드·`data.reason`은 `/mcp`와 같은 함수(`remoteErrorObject`)가 만든다. modern 결과 장식(`resultType`·`_meta`·`ttlMs`)은 껍질 몫이라 붙이지 않는다. era는 `params._meta` 버전 유무로 읽는다(Events Beta 판정).
+- admission: 공개 리스너와 같은 `boundedHTTP`(본문 32768바이트, 동시 처리, 설치별 member budget)를 쓴다. 익명 요청의 IP는 이 리스너에서만 `CF-Connecting-IP`를 믿는다.
+- 호환 시험: `TestMCPBlackbox*`(`-tags integration`). `KNOWSLINK_MCP_URL`을 주면 그 `/mcp`를 대상으로, 시험이 띄운 relay 내부 리스너를 `KNOWSLINK_MCP_INTERNAL_ADDR`·`KNOWSLINK_MCP_INTERNAL_SECRET`로 연다. 기본 대상은 Go `/mcp`다.
 
 ## SAR-MSG-EPHEMERAL-001 저장 장애의 오류 의미
 
