@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-REMOTE-ROTATE-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "원인·파일이 특정된 버그 한 건, 한 역할",
+  "request_file": ".fullops/tasks/SAR-REMOTE-ROTATE-001-DEV/request.md",
+  "request_sha256": "45375b479a39fca0798b5a4363f373d36ccfede78a6c788c2066715e579cc1d7",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796128160,
+  "history": []
+}

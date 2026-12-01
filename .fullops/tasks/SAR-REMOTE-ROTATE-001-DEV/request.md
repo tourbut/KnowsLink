@@ -1,0 +1,1 @@
+웹 '연결·키 관리'에서 원격(MCP) 연결이 있는 에이전트에 로컬 키 교체(mode=rotate)를 완료하면 원격 키·install까지 폐기돼 sweep이 에이전트를 철회한다(SAR-AGENT-REATTACH-001-DEV qa/report.md 남은 위험). 키 교체는 로컬 서명 키만 바꾸고 원격 install·토큰·grant·에이전트는 살아 있어야 한다. 원격만 있는 에이전트의 교체 화면 안내도 맞춘다. 범위 internal/relay(connections.go rotate 경로, sweep, 관련 문구 ko·en)와 표적 테스트. 병합 전 보안 리뷰 1회.
