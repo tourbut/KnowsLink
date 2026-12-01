@@ -3,9 +3,12 @@ from pathlib import Path
 import re
 
 source = (Path(__file__).resolve().parents[1] / "deploy/knowslink/tunnel/public-ingress.yml").read_text()
-pattern = re.search(r"^  path: '(.+)'$", source, re.M)
-assert pattern, "public path rule required"
-public = re.compile(pattern[1])
+rules = re.findall(r"^  path: '(.+)'\n  service: (\S+)$", source, re.M)
+# /mcp goes to the Rust mcp service first (SAR-MCP-RUST-001); the relay rule keeps /mcp so rollback drops one rule.
+assert [service for _, service in rules] == ["http://mcp:8090", "http://relay:8080"], "mcp rule must precede the relay rule"
+mcp = re.compile(rules[0][0])
+assert mcp.fullmatch("/mcp") and not any(mcp.fullmatch(p) for p in ("/mcp/", "/mcp/x", "/.well-known/oauth-protected-resource/mcp", "/internal/mcp/auth"))
+public = re.compile(rules[1][0])
 for path in ("/", "/privacy", "/terms", "/auth/google", "/auth/google/callback", "/auth/reauth",
              "/auth/start", "/auth/verify", "/auth/logout", "/auth/logout-all", "/home", "/home/device-confirm",
              "/connect/" + "a" * 43, "/v1/connect/start", "/v1/connect/poll", "/v1/connect/info", "/v1/connect/prepare", "/v1/connect/complete",

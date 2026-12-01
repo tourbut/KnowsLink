@@ -110,8 +110,7 @@ Rust `/mcp` 껍질([SAR-MCP-RUST-001](../planning/intents/SAR-MCP-RUST-001.md))�
 - 껍질이 직접 하는 것: 본문 32768바이트(초과·10초 안 미도착 422 `invalid_json`), Go `Strict`와 같은 envelope 검사(UTF-8, 깊이 무관 중복 키, 모르는 키, 뒤 꼬리 → 400 `invalid_request`), era 헤더 검사(-32020·-32022·-32602), modern 404 `-32601`, `initialize`·`server/discover`·`ping`·`tools/list` 결과와 modern 장식.
 - 내부 API 호출: 요청마다 한 번. `tools/call` → `tools/{name}`, `events/*` → `events/{op}`, 그 밖(알림·직접 답하는 메서드·모르는 메서드)은 먼저 `auth`. `Authorization`은 그대로, `CF-Connecting-IP`는 받은 값 또는 TCP 상대 주소로 늘 채운다(F-01). 200이 아닌 답(401+challenge·429·503)은 상태·헤더·본문 그대로 전달한다. 내부 API가 403(비밀 불일치)이거나 닿지 않으면 503 `{"error":"unavailable"}`.
 - Go와 다른 점(모두 거절끼리의 차이): `params.name`이 `[A-Za-z0-9._-]` 한 경로 조각이 아니면(빈 값 포함) `unsupported_method` 대신 `invalid_schema`. envelope 키는 대소문자를 정확히 맞춰야 한다(Go는 `JSONRPC`도 받음). 형식·era 오류는 내부 API에 닿지 않아 admission budget을 쓰지 않는다.
-- 도구 목록·`instructions`·`serverInfo`는 Rust 사본이다. `mcp/testdata/catalog.json`을 Go `TestRemoteCatalogGolden`과 Rust `catalog_matches_go`가 함께 비교하므로 한쪽만 바꾸면 시험이 깨진다(갱신: `UPDATE_MCP_CATALOG=1 go test ./internal/relay -run TestRemoteCatalogGolden`).
-- 설정: `KNOWSLINK_MCP_ADDR`(기본 `0.0.0.0:8090`), `KNOWSLINK_MCP_INTERNAL_URL`(`http://relay-internal:8081`), `KNOWSLINK_MCP_INTERNAL_SECRET`(relay와 같은 값, 32자 미만이면 기동 거부). `GET /healthz`, 컨테이너 healthcheck는 `knowslink-mcp health`. 배포 구성은 D12.
+- 도구 목록·`instructions`·`serverInfo`는 Rust 사본이다. `mcp/testdata/catalog.json`을 Go `TestRemoteCatalogGolden`과 Rust `catalog_matches_go`가 함께 비교하므로 한쪽만 바꾸면 시험이 깨진다(갱신: `UPDATE_MCP_CATALOG=1 go test ./internal/relay -run TestRemoteCatalogGolden`). 설정: `KNOWSLINK_MCP_ADDR`(기본 `0.0.0.0:8090`), `KNOWSLINK_MCP_INTERNAL_URL`(`http://relay-internal:8081`), `KNOWSLINK_MCP_INTERNAL_SECRET`(relay와 같은 값, 32자 미만이면 기동 거부). `GET /healthz`, 컨테이너 healthcheck는 `knowslink-mcp health`. 배포 구성은 D12.
 
 ## SAR-MSG-EPHEMERAL-001 저장 장애의 오류 의미
 
