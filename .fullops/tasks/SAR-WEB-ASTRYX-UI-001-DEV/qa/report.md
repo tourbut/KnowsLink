@@ -72,3 +72,25 @@
 - 화면 모드: 머리말의 선택에서 시스템·밝게·어둡게를 고른다. 선택은 `localStorage`의 `kl-mode`에만 저장한다.
 - 글꼴: 기존 사이트와 같은 순서의 시스템 글꼴이다(Malgun Gothic 먼저). 시안의 IBM Plex는 쓰지 않았다.
 - 동의 체크박스: 체크했을 때만 hidden `consent=yes`를 보낸다.
+
+## 수정 1 (리뷰 51b8de8d reject 수정)
+
+- high: 응답마다 번호(`run`의 요청 번호 `n`)를 화면 상태에 넣고 `<Page key={view.n}>`로 그린다. 같은 화면을 다시 받아도 화면이 새로 그려져 입력과 체크가 서버 값에서 다시 시작한다. 상태 변환은 새 `web/src/view.js`(`answerView`·`errorView`)로 옮겼다.
+- low: hash 해석을 `hashID`로 바꿨다. 잘못된 escape(`#%E0`)는 대상 없음으로 보고 `main`에 포커스한다.
+- low: `.fullops/guide/roles/web.md` 18-19줄의 `newline='\n'`을 한 줄로 고쳤다.
+- 이 보고를 레포 루트 `tasks/`에서 이 위치로 옮겼다.
+
+| 항목 | 결과 |
+|---|---|
+| `npm ci && npm run build` (cwd `web/`) | 통과. `dist/index.html`의 `<script>`는 module `src` 1개, 인라인 0 |
+| `npm test` | 11개 통과. 새 `test/view.test.js` 3개: 같은 화면의 두 응답이 다른 key를 받음, 거절·오류 응답도 번호를 가짐, `hashID('#%E0')`가 예외 없이 빈 값 |
+
+### 로컬 relay + Vite 확인
+
+- 환경: Docker Postgres 17·Redis 8(`kl-sar-web-astryx-ui-*`), migrate, 언어 fixture 사본(POST 허용에 `/home/grant-create`·`/home/routine-set`·`/home/conversation/send`·`/home/self-connect` 추가, 커밋 안 함, 확인 뒤 삭제), `KL_FIXTURE=1` Vite, ego-browser. 캡처는 남기지 않았다.
+- 메시지 보내기(en, agent_b→agent_a): 본문 입력 → 보내기 → 목록 1→2개, 같은 대화 화면에서 본문 칸이 빈 값.
+- 사전 승인(en): from·to·형식 선택과 동의 체크 → 만들기 → fixture에 키 있는 두 번째 에이전트가 없어 서버 거절. 같은 화면 응답 뒤 동의 체크가 꺼짐. 선택값은 서버가 돌려준 값으로 남는다(템플릿 재표시와 같음).
+- 친구 요청(en→ko 코드): 코드 입력과 동의 체크 → 보내기 → `?n=requested` 안내, 코드 칸 빈 값, 동의 꺼짐.
+- 도착 알림: fixture에 Grok 사용처 에이전트가 없어 폼이 보이지 않아 열지 못했다. 사전 승인과 같은 `ConsentForm`이고 key는 앱 최상위에 있어 같은 규칙을 따른다.
+- 잘못된 hash: `/home/agents#%E0`에서 화면이 정상으로 그려졌다(제목 'My agents').
+- Docker 자원과 fixture 사본은 확인 뒤 지웠다.

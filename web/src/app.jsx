@@ -9,6 +9,7 @@ import {appText} from './app-text.js';
 import {tr} from './i18n.js';
 import {AppContext, PageTitle, PublicShell} from './ui.jsx';
 import {pages} from './pages/index.js';
+import {answerView, errorView, hashID} from './view.js';
 
 const here = () => location.pathname + location.search;
 const MODE_KEY = 'kl-mode';
@@ -36,7 +37,7 @@ function ErrorPage({data}) {
 }
 
 export function App() {
-  const [view, setView] = useState(null); // {page, data, status, lang}
+  const [view, setView] = useState(null); // {page, data, status, lang, n}
   const [busy, setBusy] = useState(false);
   const [mode, setModeState] = useState(readMode);
   const seq = useRef(0); // answers of a superseded request are dropped
@@ -61,15 +62,10 @@ export function App() {
         follow(r.next, !fields);
         return;
       }
-      setView({page: r.page, data: r.data, status: r.status, lang: r.lang});
+      setView(answerView(r, n));
     } catch (e) {
       if (n !== seq.current) return;
-      const lang = e.lang ?? 'ko';
-      setView(
-        e.data?.page
-          ? {page: e.data.page, data: e.data.view ?? {}, status: e.status, lang}
-          : {page: 'error', data: {code: e.code, message: e.message, lang}, status: e.status, lang},
-      );
+      setView(errorView(e, n));
     } finally {
       if (n === seq.current) setBusy(false);
     }
@@ -119,7 +115,7 @@ export function App() {
     document.documentElement.lang = view.lang;
     const title = view.data?.Title || '';
     document.title = title ? `${title} · KnowsLink` : 'KnowsLink';
-    const target = (location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))) || document.getElementById('main');
+    const target = (location.hash && document.getElementById(hashID(location.hash))) || document.getElementById('main');
     if (location.hash && target) target.scrollIntoView();
     if (shown.current) target?.focus({preventScroll: !!location.hash});
     shown.current = true;
@@ -130,7 +126,7 @@ export function App() {
   return (
     <Theme theme={knowslinkTheme} mode={mode}>
       <AppContext.Provider value={{lang: view?.lang ?? 'ko', page: view?.page, data, status: view?.status, busy, navigate, submit, mode, setMode}}>
-        {Page ? <Page data={data} status={view.status} /> : <p role="status" className="loading">{appText(document.documentElement.lang, '불러오는 중')}</p>}
+        {Page ? <Page key={view.n} data={data} status={view.status} /> : <p role="status" className="loading">{appText(document.documentElement.lang, '불러오는 중')}</p>}
       </AppContext.Provider>
     </Theme>
   );
