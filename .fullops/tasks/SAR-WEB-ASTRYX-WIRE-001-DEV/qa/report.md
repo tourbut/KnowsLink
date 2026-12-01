@@ -62,3 +62,8 @@ summary: React 앱 embed 서빙·Dockerfile Node 단계·앱 CSP·/web/api 오�
 - 정적 파일은 admission 밖. 되돌리려면 `Handler()`에서 `s.webUI(bounded)` 대신 bounded 안쪽으로 옮긴다.
 - 오류 `code`는 문자열 유지(내부 API의 숫자 JSON-RPC 코드는 쓰지 않음).
 - Astryx Layer 규칙은 constructed stylesheet(`web/src/layer-rules.js`, 패키지 exports 밖 파일을 import하므로 Astryx 올릴 때 다시 확인).
+
+## 크기(SIZE-001·002)
+
+- 추가 415줄로 상한 400을 넘었다. 이 보고(약 80줄)와 D05·D12·intent(약 30줄), 시험(약 80줄)을 빼면 코드는 Go 약 150줄·web 약 70줄이고 예상(Go 200~400줄) 안이다. Dockerfile·Go·web이 한 설정 키로 같이 켜져야 해서 나누지 않았다.
+- `capacity.go`가 297→304줄로 상한 300을 넘었다. API 본문 분기 7줄이다. 파일 분할은 dev 소유 파일이라 하지 않았다.
