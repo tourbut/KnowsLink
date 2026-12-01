@@ -47,3 +47,15 @@ ops는 서버에 접속하지 않았다. 실행은 주인이 한다(D098).
 
 ## 미확인
 - 실제 Google·원격 동의 흐름, 배포 뒤 routine 알림·decision→answer는 배포 뒤 쿠어 확인.
+
+## 배포 결과(2026-12-01, lead 기록)
+D101 주인 승인, 쿠어가 실행(msg_5bb547b835f1). 서버 sha256 일치, exit 0. 원본 출력: 메인 체크아웃 `.devtools/d101-deploy-output.txt`(커밋 안 함).
+- 백업 `ce50dd4c-20261201T133332Z.dump`(0600, 13107B, `f027e7e4…0367`), `…133334Z.dump`(13108B, `ef741b4c…e3d9`). rollback 태그 relay `sha256:e73fe258…`, migrate `sha256:8d1fd8a8…`.
+- local checks ok, 인증 없는 공개 요청 404, redis 1%, relay healthy·restart 0·error 줄 0, `binary_has_reattach_warning=2`, `.env` 0600 514B(전후 동일).
+- 상태 전후 동일: agents 32(철회 1), 지정 agent 2개 live, grant 3개(만료 2026-12-28), routine 1 sealed·broken 0, subscriptions 0, whsec 평문 0. 차이는 쿠어 agent `used_recorded` false→true(새 마지막 사용 기록, 예상대로).
+
+### 배포 뒤 확인
+| 대상 | 배포본/설치본 | 버전·빌드 SHA | 결과 |
+|---|---|---|---|
+| relay(knowslink-relay-01) | 배포본 | a377884880fac569f66bca971140d7253fef0e0e | healthy, verify 통과 |
+| Grok Bot·Claude·Orca 원격 MCP | 설치본(원격 연결) | 변경 없음(재연결 불필요) | 쿠어 수동 확인 대기 |
