@@ -96,8 +96,12 @@ func TestConnectionResumeAndCodeTail(t *testing.T) {
 		if strings.Contains(a.do("GET", "/home/agents?use=%3Cscript%3E", nil).Body.String(), `id="use-guide"`) {
 			t.Fatal("unknown choice rendered a guide")
 		}
+		// First setup tells the person to turn the session on; continuing only re-runs the same install command (human_pages.go).
 		if claude := a.do("GET", "/home/agents?use=claude&start=first", nil).Body.String(); !strings.Contains(claude, "<code>/knowslink-session on</code>") {
 			t.Fatal("session guide lacks the documented command")
+		}
+		if claude := a.do("GET", "/home/agents?use=claude&start=continue", nil).Body.String(); !strings.Contains(claude, "같은 명령을 실행하면 기존 설치를 갱신합니다.") {
+			t.Fatal("continue guide lacks the update wording")
 		}
 		if len(agentsOf("a")) != 0 {
 			t.Fatal("reading or refreshing the guide created an agent")
