@@ -17,13 +17,26 @@ for path in ("/", "/privacy", "/terms", "/auth/google", "/auth/google/callback",
              "/.well-known/oauth-authorization-server", "/remote/oauth/register", "/remote/oauth/authorize",
              "/remote/oauth/token", "/remote/oauth/revoke", "/remote/consent/" + "a" * 43,
              "/install/0.1.0/knowslink-setup.ps1", "/install/0.1.0/knowslink-claude-plugin.zip",
-             "/install/0.1.0/knowslink-codex-plugin.zip"):
+             "/install/0.1.0/knowslink-codex-plugin.zip",
+             # Web app (KNOWSLINK_WEB_UI=1): hashed build files and the /web/api mirror of the page and action routes.
+             "/assets/index-DIHz9_Xo.js", "/assets/index-B6U9Vkbt.css", "/assets/rolldown-runtime-Dl_DZoUm.js",
+             "/web/api/", "/web/api/lang/ko", "/web/api/auth/start", "/web/api/auth/verify", "/web/api/auth/google",
+             "/web/api/auth/logout-all", "/web/api/home", "/web/api/home/friends", "/web/api/home/friends/agent_a",
+             "/web/api/home/friends/decision", "/web/api/home/gates/g_1/deny", "/web/api/home/connections/" + "a" * 43,
+             "/web/api/home/conversation/send", "/web/api/home/grant-create", "/web/api/home/device-confirm",
+             "/web/api/connect/" + "a" * 43, "/web/api/remote/consent/" + "a" * 43):
     assert public.fullmatch(path), f"member path blocked: {path}"
 for path in ("/owner", "/owner/gates/x", "/v1/owners", "/v1/agents", "/v1/keys", "/v1/key-revoke",
              "/v1/owner-revoke", "/lang", "/lang/", "/lang/fr", "/lang/ko/x", "/lang/KO", "/v1/contacts", "/v1/contacts/", "/v1/contacts/agent/extra", "/v1/contacts/Agent", "/v1/text/seen/extra", "/v1/authorize", "/v1/test/pull", "/healthz", "/_probe", "/homepage",
              "/privacy/", "/privacy/x", "/privacyx", "/terms/", "/terms.html",
              "/connect/short", "/v1/connect/unknown", "/v1/keys/agent/key/extra", "/mcp/extra",
              "/remote/oauth/unknown", "/remote/consent/short", "/.well-known/other",
+             "/assets/", "/assets/x.html", "/assets/index.js", "/assets/index-DIHz9_Xo.js.map", "/assets/../healthz",
+             "/assets/a/index-DIHz9_Xo.js", "/assets/index-DIHz9_Xo.JS", "/assets/index-short.js", "/assets/index-DIHz9_Xo.svg",
+             "/web/api", "/web/api/unknown", "/web/api/owner", "/web/api/healthz", "/web/api/v1/agents", "/web/api/privacy",
+             "/web/api/auth/google/callback", "/web/api/auth/unknown", "/web/api/lang/fr", "/web/api/home/unknown",
+             "/web/api/home/friends/a/b", "/web/api/home/gates/a/b", "/web/api/home/../owner", "/web/api/home/",
+             "/web/api/connect/short", "/web/api/remote/consent/short", "/web/api/mcp", "/web/api/web/api/home",
              "/install/", "/install/0.1.0/", "/install/0.1/knowslink-setup.ps1", "/install/0.1.0/a/knowslink-setup.ps1", "/install/0.1.0/other.txt"):
     assert not public.fullmatch(path), f"protected path exposed: {path}"
 assert "hostname: link.knowslog.com" in source and "service: http://relay:8080" in source

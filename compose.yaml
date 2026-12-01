@@ -62,6 +62,8 @@ services:
       KNOWSLINK_MAIL_FROM: ${KNOWSLINK_MAIL_FROM:-}
       KNOWSLINK_CLIENT_IP_HEADER: ${KNOWSLINK_CLIENT_IP_HEADER:-}
       KNOWSLINK_SEAL_KEY: ${KNOWSLINK_SEAL_KEY:-}
+      # 1 serves the embedded web app; empty or 0 keeps the server-rendered pages (the rollback).
+      KNOWSLINK_WEB_UI: ${KNOWSLINK_WEB_UI:-}
       # The internal MCP listener opens only with the secret and binds only the mcp-internal alias, not ingress (F-02).
       KNOWSLINK_MCP_INTERNAL_SECRET: ${KNOWSLINK_MCP_INTERNAL_SECRET:-}
       KNOWSLINK_MCP_INTERNAL_ADDR: relay-internal:8081

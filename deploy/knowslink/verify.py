@@ -119,6 +119,36 @@ def mcp_network():
     print("mcp network ok: healthy, nonroot, limits; internal listener reachable on mcp-internal only")
 
 
+def webui(where="local", mode="on", port="8080"):
+    """Web app (SAR-WEB-ASTRYX-001). on: / is the app shell with script-src 'self', its script loads, and /web/api/ answers JSON.
+    off: the server-rendered pages (no shell, no script-src) and no /assets. `public` goes through the Tunnel, so it also proves ingress."""
+    scheme, host, port = ("https", HOST, None) if where == "public" else ("http", "127.0.0.1", int(port))
+
+    def get(path, headers=None):
+        connection = (http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection)(host, port, timeout=15)
+        connection.request("GET", path, headers=headers or {})
+        response = connection.getresponse()
+        return response.status, response, response.read(1 << 20).decode("utf-8", "replace")
+    status, response, body = get("/")
+    csp = response.getheader("Content-Security-Policy") or ""
+    need(status == 200 and "text/html" in (response.getheader("Content-Type") or ""), f"/ {status}")
+    script = re.search(r'<script type="module"[^>]* src="(/assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.js)"', body)
+    missing, _, _ = get("/assets/missing-AAAAAAAA.js")
+    if mode == "off":
+        need(not script and 'id="root"' not in body and "script-src" not in csp, "template mode must not serve the app shell")
+        need(missing == 404, f"/assets without the app {missing}")
+        print(f"webui {where} off: / is the server-rendered page, no script-src, /assets 404")
+        return
+    need(script and 'id="root"' in body, "/ is not the app shell")
+    need("script-src 'self'" in csp and "unsafe-inline" not in csp.split("style-src")[0] and "unsafe-eval" not in csp, "CSP script-src")
+    code, asset, _ = get(script.group(1))
+    need(code == 200 and "javascript" in (asset.getheader("Content-Type") or ""), f"app script {code}")
+    code, api, text = get("/web/api/", {"Accept": "application/json"})
+    need(code == 200 and "application/json" in (api.getheader("Content-Type") or "") and json.loads(text)["page"] == "start", f"/web/api/ {code}")
+    need(missing == 404 and get("/web/api/unknown")[0] == 404 and get("/assets/x.html")[0] == 404, "unknown /assets and /web/api paths must be 404")
+    print(f"webui {where} on: shell + script-src 'self' + app script 200 + /web/api/ page=start + unknown paths 404")
+
+
 def redis_memory(info):
     """used_memory, maxmemory and policy from `redis-cli INFO memory` (CRLF lines)."""
     fields = dict(line.split(":", 1) for line in info.splitlines() if ":" in line)
@@ -149,4 +179,4 @@ def public():
 
 if __name__ == "__main__":
     {"baseline": baseline, "regression": regression, "local": local, "public": public, "redis": redis,
-     "mcp": mcp, "mcp-public": mcp_public, "mcp-network": mcp_network}[sys.argv[1] if len(sys.argv) > 1 else ""](*sys.argv[2:])
+     "mcp": mcp, "mcp-public": mcp_public, "mcp-network": mcp_network, "webui": webui}[sys.argv[1] if len(sys.argv) > 1 else ""](*sys.argv[2:])

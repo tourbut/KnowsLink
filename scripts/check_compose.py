@@ -42,6 +42,7 @@ assert "mcp-internal" not in services["cloudflared"]["networks"], "cloudflared m
 assert services["cloudflared"]["profiles"] == ["tunnel"]
 assert services["cloudflared"]["environment"]["TUNNEL_TOKEN"] == ""
 assert services["relay"]["environment"]["KNOWSLINK_SYNTHETIC_SIGNUP"] == "", "Synthetic signup must be closed by default"
+assert services["relay"]["environment"]["KNOWSLINK_WEB_UI"] == "", "Web UI must be off unless the environment sets it"
 for variable in ("DATABASE_URL", "POSTGRES_PASSWORD"):
     missing = dict(environment)
     missing[variable] = ""
@@ -57,4 +58,4 @@ assert all(merged[name]["read_only"] for name in ("redis", "migrate", "relay", "
 assert not merged["redis"].get("ports") and merged["redis"]["mem_limit"], "OPS Redis must stay private and bounded"
 assert any(volume["target"] == "/install" and volume.get("read_only") for volume in merged["relay"]["volumes"]), "relay /install must be read-only"
 assert not (merged["cloudflared"].get("environment") or {}).get("TUNNEL_TOKEN"), "OPS cloudflared must use the config file, not a token"
-print("Compose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, OPS override merges")
+print("Compose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, web UI off by default, OPS override merges")
