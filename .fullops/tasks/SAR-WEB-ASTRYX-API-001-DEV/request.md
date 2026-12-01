@@ -1,0 +1,1 @@
+SAR-WEB-ASTRYX-001 계획의 과제 1(주인 지시로 Rust 분리와 병렬, 코드만). 웹 화면이 쓰는 폼 처리를 같은 핸들러 로직 위의 JSON API /web/api/... 로 연다. 세션 쿠키·CSRF·5분 재인증·OAuth 동의 파라미터 검증은 지금 코드 재사용. 기존 템플릿 경로 유지. 오류 객체는 임시로 두고 WIRE 과제에서 내부 API 형식에 맞춘다. Dockerfile·compose·embed·CSP 변경 금지. dev가 맡은 remote_*.go·capacity.go·내부 리스너 수정 금지.

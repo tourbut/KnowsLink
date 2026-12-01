@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-WEB-ASTRYX-API-001-DEV",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "확정 계획의 기술 작업, 한 역할",
+  "request_file": ".fullops/tasks/SAR-WEB-ASTRYX-API-001-DEV/request.md",
+  "request_sha256": "8f0ba1ec0f702700618a3fca5cf97275512a64c4e7df70f0c2c99b6c355bada6",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "web": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796131064,
+  "history": []
+}
