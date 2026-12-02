@@ -97,6 +97,33 @@ def mcp(port="8090"):
     mcp_blackbox("http", "127.0.0.1", int(port))
 
 
+def skills(where="local", mode="on", port="8090"):
+    """Skills extension (SAR-MCP-SKILLS-001-DEV) without a token. A 2026-07-28 request that declares it must be refused by
+    the era check, before any token check, when resources/read lacks Mcp-Name: 400 -32020 on the Skills build, 401 on one without it
+    (the Go /mcp, the previous mcp image). The same request without the declaration, and skills/list, stay 401 either way."""
+    off = mode == "off"
+    scheme, host, port = ("https", HOST, None) if where == "public" else ("http", "127.0.0.1", int(port))
+
+    def call(method, declare, name=None):
+        meta = {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {"extensions": {"io.modelcontextprotocol/skills": {}} if declare else {}}}
+        params = {"_meta": meta, **({"uri": "skill://knowslink/SKILL.md"} if method == "resources/read" else {})}
+        headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "MCP-Protocol-Version": "2026-07-28", "Mcp-Method": method}
+        connection = (http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection)(host, port, timeout=15)
+        connection.request("POST", "/mcp", body=json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}), headers=headers)
+        response = connection.getresponse()
+        return response.status, response.getheader("WWW-Authenticate") or "", response.read(65536)
+
+    for method, declare in (("skills/list", True), ("resources/read", False)):
+        status, challenge, _ = call(method, declare)
+        need(status == 401 and challenge.startswith("Bearer "), f"{method} declared={declare} without token: {status}")
+    status, _, body = call("resources/read", True)
+    if off:
+        need(status == 401, f"declared resources/read without Mcp-Name must be 401 (no Skills), got {status}")
+    else:
+        need(status == 400 and json.loads(body)["error"]["code"] == -32020, f"declared resources/read without Mcp-Name must be 400 -32020 (Skills), got {status}")
+    print(f"skills {where} {'off' if off else 'on'}: no token -> 401 for skills/list and undeclared resources/read; declared resources/read without Mcp-Name -> {status}")
+
+
 def mcp_public():
     mcp_blackbox("https", HOST, None)
 
@@ -179,4 +206,4 @@ def public():
 
 if __name__ == "__main__":
     {"baseline": baseline, "regression": regression, "local": local, "public": public, "redis": redis,
-     "mcp": mcp, "mcp-public": mcp_public, "mcp-network": mcp_network, "webui": webui}[sys.argv[1] if len(sys.argv) > 1 else ""](*sys.argv[2:])
+     "mcp": mcp, "mcp-public": mcp_public, "mcp-network": mcp_network, "webui": webui, "skills": skills}[sys.argv[1] if len(sys.argv) > 1 else ""](*sys.argv[2:])
