@@ -1,0 +1,1 @@
+원격 /mcp(Rust mcp/)에 MCP Skills extension(SEP-2640, io.modelcontextprotocol/skills). KnowsLink 사용법·본문 untrusted·발송 규칙을 스킬로 배포해 Grok Bot 수동 지시 대체. extension 광고, resources capability, skills/list·skills/get·resources/read. 미지원 클라이언트는 그대로. 인가·토큰 인증은 Go 유지. 보안 리뷰 1회, 블랙박스 호환 시험(Dots 제외).

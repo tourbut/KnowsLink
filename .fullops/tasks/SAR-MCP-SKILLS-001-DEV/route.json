@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-SKILLS-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "주인 결정, 갭 분석 2순위, Rust 서비스 안 기능 추가",
+  "request_file": ".fullops/tasks/SAR-MCP-SKILLS-001-DEV/request.md",
+  "request_sha256": "f8ab66be63523a7584fd45c72204234adda7a065b8f5fdf1ccfb02c0151f91e4",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796219838,
+  "history": []
+}
