@@ -267,13 +267,16 @@ func TestMCPBlackboxModern(t *testing.T) {
 // Skills extension (SAR-MCP-SKILLS-001-DEV): only the Rust /mcp serves it, and only to a 2026-07-28 client that declares
 // it; TestMCPBlackboxModern shows the undeclared answers are the Go relay's.
 func TestMCPBlackboxSkills(t *testing.T) {
-	if os.Getenv("KNOWSLINK_MCP_URL") == "" {
-		t.Skip("the Skills extension is served by the Rust /mcp only")
-	}
 	b := newBlackbox(t)
 	token := b.mint()
 	caps := `{"extensions":{"io.modelcontextprotocol/skills":{}}}`
 	const uri = "skill://knowslink/SKILL.md"
+	if os.Getenv("KNOWSLINK_MCP_URL") == "" {
+		// The Go relay (rollback path) never serves Skills, declared or not.
+		b.modern(token, "server/discover", "", "", caps).result(t, nil, "io.modelcontextprotocol/skills")
+		b.modern(token, "skills/list", "", "", caps).rpcError(t, 404, -32601, "Method not found", "")
+		return
+	}
 	b.modern(token, "server/discover", "", "", caps).result(t, []string{`"resources":{}`, `"extensions":{"io.modelcontextprotocol/events":{},"io.modelcontextprotocol/skills":{}}`, "untrusted data"})
 	cached := []string{`"resultType":"complete"`, `"ttlMs":300000`, `"cacheScope":"public"`}
 	list := b.modern(token, "skills/list", "", "", caps).result(t, append(cached, `"uri":"`+uri+`"`, `"name":"knowslink"`))
