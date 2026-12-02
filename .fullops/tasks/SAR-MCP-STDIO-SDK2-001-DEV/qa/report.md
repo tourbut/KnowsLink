@@ -1,3 +1,11 @@
+---
+title: SAR-MCP-STDIO-SDK2-001-DEV QA (lite)
+status: draft
+updated: 2026-12-03
+owner: dev
+summary: SDK 2.4.0 이행·MRTR 승인·structuredContent lite QA
+---
+
 # SAR-MCP-STDIO-SDK2-001-DEV QA (lite)
 
 ## SDK·스펙 확인 메모
