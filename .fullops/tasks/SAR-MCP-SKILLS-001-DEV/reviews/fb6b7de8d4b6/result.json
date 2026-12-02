@@ -1,0 +1,93 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-SKILLS-001-DEV",
+  "base": "cb37fd8462b3f3ec3ee82b67619579322bb25dd7",
+  "head": "fb6b7de8d4b6b610d6923496156c03f4f24d0cf2",
+  "reviewer_session": "2a26fab9-a61b-4ae5-af30-d5ceee7066d0",
+  "implementer_session": "33136583-e6de-4ea4-9990-1a39b74a4e21",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-9faadd3b",
+  "snapshot_head": "fb6b7de8d4b6b610d6923496156c03f4f24d0cf2",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-MCP-SKILLS-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-MCP-SKILLS-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/mcp_blackbox_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/Cargo.lock",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/Cargo.toml",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/Dockerfile",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/skills/knowslink/SKILL.md",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/catalog.rs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/main.rs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/shell.rs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/shell_tests.rs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/skills.rs",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": []
+}

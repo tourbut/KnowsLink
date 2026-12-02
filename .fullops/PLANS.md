@@ -890,7 +890,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-ORCA-HOST-001-DEV | 완료(6943ee6) | dev |
 | SAR-ORCA-HOST-002-DEV | 완료(877ecf8) | dev |
 | SAR-MSG-TTL-1H-001-DEV | 완료(1bb4ae6) | dev |
-| SAR-MCP-SKILLS-001-DEV | 진행(2026-12-02 주인 결정 쿠어 msg_a4f5c250a8e1. 이전 대기 조건 ①은 과제 안 스펙 확인으로 처리, ② Events 추가 안 함 유지) | dev |
+| SAR-MCP-SKILLS-001-DEV | 완료(fb6b7de) | dev |
 | SAR-MCP-STDIO-SDK2-001-DEV | 대기 선행: SAR-MCP-SKILLS-001-DEV | dev |
 | SAR-MSG-TTL-1H-002-DEV | 대기(2026-12-28 이후) 선행: SAR-MSG-TTL-1H-001-DEV | dev |
 | SAR-MSG-TTL-1H-003-DEV | 준비 | dev |
@@ -2411,3 +2411,5 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-02 06:19 SAR-WEB-ASTRYX-LOW-001-DEV → web | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | 작은 UI 정리
 - 2026-12-02 08:35 SAR-WEB-ASTRYX-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_849582268615 | 재배정 0 | -
 - 2026-12-02 08:35 SAR-WEB-ASTRYX-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_849582268615 | 재배정 1 | -
+- 2026-12-02 22:58 SAR-MCP-SKILLS-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_91079aa37c85 | 재배정 0 | -
+- 2026-12-02 23:23 SAR-MCP-SKILLS-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_91079aa37c85 | 재배정 1 | -
