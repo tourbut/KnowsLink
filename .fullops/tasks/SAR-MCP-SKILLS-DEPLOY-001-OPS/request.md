@@ -1,0 +1,1 @@
+MCP Skills(c8a9edd0 병합) 운영 배포 준비. 운영 cb5ad3be에서 origin/main으로. 변경은 mcp/ 트리와 블랙박스 시험뿐(relay Go·ingress·compose 무변경). 스크립트·sha256·롤백(mcp 이미지 직전 태그로), 로컬 시험. 실행은 주인.

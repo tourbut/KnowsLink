@@ -891,7 +891,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-ORCA-HOST-002-DEV | 완료(877ecf8) | dev |
 | SAR-MSG-TTL-1H-001-DEV | 완료(1bb4ae6) | dev |
 | SAR-MCP-SKILLS-001-DEV | 완료(fb6b7de) | dev |
-| SAR-MCP-STDIO-SDK2-001-DEV | 진행(2026-12-02, Skills 병합 c8a9edd0 뒤) | dev |
+| SAR-MCP-STDIO-SDK2-001-DEV | 대기(한도: Claude 주간 한도, 2026-12-06 05:00 KST 리셋 뒤 dispatch --reason limit. dev 워크트리에 package.json·lock 미커밋 변경 남음) | dev |
 | SAR-MSG-TTL-1H-002-DEV | 대기(2026-12-28 이후) 선행: SAR-MSG-TTL-1H-001-DEV | dev |
 | SAR-MSG-TTL-1H-003-DEV | 준비 | dev |
 | SAR-REDIS-CAP-001-DEV | 완료(772de5b) | dev |
@@ -917,6 +917,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-WEB-ASTRYX-ART-002 | 완료(b9b397d) | designer |
 | SAR-WEB-ASTRYX-LOW-001-DEV | 완료(0954252) | web |
 | SAR-WEB-ASTRYX-DEPLOY-001-OPS | 완료(운영 cb5ad3be, D103) | ops |
+| SAR-MCP-SKILLS-DEPLOY-001-OPS | 대기(한도: Claude 주간 한도, 2026-12-06 05:00 KST 리셋 뒤 dispatch --reason limit. 결정만 함: mcp만 --no-deps 교체) | ops |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
 

@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-SKILLS-DEPLOY-001-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "배포 준비, D102·D103 스크립트 패턴",
+  "request_file": ".fullops/tasks/SAR-MCP-SKILLS-DEPLOY-001-OPS/request.md",
+  "request_sha256": "f657b47e69ed9d15f3d115c71d16f928aefcb62c8af44c5015c1869645e85840",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796222119,
+  "history": []
+}
