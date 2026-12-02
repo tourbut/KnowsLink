@@ -7,9 +7,8 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { LoggingMessageNotificationSchema } from "@modelcontextprotocol/sdk/types.js";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { Adapter, uuid7 } from "./core.js";
 import { privateDirectory } from "./private-files.js";
 import { textSigningBytes, type TextEnvelope } from "./text.js";
@@ -138,7 +137,7 @@ async function connect(extra: Record<string, string> = {}) {
   const client = new Client({ name: "auto-receive-test", version: "1.0.0" });
   const notices: Record<string, unknown>[] = [];
   let stderr = "";
-  client.setNotificationHandler(LoggingMessageNotificationSchema, (n) => {
+  client.setNotificationHandler("notifications/message", (n) => {
     notices.push(n.params.data as Record<string, unknown>);
   });
   transport.stderr?.on("data", (c: Buffer) => (stderr += c.toString()));

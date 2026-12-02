@@ -92,7 +92,7 @@ API 문서를 고정 버전 근거로 확대 해석하지 않는다. 설치 소�
 
 ## SAR-MVP-002 플러그인 스택 근거
 
-`@modelcontextprotocol/sdk` 1.32.0을 runtime dependency로 고정했다. `esbuild` 0.28.2는 개발 packaging dependency다. Node·TypeScript의 기존 버전은 유지한다. SDK protocol을 직접 재구현하지 않는다. esbuild는 SDK와 Adapter를 standalone ESM에 포함해 설치 대상의 npm 다운로드를 없앤다.
+`@modelcontextprotocol/server`·`@modelcontextprotocol/client` 2.4.0을 runtime dependency로 고정했다(SAR-MCP-STDIO-SDK2-001-DEV, 이전 `@modelcontextprotocol/sdk` 1.32.0). `esbuild` 0.28.2는 개발 packaging dependency다. Node·TypeScript의 기존 버전은 유지한다. SDK protocol을 직접 재구현하지 않는다. esbuild는 SDK와 Adapter를 standalone ESM에 포함해 설치 대상의 npm 다운로드를 없앤다.
 
 Context7 `/modelcontextprotocol/typescript-sdk`의 registerTool·McpServer·stdio·Client 근거를 조회했다. 반환 자료는 main/v2도 섞여 있으므로 설치 1.32.0의 `dist/esm/server/mcp.d.ts`, `stdio.d.ts`와 실제 compile/handshake로 대조했다. `/websites/cursor`의 manifest·MCP 설치 경로 조회와 [공식 plugin reference](https://cursor.com/docs/reference/plugins)를 사용했다. 버전 없는 문서를 특정 Bot 앱 빌드 지원 증명으로 확대하지 않는다. Bot 앱 빌드·hosted Node는 미확인이다.
 

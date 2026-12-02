@@ -1,11 +1,12 @@
 // Orca host MCP tools (SAR-ORCA-HOST-001): the remote /mcp knowslink_send(kind, body) and knowslink_receive for a local
 // Orca bot, on the CLI's schema check and the Inbox the watch fills. Sends pass only under the owner's web grant.
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { ORCA_KINDS, orcaReceive, orcaSend } from "./orca.js";
 
-const json = (value: unknown, isError = false) => ({
+const json = (value: object, isError = false) => ({
   content: [{ type: "text" as const, text: JSON.stringify(value) }],
+  structuredContent: value as Record<string, unknown>,
   isError,
 });
 type Failure = (e: unknown) => ReturnType<typeof json>;

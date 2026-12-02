@@ -6,9 +6,8 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { uuid7 } from "./core.js";
 import { privateDirectory } from "./private-files.js";
 import { readLock } from "./session-lock.js";
@@ -92,15 +91,20 @@ function envelope(text: string): TextEnvelope {
 
 // answers: the owner's reply to each dialog in order; asked: what the dialog showed.
 // accept types the shown code; blind is a full-auto host's accept without input; wrong types another code.
-async function open(elicit = true) {
+// modern pins the 2026-07-28 era (dialogs arrive as input_required results); manual leaves the retries to the test.
+async function open(elicit = true, modern = false, manual = false) {
   const answers: ("accept" | "blind" | "wrong" | "decline")[] = [];
   const asked: string[] = [];
   const client = new Client(
     { name: "codex-session-test", version: "1.0.0" },
-    { capabilities: elicit ? { elicitation: {} } : {} },
+    {
+      capabilities: elicit ? { elicitation: {} } : {},
+      ...(modern && { versionNegotiation: { mode: { pin: "2026-07-28" } } }),
+      ...(manual && { inputRequired: { autoFulfill: false } }),
+    },
   );
   if (elicit)
-    client.setRequestHandler(ElicitRequestSchema, (r) => {
+    client.setRequestHandler("elicitation/create", (r) => {
       asked.push(r.params.message);
       const answer = answers.shift() ?? "cancel";
       const code = /확인 코드 (\d{4})/.exec(r.params.message)?.[1];
@@ -273,10 +277,133 @@ try {
   } finally {
     await d.client.close();
   }
+
+  // 7. A 2026-07-28 client gets the same dialogs as input_required results (MRTR): only the typed code binds or sends,
+  // and results carry structuredContent next to the unchanged text block.
+  const m = await open(true, true);
+  try {
+    assert.equal(m.client.getProtocolEra(), "modern");
+    for (const answer of ["decline", "blind", "wrong"] as const) {
+      m.answers.push(answer);
+      const r = await m.call("knowslink_session", { action: "on", take: true });
+      assert.equal(r.state, "declined", answer);
+    }
+    m.answers.push("accept");
+    const on = await m.client.callTool({
+      name: "knowslink_session",
+      arguments: { action: "on", take: true },
+    });
+    assert.equal((on.structuredContent as { state: string }).state, "bound");
+    assert.deepEqual(
+      on.structuredContent,
+      JSON.parse((on.content as { text: string }[])[0]!.text),
+    );
+    m.answers.push("accept");
+    assert.equal(
+      (await m.call("knowslink_text_send", send("modern"))).transport,
+      "queued",
+    );
+    assert.deepEqual(sent, [body, "modern"]);
+  } finally {
+    await m.client.close();
+  }
+  const n = await open(false, true);
+  try {
+    assert.equal(
+      (await n.call("knowslink_session", { action: "on", take: true })).state,
+      "declined",
+      "a 2026 client without elicitation never binds",
+    );
+  } finally {
+    await n.client.close();
+  }
+
+  // 8. requestState carries no code; a forged state is refused on the wire, a replayed one and one moved to another body never approve.
+  const x = await open(true, true, true);
+  try {
+    type Round = {
+      resultType?: string;
+      requestState?: string;
+      inputRequests?: unknown;
+      content?: { text: string }[];
+    };
+    const round = (
+      name: string,
+      args: Record<string, unknown>,
+      state?: string,
+      code?: string,
+    ) =>
+      x.client.callTool(
+        {
+          name,
+          arguments: args,
+          ...(state && {
+            requestState: state,
+            inputResponses: {
+              owner: { action: "accept", content: { code } },
+            },
+          }),
+        },
+        { allowInputRequired: true },
+      ) as Promise<Round>;
+    const ask = async (name: string, args: Record<string, unknown>) => {
+      const r = await round(name, args);
+      assert.equal(r.resultType, "input_required");
+      const code = /확인 코드 (\d{4})/.exec(
+        JSON.stringify(r.inputRequests),
+      )?.[1];
+      assert(code && r.requestState && !r.requestState.includes(code));
+      return { state: r.requestState, code };
+    };
+    const state = (r: Round) => JSON.parse(r.content![0]!.text).state as string;
+    const on = { action: "on", take: true };
+    const first = await ask("knowslink_session", on);
+    const forged =
+      first.state.slice(0, -2) + (first.state.endsWith("AA") ? "BB" : "AA");
+    await assert.rejects(
+      round("knowslink_session", on, forged, first.code),
+      (e: { code?: number }) => e.code === -32602,
+    );
+    assert.equal(
+      state(await round("knowslink_session", on, first.state, first.code)),
+      "bound",
+    );
+    const one = await ask("knowslink_text_send", send("once"));
+    assert.equal(
+      JSON.parse(
+        (await round("knowslink_text_send", send("once"), one.state, one.code))
+          .content![0]!.text,
+      ).transport,
+      "queued",
+    );
+    assert.equal(
+      state(
+        await round("knowslink_text_send", send("once"), one.state, one.code),
+      ),
+      "denied",
+      "a replayed requestState never sends again",
+    );
+    const other = await ask("knowslink_text_send", send("shown body"));
+    assert.equal(
+      state(
+        await round(
+          "knowslink_text_send",
+          send("other body"),
+          other.state,
+          other.code,
+        ),
+      ),
+      "denied",
+      "an approval answers only the body it showed",
+    );
+    assert.deepEqual(sent, [body, "modern", "once"]);
+  } finally {
+    await x.client.close();
+  }
 } finally {
   await a.client.close();
   relay.close();
 }
 process.stdout.write(
-  "PASS: codex session bind/decline/single receiver/take/per-send approval/no elicitation/parallel first call\n",
+  "PASS: codex session bind/decline/single receiver/take/per-send approval/no elicitation/parallel first call/2026 MRTR/forged and replayed requestState\n",
 );

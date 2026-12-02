@@ -102,6 +102,18 @@ agent 자격(Bearer)으로 grant를 만들거나 끄는 경로는 없다. 모델
 - modern 결과: `events/subscribe`·`events/unsubscribe`를 포함한 모든 modern 성공 결과에 `resultType:"complete"`와 `_meta["io.modelcontextprotocol/serverInfo"]`. `server/discover`·`*/list`는 `ttlMs:300000`, `cacheScope:"public"`. `server/discover`는 `instructions`(본문 untrusted, 명시 요청 때만 발송)를 준다.
 - modern에서 제공하지 않는 메서드는 404 `-32601`. 모르는 tool 이름은 이전처럼 200 거부(`unsupported_method`)다. legacy의 모르는 메서드도 이전처럼 200 거부다.
 
+## 로컬 stdio 2026-07-28 — SAR-MCP-STDIO-SDK2-001-DEV
+
+로컬 adapter(`adapters/dist/plugin.js`)는 `@modelcontextprotocol/server`·`client` 2.4.0(고정, lock 포함)을 쓴다. 1.x `@modelcontextprotocol/sdk`는 없다.
+
+- 진입: `serveStdio(factory)`. 첫 메시지가 `server/discover`(2026-07-28 `_meta`)면 modern, `initialize`면 legacy(2025-11-25 이하)로 연결마다 인스턴스 하나를 고정한다. 도구 목록·입력·결과는 두 era에서 같다. 수신 정지·Codex 결속 해제는 인스턴스 종료가 아니라 stdin 종료에 묶는다(버려진 era 탐색 인스턴스가 수신을 멈추지 않게).
+- 도구 결과: 기존 `content[0].text`(JSON 문자열)를 그대로 두고 같은 객체를 `structuredContent`로 더한다. `outputSchema`는 선언하지 않는다.
+- Codex 승인(`knowslink_session on`, `knowslink_text_send`): modern 클라이언트에는 `tools/call` 결과가 `input_required`이고 `inputRequests.owner`가 위 Codex 절과 같은 form elicitation(확인 코드 포함)이다. 클라이언트가 응답과 `requestState`를 실어 같은 호출을 다시 보내면 판정한다. legacy 클라이언트에는 SDK legacy shim이 같은 요청을 기존 `elicitation/create`로 보내고 handler를 다시 부른다(한 경로, 시간 제한 5분).
+- 승인 조건은 그대로다: `action:"accept"`이고 `content.code`가 그 대화상자의 일회 코드와 같을 때만. 거절·취소·blind accept·틀린 코드·시간 초과·elicitation 미선언 클라이언트는 승인이 아니다. 모델 인자는 승인이 아니다.
+- `requestState`: 코드·본문을 넣지 않는다. 내용은 임의 nonce 하나이고 프로세스별 32바이트 키 HMAC-SHA256(`createRequestStateCodec`, TTL 300초)으로 서명한다. 위조·변조·만료 state는 handler 전에 `-32602 Invalid or expired requestState`다. nonce는 서버 메모리에서 코드·대화상자 본문과 짝지어 한 번만 쓰인다. 재사용 state와 다른 본문·다른 도구로 옮긴 state는 승인이 아니다(`declined`/`denied`).
+- 대화상자가 열려 있는 동안 서버는 호출을 붙잡지 않는다. 그 사이 다른 `on`은 자기 대화상자를 받을 수 있으나 결속은 하나뿐이다(재진입 때 `this.auto`와 `binding`이 막는다).
+- 배포: 설치 파일 형식·버전은 그대로다. `make plugin`(`package_plugin.py --verify`)으로 다시 묶어 배포한다.
+
 ## 원격 MCP 내부 API — SAR-MCP-RUST-API-001-DEV
 
 Rust `/mcp` 껍질([SAR-MCP-RUST-001](../planning/intents/SAR-MCP-RUST-001.md))이 부르는 Go 두 번째 리스너다. Go `POST /mcp`는 바뀌지 않는다(롤백 경로).
@@ -491,6 +503,7 @@ device proof 바이트는 `KNOWSLINK-DEVICE\0token\0client\0kid\0public` UTF-8�
 - 환경 `KNOWSLINK_SESSION_HOST=codex`(`package_plugin.py --host codex --connect`가 쓴다)일 때만 적용한다. 이 MCP 서버는 시작 때 자동 수신하지 않는다.
 - 도구 `knowslink_session` 입력 `{action:"on"|"off"|"status", take?:boolean}`. 출력 `{state, text}`이며 state는 `bound|busy|declined|unbound`다. `on`이 bound가 아니면 isError다. 다른 살아 있는 세션이 agent 폴더를 잡고 있으면 `busy`(점유 구분값·시작 시각)이고 대화상자를 띄우지 않는다.
 - 소유자 승인은 MCP `elicitation/create`(form)다. 메시지 끝에 `승인하려면 확인 코드 NNNN 를 입력하세요`를 붙이고 `requestedSchema`는 필수 문자열 `code` 하나다. `action:"accept"`이고 `content.code`(앞뒤 공백 제거)가 그 코드와 같을 때만 승인이다. 시간 제한은 5분이다. 클라이언트가 elicitation을 선언하지 않으면 승인 불가다.
+- 2026-07-28(SAR-MCP-STDIO-SDK2-001-DEV): 같은 승인을 MRTR로도 낸다. 아래 「로컬 stdio 2026-07-28」 절.
 - 결속 전·전환 뒤의 `knowslink_text_send|receive|receipt`는 `{state:"denied", text}`(isError)다. send는 모델 인자 `confirmed:true`와 별개로 위 승인을 거친다. 승인 창 본문 형식은 Claude Code 모드와 같다(`KnowsLink 발송 승인: 내 agent … → 친구 … · agent … (<id>) · 새 메시지|답장(reply_to …) · 본문 전체 N자 「…」`).
 - 세션 구분값은 MCP 프로세스마다 새로 만든 `codex-<6 hex>`이며 `<agent 폴더>/session.lock`의 `session`에 들어간다. lock 형식은 Claude Code와 같다.
 
