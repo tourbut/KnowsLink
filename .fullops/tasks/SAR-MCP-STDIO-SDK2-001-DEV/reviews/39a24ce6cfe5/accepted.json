@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-STDIO-SDK2-001-DEV",
+  "base": "e25397f03dc37cb9ba9531af6f9135ffde24ff44",
+  "head": "39a24ce6cfe5aab96d9265f0d24b8cc391e64527",
+  "result_sha256": "44730b2f09903f2a15a527bad17ab1ee9ab6a570aaf8811ad27d84d77c279f72",
+  "lint_sha256": "16c93f7891e2d07dbe0054a42eda4f966c998129631ce4491997b7322a5176f2",
+  "reviewer_session": "f1f1c301-01de-45be-9988-4efd9705253c",
+  "implementer_session": "d3e6166f-8222-4368-853f-bbaa716eb92d",
+  "at": 1796255300
+}

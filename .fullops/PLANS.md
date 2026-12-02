@@ -891,7 +891,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-ORCA-HOST-002-DEV | 완료(877ecf8) | dev |
 | SAR-MSG-TTL-1H-001-DEV | 완료(1bb4ae6) | dev |
 | SAR-MCP-SKILLS-001-DEV | 완료(fb6b7de) | dev |
-| SAR-MCP-STDIO-SDK2-001-DEV | 대기(한도: Claude 주간 한도, 2026-12-06 05:00 KST 리셋 뒤 dispatch --reason limit. dev 워크트리에 package.json·lock 미커밋 변경 남음) | dev |
+| SAR-MCP-STDIO-SDK2-001-DEV | 완료(39a24ce) | dev |
 | SAR-MSG-TTL-1H-002-DEV | 대기(2026-12-28 이후) 선행: SAR-MSG-TTL-1H-001-DEV | dev |
 | SAR-MSG-TTL-1H-003-DEV | 준비 | dev |
 | SAR-REDIS-CAP-001-DEV | 완료(772de5b) | dev |
@@ -2416,3 +2416,6 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-02 23:23 SAR-MCP-SKILLS-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_91079aa37c85 | 재배정 1 | -
 - 2026-12-02 23:36 SAR-MCP-SKILLS-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_dfdec899220c | 재배정 0 | -
 - 2026-12-03 08:21 SAR-MCP-SKILLS-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_9311968ada9b | 재배정 1 | limit
+- 2026-12-02 23:34 SAR-MCP-STDIO-SDK2-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_dfdec899220c | 재배정 0 | -
+- 2026-12-03 08:21 SAR-MCP-STDIO-SDK2-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_9311968ada9b | 재배정 1 | limit
+- 2026-12-03 08:45 SAR-MCP-STDIO-SDK2-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_9311968ada9b | 재배정 2 | -
