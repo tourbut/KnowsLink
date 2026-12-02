@@ -20,7 +20,7 @@ async fn era_refusals_match_go_bytes() {
     let modern = raw(r#"{"name":"knowslink_status","_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}"#);
     let id = raw("9");
     let ok = headers(&[("mcp-protocol-version", "2026-07-28"), ("mcp-method", "tools/call"), ("mcp-name", "=?base64?a25vd3NsaW5rX3N0YXR1cw==?=")]);
-    assert!(era(&ok, "tools/call", Some(&id), Some(&modern)).unwrap());
+    assert_eq!(era(&ok, "tools/call", Some(&id), Some(&modern)).unwrap(), (true, false));
     let mismatch = headers(&[("mcp-method", "tools/call"), ("mcp-name", "knowslink_send")]);
     let (s, b) = text(era(&mismatch, "tools/call", Some(&id), Some(&modern)).unwrap_err()).await;
     assert_eq!((s, b.as_str()), (400, "{\"error\":{\"code\":-32020,\"message\":\"Header mismatch\"},\"id\":9,\"jsonrpc\":\"2.0\"}\n"));
@@ -30,7 +30,56 @@ async fn era_refusals_match_go_bytes() {
     let (s, b) = text(era(&headers(&[("mcp-method", "tools/list")]), "tools/list", Some(&id), Some(&no_caps)).unwrap_err()).await;
     assert_eq!((s, b.as_str()), (400, "{\"error\":{\"code\":-32602,\"message\":\"Missing io.modelcontextprotocol/clientCapabilities\"},\"id\":9,\"jsonrpc\":\"2.0\"}\n"));
     // A header alone keeps the legacy era; Mcp-Name is not compared for an unnamed method.
-    assert!(!era(&headers(&[("mcp-protocol-version", "2025-06-18"), ("mcp-name", "x")]), "tools/list", Some(&id), None).unwrap());
+    assert_eq!(era(&headers(&[("mcp-protocol-version", "2025-06-18"), ("mcp-name", "x")]), "tools/list", Some(&id), None).unwrap(), (false, false));
+}
+
+#[tokio::test]
+async fn skills_declaration_and_read_header() {
+    let meta = |caps: &str| format!(r#""_meta":{{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{caps}}}"#);
+    let declared = meta(r#"{"extensions":{"io.modelcontextprotocol/skills":{}}}"#);
+    let read = raw(&format!(r#"{{"uri":"skill://knowslink/SKILL.md",{declared}}}"#));
+    let h = |name: &str| headers(&[("mcp-method", "resources/read"), ("mcp-name", name)]);
+    assert_eq!(era(&h("skill://knowslink/SKILL.md"), "resources/read", None, Some(&read)).unwrap(), (true, true));
+    // Declared: Mcp-Name is required and must equal params.uri.
+    for bad in [h("skill://other/SKILL.md"), headers(&[("mcp-method", "resources/read")])] {
+        let (s, b) = text(era(&bad, "resources/read", None, Some(&read)).unwrap_err()).await;
+        assert_eq!((s, b.contains("-32020")), (400, true), "{b}");
+    }
+    // Undeclared (or not an object, or legacy): Go's checks only, so an unserved resources/read is not compared.
+    for caps in ["{}", r#"{"extensions":{"io.modelcontextprotocol/skills":true}}"#] {
+        let p = raw(&format!(r#"{{"uri":"skill://knowslink/SKILL.md",{}}}"#, meta(caps)));
+        assert_eq!(era(&h("other"), "resources/read", None, Some(&p)).unwrap(), (true, false), "{caps}");
+    }
+}
+
+#[test]
+fn skill_calls_are_strict() {
+    let call = |m: &str, p: &str| match skill_call(m, Some(&raw(p))) {
+        Outcome::Result(r) => json::encode(&r),
+        Outcome::Error(e) => e.get().as_bytes().to_vec(),
+    };
+    let s = |b: Vec<u8>| String::from_utf8(b).unwrap();
+    let list = s(call("skills/list", r#"{"_meta":{},"cursor":null}"#));
+    assert!(list.starts_with(r#"{"skills":[{"frontmatter":{"description":"#) && list.contains(r#""uri":"skill://knowslink/SKILL.md""#), "{list}");
+    assert!(s(call("resources/read", r#"{"uri":"skill://knowslink/SKILL.md"}"#)).contains(r#""mimeType":"text/markdown","text":"---\nname: knowslink"#));
+    assert_eq!(s(call("resources/list", "{}")), "{\"resources\":[]}\n");
+    assert_eq!(s(call("resources/templates/list", "{}")), "{\"resourceTemplates\":[]}\n");
+    // Unknown skill or resource: -32602 with the URI, as the base resources/read answers.
+    for m in ["skills/get", "resources/read"] {
+        assert_eq!(s(call(m, r#"{"uri":"skill://knowslink/x.md"}"#)), r#"{"code":-32602,"data":{"uri":"skill://knowslink/x.md"},"message":"Resource not found"}"#);
+    }
+    let refused = r#"{"code":-32602,"data":{"reason":"invalid_schema"},"message":"Request refused"}"#;
+    for (m, p) in [
+        ("skills/list", r#"{"cursor":"c1"}"#),          // this server never issues a cursor
+        ("skills/list", r#"{"uri":"skill://knowslink/SKILL.md"}"#),
+        ("skills/get", "{}"),                          // uri required
+        ("skills/get", r#"{"uri":5}"#),
+        ("resources/read", r#"{"uri":"skill://knowslink/SKILL.md","name":"x"}"#),
+        ("skills/get", "[]"),
+    ] {
+        assert_eq!(s(call(m, p)), refused, "{m} {p}");
+    }
+    assert!(matches!(skill_call("skills/list", None), Outcome::Error(_)));
 }
 
 #[tokio::test]

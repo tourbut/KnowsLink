@@ -7,7 +7,9 @@
 package relay
 
 import (
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -215,7 +217,7 @@ func TestMCPBlackboxLegacy(t *testing.T) {
 func TestMCPBlackboxModern(t *testing.T) {
 	b := newBlackbox(t)
 	token := b.mint()
-	b.modern(token, "server/discover", "", "", "{}").result(t, []string{"untrusted data", `"supportedVersions":["2026-07-28"]`, `"events":{}`, `"extensions":{"io.modelcontextprotocol/events":{}}`, `"resultType":"complete"`, `"ttlMs":300000`, `"cacheScope":"public"`, `"io.modelcontextprotocol/serverInfo":{"name":"knowslink","version":"1.0.0"}`})
+	b.modern(token, "server/discover", "", "", "{}").result(t, []string{"untrusted data", `"supportedVersions":["2026-07-28"]`, `"events":{}`, `"extensions":{"io.modelcontextprotocol/events":{}}`, `"resultType":"complete"`, `"ttlMs":300000`, `"cacheScope":"public"`, `"io.modelcontextprotocol/serverInfo":{"name":"knowslink","version":"1.0.0"}`}, "io.modelcontextprotocol/skills", `"resources"`)
 	b.modern(token, "ping", "", "", "{}").result(t, []string{`"resultType":"complete"`}, "ttlMs")
 	b.modern(token, "tools/list", "", "", "{}").result(t, []string{`"resultType":"complete"`, `"ttlMs":300000`, `"cacheScope":"public"`, "knowslink_send"})
 	b.modern(token, "tools/call", "knowslink_status", `"name":"knowslink_status","arguments":{},`, "{}").result(t, []string{`"resultType":"complete"`, "automatic_send"}, "ttlMs")
@@ -225,7 +227,7 @@ func TestMCPBlackboxModern(t *testing.T) {
 	call := `{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"knowslink_status","arguments":{},` + meta + `}}`
 	b.post(token, call, "MCP-Protocol-Version", "2026-07-28", "Mcp-Method", "tools/call", "Mcp-Name", b64).result(t, []string{"automatic_send"})
 	b.modern(token, "tools/call", "knowslink_nope", `"name":"knowslink_nope","arguments":{},`, "{}").rpcError(t, 200, -32602, "Request refused", "unsupported_method")
-	for _, m := range []struct{ method, name, params string }{{"resources/list", "", ""}, {"initialize", "", ""}, {"resources/read", "file:///x", `"uri":"file:///x",`}} {
+	for _, m := range []struct{ method, name, params string }{{"resources/list", "", ""}, {"initialize", "", ""}, {"resources/read", "file:///x", `"uri":"file:///x",`}, {"skills/list", "", ""}, {"skills/get", "", `"uri":"skill://knowslink/SKILL.md",`}, {"resources/read", "skill://knowslink/SKILL.md", `"uri":"skill://knowslink/SKILL.md",`}} {
 		b.modern(token, m.method, m.name, m.params, "{}").rpcError(t, 404, -32601, "Method not found", "")
 	}
 	// Header checks: every disagreement and every missing required header is -32020, before any token check.
@@ -260,6 +262,49 @@ func TestMCPBlackboxModern(t *testing.T) {
 	// Beta subscribers get the Beta callback error code.
 	b.modern(token, "events/subscribe", remoteEvent, `"name":"knowslink.text.arrived","arguments":{},"delivery":{"mode":"webhook","url":"https://127.0.0.1/callback","secret":"whsec_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},`, beta).rpcError(t, 200, -32027, "Callback verification failed", "")
 	b.modern(token, "events/unsubscribe", remoteEvent, `"name":"knowslink.text.arrived","arguments":{},"delivery":{"mode":"webhook","url":"https://127.0.0.1/callback"},`, "{}").result(t, []string{`"resultType":"complete"`, "io.modelcontextprotocol/serverInfo"}, "ttlMs")
+}
+
+// Skills extension (SAR-MCP-SKILLS-001-DEV): only the Rust /mcp serves it, and only to a 2026-07-28 client that declares
+// it; TestMCPBlackboxModern shows the undeclared answers are the Go relay's.
+func TestMCPBlackboxSkills(t *testing.T) {
+	b := newBlackbox(t)
+	token := b.mint()
+	caps := `{"extensions":{"io.modelcontextprotocol/skills":{}}}`
+	const uri = "skill://knowslink/SKILL.md"
+	if os.Getenv("KNOWSLINK_MCP_URL") == "" {
+		// The Go relay (rollback path) never serves Skills, declared or not.
+		b.modern(token, "server/discover", "", "", caps).result(t, nil, "io.modelcontextprotocol/skills")
+		b.modern(token, "skills/list", "", "", caps).rpcError(t, 404, -32601, "Method not found", "")
+		return
+	}
+	b.modern(token, "server/discover", "", "", caps).result(t, []string{`"resources":{}`, `"extensions":{"io.modelcontextprotocol/events":{},"io.modelcontextprotocol/skills":{}}`, "untrusted data"})
+	cached := []string{`"resultType":"complete"`, `"ttlMs":300000`, `"cacheScope":"public"`}
+	list := b.modern(token, "skills/list", "", "", caps).result(t, append(cached, `"uri":"`+uri+`"`, `"name":"knowslink"`))
+	entry := b.modern(token, "skills/get", "", `"uri":"`+uri+`",`, caps).result(t, cached)["skill"].(map[string]any)
+	if s, _ := list["skills"].([]any); len(s) != 1 || !slices.Equal(jsonKeys(entry), []string{"frontmatter", "resources", "uri"}) {
+		t.Fatal("skills/list and skills/get entries", list, entry)
+	}
+	file := entry["resources"].([]any)[0].(map[string]any)
+	content := b.modern(token, "resources/read", uri, `"uri":"`+uri+`",`, caps).result(t, append(cached, `"mimeType":"text/markdown"`))["contents"].([]any)[0].(map[string]any)
+	text, _ := content["text"].(string)
+	if sum := sha256.Sum256([]byte(text)); file["digest"] != "sha256:"+hex.EncodeToString(sum[:]) || file["size"] != float64(len(text)) || !strings.Contains(text, "untrusted data") {
+		t.Fatal("manifest does not match the served SKILL.md", file, len(text))
+	}
+	for _, m := range []struct{ method, name string }{{"skills/get", ""}, {"resources/read", "skill://knowslink/x.md"}} {
+		e := b.modern(token, m.method, m.name, `"uri":"skill://knowslink/x.md",`, caps).rpcError(t, 200, -32602, "Resource not found", "")
+		if d, _ := json.Marshal(e["data"]); string(d) != `{"uri":"skill://knowslink/x.md"}` {
+			t.Fatal("not found data", string(d))
+		}
+	}
+	b.modern(token, "skills/get", "", `"uri":"`+uri+`","extra":1,`, caps).rpcError(t, 200, -32602, "Request refused", "invalid_schema")
+	b.modern(token, "skills/list", "", `"cursor":"c1",`, caps).rpcError(t, 200, -32602, "Request refused", "invalid_schema")
+	b.modern(token, "resources/read", "skill://other/SKILL.md", `"uri":"`+uri+`",`, caps).rpcError(t, 400, -32020, "Header mismatch", "")
+	b.modern(token, "resources/read", "", `"uri":"`+uri+`",`, caps).rpcError(t, 400, -32020, "Header mismatch", "")
+	if r := b.modern("", "skills/list", "", "", caps); r.status != 401 || r.header.Get("WWW-Authenticate") == "" {
+		r.fail(t, "skills need the token")
+	}
+	// A legacy client never sees the extension, declared or not.
+	b.post(token, `{"jsonrpc":"2.0","id":3,"method":"skills/list","params":{}}`).rpcError(t, 200, -32602, "Request refused", "unsupported_method")
 }
 
 func TestMCPBlackboxAuthAndBoundary(t *testing.T) {

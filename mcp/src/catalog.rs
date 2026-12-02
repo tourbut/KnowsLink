@@ -1,7 +1,7 @@
 //! What the shell answers itself: protocol revisions, server identity, discovery and the tool list. The Go relay keeps
 //! the same values for its own /mcp; testdata/catalog.json (written by a Go test) keeps the two equal.
 
-use rmcp::model::{Implementation, ProtocolVersion, ServerCapabilities, Tool, ToolAnnotations, ToolsCapability};
+use rmcp::model::{ExtensionCapabilities, Implementation, ProtocolVersion, ServerCapabilities, Tool, ToolAnnotations, ToolsCapability};
 use serde_json::{Map, Value, json};
 use std::sync::Arc;
 
@@ -49,10 +49,16 @@ pub fn initialize(requested: &str) -> Value {
     json!({"protocolVersion": version, "capabilities": capabilities(), "serverInfo": server_info()})
 }
 
-/// server/discover advertises the Beta Events extension beside the capabilities.events key OpenAI documents.
-pub fn discover() -> Value {
+/// server/discover advertises the Beta Events extension beside the capabilities.events key OpenAI documents, and the
+/// Skills extension with the resources capability it requires only to a client that declared Skills.
+pub fn discover(skills: bool) -> Value {
     let mut c = capabilities();
-    c.extensions = Some([(EVENTS_EXTENSION.to_string(), Map::new())].into_iter().collect());
+    let mut extensions = ExtensionCapabilities::from([(EVENTS_EXTENSION.to_string(), Map::new())]);
+    if skills {
+        extensions.insert(crate::skills::EXTENSION.to_string(), Map::new());
+        c.resources = Some(Default::default());
+    }
+    c.extensions = Some(extensions);
     c.extra.insert("events".into(), json!({}));
     json!({
         "resultType": "complete",
@@ -119,9 +125,12 @@ mod tests {
     #[test]
     fn discover_and_initialize_shapes() {
         assert_eq!(
-            String::from_utf8(encode(&discover())).unwrap(),
+            String::from_utf8(encode(&discover(false))).unwrap(),
             format!("{{\"capabilities\":{{\"events\":{{}},\"extensions\":{{\"io.modelcontextprotocol/events\":{{}}}},\"tools\":{{}}}},\"instructions\":\"{INSTRUCTIONS}\",\"resultType\":\"complete\",\"serverInfo\":{{\"name\":\"knowslink\",\"version\":\"1.0.0\"}},\"supportedVersions\":[\"2026-07-28\"]}}\n")
         );
+        let with = discover(true);
+        assert_eq!(with["capabilities"]["resources"], json!({}));
+        assert_eq!(with["capabilities"]["extensions"], json!({"io.modelcontextprotocol/events": {}, "io.modelcontextprotocol/skills": {}}));
         assert_eq!(initialize("2025-06-18")["protocolVersion"], "2025-06-18");
         assert_eq!(initialize("2024-11-05")["protocolVersion"], "2025-11-25");
         assert_eq!(initialize("2026-07-28")["protocolVersion"], "2026-07-28");

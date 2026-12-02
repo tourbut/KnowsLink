@@ -4,6 +4,7 @@
 mod catalog;
 mod json;
 mod shell;
+mod skills;
 
 use axum::Router;
 use axum::body::{Body, Bytes};

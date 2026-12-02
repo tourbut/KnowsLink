@@ -4,7 +4,7 @@ title: 인터페이스설계서
 status: review
 updated: 2026-12-02
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, SAR-MCP-SKILLS-001-DEV]
 upstream: [D02]
 summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 ---
@@ -123,6 +123,19 @@ Rust `/mcp` 껍질([SAR-MCP-RUST-001](../planning/intents/SAR-MCP-RUST-001.md))�
 - 내부 API 호출: 요청마다 한 번. `tools/call` → `tools/{name}`, `events/*` → `events/{op}`, 그 밖(알림·직접 답하는 메서드·모르는 메서드)은 먼저 `auth`. `Authorization`은 그대로, `CF-Connecting-IP`는 받은 값 또는 TCP 상대 주소로 늘 채운다(F-01). 200이 아닌 답(401+challenge·429·503)은 상태·헤더·본문 그대로 전달한다. 내부 API가 403(비밀 불일치)이거나 닿지 않으면 503 `{"error":"unavailable"}`.
 - Go와 다른 점(모두 거절끼리의 차이): `params.name`이 `[A-Za-z0-9._-]` 한 경로 조각이 아니면(빈 값 포함) `unsupported_method` 대신 `invalid_schema`. envelope 키는 대소문자를 정확히 맞춰야 한다(Go는 `JSONRPC`도 받음). 형식·era 오류는 내부 API에 닿지 않아 admission budget을 쓰지 않는다.
 - 도구 목록·`instructions`·`serverInfo`는 Rust 사본이다. `mcp/testdata/catalog.json`을 Go `TestRemoteCatalogGolden`과 Rust `catalog_matches_go`가 함께 비교하므로 한쪽만 바꾸면 시험이 깨진다(갱신: `UPDATE_MCP_CATALOG=1 go test ./internal/relay -run TestRemoteCatalogGolden`). 설정: `KNOWSLINK_MCP_ADDR`(기본 `0.0.0.0:8090`), `KNOWSLINK_MCP_INTERNAL_URL`(`http://relay-internal:8081`), `KNOWSLINK_MCP_INTERNAL_SECRET`(relay와 같은 값, 32자 미만이면 기동 거부). `GET /healthz`, 컨테이너 healthcheck는 `knowslink-mcp health`. 배포 구성은 D12.
+
+## 원격 MCP Skills extension — SAR-MCP-SKILLS-001-DEV
+
+Rust `/mcp`만 [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview)(`io.modelcontextprotocol/skills`, beta, SEP-2640)을 준다. Go `/mcp`(롤백 경로)는 바뀌지 않는다.
+
+- 협상: 2026-07-28 요청의 `params._meta["io.modelcontextprotocol/clientCapabilities"].extensions["io.modelcontextprotocol/skills"]`가 객체일 때만 선언으로 본다. 선언한 요청에만 `server/discover`가 `capabilities.resources:{}`와 `extensions`의 `io.modelcontextprotocol/skills:{}`를 더한다(`directoryRead` 없음). legacy `initialize`에는 주지 않는다(스펙이 2026-07-28 이상만 정의).
+- 미선언·legacy 요청은 바이트까지 이전과 같다: discover에 skills·resources가 없고, `skills/*`·`resources/*`는 modern 404 `-32601`, legacy 200 `unsupported_method`. `TestMCPBlackboxModern`이 Go·Rust 두 대상에서 같은 답을 확인한다.
+- 메서드(선언한 요청만, 모두 토큰 확인 뒤): `skills/list` → `{skills:[entry]}`, `skills/get {uri}` → `{skill: entry}`, `resources/read {uri}` → `{contents:[{uri, mimeType:"text/markdown", text}]}`, `resources/list` → `{resources:[]}`, `resources/templates/list` → `{resourceTemplates:[]}`. 다섯 결과 모두 modern 장식과 `ttlMs:300000`·`cacheScope:"public"`이다.
+- entry: `{uri, frontmatter, resources:[{uri, digest:"sha256:<hex>", size}]}`. 스킬은 하나, `skill://knowslink/SKILL.md`. digest·size는 실제로 보내는 바이트에서 계산한다.
+- 입력: params는 `_meta`·`cursor`·`uri`만 받는다. `skills/get`·`resources/read`는 `uri`가 꼭 있어야 하고, 목록 메서드는 `uri`를 받지 않는다. 페이지를 나누지 않으므로 `null`이 아닌 `cursor`는 모두 거부한다. 어기면 200 `-32602` `invalid_schema`. 모르는 URI는 200 `-32602` `"Resource not found"`, `data:{uri}`(base `resources/read`와 같은 코드).
+- 헤더: 선언한 `resources/read`는 `Mcp-Name`이 필수이고 `params.uri`와 같아야 한다(Base64 sentinel 해독 뒤). 다르거나 없으면 400 `-32020`. 미선언 요청은 이전처럼 비교하지 않는다.
+- 본문 정본: `mcp/skills/knowslink/SKILL.md`. `include_str!`로 빌드에 들어간다(Dockerfile이 `skills/`를 복사). frontmatter는 한 줄 `key: value` 두 개(`name`·`description`)만 쓴다. 시험이 이 형식, 이름 규칙, URL·`@`·agent ID가 없는 것을 확인한다. 고치면 다시 배포해야 반영된다.
+- 클라이언트: Claude Code v2.1.331+ beta가 MCP skills를 쓴다. Claude Code가 이 extension을 clientCapabilities에 선언하는지는 문서에 없다(미확인). 선언하지 않으면 스킬이 보이지 않는다. Grok·Orca 지원은 미확인이다.
 
 ## SAR-MSG-EPHEMERAL-001 저장 장애의 오류 의미
 

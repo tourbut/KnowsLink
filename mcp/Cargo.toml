@@ -17,6 +17,8 @@ serde = { version = "1", features = ["derive"] }
 # preserve_order must stay off: sorted maps are what makes our bytes equal Go's (tests/golden guard it).
 serde_json = { version = "1.0.154", features = ["raw_value"] }
 base64 = "0.22"
+# Skills digests (SEP-2640 sha256). Already in the tree through rmcp at the locked version; no new crate.
+sha2 = "0.11"
 
 [profile.release]
 strip = true
