@@ -1,0 +1,1 @@
+로컬 adapter(adapters/) @modelcontextprotocol/sdk 1.32.0 → 2.x(2026-07-28). structuredContent. Codex 세션 form elicitation(소유자 일회 코드 승인)을 2026-07-28 MRTR(tools/call InputRequiredResult)로, requestState 쓰면 무결성 보호. legacy 클라이언트 fallback 유지. 승인 보안 성질(모델 인자로 승인 불가, 일회 코드) 유지. 보안 리뷰 1회, adapters 시험·블랙박스(Dots 제외).

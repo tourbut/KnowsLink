@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-STDIO-SDK2-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "주인 결정, 갭 분석 3순위, adapters 안 의존성 업그레이드",
+  "request_file": ".fullops/tasks/SAR-MCP-STDIO-SDK2-001-DEV/request.md",
+  "request_sha256": "f35273d74d8d98d77c4d296b5665f7b30b38f8de60efbe810291e076bb9a3e39",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796222022,
+  "history": []
+}

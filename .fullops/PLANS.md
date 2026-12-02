@@ -891,7 +891,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-ORCA-HOST-002-DEV | 완료(877ecf8) | dev |
 | SAR-MSG-TTL-1H-001-DEV | 완료(1bb4ae6) | dev |
 | SAR-MCP-SKILLS-001-DEV | 완료(fb6b7de) | dev |
-| SAR-MCP-STDIO-SDK2-001-DEV | 대기 선행: SAR-MCP-SKILLS-001-DEV | dev |
+| SAR-MCP-STDIO-SDK2-001-DEV | 진행(2026-12-02, Skills 병합 c8a9edd0 뒤) | dev |
 | SAR-MSG-TTL-1H-002-DEV | 대기(2026-12-28 이후) 선행: SAR-MSG-TTL-1H-001-DEV | dev |
 | SAR-MSG-TTL-1H-003-DEV | 준비 | dev |
 | SAR-REDIS-CAP-001-DEV | 완료(772de5b) | dev |
