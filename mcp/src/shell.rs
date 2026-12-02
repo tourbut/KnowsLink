@@ -2,6 +2,7 @@
 //! the relay's internal API (SAR-MCP-RUST-001 structure 1-11). This side never reads or caches the Bearer token.
 
 use crate::catalog;
+use crate::skills;
 use crate::json::{self, Object, Raw};
 use axum::body::{Body, Bytes};
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Request, Response, StatusCode, header};
@@ -129,20 +130,26 @@ fn header_name(v: &[u8]) -> Vec<u8> {
         .unwrap_or_else(|| v.to_vec())
 }
 
-/// Go remoteEra: header and body metadata checks before any token check; Ok(true) is a modern (per-request _meta) call.
-fn era(h: &HeaderMap, method: &str, id: Option<&RawValue>, params: Option<&RawValue>) -> Result<bool, Response<Body>> {
+/// Go remoteEra: header and body metadata checks before any token check. Ok((modern, skills)): a modern (per-request
+/// _meta) call, and whether it declared the Skills extension. Without that declaration every check is Go's.
+fn era(h: &HeaderMap, method: &str, id: Option<&RawValue>, params: Option<&RawValue>) -> Result<(bool, bool), Response<Body>> {
     // Like Go's lenient json.Unmarshal into a struct: a member of the wrong type reads as absent.
     let p: Value = params.and_then(|r| serde_json::from_str(r.get()).ok()).unwrap_or(Value::Null);
     let name = p.get("name").and_then(Value::as_str).unwrap_or("");
     let meta = p.get("_meta").and_then(Value::as_object);
     let body = meta.and_then(|m| m.get(VERSION)).and_then(Value::as_str).unwrap_or("");
+    let declared = meta.and_then(|m| m.get(CAPABILITIES)).and_then(|c| c.get("extensions")).and_then(|e| e.get(skills::EXTENSION));
+    let skills = !body.is_empty() && declared.is_some_and(Value::is_object);
+    // A served resources/read names its resource in Mcp-Name like tools/call names its tool (REQUIRED header).
+    let read = skills && method == "resources/read";
+    let name = if read { p.get("uri").and_then(Value::as_str).unwrap_or("") } else { name };
     let get = |k: &str| h.get(k).map_or(&b""[..], HeaderValue::as_bytes);
     let (header, h_method, h_name) = (get("mcp-protocol-version"), get("mcp-method"), get("mcp-name"));
-    let missing = !body.is_empty() && (h_method.is_empty() || (method == "tools/call" && h_name.is_empty()));
+    let missing = !body.is_empty() && (h_method.is_empty() || ((method == "tools/call" || read) && h_name.is_empty()));
     if missing
         || (!header.is_empty() && !body.is_empty() && header != body.as_bytes())
         || (!h_method.is_empty() && h_method != method.as_bytes())
-        || (!h_name.is_empty() && NAMED_METHODS.contains(&method) && header_name(h_name) != name.as_bytes())
+        || (!h_name.is_empty() && (read || NAMED_METHODS.contains(&method)) && header_name(h_name) != name.as_bytes())
     {
         return Err(rpc_error(StatusCode::BAD_REQUEST, id, ErrorCode::HEADER_MISMATCH, "Header mismatch", None));
     }
@@ -155,14 +162,14 @@ fn era(h: &HeaderMap, method: &str, id: Option<&RawValue>, params: Option<&RawVa
     if !body.is_empty() && !meta.is_some_and(|m| m.contains_key(CAPABILITIES)) {
         return Err(rpc_error(StatusCode::BAD_REQUEST, id, ErrorCode::INVALID_PARAMS, "Missing io.modelcontextprotocol/clientCapabilities", None));
     }
-    Ok(!body.is_empty())
+    Ok((!body.is_empty(), skills))
 }
 
 /// What a modern success carries: its kind, the server, and on discovery and lists how long a client may cache it.
 fn modern_result(method: &str, r: &mut Object) {
     r.insert("resultType".into(), json::raw("complete"));
     r.insert("_meta".into(), json::raw(&json!({"io.modelcontextprotocol/serverInfo": catalog::server_info()})));
-    if method == "server/discover" || method.ends_with("/list") {
+    if matches!(method, "server/discover" | "skills/get" | "resources/read") || method.ends_with("/list") {
         r.insert("ttlMs".into(), json::raw(&CACHE_TTL_MS));
         r.insert("cacheScope".into(), json::raw("public"));
     }
@@ -175,6 +182,39 @@ fn tool_path(params: Option<&RawValue>) -> String {
     let name = p.get("name").and_then(Value::as_str).unwrap_or("");
     let plain = !name.is_empty() && name != "." && name != ".." && name.bytes().all(|b| b.is_ascii_alphanumeric() || b"-._".contains(&b));
     format!("/internal/mcp/tools/{}", if plain { name } else { "-" })
+}
+
+/// skills/*, resources/* params: only the members each method defines, the way the relay reads tool arguments.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+#[allow(dead_code)]
+struct SkillParams<'a> {
+    #[serde(default, borrow, rename = "_meta")]
+    meta: Raw<'a>,
+    #[serde(default)]
+    uri: Option<String>,
+    #[serde(default, borrow)]
+    cursor: Raw<'a>,
+}
+
+/// A declaring client's skills/* or resources/* call. This server never pages, so no cursor is valid.
+fn skill_call(method: &str, params: Option<&RawValue>) -> Outcome {
+    let Some(p) = params.and_then(|p| json::strict::<SkillParams>(p.get().as_bytes())) else {
+        return refused("invalid_schema");
+    };
+    let by_uri = matches!(method, "skills/get" | "resources/read");
+    if p.cursor.0.is_some_and(|c| c.get() != "null") || by_uri != p.uri.is_some() {
+        return refused("invalid_schema");
+    }
+    let uri = p.uri.unwrap_or_default();
+    let found = match method {
+        "skills/list" => Some(skills::list()),
+        "skills/get" => skills::get(&uri),
+        "resources/read" => skills::read(&uri),
+        "resources/list" => Some(json!({"resources": []})),
+        _ => Some(json!({"resourceTemplates": []})),
+    };
+    found.map_or_else(|| Outcome::Error(json::raw(&skills::not_found(&uri))), |v| result(&v))
 }
 
 /// Initialize params as the relay's Strict struct reads them.
@@ -206,7 +246,7 @@ impl Shell {
             return invalid_request();
         }
         let (id, params) = (env.id.0, env.params.0);
-        let modern = match era(&parts.headers, &method, id, params) {
+        let (modern, skills) = match era(&parts.headers, &method, id, params) {
             Ok(m) => m,
             Err(r) => return r,
         };
@@ -229,15 +269,17 @@ impl Shell {
                 if id.is_none() {
                     return if method == "notifications/initialized" { answer(StatusCode::ACCEPTED, Vec::new()) } else { invalid_request() };
                 }
-                if modern && !MODERN_METHODS.contains(&method.as_str()) {
+                let skill_method = skills && skills::METHODS.contains(&method.as_str());
+                if modern && !skill_method && !MODERN_METHODS.contains(&method.as_str()) {
                     return rpc_error(StatusCode::NOT_FOUND, id, ErrorCode::METHOD_NOT_FOUND, "Method not found", None);
                 }
                 match method.as_str() {
+                    _ if skill_method => skill_call(&method, params),
                     "initialize" => match params.and_then(|p| json::strict::<Initialize>(p.get().as_bytes())) {
                         Some(i) => result(&catalog::initialize(&i.protocol.unwrap_or_default())),
                         None => refused("invalid_schema"),
                     },
-                    "server/discover" => result(&catalog::discover()),
+                    "server/discover" => result(&catalog::discover(skills)),
                     "ping" => result(&json!({})),
                     "tools/list" => result(&json!({"tools": catalog::tools()})),
                     _ => refused("unsupported_method"),
