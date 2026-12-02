@@ -49,4 +49,4 @@ ingress:  후보 validate OK, rule 21개 기대대로(/assets 해시·/web/api �
 | mcp(Rust) | 배포본 | 이미지 sha256:359474eb…d3b9 그대로 | 다시 빌드됐지만 캐시로 같은 이미지, 컨테이너 재생성 없음(Up 약 1시간), 재시작 0. 공개 /mcp 401+Bearer·-32022 |
 | ingress | 배포본 | live 96dc4ca6…, 백업 `webui001-ops-20261202/config.yml.pre-webui001` | 연결 4개 등록, cloudflared 재시작 0 |
 | 상태 | — | 백업 2개(0600), rollback 태그 `20513fa5-relay-webui001`·`-migrate-webui001` | 전후 같음(에이전트 31, grant 3, routine 1) |
-| 웹 화면(한·영, 라이트·다크, 로그인·연결·grant) | 배포본 | cb5ad3be | 쿠어 브라우저 확인 대기 |
+| 웹 화면(한·영, 라이트·다크, 로그인·연결·grant) | 배포본 | cb5ad3be | 쿠어 확인(2026-12-02): 로그인 뒤 내 에이전트 화면 ko·en·라이트·다크 정상, 마지막 사용·사전 승인 3건 표시, 오류 없음 |

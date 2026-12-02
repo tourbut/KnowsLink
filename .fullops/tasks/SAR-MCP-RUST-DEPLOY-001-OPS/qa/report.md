@@ -61,7 +61,7 @@ Rust 망:    mcp network ok: healthy, nonroot, limits; internal listener reachab
 | ingress | 백업 뒤 /mcp 규칙만 추가, cloudflared 재시작, 연결 4개 등록, 후보 경로 8개 기대대로 |
 | 공개 /mcp | 401+Bearer, -32022 확인 |
 | 상태 전후 | 같음(agents 31/revoked 0, routines 1 sealed) |
-| 쿠어 실왕복(Grok Bot·Claude·Orca), Dots 안내 사라짐 | 쿠어 확인 대기 |
+| 쿠어 실왕복(Grok Bot·Claude·Orca), Dots 안내 사라짐 | Dots 선택지·이전 방식 블록 없음 확인(2026-12-02). 원격 MCP 왕복은 다음 실사용 때 쿠어 확인 |
 
 D101 직후 agents 32/revoked 1이 이번 배포 전 31/0이 된 것은 정리 기능이다. 철회된 에이전트는 철회 24시간 뒤 지워진다(`internal/relay/connections.go`의 `revokedRetention = 24h`, 332행).
 
