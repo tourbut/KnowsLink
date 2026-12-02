@@ -213,7 +213,11 @@ try {
   // 4b. Orca MCP tools: receive reads the watch's inbox as untrusted parsed JSON; a bad body is invalid_schema before any send.
   const tools: Record<
     string,
-    (a: unknown) => Promise<{ content: { text: string }[]; isError: boolean }>
+    (a: unknown) => Promise<{
+      content: { text: string }[];
+      structuredContent: unknown;
+      isError: boolean;
+    }>
   > = {};
   registerOrcaTools(
     {
@@ -223,6 +227,7 @@ try {
     folder,
     () => ({
       content: [{ type: "text" as const, text: "failure" }],
+      structuredContent: {},
       isError: true,
     }),
   );
@@ -242,6 +247,7 @@ try {
     message: { ...orcaView(decision), item: 7 },
   });
   assert.equal(JSON.parse(got.content[0]!.text).message.untrusted, true);
+  assert.deepEqual(got.structuredContent, JSON.parse(got.content[0]!.text));
   const bad = await tools.knowslink_send!({
     to: "agent_x",
     kind: "orca.task.v1",

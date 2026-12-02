@@ -5,8 +5,8 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { Adapter, signingBytes, uuid7, type Envelope } from "./index.js";
 
 const base = process.argv[2] ?? "http://127.0.0.1:8080";
@@ -171,9 +171,12 @@ async function main() {
       }),
     );
     pending = mcp
-      .callTool({ name: "knowslink_pull_once", arguments: {} }, undefined, {
-        timeout: 240000,
-      })
+      .callTool(
+        { name: "knowslink_pull_once", arguments: {} },
+        {
+          timeout: 240000,
+        },
+      )
       .then((result) => {
         assert.equal(result.isError, false);
         assert.deepEqual(result.content, [
