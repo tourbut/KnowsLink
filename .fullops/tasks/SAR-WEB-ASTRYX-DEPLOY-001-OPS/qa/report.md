@@ -38,3 +38,15 @@ ingress:  후보 validate OK, rule 21개 기대대로(/assets 해시·/web/api �
 - 주인 실행: `scp .fullops/tasks/SAR-WEB-ASTRYX-DEPLOY-001-OPS/qa/deploy-cb5ad3be.sh shin@64.176.237.173:/tmp/ && ssh shin@64.176.237.173 'sha256sum /tmp/deploy-cb5ad3be.sh && bash /tmp/deploy-cb5ad3be.sh'`. 실행 전 서버 sha256 대조. 손 단계 없음.
 - 롤백(서버, 순서대로): ① 웹 UI 끄기: `sed -i 's/^KNOWSLINK_WEB_UI=.*/KNOWSLINK_WEB_UI=0/' /home/shin/deploy/knowslink-state/.env && bash /home/shin/deploy/knowslink/deploy/knowslink/beta.sh up` ② 필요할 때만 ingress 복원: `cp -p /home/shin/deploy/knowslink-state/webui001-ops-20261202/config.yml.pre-webui001 /home/shin/deploy/knowslink-state/tunnel/config.yml && docker restart knowslink-cloudflared-1` ③ 필요할 때만 이미지: `bash /home/shin/deploy/knowslink/deploy/knowslink/beta.sh deploy 20513fa515d47d3f4d4f492ab233fb8948221fc4`.
 - 위험: 서버의 첫 Node 빌드와 Go 재빌드 시간(Rust는 이미 캐시). 새 화면 한·영·라이트·다크·로그인·연결·grant는 배포 뒤 쿠어 확인.
+
+## 배포 결과(D103, 2026-12-02)
+
+주인 승인, 쿠어 실행. 서버 sha256 `3881bb30…708e69` 일치, 종료 코드 0. 출력 전체는 메인 체크아웃 `.devtools/d103-deploy-output.txt`(커밋 안 함).
+
+| 대상 | 배포본/설치본 | 버전·빌드 SHA | 결과 |
+|---|---|---|---|
+| relay(새 웹 UI) | 배포본 | cb5ad3be, `KNOWSLINK_WEB_UI=1` | webui local·public on 통과(셸, `script-src 'self'`, 앱 스크립트 200, `/web/api/` page=start, 모르는 경로 404), 재시작 0 |
+| mcp(Rust) | 배포본 | 이미지 sha256:359474eb…d3b9 그대로 | 다시 빌드됐지만 캐시로 같은 이미지, 컨테이너 재생성 없음(Up 약 1시간), 재시작 0. 공개 /mcp 401+Bearer·-32022 |
+| ingress | 배포본 | live 96dc4ca6…, 백업 `webui001-ops-20261202/config.yml.pre-webui001` | 연결 4개 등록, cloudflared 재시작 0 |
+| 상태 | — | 백업 2개(0600), rollback 태그 `20513fa5-relay-webui001`·`-migrate-webui001` | 전후 같음(에이전트 31, grant 3, routine 1) |
+| 웹 화면(한·영, 라이트·다크, 로그인·연결·grant) | 배포본 | cb5ad3be | 쿠어 브라우저 확인 대기 |
