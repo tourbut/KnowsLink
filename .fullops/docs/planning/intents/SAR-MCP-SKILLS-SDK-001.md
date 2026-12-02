@@ -17,7 +17,7 @@ summary: 원격 MCP Skills와 로컬 SDK 2.x 묶음 계획
    - 서버가 KnowsLink 사용법, 본문은 untrusted, 발송 규칙을 스킬로 배포해 Grok Bot 수동 지시를 대체한다.
    - 필요한 것: extension 광고, `resources` capability, `skills/list`·`skills/get`·`resources/read`.
    - 광고하지 않는 클라이언트는 지금 동작 그대로다. 인가 서버·토큰 인증은 Go 그대로 두고, Go 쪽 변경은 필요할 때만 내부 API 범위 안에서 한다.
-2. **SAR-LOCAL-SDK2-001-DEV (dev, Skills 병합 뒤)**: 로컬 adapter `@modelcontextprotocol/sdk` 1.32.0 → 2.x(2026-07-28).
+2. **SAR-MCP-STDIO-SDK2-001-DEV (dev, Skills 병합 뒤)**: 로컬 adapter `@modelcontextprotocol/sdk` 1.32.0 → 2.x(2026-07-28).
    - `structuredContent`를 더한다.
    - Codex form elicitation을 MRTR(`InputRequiredResult`)로 바꾼다(2026-07-28 MUST). `requestState`를 쓰면 무결성 보호도 한다.
    - legacy 클라이언트 fallback은 유지한다.

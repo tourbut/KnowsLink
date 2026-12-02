@@ -77,7 +77,7 @@ parallel: on
 
 ## 제약·협업·후속
 
-- 다음 과제 SAR-LOCAL-SDK2-001-DEV(로컬 SDK 2.x)는 이 과제 병합 뒤 같은 dev에 간다. `adapters/`는 건드리지 않는다.
+- 다음 과제 SAR-MCP-STDIO-SDK2-001-DEV(로컬 SDK 2.x)는 이 과제 병합 뒤 같은 dev에 간다. `adapters/`는 건드리지 않는다.
 
 ## 완료 보고
 
