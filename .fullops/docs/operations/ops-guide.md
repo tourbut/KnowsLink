@@ -817,3 +817,6 @@ coor msg_3319725732d2에서 로그인된 dashboard API GET은 success였다. 현
 
 ## MCP Events 배포 준비 — SAR-MCP-EVENT-DEPLOY-001-OPS
 D106 뒤 운영 `2e52e6bb`에서 Events(relay `events/stream` 내부 스트림·mcp 셸 푸시) 대상 `3cdab72a`로 올리는 `deploy-3cdab72a.sh deploy <40자 SHA>`를 준비했고 아직 실행하지 않았다. relay·mcp 이미지만 교체하고 ingress·DB·`.env`는 그대로이며(`/internal/mcp/events/stream`은 내부망 전용), 롤백은 `bash <스크립트> rollback`(태그 3개 + 체크아웃 `2e52e6bb`). 근거: [qa 보고](../../tasks/SAR-MCP-EVENT-DEPLOY-001-OPS/qa/report.md).
+
+## 이름 해석 relay 배포·설치 묶음 0.1.3 준비 — SAR-PEER-NAME-DEPLOY-001-OPS
+운영 `3cdab72a`(D107)에서 이름 해석 규칙·생성 ID 형식 이름 거절이 든 `ea47db7c`로 올리는 `deploy-ea47db7c.sh deploy <40자 SHA>`와 설치 묶음 `install/0.1.3`을 올리는 `publish-0.1.3.sh`를 준비했고 아직 실행하지 않았다. relay 이미지만 교체하고(mcp는 `mcp/` 무변화라 컨테이너·이미지 그대로, migrate·ingress·DB·`.env` 무변경), 롤백은 `bash <스크립트> rollback`(태그 1개 + 체크아웃 `3cdab72a`). 순서는 배포 → 게시 → 각 PC 재설치. 근거: [qa 보고](../../tasks/SAR-PEER-NAME-DEPLOY-001-OPS/qa/report.md).

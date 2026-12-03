@@ -425,7 +425,7 @@ const shared = () =>
     : undefined;
 function build(modern: boolean): McpServer {
   const s = new McpServer(
-    { name: "knowslink", version: "0.1.2" },
+    { name: "knowslink", version: "0.1.3" },
     {
       capabilities: {
         logging: {},
