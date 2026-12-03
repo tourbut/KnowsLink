@@ -93,6 +93,7 @@ const relay = createServer(async (req, res) => {
       }),
     );
   }
+  if (url === "/v1/contacts?names=1") return res.end("[]"); // status contacts, send peer lookup
   if (url.startsWith("/v1/contacts/"))
     return res.end(
       JSON.stringify({

@@ -130,6 +130,9 @@ func (s *Service) Handler() http.Handler {
 			if err != nil {
 				return nil, err
 			}
+			if r.URL.Query().Get("names") == "1" {
+				return st.remoteContacts(agent), nil
+			}
 			contacts := []string{}
 			for target := range st.Agents {
 				if _, _, ok := st.authority(agent, target); ok {

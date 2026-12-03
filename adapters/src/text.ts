@@ -57,6 +57,22 @@ export type OwnerTextEnvelope = {
   idempotency_key: string;
   authorship: "owner";
 };
+// Names are chosen by another person: shown as data only, without control/invisible characters, at most 80 characters.
+export const shownLabel = (v: unknown) =>
+  typeof v === "string"
+    ? [...v.replace(/[\p{C}\p{Default_Ignorable_Code_Point}]/gu, "")]
+        .slice(0, 80)
+        .join("")
+    : "";
+// A to/peer name that matched no paired agent or more than one: refused with the candidates (name + ID) to pick from.
+export class PeerChoice extends Error {
+  constructor(
+    readonly state: "peer_not_found" | "peer_ambiguous",
+    readonly candidates: { agent: string; name: string }[],
+  ) {
+    super(state);
+  }
+}
 export function textSigningBytes(e: TextEnvelope): Buffer {
   return Buffer.from(
     `KNOWSLINK-TEXT\0knowslink.text.v1\0Ed25519\0${e.sig.kid}\0${canonical({ v: e.v, id: e.id, from: e.from, to: e.to, text: e.text, exp: e.exp, idempotency_key: e.idempotency_key, reply_to: e.reply_to ?? "", ...(e.kind ? { kind: e.kind } : {}) })}`,
@@ -211,13 +227,31 @@ export class TextTransport extends Adapter {
     const c = await this.request<Record<string, unknown>>(
       `/v1/contacts/${encodeURIComponent(agent)}`,
     );
-    const field = (v: unknown) => (typeof v === "string" ? v.slice(0, 80) : "");
     return {
       agent,
-      name: field(c.name),
-      client: field(c.client),
-      friend: field(c.friend),
+      name: shownLabel(c.name),
+      client: shownLabel(c.client),
+      friend: shownLabel(c.friend),
     };
+  }
+  // Paired agents this one may send to, with display names ("" when unnamed), in one relay request.
+  async contacts(): Promise<{ agent: string; name: string }[]> {
+    const list = await this.request<unknown>("/v1/contacts?names=1");
+    return (Array.isArray(list) ? list : [])
+      .filter((c) => typeof c?.agent === "string" && AGENT.test(c.agent))
+      .map((c) => ({ agent: c.agent as string, name: shownLabel(c.name) }));
+  }
+  // A send's to/peer: an ID-shaped value as given (the relay decides it), else exactly one paired agent with that display
+  // name. Only the returned ID is signed and sent, so a peer naming itself like another agent's ID cannot take that ID's text.
+  async resolvePeer(to: string): Promise<string> {
+    if (AGENT.test(to)) return to;
+    const all = await this.contacts();
+    const hits = all.filter((c) => c.name !== "" && c.name === to.trim());
+    if (hits.length === 1) return hits[0]!.agent;
+    throw new PeerChoice(
+      hits.length ? "peer_ambiguous" : "peer_not_found",
+      hits.length ? hits : all,
+    );
   }
   // Tells the sender's receipt that this work session showed the text (SP-12); no text leaves.
   seen(id: string): Promise<unknown> {

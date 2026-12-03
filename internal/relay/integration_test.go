@@ -451,6 +451,11 @@ func TestPendingAndConcurrentAccept(t *testing.T) {
 	if len(contacts) != 1 || contacts[0] != "agent_a" {
 		t.Fatal("duplicate active relation")
 	}
+	w = f.request("GET", "/v1/contacts?names=1", f.tokens["agent_c"], nil, "")
+	var named []map[string]string
+	if json.Unmarshal(w.Body.Bytes(), &named) != nil || len(named) != 1 || named[0]["agent"] != "agent_a" {
+		t.Fatal("named contacts", w.Body.String())
+	}
 }
 
 // RC-01: the calendar routes are gone; a request to them reaches no handler.

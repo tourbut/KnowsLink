@@ -154,7 +154,8 @@ func (st *State) remoteCall(i *remoteInstall, params json.RawMessage, name strin
 		return nil, e
 	}
 	raw, _ := json.Marshal(value)
-	return map[string]any{"content": []any{map[string]string{"type": "text", "text": string(raw)}}, "structuredContent": value, "isError": false}, nil
+	_, refused := value.(remoteChoice)
+	return map[string]any{"content": []any{map[string]string{"type": "text", "text": string(raw)}}, "structuredContent": value, "isError": refused}, nil
 }
 
 func (s *Service) remoteEventList(params json.RawMessage, modern bool) map[string]any {
