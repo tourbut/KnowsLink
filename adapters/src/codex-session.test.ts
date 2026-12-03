@@ -39,7 +39,7 @@ const relay = createServer(async (req, res) => {
           .toString("base64url"),
       }),
     );
-  if (url === "/v1/contacts") return res.end("[]"); // status contacts, send peer lookup
+  if (url === "/v1/contacts?names=1") return res.end("[]"); // status contacts, send peer lookup
   if (url.startsWith("/v1/contacts/"))
     return res.end(
       JSON.stringify({ name: "도우미", client: "Codex", friend: "친구 A" }),

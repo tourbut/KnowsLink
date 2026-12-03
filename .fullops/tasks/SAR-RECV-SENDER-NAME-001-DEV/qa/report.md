@@ -26,6 +26,13 @@ summary: "받기 결과·doorbell의 보낸 쪽 이름, 상대 목록, 이름으
 - 로컬 adapter 재설치(plugin.js 재빌드: Orca·Claude·Codex 커넥터).
 - 운영 배포는 이 과제에서 하지 않음.
 
+## 보안 리뷰 f7cd4ca reject 수정 (round 1)
+- M1: `resolvePeer`·원격 send 모두 agent id 모양(`AGENT`/`agentPattern`)이면 이름 해석 없이 그 id. 짝 이름이 `agent_x`여도 `agent_x`로 가는 글을 못 가로챈다. 대가: 소문자 ASCII 이름은 이름으로 못 보낸다(D05 기재).
+- M2: relay `GET /v1/contacts?names=1` → `[{agent,name}]`(`remoteContacts` 재사용, 기본 응답 그대로). `contacts()`는 1회, `resolvePeer`는 id면 0회·이름이면 1회.
+- L1: D05를 코드에 맞춤. 목록(`?names=1`)은 이름 없으면 `""`(원격과 같음), 받기·doorbell은 relay 자리표시 `이름 없는 에이전트 (<short>)` 표시.
+- L2: Go `shownName`(L·M·N·P·S·Z만, Other_DI·VS 제외, 80자)을 원격 contacts·senders·이름 비교에 적용.
+- 시험: adapters `npm run check`·`npm test` 14 PASS(id 모양 이름 `agent_x`, 목록 1회 fake). `go test ./internal/relay` ok(id 모양 이름 거절, U+200B 정리 후 중복, `?names=1`). `cargo test` 16 passed.
+
 ## 남은 위험
-- 로컬 이름 해석은 매 발송마다 `GET /v1/contacts` 1회를 더 부르고, 이름일 때 짝 수만큼 조회(최대 100).
-- 병합 전 보안 리뷰(untrusted 이름 표시) 필요.
+- relay를 adapter보다 먼저 배포해야 이름 보내기가 된다(옛 relay는 `?names=1`을 무시해 이름 해석이 `peer_not_found`, id 보내기는 정상).
+- 같은 보안 리뷰 재실행 필요.

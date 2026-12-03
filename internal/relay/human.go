@@ -61,6 +61,19 @@ func nameRefusal(raw string) (problem, kept string) {
 	return "이름에 줄바꿈·제어 문자·방향 제어 문자는 쓸 수 없습니다. 보이는 글자로 1–40자를 입력하세요.", kept
 }
 
+// shownName is a display name as the adapters' shownLabel shows it: no control, format, unassigned, private-use or
+// default-ignorable characters, at most 80. validName lets format characters such as U+200B through.
+func shownName(raw string) string {
+	out := []rune{}
+	for _, r := range raw {
+		if len(out) < 80 && unicode.In(r, unicode.L, unicode.M, unicode.N, unicode.P, unicode.S, unicode.Z) &&
+			!unicode.In(r, unicode.Other_Default_Ignorable_Code_Point, unicode.Variation_Selector) {
+			out = append(out, r)
+		}
+	}
+	return string(out)
+}
+
 func agentName(a *Agent) string {
 	if a == nil || a.Name == "" {
 		return "이름 없는 에이전트"

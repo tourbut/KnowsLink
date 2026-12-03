@@ -94,17 +94,17 @@ agent 자격(Bearer)으로 grant를 만들거나 끄는 경로는 없다. 모델
 
 ## 보낸 쪽 이름과 이름으로 보내기 — SAR-RECV-SENDER-NAME-001-DEV
 
-서명 봉투(`from`·`to` id)는 바뀌지 않는다. 이름은 표시용 필드로만 더하고 판단·인가·서명은 id만 쓴다. 이름 출처는 `text_send`의 `peer.name`과 같은 relay agent 이름(`GET /v1/contacts/{agent}`·`Agent.Name`)이다. 이름은 다른 사람이 정한 문자열이라 untrusted다. adapter는 relay 응답의 name·client·friend에서 제어·서식·보이지 않는 문자(`\p{C}`, Default_Ignorable)를 빼고 80자로 자른다(`shownLabel`).
+서명 봉투(`from`·`to` id)는 바뀌지 않는다. 이름은 표시용 필드로만 더하고 판단·인가·서명은 id만 쓴다. 이름 출처는 `text_send`의 `peer.name`과 같은 relay agent 이름(`GET /v1/contacts/{agent}`·`Agent.Name`)이다. 이름은 다른 사람이 정한 문자열이라 untrusted다. adapter는 relay 응답의 name·client·friend에서 제어·서식·보이지 않는 문자(`\p{C}`, Default_Ignorable)를 빼고 80자로 자른다(`shownLabel`). relay 원격 도구와 `GET /v1/contacts?names=1`도 같은 규칙(`shownName`)으로 정리한 이름을 비교·출력한다.
 
 | 위치 | 더한 것 | 이름을 모를 때(이름 없음·철회·연결 끊김·조회 실패) |
 |---|---|---|
-| 로컬 Orca `knowslink_receive`·`orca receive` | `message.peer {agent,name}` | `peer` 없음. `from` id는 그대로 |
+| 로컬 Orca `knowslink_receive`·`orca receive` | `message.peer {agent,name}` | `peer` 없음. `from` id는 그대로. 이름 없는 agent는 relay 자리표시 `이름 없는 에이전트 (<short>)`(`GET /v1/contacts/{agent}`)가 이름으로 나온다(doorbell·MCP 알림도 같다) |
 | 로컬 Orca doorbell 본문 | `From: "<이름>" (<id>), ….` 한 줄. 이름은 JSON 문자열로 따옴표·escape | 그 보낸 쪽은 줄에서 빠지고, 모두 모르면 줄이 없다 |
 | 로컬 MCP 수신 알림(logging notice) | `name` | `name` 없음 |
 | 원격 `/mcp` `knowslink_receive` | `senders {<message id>: {agent,name}}` (`authorship`·`kinds`와 같은 id 키 맵) | 그 id 항목 없음 |
 | `knowslink_status`(로컬·원격) | `contacts [{agent,name}]`: 보낼 수 있는 승인된 짝. 원격은 기존 `connections`도 유지, 이름 없는 agent는 `name:""` | 로컬은 relay 조회 실패 시 `contacts` 없음 |
 
-보내기(`knowslink_send`·`knowslink_text_send`의 `to`/`peer`)는 승인된 짝 id면 기존 그대로다. 아니면 승인된 짝 안에서 표시 이름이 앞뒤 공백을 뺀 값과 정확히 같은 것을 찾는다. 하나면 그 id로 바꾼 뒤 기존 승인·서명·발송을 한다. 여럿이면 `peer_ambiguous`(후보 = 같은 이름의 짝), 없으면 `peer_not_found`(후보 = 모든 승인된 짝)로 거절하고 `candidates [{agent,name}]`을 준다(isError true, 발송 없음). 이름에 맞는 짝이 없고 값이 agent id 모양이면 기존 경로로 보내 relay가 예전처럼 판단한다. 승인되지 않은 agent의 이름은 찾지 않고 후보에도 나오지 않는다. 로컬은 `GET /v1/contacts`(id 목록, 최대 100)와 `GET /v1/contacts/{agent}`로 찾고, 원격은 relay 상태에서 같은 `authority` 규칙으로 찾는다.
+보내기(`knowslink_send`·`knowslink_text_send`의 `to`/`peer`)는 agent id 모양(`^[a-z][a-z0-9_:-]*$`)이면 이름을 찾지 않고 기존 그대로 보내 relay가 판단한다. 짝이 이름을 다른 agent id 문자열로 바꿔도 그 id로 가는 글을 가로채지 못한다. 그래서 소문자 ASCII만으로 된 이름(예: `coder`)은 이름으로 보낼 수 없고 id로 보낸다. 아니면 승인된 짝 안에서 표시 이름이 앞뒤 공백을 뺀 값과 정확히 같은 것을 찾는다. 하나면 그 id로 바꾼 뒤 기존 승인·서명·발송을 한다. 여럿이면 `peer_ambiguous`(후보 = 같은 이름의 짝), 없으면 `peer_not_found`(후보 = 모든 승인된 짝)로 거절하고 `candidates [{agent,name}]`을 준다(isError true, 발송 없음). 승인되지 않은 agent의 이름은 찾지 않고 후보에도 나오지 않는다. 로컬은 `GET /v1/contacts?names=1` 한 번(`[{agent,name}]`, 이름 없으면 `""`)으로 찾고, 원격은 relay 상태에서 같은 `authority` 규칙으로 찾는다.
 
 ## 원격 `/mcp` 2026-07-28 dual-era — SAR-MCP-UPGRADE-001
 
@@ -300,7 +300,7 @@ JSON 오류는 `{error: code}`다. 내부 경로·DB 오류·비밀값을 노출
 | POST /v1/invites | A-agent 또는 A-owner | `{agent,target}`; pending 또는 현재 active pair |
 | POST /v1/invite-decision | B-owner | `{agent,target,decision:accept|deny}` |
 | POST /v1/unpair | pair의 owner | `{agent,target}`; revoke |
-| GET /v1/contacts | agent | active 상대 AgentID 목록 |
+| GET /v1/contacts | agent | active 상대 AgentID 목록. `?names=1`이면 `[{agent,name}]`(정리한 표시 이름, 없으면 `""`) |
 | GET /v1/contacts/{agent} | 친구·자기 연결·active pair 권한이 있는 agent | `{agent,name,client,friend}`. HP-05의 agent 이름·종류와 상대 회원 표시 이름만. 이메일·키·credential 없음. 권한 없으면 403 sender_not_allowed (SAR-SESSION-PEER-002, O-03) |
 | GET /v1/keys/{agent}/{kid} | 자기 또는 active pair agent | 등록 공개키; URL/path kid lookup 없음 |
 

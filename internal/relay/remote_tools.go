@@ -30,20 +30,21 @@ func remoteEmpty(raw json.RawMessage) bool {
 // remoteChoice is a tool result answered with isError true: a refusal that carries data, such as send candidates.
 type remoteChoice map[string]any
 
-// remoteContacts lists the agents agent may send to, with display names (empty when unnamed), sorted by ID.
+// remoteContacts lists the agents agent may send to, with shown display names (empty when unnamed), sorted by ID. Also
+// GET /v1/contacts?names=1, so a local adapter needs one request, not one per contact.
 func (st *State) remoteContacts(agent string) []map[string]string {
 	out := []map[string]string{}
 	for target, a := range st.Agents {
 		if _, _, ok := st.authority(agent, target); ok {
-			out = append(out, map[string]string{"agent": target, "name": a.Name})
+			out = append(out, map[string]string{"agent": target, "name": shownName(a.Name)})
 		}
 	}
 	sort.Slice(out, func(x, y int) bool { return out[x]["agent"] < out[y]["agent"] })
 	return out
 }
 
-// remotePeer reads a send's to that names no agent ID: exactly one paired agent with that display name gives its ID, which
-// alone is then signed and authorised. An ID-shaped value matching no name keeps the old path (the send refuses it).
+// remotePeer reads a send's to that is not ID-shaped: exactly one paired agent with that display name gives its ID, which
+// alone is then signed and authorised. An ID-shaped to never reaches here, so a name cannot redirect an ID.
 func (st *State) remotePeer(agent, to string) (string, remoteChoice) {
 	all, hits := st.remoteContacts(agent), []map[string]string{}
 	for _, c := range all {
@@ -56,8 +57,6 @@ func (st *State) remotePeer(agent, to string) (string, remoteChoice) {
 		return hits[0]["agent"], nil
 	case len(hits) > 1:
 		return "", remoteChoice{"state": "peer_ambiguous", "candidates": hits}
-	case agentPattern.MatchString(to):
-		return to, nil
 	}
 	return "", remoteChoice{"state": "peer_not_found", "candidates": all}
 }
@@ -119,7 +118,7 @@ func (st *State) remoteTool(i *remoteInstall, name string, args json.RawMessage,
 			}
 			input.Text = string(text)
 		}
-		if st.Agents[input.To] == nil {
+		if !agentPattern.MatchString(input.To) {
 			to, refusal := st.remotePeer(i.Agent, input.To)
 			if refusal != nil {
 				return refusal, nil
@@ -208,9 +207,9 @@ func (st *State) remoteTool(i *remoteInstall, name string, args json.RawMessage,
 				// Display only, beside the signed envelope's from (decisions use that id): the same label rule as GET /v1/contacts/{agent}.
 				// A nameless, removed or no longer connected sender gets no entry.
 				from := m.Receipt.From
-				if a := st.Agents[from]; a != nil && a.Name != "" {
+				if a := st.Agents[from]; a != nil && shownName(a.Name) != "" {
 					if _, _, ok := st.authority(i.Agent, from); ok || from == i.Agent {
-						senders[id] = map[string]string{"agent": from, "name": a.Name}
+						senders[id] = map[string]string{"agent": from, "name": shownName(a.Name)}
 					}
 				}
 				authors[id] = "agent"

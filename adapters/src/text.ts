@@ -234,30 +234,20 @@ export class TextTransport extends Adapter {
       friend: shownLabel(c.friend),
     };
   }
-  // Paired agents this one may send to, with display names; a failed name lookup leaves the name empty.
+  // Paired agents this one may send to, with display names ("" when unnamed), in one relay request.
   async contacts(): Promise<{ agent: string; name: string }[]> {
-    const ids = await this.request<unknown>("/v1/contacts");
-    const list = (Array.isArray(ids) ? ids : [])
-      .filter((v): v is string => typeof v === "string" && AGENT.test(v))
-      .slice(0, 100);
-    return Promise.all(
-      list.map((agent) =>
-        this.contact(agent).then(
-          (c) => ({ agent, name: c.name }),
-          () => ({ agent, name: "" }),
-        ),
-      ),
-    );
+    const list = await this.request<unknown>("/v1/contacts?names=1");
+    return (Array.isArray(list) ? list : [])
+      .filter((c) => typeof c?.agent === "string" && AGENT.test(c.agent))
+      .map((c) => ({ agent: c.agent as string, name: shownLabel(c.name) }));
   }
-  // A send's to/peer: a paired ID as given, else exactly one paired agent with that display name. Only the returned ID is
-  // signed and sent; an ID-shaped value matching no name keeps the old path, so the relay still decides an unknown ID.
+  // A send's to/peer: an ID-shaped value as given (the relay decides it), else exactly one paired agent with that display
+  // name. Only the returned ID is signed and sent, so a peer naming itself like another agent's ID cannot take that ID's text.
   async resolvePeer(to: string): Promise<string> {
-    const ids = await this.request<unknown>("/v1/contacts");
-    if (Array.isArray(ids) && ids.includes(to)) return to;
+    if (AGENT.test(to)) return to;
     const all = await this.contacts();
     const hits = all.filter((c) => c.name !== "" && c.name === to.trim());
     if (hits.length === 1) return hits[0]!.agent;
-    if (!hits.length && AGENT.test(to)) return to;
     throw new PeerChoice(
       hits.length ? "peer_ambiguous" : "peer_not_found",
       hits.length ? hits : all,

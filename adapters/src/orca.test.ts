@@ -402,19 +402,22 @@ try {
   // Peer by name: an ID passes as is, one exact name gives its ID, duplicates/none refuse with candidates (name + ID).
   const paired: Record<string, string> = {
     agent_a: "코디",
-    agent_b: "dup",
-    agent_c: "dup",
+    agent_b: "둘",
+    agent_c: "둘",
+    agent_d: "agent_x",
   };
   const relay = Object.assign(Object.create(TextTransport.prototype), {
     request: async (path: string) =>
-      path === "/v1/contacts"
-        ? Object.keys(paired)
-        : { name: paired[decodeURIComponent(path.split("/").pop()!)] },
+      path === "/v1/contacts?names=1"
+        ? Object.entries(paired).map(([agent, name]) => ({ agent, name }))
+        : assert.fail(path),
   }) as TextTransport;
   assert.equal(await relay.resolvePeer("agent_b"), "agent_b");
   assert.equal(await relay.resolvePeer("코디"), "agent_a");
   assert.equal(await relay.resolvePeer(" 코디 "), "agent_a");
   assert.equal(await relay.resolvePeer("agent_unpaired"), "agent_unpaired");
+  // An ID-shaped to is never read as a name: agent_d naming itself agent_x does not take agent_x's text.
+  assert.equal(await relay.resolvePeer("agent_x"), "agent_x");
   const refused = (to: string) =>
     relay.resolvePeer(to).then(
       () => assert.fail(`resolved ${to}`),
@@ -423,7 +426,7 @@ try {
         return e;
       },
     );
-  const dup = await refused("dup");
+  const dup = await refused("둘");
   assert.equal(dup.state, "peer_ambiguous");
   assert.deepEqual(
     dup.candidates.map((c) => c.agent),
@@ -431,7 +434,7 @@ try {
   );
   const none = await refused("남의 에이전트");
   assert.equal(none.state, "peer_not_found");
-  assert.equal(none.candidates.length, 3);
+  assert.equal(none.candidates.length, 4);
   process.stdout.write(
     "PASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name\n",
   );
