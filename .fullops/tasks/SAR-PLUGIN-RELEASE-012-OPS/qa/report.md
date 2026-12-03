@@ -34,7 +34,7 @@ ops는 서버에 접속하지 않았다. 게시는 주인이 실행하며 순서
 - 스크립트: `bash -n` 통과, LF. 가짜 서버 상태(0.1.1 대역·가짜 docker·로컬 HTTP)로 게시 성공, 재게시 거부, 확인 실패 시 개명, 변조 후 verify 실패, abort를 확인했다. 시험 작업물은 `.devtools/SAR-PLUGIN-RELEASE-012-OPS/`에 있다.
 - Orca 봇: 설치는 저장소 checkout에서 빌드하는 절차(`orca install`, `sh scripts/install_bot_mcp.sh`)라 `install/0.1.2`와 무관하다. 병합 커밋을 checkout해 다시 설치하면 0.1.2가 된다. 절차 문서 변경은 없다.
 - 못 한 것: 실제 Claude Code·Codex 호스트에 설치기 실행(사용자 설정을 바꾼다). Codex 0.169.0은 있으나 `codex plugin` 설치는 격리 홈 없이 하지 않았다. 서버·공개 주소 실행. D106·D107 배포 여부는 서버 HEAD 점검에 맡겼다.
-## 게시 뒤 확인(주인 실행 뒤 채움)
+## 게시 뒤 확인(D108, 2026-12-03 주인 실행)
 | 대상 | 결과 |
 |---|---|
-| install/0.1.2 3파일 공개 sha256 | 주인 실행 뒤 채움 |
+| install/0.1.2 3파일 공개 sha256 | D108 exit 0: 로컬 8080·공개 주소 3파일 sha256 일치, notes.txt 404, 0.1.1 그대로. 실제 호스트 재설치는 쿠어 PC부터 진행 중 |

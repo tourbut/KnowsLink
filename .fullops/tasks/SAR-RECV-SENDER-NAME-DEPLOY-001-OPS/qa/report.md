@@ -24,7 +24,7 @@ summary: "D106 자동 롤백 원인(공개 ingress에 /v1/contacts 목록 경로
 - 주인 실행: `scp <스크립트> shin@64.176.237.173:/tmp/ && ssh shin@64.176.237.173 'sha256sum /tmp/deploy-a55cc2c7-r2.sh && bash /tmp/deploy-a55cc2c7-r2.sh deploy <SHA>'`. 실행 전 서버 sha256 대조.
 - 롤백(서버): `bash /tmp/deploy-a55cc2c7-r2.sh rollback`(태그 3개·체크아웃·ingress 파일 복원). postgres·redis·`.env`는 그대로. cloudflared는 ingress 단계에서 한 번 재시작(1~2초 끊김).
 - 한계: 로컬 이름 해석 응답은 토큰이 필요해 배포 뒤 쿠어가 확인한다. 로컬 adapter 재설치와 설치 묶음 0.1.2는 이 과제 밖이다.
-## 배포 뒤 확인(주인 실행 뒤 채움)
+## 배포 뒤 확인(D106 r2, 2026-12-03 주인 실행)
 | 대상 | 배포본 | 결과 |
 |---|---|---|
-| relay·mcp·ingress | 대상 SHA, 새 이미지 id | 주인 실행 뒤 채움 |
+| relay·mcp·ingress | 2e52e6bb | D106 r2 exit 0: 공개 contacts?names=1 무토큰 401, relay·mcp 오류·재시작 0, cloudflared ingress 반영 재시작 1회, postgres·redis 불변, 상태 전후 동일. 첫 실행(r1)은 ingress 누락으로 자동 롤백 |

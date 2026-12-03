@@ -28,7 +28,7 @@ ops는 서버에 접속하지 않았다. 실행은 주인이 한다. **전제: D
 - [deploy-3cdab72a.sh](deploy-3cdab72a.sh) SHA256 `e71dc3b1ba233b1c2dcf755e91803fe1418fc6bc3cd9f166d8bca3335ceaec8d`. `bash -n` 통과, LF.
 - 주인 실행: `scp .fullops/tasks/SAR-MCP-EVENT-DEPLOY-001-OPS/qa/deploy-3cdab72a.sh shin@64.176.237.173:/tmp/ && ssh shin@64.176.237.173 'sha256sum /tmp/deploy-3cdab72a.sh && bash /tmp/deploy-3cdab72a.sh deploy <병합된 40자 SHA>'`. 실행 전 서버 sha256 대조. 손 단계 없음.
 - 롤백(서버): `bash /tmp/deploy-3cdab72a.sh rollback`(태그 3개 복원, 체크아웃 `2e52e6bb`, relay→mcp 재생성, 검사). postgres·redis·cloudflared·ingress·`.env` 그대로. relay는 몇 초 재시작, `/mcp`는 mcp 교체 동안 502.
-## 배포 뒤 확인(주인 실행 뒤 채움)
+## 배포 뒤 확인(D107, 2026-12-03 주인 실행)
 | 대상 | 배포본 | 결과 |
 |---|---|---|
-| relay·mcp | 대상 SHA, 새 이미지 id | 주인 실행 뒤 채움 |
+| relay·mcp | 3cdab72a | D107 exit 0(607초): 공개 events/stream 무토큰·잘못된 토큰 401(스트림 아님), /internal/mcp/* 공개 404, 오류·재시작 0, ingress·DB 불변, 상태 전후 동일. 토큰 있는 server/discover 광고·fast-agent 수신은 미확인 |
