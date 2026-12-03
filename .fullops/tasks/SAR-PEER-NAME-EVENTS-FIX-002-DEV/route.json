@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-PEER-NAME-EVENTS-FIX-002-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "리뷰가 지목한 후속 수정",
+  "request_file": ".fullops/tasks/SAR-PEER-NAME-EVENTS-FIX-002-DEV/request.md",
+  "request_sha256": "722d740fd17ca7b308d12e50affea1801627da6320b82aea87beaccfed048ce2",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796300412,
+  "history": []
+}

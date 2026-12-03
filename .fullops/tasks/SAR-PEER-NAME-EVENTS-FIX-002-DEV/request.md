@@ -1,0 +1,1 @@
+SAR-PEER-NAME-EVENTS-FIX-001-DEV 리뷰 medium 1·low 2 후속(생성 ID 형식 이름 거절, contacts 실패 시 ID 통과, abort 리스너 누적)
