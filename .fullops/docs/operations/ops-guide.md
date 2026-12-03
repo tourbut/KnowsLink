@@ -811,3 +811,6 @@ coor msg_3319725732d2에서 로그인된 dashboard API GET은 success였다. 현
 5. coor는 실제 송신 ID와 `.wake`의 `state`, routine 턴의 표시 ID를 각각 대조한다.
 
 복귀는 변수 없이 기존 `KNOWSLINK_GROK_WAKE_AGENT` 설정으로 watcher를 다시 시작하는 것이다. key 노출이 의심되면 routine 화면에서 key를 교체하고 파일만 갱신한다. 파일은 매 호출마다 다시 읽으므로 재시작은 필요 없다. 상세는 [플러그인 문서](../../../adapters/README.md#선택형-grok-bot-webhook-routine-wake--후보-실제-미검증)를 따른다.
+
+## 보낸 쪽 이름 배포 준비 — SAR-RECV-SENDER-NAME-DEPLOY-001-OPS
+`d54a1082`→`a55cc2c7`(relay 이름 받기·보내기, mcp 설명) 배포는 `deploy-a55cc2c7.sh`(relay·migrate·mcp 롤백 태그 3개, `bash <스크립트> rollback`)로 준비했다. 서버 실행은 주인이고 아직 하지 않았다. 근거: [qa 보고](../../tasks/SAR-RECV-SENDER-NAME-DEPLOY-001-OPS/qa/report.md).
