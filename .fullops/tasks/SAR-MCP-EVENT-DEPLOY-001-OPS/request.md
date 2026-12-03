@@ -1,0 +1,1 @@
+MCP Events(SAR-MCP-EVENT-RECV-001/002-DEV) 운영 배포 스크립트 준비
