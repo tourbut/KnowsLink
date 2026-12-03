@@ -84,14 +84,21 @@ func TestRemoteSubscribeRefusedWithoutSealKey(t *testing.T) {
 
 func TestRemoteEventsDualShapeAndMetadataOnlyBody(t *testing.T) {
 	// Dots regression: an undeclared client keeps the OpenAI webhook-only definition and webhook-id = eventId.
-	if d := remoteEventDefinition(false, true)["delivery"].([]string); !slices.Equal(d, []string{"webhook"}) {
+	if d := remoteEventDefinition(false, true, false)["delivery"].([]string); !slices.Equal(d, []string{"webhook"}) {
 		t.Fatal("legacy delivery list changed", d)
 	}
-	if d := remoteEventDefinition(true, true)["delivery"].([]string); !slices.Equal(d, []string{"webhook", "poll"}) {
+	if d := remoteEventDefinition(true, true, false)["delivery"].([]string); !slices.Equal(d, []string{"webhook", "poll"}) {
 		t.Fatal("beta delivery list", d)
 	}
-	if d := remoteEventDefinition(true, false)["delivery"].([]string); !slices.Equal(d, []string{"poll"}) {
+	if d := remoteEventDefinition(true, false, false)["delivery"].([]string); !slices.Equal(d, []string{"poll"}) {
 		t.Fatal("beta without seal key must not offer webhook", d)
+	}
+	// Push is listed only where events/stream is served (the Rust /mcp), and never to an undeclared client.
+	if d := remoteEventDefinition(true, true, true)["delivery"].([]string); !slices.Equal(d, []string{"webhook", "poll", "push"}) {
+		t.Fatal("beta push delivery list", d)
+	}
+	if d := remoteEventDefinition(false, true, true)["delivery"].([]string); !slices.Equal(d, []string{"webhook"}) {
+		t.Fatal("undeclared client learned push", d)
 	}
 	sub := remoteSubscription{EventID: "evt_1", Message: "msg_1", EventAt: time.Unix(0, 0)}
 	if remoteHookID(sub) != "evt_1" {

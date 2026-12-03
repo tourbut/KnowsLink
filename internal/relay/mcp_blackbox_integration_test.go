@@ -7,6 +7,8 @@
 package relay
 
 import (
+	"bufio"
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -254,7 +256,31 @@ func TestMCPBlackboxModern(t *testing.T) {
 	b.post(token, `{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}`, "MCP-Protocol-Version", "2026-07-28", "Mcp-Method", "tools/list").rpcError(t, 400, -32602, "Missing io.modelcontextprotocol/clientCapabilities", "")
 	// Events: a declared Beta client learns poll and polls statelessly; undeclared lists stay webhook-only.
 	beta := `{"extensions":{"io.modelcontextprotocol/events":{}}}`
-	b.modern(token, "events/list", "", "", beta).result(t, []string{`"delivery":["webhook","poll"]`, `"resultType":"complete"`, `"ttlMs":300000`})
+	// Push (events/stream) is the Rust /mcp's alone; the Go relay keeps today's answers.
+	if os.Getenv("KNOWSLINK_MCP_URL") == "" {
+		b.modern(token, "events/list", "", "", beta).result(t, []string{`"delivery":["webhook","poll"]`, `"resultType":"complete"`, `"ttlMs":300000`})
+		b.modern(token, "events/stream", "", `"name":"knowslink.text.arrived",`, beta).rpcError(t, 404, -32601, "Method not found", "")
+	} else {
+		b.modern(token, "events/list", "", "", beta).result(t, []string{`"delivery":["webhook","poll","push"]`, `"resultType":"complete"`, `"ttlMs":300000`})
+		// Through the shell, a declared stream opens with notifications/events/active for this request id.
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		meta := `"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":` + beta + `}`
+		req, _ := http.NewRequestWithContext(ctx, "POST", b.mcp, strings.NewReader(`{"jsonrpc":"2.0","id":9,"method":"events/stream","params":{"name":"knowslink.text.arrived","cursor":null,`+meta+`}}`))
+		for k, v := range map[string]string{"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "Authorization": "Bearer " + token, "MCP-Protocol-Version": "2026-07-28", "Mcp-Method": "events/stream"} {
+			req.Header.Set(k, v)
+		}
+		res, err := http.DefaultClient.Do(req)
+		if err != nil || res.StatusCode != 200 || res.Header.Get("Content-Type") != "text/event-stream" {
+			t.Fatal("shell stream", err)
+		}
+		line, _ := bufio.NewReader(res.Body).ReadString('\n')
+		_ = res.Body.Close()
+		if !strings.HasPrefix(line, `data: {"jsonrpc":"2.0","method":"notifications/events/active","params":{"_meta":{"io.modelcontextprotocol/subscriptionId":9},"cursor":"cur_`) {
+			t.Fatal("shell stream first frame", line)
+		}
+	}
+	b.modern(token, "events/stream", "", `"name":"knowslink.text.arrived",`, "{}").rpcError(t, 404, -32601, "Method not found", "")
 	b.modern(token, "events/list", "", "", "{}").result(t, []string{`"delivery":["webhook"]`})
 	b.modern(token, "events/poll", remoteEvent, `"name":"knowslink.text.arrived","cursor":null,`, beta).result(t, []string{`"events":[]`, `"cursor":"cur_`, `"nextPollMs":30000`, `"resultType":"complete"`})
 	b.modern(token, "events/poll", remoteEvent, `"name":"knowslink.text.arrived","extra":1,`, beta).rpcError(t, 200, -32602, "Request refused", "invalid_schema")

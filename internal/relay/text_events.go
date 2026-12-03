@@ -56,7 +56,8 @@ func (st *State) eventVersion(now time.Time) [32]byte {
 	return sha256.Sum256(raw)
 }
 
-func (st *State) enterStream(id, agent string, now time.Time) error {
+// enterStream admits one stream of agent for life; expiry recovers an admission whose cleanup never ran.
+func (st *State) enterStream(id, agent string, now time.Time, life time.Duration) error {
 	count := 0
 	for _, stream := range st.Streams {
 		if stream.Agent == agent {
@@ -69,7 +70,7 @@ func (st *State) enterStream(id, agent string, now time.Time) error {
 	if st.Streams == nil {
 		st.Streams = map[string]eventStream{}
 	}
-	st.Streams[id] = eventStream{agent, now.Add(eventLifetime + 10*time.Second)}
+	st.Streams[id] = eventStream{agent, now.Add(life + 10*time.Second)}
 	return nil
 }
 
@@ -105,7 +106,7 @@ func (s *Service) textEvents(w http.ResponseWriter, r *http.Request) {
 			if !st.publicOwner(st.Agents[a].Owner) {
 				return nil, fault("sender_not_allowed")
 			}
-			if err = st.enterStream(id, a, now); err != nil {
+			if err = st.enterStream(id, a, now, eventLifetime); err != nil {
 				return nil, err
 			}
 			return a, nil
@@ -137,26 +138,9 @@ func (s *Service) textEvents(w http.ResponseWriter, r *http.Request) {
 		respond(w, nil, fault("unavailable"))
 		return
 	}
-	controller := http.NewResponseController(w)
-	// The admission body's read deadline must not cancel a live stream's background socket read.
-	if controller.SetReadDeadline(time.Time{}) != nil || controller.SetWriteDeadline(time.Time{}) != nil {
+	write := sseWriter(w)
+	if write == nil {
 		return
-	}
-	w.Header().Set("Content-Type", "text/event-stream")
-	w.Header().Set("X-Accel-Buffering", "no")
-	write := func(frame string) error {
-		if err := controller.SetWriteDeadline(time.Now().Add(3 * time.Second)); err != nil {
-			return err
-		}
-		if _, err := io.WriteString(w, frame); err != nil {
-			return err
-		}
-		err := controller.Flush()
-		// Only writes have a 3s deadline; idle lifetime is bounded by ctx, not the next heartbeat.
-		if err == nil {
-			err = controller.SetWriteDeadline(time.Time{})
-		}
-		return err
 	}
 	last := ""
 	first := true
@@ -225,5 +209,31 @@ func (s *Service) readEvents(ctx context.Context, conn *pgx.Conn) (*State, time.
 			continue
 		}
 		return st, now, st.attachEphemeral(stored)
+	}
+}
+
+// sseWriter clears the admission deadlines and starts an event stream; each write flushes under its own 3s deadline.
+// nil means the connection cannot stream.
+func sseWriter(w http.ResponseWriter) func(string) error {
+	controller := http.NewResponseController(w)
+	// The admission body's read deadline must not cancel a live stream's background socket read.
+	if controller.SetReadDeadline(time.Time{}) != nil || controller.SetWriteDeadline(time.Time{}) != nil {
+		return nil
+	}
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("X-Accel-Buffering", "no")
+	return func(frame string) error {
+		if err := controller.SetWriteDeadline(time.Now().Add(3 * time.Second)); err != nil {
+			return err
+		}
+		if _, err := io.WriteString(w, frame); err != nil {
+			return err
+		}
+		err := controller.Flush()
+		// Only writes have a 3s deadline; idle lifetime is bounded by ctx, not the next heartbeat.
+		if err == nil {
+			err = controller.SetWriteDeadline(time.Time{})
+		}
+		return err
 	}
 }

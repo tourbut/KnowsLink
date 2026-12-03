@@ -37,7 +37,13 @@ func (s *Service) InternalHandler(secret string) http.Handler {
 			writeJSON(w, 403, map[string]string{"error": "internal_auth"})
 			return
 		}
-		bounded.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), internalListener{}, true)))
+		r = r.WithContext(context.WithValue(r.Context(), internalListener{}, true))
+		// A push stream outlives the 10s request bound, so it runs its own admission (remote_stream.go).
+		if r.Method == "POST" && r.URL.Path == "/internal/mcp/events/stream" {
+			s.internalEventStream(w, r)
+			return
+		}
+		bounded.ServeHTTP(w, r)
 	})
 }
 
@@ -97,7 +103,7 @@ func (s *Service) internalEvents(w http.ResponseWriter, r *http.Request) {
 	switch op {
 	case "list":
 		s.internalRun(w, r, func(*State, string, *remoteInstall, time.Time) (any, error) {
-			return s.remoteEventList(params, modern), nil
+			return s.remoteEventList(params, modern, true), nil
 		})
 	case "poll":
 		s.internalRun(w, r, func(st *State, id string, i *remoteInstall, now time.Time) (any, error) {

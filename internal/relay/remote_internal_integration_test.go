@@ -67,7 +67,7 @@ func TestInternalMCPAPI(t *testing.T) {
 		t.Fatal("unknown tool", e)
 	}
 	meta := `"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{"extensions":{"io.modelcontextprotocol/events":{}}}}`
-	if v := answer(call("/internal/mcp/events/list", token, `{`+meta+`}`), "result"); !strings.Contains(string(mustJSON(v)), `"delivery":["webhook","poll"]`) {
+	if v := answer(call("/internal/mcp/events/list", token, `{`+meta+`}`), "result"); !strings.Contains(string(mustJSON(v)), `"delivery":["webhook","poll","push"]`) {
 		t.Fatal("internal events/list beta", v)
 	}
 	if v := answer(call("/internal/mcp/events/list", token, ``), "result"); !strings.Contains(string(mustJSON(v)), `"delivery":["webhook"]`) {
