@@ -24,14 +24,14 @@ ops는 서버에 접속하지 않았다. 실행은 주인이 한다.## 대상
 - 못 한 것: 서버 전체 실행, 공개 주소 검사, `verify.py local`·`free`(Linux 전용), 서버 Rust 빌드 시간, 토큰 있는 `skills/list`, Claude Code의 Skills 선언.
 - 정리: `knowslink` 프로젝트 컨테이너 5·볼륨 1·망 3과 이 과제가 만든 이미지 4·dangling 1을 이름으로 지웠다. 기본 이미지는 남겼다. 시험 작업물은 `.devtools/kl-skillsdeploy/`(커밋 안 함).
 ## 스크립트·실행
-- [deploy-d54a1082-r2.sh](deploy-d54a1082-r2.sh) SHA256 `527415ba6b15a0130f8a8ce3e129567240127a1e0d46b89a149268114ed49d85`. `bash -n` 통과, LF. 첫 실행 `deploy-d54a1082.sh`는 145행에서 멈춰 대체했다(삭제).
-- 주인 실행: `scp .fullops/tasks/SAR-MCP-SKILLS-DEPLOY-001-OPS/qa/deploy-d54a1082-r2.sh shin@64.176.237.173:/tmp/ && ssh shin@64.176.237.173 'sha256sum /tmp/deploy-d54a1082-r2.sh && bash /tmp/deploy-d54a1082-r2.sh'`. 실행 전 서버 sha256 대조. 손 단계 없음.
-- 롤백(서버, shin): `bash /tmp/deploy-d54a1082-r2.sh rollback`(태그 복원 + 체크아웃 cb5ad3be + mcp 재생성 + 이미지 일치·검사). ingress·relay·`.env` 그대로.  위험: 서버 Rust 컴파일(실패해도 옛 mcp 유지), Claude Code의 Skills 선언은 배포 뒤 쿠어 확인.
-## 재실행 수정(D104 145행 `No such image`)
-- 원인: containerd 저장소에서 `docker inspect <컨테이너> .Image`(config digest 359474eb)는 `docker tag` 원본으로 못 쓰고 `docker images` id(a2d9eba6)와 다르다.
-- 고침: 이미지 이름 `knowslink-mcp:latest`(`IMG`) 기준. 컨테이너 `Config.Image`가 `IMG`인지 먼저 확인하고(아니면 중단), `docker tag "$IMG" "$TAG"` 뒤 `docker image inspect` id 일치를 확인한다.  비교는 같은 명령의 id끼리만 한다. 옛 이미지 그대로(88행)는 컨테이너 `.Image` 전후와 `image inspect $IMG` id 전후 둘 다 바뀌어야 통과한다. 롤백은 배포 전 저장한 두 id(`$W/mcp-container.old`, `mcp-name.old`)와 같아야 통과하고, 저장 파일이 없으면 이 비교만 건너뛴다.
-- 재실행 전제: 새 작업 폴더 `…-r2`(첫 폴더는 그대로 둔다). 백업은 시각 이름이라 덮지 않고 새로 만든다. 롤백 태그가 이미 있으면 같은 이미지일 때만 통과하고 다르면 중단한다(덮지 않음). HEAD cb5ad3be는 그대로라 통과한다.
-- 로컬 Docker(containerd 저장소, driver-type `io.containerd.snapshotter.v1`) 합성 이미지 시험: 이름 태그·id 일치·빌드 뒤 id 변경·태그로 복원 모두 통과. 이 로컬에서는 컨테이너 `.Image`와 `image inspect` id가 같아 서버의 불일치는 재현되지 않았다. 그래서 이름 기준 비교가 두 경우(같음·다름) 모두에서 성립한다는 근거다. 전체 서버 실행은 못 했다. 이 시험의 이미지·컨테이너는 지웠다.
+- [deploy-d54a1082-r3.sh](deploy-d54a1082-r3.sh) SHA256 `74138419be608315b59e14f3ee081e37cb0add34cd16b80f57cd495683f369f0`. `bash -n` 통과, LF. r2(`527415ba…`)는 r3로 대체해 삭제했다. 첫 실행본 `deploy-d54a1082.sh`는 삭제했다.
+- 주인 실행: `scp .fullops/tasks/SAR-MCP-SKILLS-DEPLOY-001-OPS/qa/deploy-d54a1082-r3.sh shin@64.176.237.173:/tmp/ && ssh shin@64.176.237.173 'sha256sum /tmp/deploy-d54a1082-r3.sh && bash /tmp/deploy-d54a1082-r3.sh'`. 실행 전 서버 sha256 대조. 손 단계 없음.
+- 롤백(서버, shin): `bash /tmp/deploy-d54a1082-r3.sh rollback`(태그 복원 + 체크아웃 cb5ad3be + mcp 재생성 + 이미지 일치·검사). ingress·relay·`.env` 그대로. 위험: 서버 Rust 컴파일(실패해도 옛 mcp 유지), Claude Code의 Skills 선언은 배포 뒤 쿠어 확인.
+## r3 수정(D104 r2 실패: `mcp container is not from knowslink-mcp:latest`)
+- 원인: compose는 빌드 이미지를 태그 없이 `Config.Image=knowslink-mcp`로 기록한다. r2는 `knowslink-mcp:latest`와 문자열로 비교해 멈췄다(운영 변경 없음, HEAD cb5ad3be, 작업 폴더·백업·롤백 태그 모두 이 단계 뒤라 없다).
+- 고침: `norm()`이 태그·다이제스트 없는 이름을 `:latest`로 정규화해 비교한다. `knowslink-mcp`·`knowslink-mcp:latest`는 통과, `:old`·`@sha256`·다른 이름은 중단(이름 단위 시험 6건). 이 비교가 이름 비교의 전부이고 롤백은 `$TAG→$IMG` 태그와 id 비교만 쓴다. 작업 폴더는 `…-r3`.
+- 로컬 compose(containerd 저장소) 재현: `build:`만 있는 서비스는 `Config.Image=r3repro-mcp`(태그 없음)로 기록됐다. 같은 구조로 새 빌드 → 롤백 태그를 이름에 되돌림 → `up --no-build --no-deps --wait`가 컨테이너를 옛 image로 복원함을 확인했다. 시험 컨테이너·이미지는 지웠다.
+- 이후 단계 점검(r2 출력 근거: 서버 `.Image`=config digest, 이름 `.Id`=manifest digest): 태그·id 비교는 같은 명령의 id끼리만 쓰고, verify.py 하위 명령 9종이 d54a1082에 모두 있으며, compose mcp 서비스는 `image:` 없이 `build:`뿐이라 이름이 `knowslink-mcp`로 맞는다. 서버 전체 실행은 못 했다.
 ## 배포 뒤 확인(주인 실행 뒤 채움)
 | 대상 | 배포본/설치본 | 버전·빌드 SHA | 결과 |
 |---|---|---|---|
