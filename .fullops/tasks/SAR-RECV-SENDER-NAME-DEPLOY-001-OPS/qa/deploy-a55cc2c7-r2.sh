@@ -121,9 +121,8 @@ PY
   cf tunnel --config /w/config.candidate.yml ingress validate
   local path want got
   while read -r path want; do
-    got=$(cf tunnel --config /w/config.candidate.yml ingress rule "https://link.knowslog.com$path" | grep -o 'service: .*' | tr -d '' || true)
-    printf 'candidate %-28s %s
-' "$path" "$got"
+    got=$(cf tunnel --config /w/config.candidate.yml ingress rule "https://link.knowslog.com$path" | grep -o 'service: .*' | tr -d '\r' || true)
+    printf 'candidate %-28s %s\n' "$path" "$got"
     [ "$got" = "service: $want" ] || { echo "ERROR: candidate routes $path to '$got', want '$want'" >&2; return 1; }
   done <<'ROUTES'
 /v1/contacts http://relay:8080
