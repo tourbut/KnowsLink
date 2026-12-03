@@ -41,7 +41,8 @@ const stdio = (plugin, folder) =>
   new StdioClientTransport({
     command: process.env.KL_NODE ?? process.execPath,
     args: [plugin],
-    env: { ...process.env, KNOWSLINK_MODE: "public-node", KNOWSLINK_AGENT_FOLDER: folder },
+    // The Orca install's defaults.json sets KNOWSLINK_AUTO_RECEIVE=off, and Events fire only from automatic receive; a set variable beats the default.
+    env: { ...process.env, KNOWSLINK_MODE: "public-node", KNOWSLINK_AGENT_FOLDER: folder, KNOWSLINK_AUTO_RECEIVE: process.env.KL_AUTO ?? "on" },
     stderr: "pipe",
   });
 const ask = (c, method, params = {}, signal) => c.request({ method, params }, any, { signal });
@@ -101,7 +102,8 @@ async function streamOnce(client, raw, seconds, trigger) {
 
 if (process.argv[2] === "local") {
   const [, , , plugin, folderA, folderB, secs = "12"] = process.argv;
-  const peer = "events-test-a";
+  // By agent ID: sending by display name returned 403 sender_not_allowed in this run (see report.md D-LV-01).
+  const peer = JSON.parse(await readFile(`${folderA}/agent.json`, "utf8")).agent;
   // 1. legacy (2025 initialize) and modern-but-undeclared clients must not see Events.
   let s = await open(stdio(plugin, folderA));
   out({ step: "legacy", extensions: s.client.getServerCapabilities()?.extensions ?? null, eventsList: await code(ask(s.client, "events/list")), eventsStream: await code(ask(s.client, "events/stream", { name: NAME })) });
@@ -147,7 +149,15 @@ if (process.argv[2] === "local") {
   server.close();
 } else if (process.argv[2] === "remote") {
   const [, , , base, tokenFile, plugin, folderB, secs = "40"] = process.argv;
-  const tok = JSON.parse(await readFile(tokenFile, "utf8"));
+  let tok = JSON.parse(await readFile(tokenFile, "utf8"));
+  if (Date.now() > tok.obtained + (tok.expires_in - 60) * 1000) {
+    // Access tokens last one hour; the stored refresh token renews it (rotated token is written back).
+    const r = await (await fetch(tok.token_endpoint, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: tok.refresh_token, client_id: tok.client_id }) })).json();
+    if (!r.access_token) throw new Error("refresh failed: " + (r.error ?? "unknown"));
+    tok = { ...tok, ...r, obtained: Date.now() };
+    await writeFile(tokenFile, JSON.stringify(tok), { mode: 0o600 });
+    out({ step: "refresh", ok: true });
+  }
   const http = (options) => new StreamableHTTPClientTransport(new URL(`${base}/mcp`), { authProvider: { token: async () => tok.access_token } });
   let s = await open(http(), modern);
   const caps = s.client.getServerCapabilities();
@@ -158,7 +168,7 @@ if (process.argv[2] === "local") {
   const listed = await ask(s.client, "events/list").catch((e) => ({ error: e?.code ?? String(e?.message).slice(0, 80) }));
   out({ step: "declared-list", events: listed.events?.map((e) => ({ name: e.name, delivery: e.delivery })) ?? listed });
   // The agent bound to this token receives; B sends to it by the name given in the env.
-  const res = await streamOnce(s.client, s.raw, Number(secs), () => send(plugin, folderB, process.env.KL_PEER ?? "events-test-a", "events live remote check " + new Date().toISOString()));
+  const res = await streamOnce(s.client, s.raw, Number(secs), () => send(plugin, folderB, process.env.KL_PEER_ID, "events live remote check " + new Date().toISOString()));
   out({ step: "declared-stream", ...res });
   await s.client.close();
 } else {
