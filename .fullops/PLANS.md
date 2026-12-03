@@ -2422,3 +2422,7 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-03 08:45 SAR-MCP-STDIO-SDK2-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_9311968ada9b | 재배정 2 | -
 - 2026-12-03 11:11 SAR-MCP-SKILLS-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 0 | -
 - 2026-12-03 11:30 SAR-MCP-SKILLS-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 0 | -
+- 2026-12-03 11:15 SAR-RECV-SENDER-NAME-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 0 | -
+- 2026-12-03 11:42 SAR-RECV-SENDER-NAME-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 1 | -
+- 2026-12-03 11:45 SAR-RECV-SENDER-NAME-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 2 | -
+- 2026-12-03 11:59 SAR-RECV-SENDER-NAME-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 3 | -

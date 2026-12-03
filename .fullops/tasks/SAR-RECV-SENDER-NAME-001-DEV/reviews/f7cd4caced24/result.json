@@ -1,0 +1,144 @@
+{
+  "v": 1,
+  "key": "SAR-RECV-SENDER-NAME-001-DEV",
+  "base": "c5387d38f1001a0cb5af6afc95352ab4f21a00ff",
+  "head": "f7cd4caced24b96bb92686d4c69d152c38be0ec3",
+  "reviewer_session": "f7960ddd-ec62-482d-a9b9-ffdc837f993b",
+  "implementer_session": "c48e0b8a-db5c-4a17-8286-baa59fe2dbf2",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-9061c418",
+  "snapshot_head": "f7cd4caced24b96bb92686d4c69d152c38be0ec3",
+  "read_only": true,
+  "conclusion": "reject",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-RECV-SENDER-NAME-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-RECV-SENDER-NAME-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/codex-session.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/connect-simple.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/inbox.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca-mcp.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/text.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_mcp.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_tools.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/catalog.rs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/testdata/catalog.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "resolved": false,
+      "path": "adapters/src/text.ts",
+      "start_line": 254,
+      "category": "security",
+      "content": "로컬 resolvePeer는 to가 이 agent의 /v1/contacts에 없으면 이름 비교를 먼저 하고, ID 모양 검사는 이름이 맞지 않을 때만 한다. relay validName은 'agent_x' 같은 ID 모양 이름을 허용한다. 승인된 짝 Y가 표시 이름을 'agent_x'로 바꾸면, 지금 보낼 수 없는 실제 agent_x(친구 종료·차단·철회·미연결)로 보낸 knowslink_text_send·knowslink_send가 예전처럼 relay에서 거절되지 않고 Y의 ID로 바뀌어 서명·발송된다. Codex가 아닌 호스트는 모델의 confirmed만 보므로 주인이 바뀐 수신자를 보지 못한다. 원격은 st.Agents[to]==nil일 때만 이름을 찾아 이 경로가 없다. 수정: AGENT.test(to)이면 이름 해석 없이 그대로 돌려준다(원격도 agentPattern이면 이름 해석을 건너뛰어 같은 규칙으로 맞춘다). 시험에 'ID 모양 이름의 짝' 경우를 더한다."
+    },
+    {
+      "severity": "medium",
+      "resolved": false,
+      "path": "adapters/src/text.ts",
+      "start_line": 238,
+      "category": "performance",
+      "content": "contacts()는 GET /v1/contacts 1회 뒤 짝마다 GET /v1/contacts/{agent}를 최대 100개 동시에 보낸다. relay의 요청마다 transaction이 전역 LockRelay 행 잠금과 전체 state 파싱을 하고 transactionSlots가 차면 transactionSlotWait 뒤 unavailable이다. 로컬 knowslink_status는 이전에 relay를 부르지 않았는데 이제 호출마다 1+N 트랜잭션을, 이름으로 보내기는 resolvePeer가 /v1/contacts를 두 번 불러 2+N을 만든다. 짝이 많은 agent 하나가 슬롯을 채워 다른 사용자 요청을 unavailable로 만들 수 있고, 실패한 이름은 조용히 빈 값이 되어 이름 해석이 peer_not_found로 틀어진다. 수정: relay가 한 요청에 {agent,name} 목록을 주거나(원격 remoteContacts와 같은 모양), 적어도 resolvePeer가 목록 조회를 한 번만 하고 동시 요청 수를 제한한다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "start_line": 101,
+      "category": "documentation",
+      "content": "D05 표는 로컬에서 이름 없음이면 peer·이름 줄이 없다고 적는다. 실제 GET /v1/contacts/{agent}는 이름 없는 승인된 agent에 '이름 없는 에이전트 (<short>)'를 돌려주므로 로컬 receive의 peer.name, doorbell From 줄, 로그 notice name, status contacts에 그 자리표시 이름이 나온다. 원격은 senders 항목 없음·contacts name \"\"이라 '원격·로컬 같은 모양'과도 다르다. 데이터 위험은 없다. 문서를 실제에 맞추거나 로컬에서 자리표시 이름을 빈 값으로 다룬다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "internal/relay/remote_tools.go",
+      "start_line": 48,
+      "category": "security",
+      "content": "원격 remotePeer·senders·contacts는 a.Name 원문을 쓴다. validName은 Cc와 Bidi_Control만 막아 U+200B 같은 Cf·Default_Ignorable 문자가 든 이름이 저장될 수 있다. 로컬은 shownLabel로 지우고 비교하지만 원격은 지우지 않아, 보이는 글자가 같은 두 이름이 원격에서는 다른 이름으로 비교되고 출력에도 보이지 않는 문자가 남는다. JSON이라 줄 주입은 없다. D05의 '같은 label 규칙' 문장과 맞추려면 원격에도 같은 정리를 적용한다."
+    }
+  ]
+}

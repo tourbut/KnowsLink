@@ -1,0 +1,146 @@
+{
+  "v": 1,
+  "key": "SAR-RECV-SENDER-NAME-001-DEV",
+  "base": "9972be6da741cb5eff85e358f9f1937cb798694b",
+  "head": "958c64800aac24fae2fd5faacb76f5cc9400868a",
+  "reviewer_session": "a884ba0d-53aa-422f-be40-7938bf934c86",
+  "implementer_session": "5cae0f62-137a-44e8-9442-e75bfb465f0f",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-31538080",
+  "snapshot_head": "958c64800aac24fae2fd5faacb76f5cc9400868a",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-RECV-SENDER-NAME-001-DEV/dev.r1.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-RECV-SENDER-NAME-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/codex-session.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/connect-simple.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/inbox.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca-mcp.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/text.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/http.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_mcp.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_tools.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/catalog.rs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/testdata/catalog.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "adapters/src/orca.ts",
+      "start_line": 149,
+      "category": "security",
+      "content": "doorbell From 줄은 '이름이 한 데이터 문자열이라 줄이 되지 않는다'고 적지만 U+2028·U+2029(Zl·Zp)는 남는다. relay validName은 Cc와 Bidi_Control만 막아 이 문자를 받고, shownLabel(\\p{C}·Default_Ignorable)과 Go shownName(L·M·N·P·S·Z 유지)도 지우지 않으며, JSON.stringify는 U+2028을 escape하지 않는다(node로 확인: 22 61 2028 62). 짝이 이름에 U+2028을 넣으면 Orca 메일 본문에 줄 구분 문자가 그대로 들어간다. 따옴표 안이고 이름이 40자 이하라 영향은 작다. 수정: shownLabel/shownName에서 Zl·Zp도 빼거나 validName에서 거절하고, 시험에 U+2028 경우를 더한다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "adapters/src/orca.ts",
+      "start_line": 197,
+      "category": "performance",
+      "content": "ring은 메시지마다 names(agent)로 GET /v1/contacts/{agent}를 순서대로 부르고 같은 보낸 쪽도 다시 부른다. mcp.ts:56 announce도 메시지마다 transport를 만들고 한 번 조회한다. relay 요청마다 전역 잠금 트랜잭션이다. 보통 한 번에 들어오는 메시지가 적어 지금은 문제 아니다. 많아지면 한 ring 안에서 agent별로 한 번만 묻거나 /v1/contacts?names=1 한 번으로 바꾼다."
+    }
+  ]
+}
