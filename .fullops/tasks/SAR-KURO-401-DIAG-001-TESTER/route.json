@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-KURO-401-DIAG-001-TESTER",
+  "class": "direct",
+  "role": "tester",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "운영 PC 장애 재현·원인 확인, 한 역할",
+  "request_file": ".fullops/tasks/SAR-KURO-401-DIAG-001-TESTER/request.md",
+  "request_sha256": "749b9652921c4b6168c77f180b499c57888047db64878ea681af0bac27a2a41f",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "tester": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796302606,
+  "history": []
+}
