@@ -57,10 +57,16 @@ export type OwnerTextEnvelope = {
   idempotency_key: string;
   authorship: "owner";
 };
-// Names are chosen by another person: shown as data only, without control/invisible characters, at most 80 characters.
+// Names are chosen by another person: shown as data only, without control/invisible characters or line/paragraph
+// separators (U+2028/9, which JSON.stringify leaves raw), at most 80 characters.
 export const shownLabel = (v: unknown) =>
   typeof v === "string"
-    ? [...v.replace(/[\p{C}\p{Default_Ignorable_Code_Point}]/gu, "")]
+    ? [
+        ...v.replace(
+          /[\p{C}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/gu,
+          "",
+        ),
+      ]
         .slice(0, 80)
         .join("")
     : "";
