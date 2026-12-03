@@ -32,9 +32,9 @@ ops는 서버에 접속하지 않았다. 실행은 주인이 한다.## 대상
 - 고침: `norm()`이 태그·다이제스트 없는 이름을 `:latest`로 정규화해 비교한다. `knowslink-mcp`·`knowslink-mcp:latest`는 통과, `:old`·`@sha256`·다른 이름은 중단(이름 단위 시험 6건). 이 비교가 이름 비교의 전부이고 롤백은 `$TAG→$IMG` 태그와 id 비교만 쓴다. 작업 폴더는 `…-r3`.
 - 로컬 compose(containerd 저장소) 재현: `build:`만 있는 서비스는 `Config.Image=r3repro-mcp`(태그 없음)로 기록됐다. 같은 구조로 새 빌드 → 롤백 태그를 이름에 되돌림 → `up --no-build --no-deps --wait`가 컨테이너를 옛 image로 복원함을 확인했다. 시험 컨테이너·이미지는 지웠다.
 - 이후 단계 점검(r2 출력 근거: 서버 `.Image`=config digest, 이름 `.Id`=manifest digest): 태그·id 비교는 같은 명령의 id끼리만 쓰고, verify.py 하위 명령 9종이 d54a1082에 모두 있으며, compose mcp 서비스는 `image:` 없이 `build:`뿐이라 이름이 `knowslink-mcp`로 맞는다. 서버 전체 실행은 못 했다.
-## 배포 뒤 확인(주인 실행 뒤 채움)
+## 배포 뒤 확인(D104 r3, 2026-12-03 주인 실행)
 | 대상 | 배포본/설치본 | 버전·빌드 SHA | 결과 |
 |---|---|---|---|
-| mcp(Rust, Skills) | 배포본 | d54a1082, 새 이미지 digest | 주인 실행 뒤 채움 |
-| relay·웹 UI | 배포본 | cb5ad3be 그대로 | 컨테이너 id·시작 시각 불변, 재시작 0, webui on |
-| Claude Code의 Skills 선언·수신 | 설치본(원격 연결) | 변경 없음 | 배포 뒤 쿠어 확인 |
+| mcp(Rust, Skills) | 배포본 | d54a1082, 새 이미지 sha256:4a505022… | r3 exit 0, sha256 일치, skills local·public on, 8090·8080 401+Bearer, 오류 0 |
+| relay·웹 UI | 배포본 | cb5ad3be 그대로 | relay_unchanged=yes, 재시작 0, webui local·public on |
+| Claude Code의 Skills 선언·수신 | 설치본(원격 연결) | 변경 없음 | 미확인(쿠어는 로컬 adapter 연결, 원격 연결 Claude Code로 확인 예정) |
