@@ -814,3 +814,6 @@ coor msg_3319725732d2에서 로그인된 dashboard API GET은 success였다. 현
 
 ## 보낸 쪽 이름 배포 준비 — SAR-RECV-SENDER-NAME-DEPLOY-001-OPS
 `d54a1082`→`a55cc2c7`(relay 이름 받기·보내기, mcp 설명) 배포는 `deploy-a55cc2c7.sh`(relay·migrate·mcp 롤백 태그 3개, `bash <스크립트> rollback`)로 준비했다. 서버 실행(D106)은 공개 ingress에 `/v1/contacts` 목록 경로가 없어 `?names=1` 404로 자동 롤백됐다(운영은 `d54a1082` 그대로). 경로를 더하고 ingress까지 반영·롤백하는 `deploy-a55cc2c7-r2.sh <대상 SHA>`를 준비했고 아직 실행하지 않았다. 근거: [qa 보고](../../tasks/SAR-RECV-SENDER-NAME-DEPLOY-001-OPS/qa/report.md).
+
+## MCP Events 배포 준비 — SAR-MCP-EVENT-DEPLOY-001-OPS
+D106 뒤 운영 `2e52e6bb`에서 Events(relay `events/stream` 내부 스트림·mcp 셸 푸시) 대상 `3cdab72a`로 올리는 `deploy-3cdab72a.sh deploy <40자 SHA>`를 준비했고 아직 실행하지 않았다. relay·mcp 이미지만 교체하고 ingress·DB·`.env`는 그대로이며(`/internal/mcp/events/stream`은 내부망 전용), 롤백은 `bash <스크립트> rollback`(태그 3개 + 체크아웃 `2e52e6bb`). 근거: [qa 보고](../../tasks/SAR-MCP-EVENT-DEPLOY-001-OPS/qa/report.md).
