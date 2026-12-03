@@ -44,7 +44,7 @@ func (s *Service) internalEventStream(w http.ResponseWriter, r *http.Request) {
 	install, agent, life := "", "", time.Duration(0)
 	s.boundedHTTP(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		authed := false
-		_, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
+		value, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
 			id, i, e := st.remotePrincipal(bearer(r), o+"/mcp", now)
 			if authed = e == nil; !authed {
 				return nil, e
@@ -57,11 +57,11 @@ func (s *Service) internalEventStream(w http.ResponseWriter, r *http.Request) {
 			}
 			// Ending with the access token lets the client reconnect with its refreshed one instead of being cut off.
 			life = min(remoteStreamLife, st.Remote.Tokens[hashToken(bearer(r))].Exp.Sub(now))
-			if e = st.enterStream(stream, i.Agent, now, life); e != nil {
+			if e = st.enterStream(stream, i.Agent, now, life, true); e != nil {
 				return nil, e
 			}
-			install, agent = id, i.Agent
-			return nil, nil
+			install = id
+			return i.Agent, nil
 		})
 		if o == "" || !authed {
 			remoteDenied(w, o, err)
@@ -69,7 +69,10 @@ func (s *Service) internalEventStream(w http.ResponseWriter, r *http.Request) {
 		}
 		if err != nil {
 			internalReply(w, nil, err)
+			return
 		}
+		// Only a committed admission streams, as in textEvents.
+		agent = value.(string)
 	})).ServeHTTP(w, r)
 	if agent == "" {
 		return
