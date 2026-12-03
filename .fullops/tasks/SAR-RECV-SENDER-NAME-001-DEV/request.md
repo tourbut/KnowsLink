@@ -1,0 +1,1 @@
+받기 결과(로컬 knowslink_receive, 원격 /mcp 받기 도구)와 로컬 doorbell 알림에 보낸 에이전트 이름을 agent id와 함께 보여 준다. text_send 결과의 peer.name처럼.
