@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SAR-MCP-SKILLS-DEPLOY-001-OPS: deploy d54a1082 (MCP Skills extension in the Rust mcp service) on knowslink-relay-01 as shin.
 # Only the mcp container is rebuilt and replaced (compose --no-deps): relay, postgres, redis, cloudflared, ingress and .env are not touched.
-# Usage: bash deploy-d54a1082-r2.sh            deploy
-#        bash deploy-d54a1082-r2.sh rollback   put the previous mcp image back (also runs by itself if the checks after the switch fail)
+# Usage: bash deploy-d54a1082-r3.sh            deploy
+#        bash deploy-d54a1082-r3.sh rollback   put the previous mcp image back (also runs by itself if the checks after the switch fail)
 # Upload and run as a file: piping into `ssh ... bash -s` lets `docker compose exec` eat the rest of the script.
 # Prints counts, names, times and booleans only: no URLs, keys, secrets, tokens or env values.
 set -o errexit -o nounset -o pipefail -o errtrace
@@ -12,7 +12,7 @@ NEW=d54a108248f2abd5b58cc9f83d1bfc9ba8bc2067
 OLD=cb5ad3be5743013ad9079c0501aa0fac7c5a4920
 D=${KNOWSLINK_DEPLOY:-/home/shin/deploy/knowslink}
 STATE=${KNOWSLINK_STATE_DIR:-/home/shin/deploy/knowslink-state}
-W=$STATE/skills001-ops-20261203-r2
+W=$STATE/skills001-ops-20261203-r3
 TAG=knowslink-rollback:cb5ad3be-mcp-skills001
 # Compare images by name, never by container .Image alone: on a containerd image store `docker inspect <container> .Image` is the config digest
 # while `docker image inspect <name> .Id` is the manifest digest (different values, and the first cannot be docker-tagged). Each id is only
@@ -142,7 +142,10 @@ RELAY_ID=$(docker inspect -f '{{.Id}}' knowslink-relay-1)
 RELAY_STARTED=$(docker inspect -f '{{.State.StartedAt}}' knowslink-relay-1)
 MCP_IMAGE=$(docker inspect -f '{{.Image}}' knowslink-mcp-1)
 # The rollback tag comes from the image name compose uses; stop if the running mcp container was not started from that name.
-[ "$(docker inspect -f '{{.Config.Image}}' knowslink-mcp-1)" = "$IMG" ] || { echo "ERROR: mcp container is not from $IMG" >&2; exit 1; }
+# compose records Config.Image without the tag (knowslink-mcp), so a name with no tag counts as :latest. Any other name or tag stops here.
+norm() { case ${1##*/} in *[:@]*) echo "$1" ;; *) echo "$1:latest" ;; esac; }
+cfg_image=$(docker inspect -f '{{.Config.Image}}' knowslink-mcp-1)
+[ "$(norm "$cfg_image")" = "$(norm "$IMG")" ] || { echo "ERROR: mcp container is not from $IMG (Config.Image=$cfg_image)" >&2; exit 1; }
 MCP_NAME_ID=$(img_id "$IMG")
 echo "before: relay restarts=$(docker inspect -f '{{.RestartCount}}' knowslink-relay-1) mcp restarts=$(docker inspect -f '{{.RestartCount}}' knowslink-mcp-1) mcp_container_image=$MCP_IMAGE name_image=$MCP_NAME_ID"
 # An existing rollback tag is never overwritten: it must already point at this image.
