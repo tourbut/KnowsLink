@@ -50,6 +50,7 @@ const relay = createServer(async (req, res) => {
   }
   const injected = inject.get(url);
   if (injected) return reply(...injected);
+  if (url === "/v1/contacts") return res.end("[]"); // status contacts, send peer lookup
   if (url.startsWith("/v1/contacts/")) {
     const agent = decodeURIComponent(url.slice(13));
     // A connected agent renamed on the web; unnamed ones come back as the relay's label.

@@ -14,6 +14,7 @@ import (
 	"net/http/httptest"
 	"net/netip"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -506,5 +507,83 @@ func TestRemoteRedirectAdmitsHTTPSAndLoopbackOnly(t *testing.T) {
 	// Webhook callbacks keep the stricter HTTPS-only rule.
 	if remoteURL("http://localhost:8787/callback") {
 		t.Fatal("loopback webhook")
+	}
+}
+
+// SAR-RECV-SENDER-NAME-001: receive names a known sender beside the unchanged signed from, status lists contacts with names,
+// and send takes the exact name of exactly one approved connection; anything else refuses with candidates.
+func TestRemoteSenderNamesAndSendByName(t *testing.T) {
+	st, keys, now := textFixture()
+	_, i, _, _ := remoteFixture(t, st, "agent_b", now)
+	for _, peer := range []string{"agent_a", "agent_c"} {
+		st.Pairs[pairID(peer, i.Agent)] = &Pair{A: peer, B: i.Agent, State: "active", Generation: 1}
+	}
+	st.Owners["agent_d"] = &Owner{Active: true}
+	st.Agents["agent_d"] = &Agent{Owner: "agent_d", Name: "외부"}
+	st.Agents["agent_a"].Name = "코디"
+	e := signedText(firstID, "agent_a", i.Agent, "remote-name-key-01", "", "hi", now.Add(180*time.Second), keys["agent_a"])
+	if _, err := st.ingestPublicText("agent_a", e, now); err != nil {
+		t.Fatal(err)
+	}
+	receive := func() (map[string]map[string]string, []byte) {
+		v, err := st.remoteTool(i, "knowslink_receive", nil, now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v.(map[string]any)["senders"].(map[string]map[string]string), mustJSON(v)
+	}
+	senders, raw := receive()
+	if senders[firstID]["name"] != "코디" || senders[firstID]["agent"] != "agent_a" || !bytes.Contains(raw, []byte(`"from":"agent_a"`)) {
+		t.Fatal("named sender", string(raw))
+	}
+	st.Agents["agent_a"].Name = ""
+	if senders, _ := receive(); len(senders) != 0 {
+		t.Fatal("nameless sender got a name", senders)
+	}
+	st.Agents["agent_a"].Name = "코디"
+	st.Agents["agent_a"].Revoked = true
+	if senders, _ := receive(); len(senders) != 0 {
+		t.Fatal("revoked sender kept its name", senders)
+	}
+	st.Agents["agent_a"].Revoked = false
+
+	v, _ := st.remoteTool(i, "knowslink_status", nil, now)
+	contacts := v.(map[string]any)["contacts"].([]map[string]string)
+	if !slices.ContainsFunc(contacts, func(c map[string]string) bool { return c["agent"] == "agent_a" && c["name"] == "코디" }) ||
+		slices.ContainsFunc(contacts, func(c map[string]string) bool { return c["agent"] == "agent_d" }) {
+		t.Fatal("status contacts", contacts)
+	}
+
+	send := func(n int, to string) map[string]any {
+		params := fmt.Sprintf(`{"name":"knowslink_send","arguments":{"to":%q,"text":"by name","idempotency_key":"remote-name-send-%04d"}}`, to, n)
+		v, err := st.remoteCall(i, json.RawMessage(params), "", now)
+		if err != nil {
+			t.Fatal(to, err)
+		}
+		return v.(map[string]any)
+	}
+	if r := send(1, "코디"); r["isError"] != false || r["structuredContent"].(map[string]any)["receipt"].(Receipt).To != "agent_a" {
+		t.Fatal("unique name", r)
+	}
+	if r := send(2, "agent_a"); r["structuredContent"].(map[string]any)["receipt"].(Receipt).To != "agent_a" {
+		t.Fatal("ID as before", r)
+	}
+	choice := func(n int, to, state string) []map[string]string {
+		r := send(n, to)
+		c, ok := r["structuredContent"].(remoteChoice)
+		if !ok || r["isError"] != true || c["state"] != state {
+			t.Fatal(to, r)
+		}
+		return c["candidates"].([]map[string]string)
+	}
+	if c := choice(3, "외부", "peer_not_found"); slices.ContainsFunc(c, func(c map[string]string) bool { return c["agent"] == "agent_d" }) {
+		t.Fatal("unapproved agent offered", c)
+	}
+	st.Agents["agent_c"].Name = "코디"
+	if c := choice(4, "코디", "peer_ambiguous"); len(c) != 2 {
+		t.Fatal("duplicate names", c)
+	}
+	if _, err := st.remoteCall(i, json.RawMessage(`{"name":"knowslink_send","arguments":{"to":"agent_zz","text":"x","idempotency_key":"remote-name-send-0005"}}`), "", now); err == nil {
+		t.Fatal("unknown ID passed")
 	}
 }

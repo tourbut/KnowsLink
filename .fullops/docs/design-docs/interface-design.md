@@ -2,9 +2,9 @@
 id: D05
 title: 인터페이스설계서
 status: review
-updated: 2026-12-02
+updated: 2026-12-03
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, SAR-MCP-SKILLS-001-DEV]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, SAR-MCP-SKILLS-001-DEV, SAR-RECV-SENDER-NAME-001-DEV]
 upstream: [D02]
 summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 ---
@@ -91,6 +91,20 @@ React 웹 앱([intent](../planning/intents/SAR-WEB-ASTRYX-001.md))이 쓰는 JSO
 `#grants` 목록은 행마다 기한을 보이고, 7일 안에 끝나면 다시 만들라고 안내한다. 연장 기능은 없다(다시 만들기가 새 30일 동의다).
 
 agent 자격(Bearer)으로 grant를 만들거나 끄는 경로는 없다. 모델의 `confirmed:true`도 grant를 만들지 않는다.
+
+## 보낸 쪽 이름과 이름으로 보내기 — SAR-RECV-SENDER-NAME-001-DEV
+
+서명 봉투(`from`·`to` id)는 바뀌지 않는다. 이름은 표시용 필드로만 더하고 판단·인가·서명은 id만 쓴다. 이름 출처는 `text_send`의 `peer.name`과 같은 relay agent 이름(`GET /v1/contacts/{agent}`·`Agent.Name`)이다. 이름은 다른 사람이 정한 문자열이라 untrusted다. adapter는 relay 응답의 name·client·friend에서 제어·서식·보이지 않는 문자(`\p{C}`, Default_Ignorable)를 빼고 80자로 자른다(`shownLabel`).
+
+| 위치 | 더한 것 | 이름을 모를 때(이름 없음·철회·연결 끊김·조회 실패) |
+|---|---|---|
+| 로컬 Orca `knowslink_receive`·`orca receive` | `message.peer {agent,name}` | `peer` 없음. `from` id는 그대로 |
+| 로컬 Orca doorbell 본문 | `From: "<이름>" (<id>), ….` 한 줄. 이름은 JSON 문자열로 따옴표·escape | 그 보낸 쪽은 줄에서 빠지고, 모두 모르면 줄이 없다 |
+| 로컬 MCP 수신 알림(logging notice) | `name` | `name` 없음 |
+| 원격 `/mcp` `knowslink_receive` | `senders {<message id>: {agent,name}}` (`authorship`·`kinds`와 같은 id 키 맵) | 그 id 항목 없음 |
+| `knowslink_status`(로컬·원격) | `contacts [{agent,name}]`: 보낼 수 있는 승인된 짝. 원격은 기존 `connections`도 유지, 이름 없는 agent는 `name:""` | 로컬은 relay 조회 실패 시 `contacts` 없음 |
+
+보내기(`knowslink_send`·`knowslink_text_send`의 `to`/`peer`)는 승인된 짝 id면 기존 그대로다. 아니면 승인된 짝 안에서 표시 이름이 앞뒤 공백을 뺀 값과 정확히 같은 것을 찾는다. 하나면 그 id로 바꾼 뒤 기존 승인·서명·발송을 한다. 여럿이면 `peer_ambiguous`(후보 = 같은 이름의 짝), 없으면 `peer_not_found`(후보 = 모든 승인된 짝)로 거절하고 `candidates [{agent,name}]`을 준다(isError true, 발송 없음). 이름에 맞는 짝이 없고 값이 agent id 모양이면 기존 경로로 보내 relay가 예전처럼 판단한다. 승인되지 않은 agent의 이름은 찾지 않고 후보에도 나오지 않는다. 로컬은 `GET /v1/contacts`(id 목록, 최대 100)와 `GET /v1/contacts/{agent}`로 찾고, 원격은 relay 상태에서 같은 `authority` 규칙으로 찾는다.
 
 ## 원격 `/mcp` 2026-07-28 dual-era — SAR-MCP-UPGRADE-001
 
@@ -488,7 +502,7 @@ device proof 바이트는 `KNOWSLINK-DEVICE\0token\0client\0kid\0public` UTF-8�
 ## 자동 수신 계약 — SAR-AUTO-RECEIVE-001-DEV
 
 - MCP 서버는 `logging` capability를 선언한다. 새 메시지마다 `notifications/message`를 보낸다. `level:notice`, `logger:knowslink`, `data:{event:"knowslink_text_received",id,from,pending,next}`다. text·key·lease token은 넣지 않는다.
-- `knowslink_status`는 `public-node`에서 기존 필드에 `autoReceive`를 더한다. 값은 `{state:running|backoff|stopped|off,lastSuccessAt,lastError,lastErrorAt,nextPollAt,lastReceivedId,hostNotice:none|sent_unverified|failed,pending}`다. `lastError`는 `relay HTTP <code>[ <reason>][ retry_at=...]`, `invalid text envelope|signature`, `unconfigured`, `failed` 중 하나다. relay를 호출하거나 credential을 읽지 않는다.
+- `knowslink_status`는 `public-node`에서 기존 필드에 `autoReceive`를 더한다. 값은 `{state:running|backoff|stopped|off,lastSuccessAt,lastError,lastErrorAt,nextPollAt,lastReceivedId,hostNotice:none|sent_unverified|failed,pending}`다. `lastError`는 `relay HTTP <code>[ <reason>][ retry_at=...]`, `invalid text envelope|signature`, `unconfigured`, `failed` 중 하나다. credential을 결과에 내지 않는다. SAR-RECV-SENDER-NAME-001부터 `contacts`를 위해 relay contacts를 조회한다(실패하면 `contacts`만 빠진다).
 - `knowslink_text_receive` 입력은 그대로 없다. 로컬 inbox의 가장 오래된 미확인 메시지를 먼저 반환한다. inbox가 비어 있으면 relay에서 한 건을 pull해 같은 inbox 경로로 반환한다. 출력은 `{state:received,message:{id,from,to,text,exp,reply_to?,untrusted:true,expired}}` 또는 `{state:empty,message:null}`다. 실패 출력은 기존 `publicFailure`와 같다.
 - 로컬 inbox는 `<KNOWSLINK_AGENT_FOLDER>/inbox/`다. private ACL/0700 폴더에 `<id>.json`(0600)과 읽음 표시 `<id>.read`를 둔다.
 - CLI `node dist/plugin.js watch <폴더>`(또는 `dist/text.js watch`)는 같은 loop를 상시 실행한다. stdout에는 `{event,id,from,pending}` 한 줄만 쓴다. CLI `receive`도 inbox를 먼저 읽는다.
