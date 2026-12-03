@@ -586,10 +586,15 @@ func TestRemoteSenderNamesAndSendByName(t *testing.T) {
 	if _, err := st.remoteCall(i, json.RawMessage(`{"name":"knowslink_send","arguments":{"to":"agent_zz","text":"x","idempotency_key":"remote-name-send-0005"}}`), "", now); err == nil {
 		t.Fatal("unknown ID passed")
 	}
-	// An ID-shaped to stays an ID even when a paired agent took it as its name.
-	st.Agents["agent_c"].Name = "agent_zz"
-	if _, err := st.remoteCall(i, json.RawMessage(`{"name":"knowslink_send","arguments":{"to":"agent_zz","text":"x","idempotency_key":"remote-name-send-0006"}}`), "", now); err == nil {
-		t.Fatal("a name redirected an ID")
+	// An ID-shaped display name of a paired agent resolves to that agent.
+	st.Agents["agent_c"].Name = "events-test-a"
+	if r := send(8, "events-test-a"); r["structuredContent"].(map[string]any)["receipt"].(Receipt).To != "agent_c" {
+		t.Fatal("ID-shaped name", r)
+	}
+	// A paired ID wins over another paired agent whose name is that ID.
+	st.Agents["agent_c"].Name = "agent_a"
+	if r := send(9, "agent_a"); r["structuredContent"].(map[string]any)["receipt"].(Receipt).To != "agent_a" {
+		t.Fatal("a name redirected an ID", r)
 	}
 	// A format character is not part of a shown name, as in the adapters' shownLabel.
 	st.Agents["agent_c"].Name = "코\u200b디"

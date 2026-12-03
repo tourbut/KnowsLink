@@ -11,7 +11,7 @@ import {
 } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createHash, randomBytes, randomInt } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
@@ -49,6 +49,7 @@ let session: CodexSession | null = null;
 // The connection ends with stdin, not with an instance: a discarded era probe must not stop receive.
 const ended = () => {
   auto?.stop();
+  signals?.abort();
   void session?.off();
 };
 process.stdin.once("end", ended).once("close", ended);
@@ -140,6 +141,7 @@ function stream(raw: unknown, ctx: ServerContext) {
     () => void send("notifications/events/heartbeat", { cursor: cursor() }),
     heartbeatMs,
   ).unref();
+  void signalArrivals();
   streams.set(id, (arrival) => {
     timer.refresh();
     void send("notifications/events/event", {
@@ -154,15 +156,48 @@ function stream(raw: unknown, ctx: ServerContext) {
     const stop = () => {
       clearInterval(timer);
       streams.delete(id);
+      if (!streams.size) signals?.abort();
       resolve({});
     };
     if (ctx.mcpReq.signal.aborted) stop();
     else ctx.mcpReq.signal.addEventListener("abort", stop, { once: true });
   });
 }
+const arrived = (id: string) => {
+  lastArrival = id;
+  for (const push of streams.values()) push(id);
+};
+// With automatic receive off (Orca: its watch pulls), a subscription still gets arrivals from the relay's arrival stream:
+// signals only, never a pull, store or announce. One relay stream per process, only while a subscription is open.
+let signals: AbortController | undefined;
+async function signalArrivals(): Promise<void> {
+  if ((signals && !signals.signal.aborted) || auto || codexHost) return;
+  const c = (signals = new AbortController());
+  let failures = 0;
+  try {
+    const t = await configuredMemberTransport().catch(() => null);
+    while (t && !c.signal.aborted && !auto) {
+      await t
+        .listen(
+          (kind) => {
+            failures = 0;
+            if (kind === "arrival") arrived(randomUUID());
+          },
+          AbortSignal.any([c.signal, AbortSignal.timeout(65000)]),
+        )
+        .catch(() => failures++);
+      const delay = Math.min(60000, 1000 * 2 ** Math.min(failures, 6));
+      await new Promise((r) => {
+        setTimeout(r, delay).unref();
+        c.signal.addEventListener("abort", r, { once: true });
+      });
+    }
+  } finally {
+    if (signals === c) signals = undefined;
+  }
+}
 const announce = async (m: ReceivedText, pending: number) => {
-  lastArrival = m.id;
-  for (const push of streams.values()) push(m.id);
+  arrived(m.id);
   // The sender's display name is data only and best effort; from stays the ID.
   const t = await configuredMemberTransport().catch(() => null);
   const name = t ? await senderName(t, m.from) : "";
@@ -305,6 +340,7 @@ async function startAuto(): Promise<void> {
     );
     autoError = null;
     auto.start();
+    signals?.abort(); // Automatic receive now announces each arrival itself.
   } catch {
     autoError = "unconfigured"; // Not connected yet or unsafe folder; knowslink_connect success retries.
   }

@@ -469,12 +469,14 @@ try {
   );
   assert(!doorbell.includes("agent_gone"), "unnamed sender left out");
   assert.equal(doorbell.split("\n").length, 4, "a name adds one line only");
-  // Peer by name: an ID passes as is, one exact name gives its ID, duplicates/none refuse with candidates (name + ID).
+  // Peer by name: a paired ID first, then one exact name (ID-shaped names too), an unpaired ID as is, duplicates/none refuse with candidates.
   const paired: Record<string, string> = {
     agent_a: "코디",
     agent_b: "둘",
     agent_c: "둘",
     agent_d: "agent_x",
+    agent_e: "agent_a",
+    agent_f: "events-test-a",
   };
   const relay = Object.assign(Object.create(TextTransport.prototype), {
     request: async (path: string) =>
@@ -486,8 +488,11 @@ try {
   assert.equal(await relay.resolvePeer("코디"), "agent_a");
   assert.equal(await relay.resolvePeer(" 코디 "), "agent_a");
   assert.equal(await relay.resolvePeer("agent_unpaired"), "agent_unpaired");
-  // An ID-shaped to is never read as a name: agent_d naming itself agent_x does not take agent_x's text.
-  assert.equal(await relay.resolvePeer("agent_x"), "agent_x");
+  // A lowercase ASCII name is ID-shaped yet still a name when no paired agent has that ID (D-LV-01 403).
+  assert.equal(await relay.resolvePeer("events-test-a"), "agent_f");
+  assert.equal(await relay.resolvePeer("agent_x"), "agent_d");
+  // A paired ID wins over a name: agent_e naming itself agent_a does not take agent_a's text.
+  assert.equal(await relay.resolvePeer("agent_a"), "agent_a");
   const refused = (to: string) =>
     relay.resolvePeer(to).then(
       () => assert.fail(`resolved ${to}`),
@@ -504,7 +509,7 @@ try {
   );
   const none = await refused("남의 에이전트");
   assert.equal(none.state, "peer_not_found");
-  assert.equal(none.candidates.length, 4);
+  assert.equal(none.candidates.length, 6);
   process.stdout.write(
     "PASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, node.exe kept or replaced with restart on failure, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name\n",
   );
