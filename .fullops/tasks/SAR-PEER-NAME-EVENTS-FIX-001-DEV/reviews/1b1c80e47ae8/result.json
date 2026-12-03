@@ -1,0 +1,94 @@
+{
+  "v": 1,
+  "key": "SAR-PEER-NAME-EVENTS-FIX-001-DEV",
+  "base": "f3e1702cd9e6523b27856cb4381aab1ab6adc9ab",
+  "head": "1b1c80e47ae86aebb321198db8dec57cee12c220",
+  "reviewer_session": "4806732f-443f-4d26-866d-443518afe3cc",
+  "implementer_session": "39267024-19b2-46c5-b914-e1d0bbeea394",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-9cf04dfe",
+  "snapshot_head": "1b1c80e47ae86aebb321198db8dec57cee12c220",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-PEER-NAME-EVENTS-FIX-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-PEER-NAME-EVENTS-FIX-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/inbox.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/text.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_tools.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "resolved": false,
+      "path": "adapters/src/text.ts",
+      "start_line": 257,
+      "category": "security",
+      "content": "승인되지 않았거나 철회된 agent ID를 승인된 짝이 이름으로 가로챌 수 있다. 새 규칙은 짝 ID 일치 → 유일한 이름 → 남은 ID 모양 입력 통과 순서라, 이름 단계가 '승인되지 않은 ID' 통과보다 먼저다. 생성 ID는 agent_+22hex(28자, member_agents.go newMemberAgentID)이고 validName은 40자 소문자 ASCII를 허용하므로, 승인된 짝 agent_d가 이름을 철회된 짝 agent_x의 ID 문자열로 바꾸면 사용자가 to=agent_x로 보낸 글이 예전처럼 403이 아니라 agent_d에게 서명·배달된다(receipt.to로 사후에만 드러남). 원격 remote_tools.go:48 remotePeer도 같다. 과제 지시가 정한 순서 그대로이고 공격자는 이미 승인된 짝이며 대상 ID를 알아야 하므로 차단 결함은 아니다. D05의 '가로채지 못한다' 문장은 승인된 짝의 ID에만 맞는다. 수정안: validName에서 생성 ID 형식(^agent_[0-9a-f]{22}$)과 같은 이름을 거절하거나, Go는 st.Agents[to]가 있으면 ID로 취급한다. 시험: 철회된 짝의 ID를 이름으로 쓴 승인 짝이 있을 때 그 ID 발송이 그 짝으로 가지 않음을 확인한다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "adapters/src/text.ts",
+      "start_line": 258,
+      "category": "correctness",
+      "content": "이제 모든 발송(ID 입력 포함)이 먼저 GET /v1/contacts?names=1에 성공해야 한다. 예전에는 ID 모양 입력이 조회 없이 나갔다. 조회가 실패하면 mcp.ts:692(knowslink_text_send)와 orca.ts:318(orca_send)이 publicFailure로 끝나 정상 ID 발송도 막힌다. qa 보고가 든 통과 근거('contacts와 relay 인가가 어긋나도 기존 id 발송을 막지 않는다')와 어긋난다. 수정: contacts 실패 시 AGENT.test(to)면 to를 그대로 돌려주고 아니면 오류를 낸다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "adapters/src/mcp.ts",
+      "start_line": 192,
+      "category": "resource",
+      "content": "signalArrivals 루프가 재연결마다 c.signal에 abort 리스너를 하나 붙이고 타이머가 끝나도 떼지 않는다. relay 스트림은 약 55~65초마다 다시 열리고 로컬 구독에는 수명 상한이 없어, 구독이 열린 동안 시간당 약 60개씩 쌓이고 11개째부터 Node가 MaxListenersExceededWarning을 stderr에 쓴다. 기능 영향은 없다. 수정: 타이머가 끝나면 removeEventListener로 뗀다."
+    }
+  ]
+}
