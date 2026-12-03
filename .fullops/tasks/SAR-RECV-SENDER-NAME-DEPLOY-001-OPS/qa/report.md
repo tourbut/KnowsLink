@@ -4,7 +4,7 @@ status: review
 updated: 2026-12-03
 owner: ops
 tasks: [SAR-RECV-SENDER-NAME-DEPLOY-001-OPS]
-summary: D106 자동 롤백 원인(공개 ingress에 /v1/contacts 목록 경로 없음)을 고쳤고, ingress 반영까지 하는 r2 스크립트를 준비했다. 운영 접속·실행은 하지 않았다
+summary: "D106 자동 롤백 원인(공개 ingress에 /v1/contacts 목록 경로 없음)을 고쳤고, ingress 반영까지 하는 r2 스크립트를 준비했다. 운영 접속·실행은 하지 않았다"
 ---
 
 # SAR-RECV-SENDER-NAME-DEPLOY-001-OPS 배포 준비 보고 (r2)
