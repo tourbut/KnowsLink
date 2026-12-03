@@ -2435,3 +2435,4 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-03 13:18 SAR-MCP-EVENT-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_adf06c160801 | 재배정 0 | -
 - 2026-12-03 13:27 SAR-PLUGIN-RELEASE-012-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_adf06c160801 | 재배정 0 | -
 - 2026-12-03 15:44 SAR-ORCA-INSTALL-ERR-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_6f7258c84a31 | 재배정 0 | -
+- 2026-12-03 17:14 SAR-MCP-EVENT-LIVE-001-TESTER → tester | claude/claude-sonnet-5-5/high | fresh | run run_f1b77e76bb5b | 재배정 0 | -
