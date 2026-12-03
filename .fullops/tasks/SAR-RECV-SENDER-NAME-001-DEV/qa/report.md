@@ -3,7 +3,7 @@ title: SAR-RECV-SENDER-NAME-001-DEV 검증 보고
 status: draft
 updated: 2026-12-03
 owner: dev
-summary: 받기 결과·doorbell의 보낸 쪽 이름, 상대 목록, 이름으로 보내기 검증
+summary: "받기 결과·doorbell의 보낸 쪽 이름, 상대 목록, 이름으로 보내기 검증"
 ---
 
 # SAR-RECV-SENDER-NAME-001-DEV 검증 보고
