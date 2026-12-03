@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SAR-MCP-SKILLS-DEPLOY-001-OPS: deploy d54a1082 (MCP Skills extension in the Rust mcp service) on knowslink-relay-01 as shin.
 # Only the mcp container is rebuilt and replaced (compose --no-deps): relay, postgres, redis, cloudflared, ingress and .env are not touched.
-# Usage: bash deploy-d54a1082.sh            deploy
-#        bash deploy-d54a1082.sh rollback   put the previous mcp image back (also runs by itself if the checks after the switch fail)
+# Usage: bash deploy-d54a1082-r2.sh            deploy
+#        bash deploy-d54a1082-r2.sh rollback   put the previous mcp image back (also runs by itself if the checks after the switch fail)
 # Upload and run as a file: piping into `ssh ... bash -s` lets `docker compose exec` eat the rest of the script.
 # Prints counts, names, times and booleans only: no URLs, keys, secrets, tokens or env values.
 set -o errexit -o nounset -o pipefail -o errtrace
@@ -12,8 +12,12 @@ NEW=d54a108248f2abd5b58cc9f83d1bfc9ba8bc2067
 OLD=cb5ad3be5743013ad9079c0501aa0fac7c5a4920
 D=${KNOWSLINK_DEPLOY:-/home/shin/deploy/knowslink}
 STATE=${KNOWSLINK_STATE_DIR:-/home/shin/deploy/knowslink-state}
-W=$STATE/skills001-ops-20261203
+W=$STATE/skills001-ops-20261203-r2
 TAG=knowslink-rollback:cb5ad3be-mcp-skills001
+# Compare images by name, never by container .Image alone: on a containerd image store `docker inspect <container> .Image` is the config digest
+# while `docker image inspect <name> .Id` is the manifest digest (different values, and the first cannot be docker-tagged). Each id is only
+# compared with an id from the same command, taken before and after.
+IMG=knowslink-mcp:latest
 BETA="bash $D/deploy/knowslink/beta.sh"
 VERIFY="python3 $W/verify.py"
 umask 077
@@ -21,6 +25,7 @@ umask 077
 # Same project, files and variables as beta.sh dc(); beta.sh up would also pass relay, which is not wanted here.
 dc() { (cd "$D" && KNOWSLINK_STATE_DIR=$STATE KNOWSLINK_UID=$(id -u) KNOWSLINK_GID=$(id -g) docker compose -p knowslink -f compose.yaml -f deploy/knowslink/compose.ops.yaml --env-file "$STATE/.env" "$@"); }
 # verify.py of the target commit: the checkout may be the old one (rollback) and has no `skills` check.
+img_id() { docker image inspect -f '{{.Id}}' "$1"; }
 vfile() { [ -s "$W/verify.py" ] || git -C "$D" show "$NEW:deploy/knowslink/verify.py" >"$W/verify.py"; }
 
 state_check() { # $1 = label
@@ -65,10 +70,15 @@ backup_stat() {
 # mcp back to the image tagged before the switch. Each command ends in `|| return 1`: callers run it where errexit is off.
 rollback_mcp() {
   docker image inspect "$TAG" >/dev/null || return 1
-  docker tag "$TAG" knowslink-mcp:latest || return 1
+  docker tag "$TAG" "$IMG" || return 1
   git -C "$D" checkout -q --detach "$OLD" || return 1
   dc up -d --no-build --no-deps --wait mcp </dev/null || return 1
   echo "mcp_image=$(docker inspect -f '{{.Image}}' knowslink-mcp-1) head=$(git -C "$D" rev-parse HEAD)"
+  # Same image as before the deploy: container id vs the container id saved then, name id vs the name id saved then (skipped if the files are gone).
+  if [ -s "$W/mcp-container.old" ]; then
+    [ "$(docker inspect -f '{{.Image}}' knowslink-mcp-1)" = "$(cat "$W/mcp-container.old")" ] || { echo "ERROR: mcp container does not run the pre-deploy image" >&2; return 1; }
+    [ "$(img_id "$IMG")" = "$(cat "$W/mcp-name.old")" ] || { echo "ERROR: $IMG is not the pre-deploy image" >&2; return 1; }
+  fi
   $VERIFY mcp-network || return 1
   $VERIFY mcp 8090 || return 1
   $VERIFY skills local off || return 1
@@ -86,6 +96,7 @@ check_new() {
   [ "$(docker inspect -f '{{.Id}}' knowslink-relay-1)" = "$RELAY_ID" ] || { echo "ERROR: relay container was recreated" >&2; return 1; }
   [ "$(docker inspect -f '{{.State.StartedAt}}' knowslink-relay-1)" = "$RELAY_STARTED" ] || { echo "ERROR: relay restarted" >&2; return 1; }
   [ "$(docker inspect -f '{{.Image}}' knowslink-mcp-1)" != "$MCP_IMAGE" ] || { echo "ERROR: mcp still runs the old image" >&2; return 1; }
+  [ "$(img_id "$IMG")" != "$MCP_NAME_ID" ] || { echo "ERROR: $IMG still is the old image" >&2; return 1; }
   $VERIFY mcp-public || return 1
   $VERIFY skills public on || return 1
   $VERIFY public || return 1
@@ -130,20 +141,31 @@ done
 RELAY_ID=$(docker inspect -f '{{.Id}}' knowslink-relay-1)
 RELAY_STARTED=$(docker inspect -f '{{.State.StartedAt}}' knowslink-relay-1)
 MCP_IMAGE=$(docker inspect -f '{{.Image}}' knowslink-mcp-1)
-echo "before: relay restarts=$(docker inspect -f '{{.RestartCount}}' knowslink-relay-1) mcp restarts=$(docker inspect -f '{{.RestartCount}}' knowslink-mcp-1) mcp_image=$MCP_IMAGE"
+# The rollback tag comes from the image name compose uses; stop if the running mcp container was not started from that name.
+[ "$(docker inspect -f '{{.Config.Image}}' knowslink-mcp-1)" = "$IMG" ] || { echo "ERROR: mcp container is not from $IMG" >&2; exit 1; }
+MCP_NAME_ID=$(img_id "$IMG")
+echo "before: relay restarts=$(docker inspect -f '{{.RestartCount}}' knowslink-relay-1) mcp restarts=$(docker inspect -f '{{.RestartCount}}' knowslink-mcp-1) mcp_container_image=$MCP_IMAGE name_image=$MCP_NAME_ID"
+# An existing rollback tag is never overwritten: it must already point at this image.
+if docker image inspect "$TAG" >/dev/null 2>&1; then
+  [ "$(img_id "$TAG")" = "$MCP_NAME_ID" ] || { echo "ERROR: $TAG already exists and is a different image; remove it by hand if it is stale" >&2; exit 1; }
+fi
 avail=$(df -BG --output=avail "$D" | tail -n 1 | tr -dc 0-9)
 echo "disk_avail_gib=$avail $(free -m | awk '/^Mem:/ {print "mem_available_mib=" $7}')"
 [ "$avail" -ge 5 ] || { echo "ERROR: need 5 GiB free for the Rust build layers" >&2; exit 1; }
 test ! -e "$W" || { echo "ERROR: work directory $W already exists" >&2; exit 1; }
 mkdir -m 0700 "$W"
+printf '%s
+' "$MCP_IMAGE" >"$W/mcp-container.old"; printf '%s
+' "$MCP_NAME_ID" >"$W/mcp-name.old"
 vfile
 state_check before >"$W/state.before"; grep -v '^--- state' "$W/state.before"
 
 # 1. DB backup (the DB is not touched by this deploy; the backup keeps the usual order) and the rollback tag of the running mcp image.
 $BETA backup </dev/null
 backup_stat
-docker tag "$MCP_IMAGE" "$TAG"
-docker image inspect -f "$TAG {{.Id}}" "$TAG"
+docker tag "$IMG" "$TAG"
+[ "$(img_id "$TAG")" = "$MCP_NAME_ID" ] || { echo "ERROR: rollback tag does not match $IMG" >&2; exit 1; }
+echo "rollback tag $TAG = $(img_id "$TAG")"
 
 # 2. Checkout NEW, then the baseline on the still-running old image: no Skills, nothing else changed.
 trap 'rc=$?; echo "ERROR: line $LINENO exited $rc: $BASH_COMMAND" >&2
@@ -155,7 +177,7 @@ $VERIFY mcp 8090
 
 # 3. Build and replace only mcp (Rust build on the server, a few minutes without cache; /mcp answers 502 for a few seconds while the container is replaced).
 time dc up -d --build --no-deps --wait mcp </dev/null
-echo "mcp_image=$(docker inspect -f '{{.Image}}' knowslink-mcp-1)"
+echo "mcp_image=$(docker inspect -f '{{.Image}}' knowslink-mcp-1) name_image=$(img_id "$IMG")"
 
 # 4. Checks (local, mcp, public, Skills, web app still on). A failure puts the old image back at once.
 if ! check_new; then
@@ -179,4 +201,4 @@ else
   echo "state before/after: differs (lines below; routine last_ok/count can move on their own)"; cat "$W/state.diff"
 fi
 echo "rollback if needed (mcp only; relay, ingress and .env stay): bash $0 rollback"
-# rollback = docker tag $TAG knowslink-mcp:latest; git checkout $OLD; compose up -d --no-build --no-deps --wait mcp; then the same mcp and Skills-off checks.
+# rollback = docker tag $TAG $IMG; git checkout $OLD; compose up -d --no-build --no-deps --wait mcp; then the same mcp and Skills-off checks.
