@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-EVENT-RECV-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "주인 결정 D105와 조사 계획으로 범위·검증이 정해진 단일 역할 작업",
+  "request_file": ".fullops/tasks/SAR-MCP-EVENT-RECV-001-DEV/request.md",
+  "request_sha256": "353d4f58062a983f1fa2e881cd846cfe26927a25e97a8bec159c2cdead1102e4",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796267288,
+  "history": []
+}

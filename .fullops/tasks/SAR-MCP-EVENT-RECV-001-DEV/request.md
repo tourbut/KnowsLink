@@ -1,0 +1,1 @@
+원격 /mcp(Rust)와 로컬 stdio 커넥터에 MCP Events 확장(io.modelcontextprotocol/events) push 모드 events/stream 추가. 조사 .fullops/tasks/SAR-MCP-EVENT-RECV-001-DEV/research.md, 주인 결정 D105
