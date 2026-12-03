@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-PEER-NAME-EVENTS-FIX-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "tester 실측 D-LV-01·2의 원인이 확인된 수정",
+  "request_file": ".fullops/tasks/SAR-PEER-NAME-EVENTS-FIX-001-DEV/request.md",
+  "request_sha256": "f7b71058535be6f0464900c7f8aad71e6fe21a6acedde631f2908ce144b4440b",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796298199,
+  "history": []
+}
