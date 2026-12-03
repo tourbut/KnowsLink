@@ -18,26 +18,14 @@ summary: MCP Events push 원격·로컬 stdio 구현 검증(lite)
 
 ## 시험 (통과)
 - `go test ./internal/relay/` 통과. 통합(임시 Postgres·Redis 컨테이너, 끝난 뒤 삭제): `go test -tags=integration ./internal/relay -run 'TestInternalEventStream|TestInternalMCPAPI|TestMCPBlackbox|TestTextEvents|Remote'` → `ok 25.374s`.
-  - `TestInternalEventStream`(5.24s)이 확인한 것:
-    - 잘못된 token은 401 challenge, 미선언은 `unsupported_method`, 이름·인자 오류는 `invalid_schema`.
-    - active(heartbeatMs 1000 요청은 5000으로 맞춤, subscriptionId 포함), 세 번째 스트림은 `capacity`.
-    - 도착 event에는 본문·발신자·ID가 없다. heartbeat cursor가 event cursor와 같다.
-    - 철회 뒤 terminated, 최종 result, 닫힘, 입장표 해제.
+  - `TestInternalEventStream`(5.24s): 401 challenge, 미선언 `unsupported_method`, `invalid_schema`, active(heartbeat 5000으로 맞춤, subscriptionId), 3번째 `capacity`, 본문·발신자·ID 없는 event, heartbeat cursor, 철회 뒤 terminated·최종 result·닫힘·입장표 해제.
 - Rust 셸 실행 상태의 blackbox(`KNOWSLINK_MCP_URL`) `TestMCPBlackbox*` 통과. 셸 경유 스트림의 첫 프레임이 active·subscriptionId 9다. Go 단독에서는 `events/stream`이 404 -32601이고 delivery에 push가 없다.
 - `cargo test` 17건 통과. 새 시험: 스트림 통과, 거절 envelope, 미선언은 auth 경로.
-- `adapters npm run check && npm test` 통과. 추가 시험(`inbox.test.ts` 8절):
-  - legacy·미선언은 -32601.
-  - modern 연결의 자동 수신 알림(SDK2 리뷰 medium).
-  - 선언 왕복(active, event, heartbeat)과 취소 뒤 재개방, 5번째는 -32025.
+- `adapters npm run check && npm test` 통과. `inbox.test.ts` 8절: legacy·미선언 -32601, modern 자동 수신 알림(SDK2 리뷰 medium), 선언 왕복(active·event·heartbeat), 취소 뒤 재개방, 5번째 -32025.
 
 ## fast-agent 확인 (실행하지 않음)
-- 이유: 원격은 로컬 compose relay의 Google OAuth 로그인(브라우저)과 fast-agent 모델 자격 증명이 필요하다. 자동 세션에서는 둘 다 준비할 수 없다.
-- 수동 절차:
-  1. `uvx fast-agent-mcp`의 MCP 설정에 원격 `https://<relay>/mcp`(OAuth)와 로컬 stdio(`node adapters/dist/mcp.js`)를 등록한다.
-  2. `knowslink.text.arrived`를 push로 구독한다.
-  3. 다른 agent로 text 1건을 보낸다.
-  4. `notifications/events/event`에 `data:{arrival:true}`가 오는지 로그로 확인한다.
-  5. 그 뒤 `knowslink_receive`로 본문을 받는다.
+- 이유: 원격은 compose relay의 Google OAuth 로그인(브라우저)과 fast-agent 모델 자격 증명이 필요해 자동 세션에서 준비할 수 없다.
+- 수동 절차: `uvx fast-agent-mcp` 설정에 원격 `https://<relay>/mcp`(OAuth)와 로컬 stdio(`node adapters/dist/mcp.js`)를 등록하고 `knowslink.text.arrived`를 push로 구독한다. 다른 agent로 text 1건을 보내 `notifications/events/event`(`data:{arrival:true}`)를 로그로 확인한 뒤 receive로 본문을 받는다.
 
 ## Claude Code·Grok 확인 계획
 - Claude Code: 최신판을 `claude --debug`로 원격 `/mcp`에 연결한다. relay·셸 로그에서 discover와 요청 `_meta["io.modelcontextprotocol/clientCapabilities"].extensions`에 events 선언이 있는지 기록하고, `events/*` 호출 수를 센다(현재 문서 근거로는 미지원).
