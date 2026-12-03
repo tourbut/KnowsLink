@@ -121,8 +121,10 @@ export class OrcaWake {
     private readonly receiveCommand: string,
     private readonly exec: Exec = execAsync,
     private readonly log: (event: object) => void = () => {},
-    // Sender display name for the doorbell; "" when unknown (disconnected, removed or a failed lookup) leaves that sender out.
-    private readonly names: (agent: string) => Promise<string> = async () => "",
+    // Paired agents' display names, read once per ring; an unknown or unnamed sender (or a failed lookup) is left out.
+    private readonly names: () => Promise<
+      { agent: string; name: string }[]
+    > = async () => [],
   ) {
     if (!argValue(bot, 80) || (from !== undefined && !argValue(from, 200)))
       throw new Error("invalid orca bot or handle");
@@ -194,8 +196,10 @@ export class OrcaWake {
     const retry: string[] = [];
     const batch: string[] = [];
     const senders: string[] = [];
+    let named: Promise<{ agent: string; name: string }[]> | undefined;
     const sender = async (agent: string) => {
-      const name = await this.names(agent).catch(() => "");
+      named ??= this.names().catch(() => []);
+      const name = (await named).find((c) => c.agent === agent)?.name;
       return name ? `${JSON.stringify(name)} (${agent})` : "";
     };
     for (const id of ids.filter((i) => MESSAGE_ID.test(i))) {
@@ -258,7 +262,7 @@ async function watch(folder: string, bot: string, from?: string) {
     `"${process.execPath}" "${process.argv[1]}" orca receive "${folder}"`,
     execAsync,
     say,
-    (agent) => transport.contact(agent).then((c) => c.name),
+    () => transport.contacts(),
   );
   const auto = new AutoReceiver(
     transport,

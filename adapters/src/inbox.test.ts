@@ -7,7 +7,11 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Client } from "@modelcontextprotocol/client";
+import {
+  Client,
+  type ClientOptions,
+  type JSONRPCMessage,
+} from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { Adapter, uuid7 } from "./core.js";
 import { privateDirectory } from "./private-files.js";
@@ -124,7 +128,10 @@ const address = relay.address();
 assert(address && typeof address === "object");
 const base = `http://127.0.0.1:${address.port}`;
 
-async function connect(extra: Record<string, string> = {}) {
+async function connect(
+  extra: Record<string, string> = {},
+  options?: ClientOptions,
+) {
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [fileURLToPath(new URL("./plugin.js", import.meta.url))],
@@ -135,7 +142,10 @@ async function connect(extra: Record<string, string> = {}) {
     },
     stderr: "pipe",
   });
-  const client = new Client({ name: "auto-receive-test", version: "1.0.0" });
+  const client = new Client(
+    { name: "auto-receive-test", version: "1.0.0" },
+    options,
+  );
   const notices: Record<string, unknown>[] = [];
   let stderr = "";
   client.setNotificationHandler("notifications/message", (n) => {
@@ -143,12 +153,19 @@ async function connect(extra: Record<string, string> = {}) {
   });
   transport.stderr?.on("data", (c: Buffer) => (stderr += c.toString()));
   await client.connect(transport);
+  // Raw inbound messages, so the Events tests see _meta exactly as written on stdout.
+  const raw: JSONRPCMessage[] = [];
+  const inbound = transport.onmessage;
+  transport.onmessage = (m: JSONRPCMessage) => {
+    raw.push(m);
+    inbound?.(m);
+  };
   const call = async (name: string) => {
     const r = await client.callTool({ name, arguments: {} });
     const content = r.content as { text: string }[];
     return JSON.parse(content[0]!.text) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
   };
-  return { client, notices, call, stderr: () => stderr };
+  return { client, notices, raw, call, stderr: () => stderr };
 }
 
 try {
@@ -466,6 +483,145 @@ try {
   await s.client.close();
   gateway.close();
   assert.equal(rings.length, 2);
+
+  // 8. MCP Events push (SAR-MCP-EVENT-RECV-001): only a 2026-07-28 client that declares the extension gets events/*.
+  const EVENTS = "io.modelcontextprotocol/events";
+  // A pass-through result schema: custom methods need one, and the tests read the raw result.
+  const any = {
+    "~standard": {
+      version: 1,
+      vendor: "test",
+      validate: (value: unknown) => ({ value }),
+    },
+  } as const;
+  const ask = (c: Client, method: string, params = {}, signal?: AbortSignal) =>
+    c.request({ method, params }, any, { signal });
+  const code = (p: Promise<unknown>) =>
+    p.then(
+      () => 0,
+      (e: { code?: number }) => e.code,
+    );
+  s = await connect(); // 2025 client: no extension, no method.
+  assert.equal(s.client.getServerCapabilities()?.extensions, undefined);
+  assert.equal(await code(ask(s.client, "events/list")), -32601);
+  await s.client.close();
+  const modern = {
+    versionNegotiation: { mode: { pin: "2026-07-28" as const } },
+  };
+  s = await connect({}, modern); // Modern but undeclared: advertised, yet absent for it.
+  assert.deepEqual(s.client.getServerCapabilities()?.extensions, {
+    [EVENTS]: {},
+  });
+  assert.equal(await code(ask(s.client, "events/list")), -32601);
+  assert.equal(
+    await code(
+      ask(s.client, "events/stream", { name: "knowslink.text.arrived" }),
+    ),
+    -32601,
+  );
+  // The automatic-receive notice still reaches a modern connection (SDK2 review).
+  const m8 = envelope("modern notice");
+  queue.push(m8);
+  await wait(() => s.notices.some((n) => n.id === m8.id), "modern notice");
+  await s.client.close();
+  s = await connect(
+    {},
+    { ...modern, capabilities: { extensions: { [EVENTS]: {} } } },
+  );
+  const listed = (await ask(s.client, "events/list")) as {
+    events: { name: string; delivery: string[]; payloadSchema: unknown }[];
+  };
+  assert.equal(listed.events[0]!.name, "knowslink.text.arrived");
+  assert.deepEqual(listed.events[0]!.delivery, ["push"]);
+  assert.equal(
+    await code(ask(s.client, "events/stream", { name: "other" })),
+    -32023,
+  );
+  assert.equal(
+    await code(
+      ask(s.client, "events/stream", {
+        name: "knowslink.text.arrived",
+        arguments: { x: 1 },
+      }),
+    ),
+    -32602,
+  );
+  const frames = (id: unknown, method: string) =>
+    s.raw.filter(
+      (m) =>
+        "method" in m &&
+        m.method === method &&
+        (m.params?._meta as Record<string, unknown>)?.[
+          "io.modelcontextprotocol/subscriptionId"
+        ] === id,
+    ) as { params: Record<string, unknown> }[];
+  const first = new AbortController();
+  const before8 = s.raw.length;
+  void ask(
+    s.client,
+    "events/stream",
+    { name: "knowslink.text.arrived", cursor: null, heartbeatMs: 1 },
+    first.signal,
+  ).catch(() => {});
+  await wait(() => s.raw.length > before8, "active");
+  const opened = s.raw.find(
+    (m) => "method" in m && m.method === "notifications/events/active",
+  ) as { params: Record<string, any> }; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const sid = opened.params._meta["io.modelcontextprotocol/subscriptionId"];
+  assert.equal(
+    opened.params.heartbeatMs,
+    5000,
+    "suggestion clamped to the 5 s floor",
+  );
+  assert.equal(opened.params.truncated, false);
+  const m9 = envelope("pushed arrival");
+  queue.push(m9);
+  await wait(
+    () => frames(sid, "notifications/events/event").length === 1,
+    "event",
+  );
+  const ev = frames(sid, "notifications/events/event")[0]!.params;
+  assert.deepEqual(ev.data, { arrival: true });
+  assert.equal(ev.name, "knowslink.text.arrived");
+  assert.notEqual(ev.cursor, opened.params.cursor);
+  assert(
+    !JSON.stringify(ev).includes(m9.id) &&
+      !JSON.stringify(ev).includes(m9.text),
+    "arrival only",
+  );
+  await wait(
+    () => frames(sid, "notifications/events/heartbeat").length > 0,
+    "heartbeat",
+  );
+  first.abort(); // notifications/cancelled releases the slot: four more fit, a fifth is refused.
+  const rest = [1, 2, 3, 4].map(() => new AbortController());
+  const n = s.raw.length;
+  for (const a of rest)
+    void ask(
+      s.client,
+      "events/stream",
+      { name: "knowslink.text.arrived" },
+      a.signal,
+    ).catch(() => {});
+  await wait(
+    () =>
+      s.raw
+        .slice(n)
+        .filter(
+          (m) => "method" in m && m.method === "notifications/events/active",
+        ).length === 4,
+    "four streams",
+  );
+  const over = await ask(s.client, "events/stream", {
+    name: "knowslink.text.arrived",
+  }).catch((e: { code?: number; data?: unknown }) => e);
+  assert.equal((over as { code?: number }).code, -32025);
+  assert.deepEqual((over as { data?: unknown }).data, {
+    limit: "subscriptions",
+    max: 4,
+  });
+  for (const a of rest) a.abort();
+  await s.client.close();
 
   assert.equal(maxInFlight, 1, "relay pulls must never overlap");
   process.stdout.write(

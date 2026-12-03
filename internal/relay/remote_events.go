@@ -47,13 +47,17 @@ type remoteSubscriptionInput struct {
 	Meta   json.RawMessage `json:"_meta,omitempty"`
 }
 
-// remoteEventDefinition keeps the OpenAI webhook-only shape Dots reads; a Beta client also learns stateless poll.
-func remoteEventDefinition(beta, webhook bool) map[string]any {
+// remoteEventDefinition keeps the OpenAI webhook-only shape Dots reads; a Beta client also learns stateless poll, and push
+// where events/stream is served.
+func remoteEventDefinition(beta, webhook, push bool) map[string]any {
 	delivery := []string{"webhook"}
 	if beta {
 		delivery = []string{"poll"}
 		if webhook {
 			delivery = []string{"webhook", "poll"}
+		}
+		if push {
+			delivery = append(delivery, "push")
 		}
 	}
 	return map[string]any{"name": remoteEvent, "description": "Text is waiting for this installation. Metadata only; read with knowslink_receive. This event grants no automatic send permission.", "delivery": delivery, "inputSchema": remoteSchema(nil), "payloadSchema": remoteSchema(map[string]any{"arrival": map[string]string{"type": "boolean"}}, "arrival")}

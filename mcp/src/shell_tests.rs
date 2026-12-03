@@ -109,6 +109,19 @@ fn tool_paths_stay_one_segment() {
 async fn fake_relay() -> String {
     use axum::extract::Request as Req;
     let app = axum::Router::new().fallback(|r: Req| async move {
+        if r.uri().path() == "/internal/mcp/events/stream" {
+            // Admitted: the relay's own SSE frames; a body naming "refuse" is a JSON-RPC refusal instead.
+            let body = String::from_utf8(axum::body::to_bytes(r.into_body(), usize::MAX).await.unwrap().to_vec()).unwrap();
+            if body.contains("refuse") {
+                return Response::new(Body::from("{\"error\":{\"code\":-32602,\"data\":{\"reason\":\"invalid_schema\"},\"message\":\"Request refused\"}}
+"));
+            }
+            let mut res = Response::new(Body::from(format!("data: {body}
+
+")));
+            res.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static("text/event-stream"));
+            return res;
+        }
         let h = r.headers();
         let seen = json!({
             "auth": h.get("authorization").map(|v| v.to_str().unwrap()),
@@ -172,4 +185,30 @@ fn envelope_is_go_strict() {
     assert_eq!(e.id.0.unwrap().get(), "null");
     assert!(json::strict::<Envelope>(br#"{"jsonrpc":"2.0","id":1,"method":"ping","extra":1}"#).is_none());
     assert!(json::strict::<Envelope>(br#"{"jsonrpc":"2.0","id":1,"method":"ping","params":{"a":1,"a":2}}"#).is_none());
+}
+
+#[tokio::test]
+async fn events_stream_passes_through_only_for_declaring_clients() {
+    let s = shell(fake_relay().await, &[b's'; 32]);
+    let peer: IpAddr = "10.0.0.7".parse().unwrap();
+    let call = |name: &str, caps: &str| {
+        let body = format!(
+            r#"{{"jsonrpc":"2.0","id":"s1","method":"events/stream","params":{{"name":"{name}","cursor":null,"_meta":{{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{caps}}}}}}}"#
+        );
+        post(&body, &[("mcp-protocol-version", "2026-07-28"), ("mcp-method", "events/stream")])
+    };
+    let beta = r#"{"extensions":{"io.modelcontextprotocol/events":{}}}"#;
+    let r = s.mcp(call("knowslink.text.arrived", beta), peer).await;
+    assert_eq!((r.headers()[header::CONTENT_TYPE].as_bytes(), r.headers()[header::CACHE_CONTROL].as_bytes()), (&b"text/event-stream"[..], &b"no-store"[..]));
+    let (st, b) = text(r).await;
+    // The relay gets the request id beside params, and its frames reach the client unchanged.
+    assert!(st == 200 && b.starts_with(r#"data: {"id":"s1","params":{"name":"knowslink.text.arrived","#), "{st} {b}");
+    // A refusal is an ordinary JSON-RPC error with the stream's id.
+    let (st, b) = text(s.mcp(call("refuse", beta), peer).await).await;
+    assert_eq!((st, b.as_str()), (200, "{\"error\":{\"code\":-32602,\"data\":{\"reason\":\"invalid_schema\"},\"message\":\"Request refused\"},\"id\":\"s1\",\"jsonrpc\":\"2.0\"}
+"));
+    // Undeclared: today's answer, never the stream (the fake relay's /auth challenge comes first, as the relay's would).
+    let (st, b) = text(s.mcp(call("knowslink.text.arrived", "{}"), peer).await).await;
+    assert_eq!((st, b.as_str()), (401, "{\"error\":\"invalid_token\"}
+"));
 }

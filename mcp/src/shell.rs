@@ -165,6 +165,12 @@ fn era(h: &HeaderMap, method: &str, id: Option<&RawValue>, params: Option<&RawVa
     Ok((!body.is_empty(), skills))
 }
 
+/// Whether a modern call's per-request capabilities name the extension (present under any value, as Go reads it).
+fn declares(params: Option<&RawValue>, extension: &str) -> bool {
+    let p: Value = params.and_then(|r| serde_json::from_str(r.get()).ok()).unwrap_or(Value::Null);
+    p.pointer("/_meta").and_then(|m| m.get(CAPABILITIES)).and_then(|c| c.get("extensions")).and_then(|e| e.get(extension)).is_some()
+}
+
 /// What a modern success carries: its kind, the server, and on discovery and lists how long a client may cache it.
 fn modern_result(method: &str, r: &mut Object) {
     r.insert("resultType".into(), json::raw("complete"));
@@ -250,6 +256,12 @@ impl Shell {
             Ok(m) => m,
             Err(r) => return r,
         };
+        // Push is served only to a modern client that declared Events; anyone else gets today's answers below.
+        if method == "events/stream" && modern && declares(params, catalog::EVENTS_EXTENSION) {
+            if let Some(id) = id {
+                return self.stream(&parts.headers, peer, id, params).await;
+            }
+        }
         // The relay checks the token before telling a notification or an absent method apart.
         let op = match method.as_str() {
             _ if id.is_none() => None,
@@ -296,12 +308,40 @@ impl Shell {
         envelope(StatusCode::OK, id, outcome)
     }
 
+    /// events/stream: the relay admits the subscription and streams whole JSON-RPC SSE frames (active, event, heartbeat,
+    /// terminated, the final result), which pass through unchanged and without the 10s deadline once headers arrive. A
+    /// refusal is answered like any other internal call. Closing the client's request drops the relay stream with it.
+    async fn stream(&self, h: &HeaderMap, peer: IpAddr, id: &RawValue, params: Option<&RawValue>) -> Response<Body> {
+        let body = format!(r#"{{"id":{},"params":{}}}"#, id.get(), params.map_or("null", |p| p.get()));
+        let path = "/internal/mcp/events/stream";
+        let res = match self.send(path, h, peer, body).await {
+            Ok(r) => r,
+            Err(r) => return r,
+        };
+        if res.status() == StatusCode::OK && res.headers().get(header::CONTENT_TYPE).is_some_and(|v| v.as_bytes() == b"text/event-stream") {
+            let mut r = Response::new(res.into_body());
+            let out = r.headers_mut();
+            out.insert(header::CONTENT_TYPE, HeaderValue::from_static("text/event-stream"));
+            out.insert(HeaderName::from_static("x-accel-buffering"), HeaderValue::from_static("no"));
+            secure(out);
+            return r;
+        }
+        match Self::reply(path, res).await {
+            Ok(o) => envelope(StatusCode::OK, Some(id), o),
+            Err(r) => r,
+        }
+    }
+
     /// Calls the internal API with the caller's own Authorization and client address. A 200 is {result} or {error}; any
     /// other answer (401 challenge, 429, 503) goes back to the client as the relay sent it.
     async fn internal(&self, path: String, h: &HeaderMap, peer: IpAddr, params: Option<&RawValue>) -> Result<Outcome, Response<Body>> {
-        let mut req = Request::post(format!("{}{path}", self.internal))
-            .body(Full::new(Bytes::from(params.map_or(String::new(), |p| p.get().to_string()))))
-            .expect("static request parts");
+        let res = self.send(&path, h, peer, params.map_or(String::new(), |p| p.get().to_string())).await?;
+        Self::reply(&path, res).await
+    }
+
+    /// Sends one internal request; the answer's headers must arrive within the deadline, its body is the caller's.
+    async fn send(&self, path: &str, h: &HeaderMap, peer: IpAddr, body: String) -> Result<Response<Body>, Response<Body>> {
+        let mut req = Request::post(format!("{}{path}", self.internal)).body(Full::new(Bytes::from(body))).expect("static request parts");
         let out = req.headers_mut();
         out.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
         out.insert(HeaderName::from_static(SECRET_HEADER), self.secret.clone());
@@ -311,19 +351,23 @@ impl Shell {
         // Always set: without it every anonymous caller would share the shell's own address bucket (review F-01).
         let ip = h.get(CLIENT_IP).cloned().unwrap_or_else(|| HeaderValue::from_str(&peer.to_string()).expect("an IP is a header value"));
         out.insert(HeaderName::from_static(CLIENT_IP), ip);
-        let res = match tokio::time::timeout(DEADLINE, self.client.request(req)).await {
-            Ok(Ok(r)) => r,
-            Ok(Err(e)) => return Err(failed(&path, &e.to_string())),
-            Err(_) => return Err(failed(&path, "timeout")),
-        };
+        match tokio::time::timeout(DEADLINE, self.client.request(req)).await {
+            Ok(Ok(r)) => Ok(r.map(Body::new)),
+            Ok(Err(e)) => Err(failed(path, &e.to_string())),
+            Err(_) => Err(failed(path, "timeout")),
+        }
+    }
+
+    /// Reads a non-stream internal answer.
+    async fn reply(path: &str, res: Response<Body>) -> Result<Outcome, Response<Body>> {
         let (parts, body) = res.into_parts();
         let body = match tokio::time::timeout(DEADLINE, Limited::new(body, ANSWER_LIMIT).collect()).await {
             Ok(Ok(b)) => b.to_bytes(),
-            _ => return Err(failed(&path, "reading the answer")),
+            _ => return Err(failed(path, "reading the answer")),
         };
         if parts.status == StatusCode::FORBIDDEN {
             // internal_auth: the two services hold different secrets. The caller cannot fix that.
-            return Err(failed(&path, "shared secret refused"));
+            return Err(failed(path, "shared secret refused"));
         }
         if parts.status != StatusCode::OK {
             let mut r = Response::new(Body::from(body));
@@ -344,7 +388,7 @@ impl Shell {
         match serde_json::from_slice::<Reply>(&body) {
             Ok(Reply { result: Some(r), error: None }) => Ok(Outcome::Result(r)),
             Ok(Reply { result: None, error: Some(e) }) => Ok(Outcome::Error(e)),
-            _ => Err(failed(&path, "unexpected answer")),
+            _ => Err(failed(path, "unexpected answer")),
         }
     }
 }
