@@ -260,17 +260,13 @@ export async function install(folder: string, argv: string[]) {
   for (const f of new Set([folder, process.env.KNOWSLINK_AGENT_FOLDER]))
     if (f && (await stop(f)) === "stopped") stopped = true;
   await mkdir(join(dir, "dist"), { recursive: true });
-  await replaceFiles(
-    [
-      ...(copyNode ? [[process.execPath, node] as const] : []),
-      ...(resolve(process.argv[1]!) !== resolve(plugin)
-        ? [[process.argv[1]!, plugin] as const]
-        : []),
-    ],
-    async () => {
-      if (stopped) await execAsync(node, [plugin, "orca", "start"], quiet);
-    },
-  );
+  const copies: [string, string][] = [];
+  if (copyNode) copies.push([process.execPath, node]);
+  if (resolve(process.argv[1]!) !== resolve(plugin))
+    copies.push([process.argv[1]!, plugin]);
+  await replaceFiles(copies, async () => {
+    if (stopped) await execAsync(node, [plugin, "orca", "start"], quiet);
+  });
   await writeFile(
     join(dir, "defaults.json"),
     JSON.stringify(orcaDefaults(resolve(folder), bot, relay), null, 2) + "\n",
