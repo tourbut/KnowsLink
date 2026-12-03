@@ -3,7 +3,7 @@ title: SAR-PEER-NAME-EVENTS-FIX-002-DEV 검증 보고
 status: draft
 updated: 2026-12-03
 owner: dev
-summary: 생성 ID 형식 이름 거절·해석 제외, contacts 실패 시 ID 발송, abort 리스너 누적 수정 검증
+summary: "생성 ID 형식 이름 거절·해석 제외, contacts 실패 시 ID 발송, abort 리스너 누적 수정 검증"
 ---
 
 # SAR-PEER-NAME-EVENTS-FIX-002-DEV 검증 보고 (lite)
