@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,11 +58,19 @@ let ackFailures = 0;
 let inFlight = 0;
 let maxInFlight = 0;
 let copyBeforeAck = true;
+const arrivals = new Set<ServerResponse>(); // open /v1/text/events streams
 const relay = createServer(async (req, res) => {
   let raw = "";
   for await (const chunk of req) raw += chunk;
   res.setHeader("Content-Type", "application/json");
   const url = req.url ?? "";
+  if (url === "/v1/text/events") {
+    res.writeHead(200, { "Content-Type": "text/event-stream" });
+    res.write("event: ready\ndata: {}\n\n");
+    arrivals.add(res);
+    res.on("close", () => arrivals.delete(res));
+    return;
+  }
   if (url === "/v1/text/pull") {
     inFlight++;
     maxInFlight = Math.max(maxInFlight, inFlight);
@@ -621,6 +629,49 @@ try {
     max: 4,
   });
   for (const a of rest) a.abort();
+  await s.client.close();
+
+  // 9. Automatic receive off (Orca install, SAR-PEER-NAME-EVENTS-FIX-001): a subscription still gets arrival events from
+  // the relay's arrival stream, with no pull, store or announce, and the relay stream closes with the last subscription.
+  s = await connect(
+    { KNOWSLINK_AUTO_RECEIVE: "off" },
+    { ...modern, capabilities: { extensions: { [EVENTS]: {} } } },
+  );
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(arrivals.size, 0, "no relay stream without a subscription");
+  const sub = new AbortController();
+  void ask(
+    s.client,
+    "events/stream",
+    { name: "knowslink.text.arrived" },
+    sub.signal,
+  ).catch(() => {});
+  await wait(() => arrivals.size === 1, "relay arrival stream");
+  const offSid = (
+    s.raw.find(
+      (m) => "method" in m && m.method === "notifications/events/active",
+    ) as { params: { _meta: Record<string, unknown> } }
+  ).params._meta["io.modelcontextprotocol/subscriptionId"];
+  const m10 = envelope("auto off arrival");
+  queue.push(m10);
+  const ackedOff = acks.length;
+  for (const a of arrivals) a.write("event: arrival\ndata: {}\n\n");
+  await wait(
+    () => frames(offSid, "notifications/events/event").length === 1,
+    "event with auto off",
+  );
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(
+    frames(offSid, "notifications/events/event").length,
+    1,
+    "ready is not an arrival",
+  );
+  assert.equal(queue.length, 1, "off must not pull");
+  assert.equal(acks.length, ackedOff);
+  assert.equal(s.notices.length, 0, "no announce");
+  sub.abort();
+  await wait(() => arrivals.size === 0, "relay stream closed");
+  queue.shift();
   await s.client.close();
 
   assert.equal(maxInFlight, 1, "relay pulls must never overlap");

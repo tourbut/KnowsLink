@@ -91,7 +91,10 @@ export const SEND_TTL_MS = 3590000;
 export class TextTransport extends Adapter {
   // The name chosen at connection (agent.json); the fallback when the relay contact lookup fails (A-06).
   localName = "";
-  async listen(onSignal: () => void, signal: AbortSignal): Promise<void> {
+  async listen(
+    onSignal: (kind: "ready" | "arrival") => void,
+    signal: AbortSignal,
+  ): Promise<void> {
     const response = await this.openEvents(signal);
     if (!response.ok) {
       await response.body?.cancel();
@@ -128,7 +131,8 @@ export class TextTransport extends Adapter {
         while ((end = buffer.indexOf("\n\n")) >= 0) {
           const frame = buffer.slice(0, end);
           buffer = buffer.slice(end + 2);
-          if (/^event: (ready|arrival)\ndata: \{\}$/.test(frame)) onSignal();
+          const kind = /^event: (ready|arrival)\ndata: \{\}$/.exec(frame)?.[1];
+          if (kind) onSignal(kind as "ready" | "arrival");
           else if (!frame.startsWith(":"))
             throw new Error("invalid arrival signal");
         }
@@ -247,13 +251,15 @@ export class TextTransport extends Adapter {
       .filter((c) => typeof c?.agent === "string" && AGENT.test(c.agent))
       .map((c) => ({ agent: c.agent as string, name: shownLabel(c.name) }));
   }
-  // A send's to/peer: an ID-shaped value as given (the relay decides it), else exactly one paired agent with that display
-  // name. Only the returned ID is signed and sent, so a peer naming itself like another agent's ID cannot take that ID's text.
+  // A send's to/peer: a paired agent's exact ID, else exactly one paired agent with that display name, else an ID-shaped
+  // value as given (the relay refuses an unpaired one). IDs are matched first, so a peer naming itself like another
+  // paired agent's ID cannot take that ID's text; only the returned ID is signed and sent. Same rule as remote_tools.go.
   async resolvePeer(to: string): Promise<string> {
-    if (AGENT.test(to)) return to;
     const all = await this.contacts();
+    if (all.some((c) => c.agent === to)) return to;
     const hits = all.filter((c) => c.name !== "" && c.name === to.trim());
     if (hits.length === 1) return hits[0]!.agent;
+    if (!hits.length && AGENT.test(to)) return to;
     throw new PeerChoice(
       hits.length ? "peer_ambiguous" : "peer_not_found",
       hits.length ? hits : all,

@@ -43,10 +43,15 @@ func (st *State) remoteContacts(agent string) []map[string]string {
 	return out
 }
 
-// remotePeer reads a send's to that is not ID-shaped: exactly one paired agent with that display name gives its ID, which
-// alone is then signed and authorised. An ID-shaped to never reaches here, so a name cannot redirect an ID.
+// remotePeer resolves a send's to as the TS adapter does: a paired agent's exact ID first (so a name cannot redirect an
+// ID), then exactly one paired display name; an unmatched ID-shaped to passes through for authorisation to refuse.
 func (st *State) remotePeer(agent, to string) (string, remoteChoice) {
 	all, hits := st.remoteContacts(agent), []map[string]string{}
+	for _, c := range all {
+		if c["agent"] == to {
+			return to, nil
+		}
+	}
 	for _, c := range all {
 		if c["name"] != "" && c["name"] == strings.TrimSpace(to) {
 			hits = append(hits, c)
@@ -57,6 +62,8 @@ func (st *State) remotePeer(agent, to string) (string, remoteChoice) {
 		return hits[0]["agent"], nil
 	case len(hits) > 1:
 		return "", remoteChoice{"state": "peer_ambiguous", "candidates": hits}
+	case agentPattern.MatchString(to):
+		return to, nil
 	}
 	return "", remoteChoice{"state": "peer_not_found", "candidates": all}
 }
@@ -118,13 +125,11 @@ func (st *State) remoteTool(i *remoteInstall, name string, args json.RawMessage,
 			}
 			input.Text = string(text)
 		}
-		if !agentPattern.MatchString(input.To) {
-			to, refusal := st.remotePeer(i.Agent, input.To)
-			if refusal != nil {
-				return refusal, nil
-			}
-			input.To = to
+		to, refusal := st.remotePeer(i.Agent, input.To)
+		if refusal != nil {
+			return refusal, nil
 		}
+		input.To = to
 		exp := now.Add(st.deliveryTTL(i.Agent, input.To, peerTextTTL))
 		if input.Reply != "" {
 			if m := st.Messages[input.Reply]; m != nil && m.Receipt.Exp.Before(exp) {
