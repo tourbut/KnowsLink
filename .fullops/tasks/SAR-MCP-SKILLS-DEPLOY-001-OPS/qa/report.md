@@ -37,4 +37,4 @@ ops는 서버에 접속하지 않았다. 실행은 주인이 한다.## 대상
 |---|---|---|---|
 | mcp(Rust, Skills) | 배포본 | d54a1082, 새 이미지 sha256:4a505022… | r3 exit 0, sha256 일치, skills local·public on, 8090·8080 401+Bearer, 오류 0 |
 | relay·웹 UI | 배포본 | cb5ad3be 그대로 | relay_unchanged=yes, 재시작 0, webui local·public on |
-| Claude Code의 Skills 선언·수신 | 설치본(원격 연결) | 변경 없음 | 미확인(쿠어는 로컬 adapter 연결, 원격 연결 Claude Code로 확인 예정) |
+| Claude Code의 Skills 선언·수신 | 설치본(원격 연결) | 변경 없음 | 2.1.334 원격 연결·OAuth·도구 4개 정상, /skills에 knowslink 없음(클라이언트가 Skills 미선언 또는 MCP 스킬 미표시로 봄, 서버 쪽은 배포 검사 통과). 쿠어 msg_68e490183e52 |
