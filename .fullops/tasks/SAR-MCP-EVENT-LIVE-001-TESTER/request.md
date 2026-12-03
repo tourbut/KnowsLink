@@ -1,0 +1,1 @@
+MCP Events 실제 수신 확인: LLM 없는 SDK 시험 클라이언트로 로컬 stdio(0.1.2 설치본)와 원격 /mcp(운영) 검증
