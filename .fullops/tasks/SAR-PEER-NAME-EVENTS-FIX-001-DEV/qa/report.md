@@ -3,7 +3,7 @@ title: SAR-PEER-NAME-EVENTS-FIX-001-DEV 검증 보고
 status: draft
 updated: 2026-12-03
 owner: dev
-summary: "ID 모양 이름 발송(D-LV-01)과 자동 수신 off에서 Events 도착 신호 수정 검증"
+summary: ID 모양 이름 발송(D-LV-01)과 자동 수신 off에서 Events 도착 신호 수정 검증
 ---
 
 # SAR-PEER-NAME-EVENTS-FIX-001-DEV 검증 보고 (lite)
