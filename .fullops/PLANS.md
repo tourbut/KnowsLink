@@ -918,7 +918,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-WEB-ASTRYX-LOW-001-DEV | 완료(0954252) | web |
 | SAR-WEB-ASTRYX-DEPLOY-001-OPS | 완료(운영 cb5ad3be, D103) | ops |
 | SAR-MCP-SKILLS-DEPLOY-001-OPS | 완료(9dc2903) | ops |
-| SAR-MCP-EVENT-RECV-001-DEV | 준비 | dev |
+| SAR-MCP-EVENT-RECV-001-DEV | 완료(7538ede) | dev |
 | SAR-PLUGIN-RELEASE-012-OPS | 대기(사람: 주인 승인 — 새 로컬 adapter 설치 묶음 0.1.2 게시 여부) | ops |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
@@ -2428,3 +2428,5 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-03 11:45 SAR-RECV-SENDER-NAME-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 2 | -
 - 2026-12-03 11:59 SAR-RECV-SENDER-NAME-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 3 | -
 - 2026-12-03 12:08 SAR-RECV-SENDER-NAME-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 0 | -
+- 2026-12-03 12:08 SAR-MCP-EVENT-RECV-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 0 | -
+- 2026-12-03 12:52 SAR-MCP-EVENT-RECV-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_adf06c160801 | 재배정 1 | -

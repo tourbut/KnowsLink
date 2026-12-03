@@ -1,0 +1,152 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-EVENT-RECV-001-DEV",
+  "base": "e4c691e5b955ad59debc04664ab2a02e4d25fb40",
+  "head": "7538edeb891036388d779bcb4d25109ffacc6011",
+  "reviewer_session": "2896abcd-dc06-4f42-a059-443325605d01",
+  "implementer_session": "ca1ddb62-ee14-44af-ae9e-3f56e303c7a4",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-4c237bfe",
+  "snapshot_head": "7538edeb891036388d779bcb4d25109ffacc6011",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-MCP-EVENT-RECV-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-MCP-EVENT-RECV-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/inbox.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "adapters/src/mcp.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "adapters/src/orca.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "adapters/src/orca.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "adapters/src/text.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "internal/relay/mcp_blackbox_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "internal/relay/remote_events.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "internal/relay/remote_internal.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "internal/relay/remote_internal_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "internal/relay/remote_mcp.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "internal/relay/remote_stream.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "internal/relay/remote_stream_integration_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "internal/relay/seal_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "internal/relay/text_events.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "internal/relay/text_events_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "mcp/src/shell.rs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    },
+    {
+      "path": "mcp/src/shell_tests.rs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "diff와 연결 코드(boundedHTTP·transaction·enterStream·eventVersion·remotePrincipal·shell send/reply)를 함께 읽었다."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "internal/relay/remote_stream.go",
+      "start_line": 63,
+      "category": "correctness",
+      "content": "internalEventStream은 install·agent를 transaction 클로저 안에서 채운다. 클로저가 성공한 뒤 저장·commit이 실패하면(입장 ctx 10초 만료, SaveRelay·Redis 실패) transaction은 unavailable을 돌려 입장표는 롤백되지만 agent는 남는다. 그러면 internalReply가 200 JSON 오류를 쓴 뒤에도 스트림이 이어진다. Streams 입장 없이 전용 LISTEN 연결을 열고, JSON 본문 뒤에 SSE 프레임을 붙인다. Rust 셸은 application/json으로 읽다가 10초 뒤 503을 내고 연결을 끊으므로 영향은 요청당 약 10초다. 다만 DB가 밀릴 때마다 16개 LISTEN 상한 밖 연결이 생긴다. textEvents는 성공 뒤에만 agent를 채운다(text_events.go). 수정: 클로저는 값을 돌려주고 err==nil일 때만 install·agent를 채운다. 시험: commit 실패를 흉내 내 스트림이 열리지 않고 LISTEN이 없음을 확인한다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "internal/relay/text_events.go",
+      "start_line": 67,
+      "category": "capacity",
+      "content": "원격 push는 GET /v1/text/events와 같은 Streams 입장표(전체 16, agent당 2)를 쓴다. D05에 적혀 있지만, 원격 설치 8개가 스트림 2개씩 열면 모든 로컬 adapter의 /v1/text/events가 capacity로 거절되고 자동 수신이 끊긴다. 스트림은 10분마다 바로 다시 열 수 있다. 지시서는 이 경로의 상한을 따로 두라고 했다. 수정: 원격 push에 전체 상한을 따로 두거나(예: 전체 16 중 원격 최대 8), 경로별로 센다. 지금 규모에서 바로 위험하지는 않으므로 운영 확대 전 후속 과제로 둘 수 있다."
+    }
+  ]
+}
