@@ -40,19 +40,19 @@ func TestTextEventSharedBudgetAndExpiry(t *testing.T) {
 	st := newState()
 	now := time.Now()
 	for i := 0; i < 16; i++ {
-		if err := st.enterStream(fmt.Sprint(i), fmt.Sprint(i/2), now); err != nil {
+		if err := st.enterStream(fmt.Sprint(i), fmt.Sprint(i/2), now, eventLifetime); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if st.enterStream("overflow", "other", now) == nil {
+	if st.enterStream("overflow", "other", now, eventLifetime) == nil {
 		t.Fatal("global stream cap")
 	}
 	delete(st.Streams, "15")
-	if st.enterStream("third", "0", now) == nil {
+	if st.enterStream("third", "0", now, eventLifetime) == nil {
 		t.Fatal("per-agent stream cap")
 	}
 	st.sweep(now.Add(eventLifetime + 10*time.Second))
-	if len(st.Streams) != 0 || st.enterStream("recovered", "0", now) != nil {
+	if len(st.Streams) != 0 || st.enterStream("recovered", "0", now, eventLifetime) != nil {
 		t.Fatal("crashed stream expiry")
 	}
 }

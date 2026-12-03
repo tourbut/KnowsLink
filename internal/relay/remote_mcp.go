@@ -115,7 +115,7 @@ func (s *Service) remoteMCP(w http.ResponseWriter, r *http.Request) {
 		case "tools/list":
 			return map[string]any{"tools": remoteTools()}, nil
 		case "events/list":
-			return s.remoteEventList(in.Params, modern), nil
+			return s.remoteEventList(in.Params, modern, false), nil
 		case "events/poll":
 			return st.remotePoll(id, i, in.Params, now)
 		case "tools/call":
@@ -158,8 +158,9 @@ func (st *State) remoteCall(i *remoteInstall, params json.RawMessage, name strin
 	return map[string]any{"content": []any{map[string]string{"type": "text", "text": string(raw)}}, "structuredContent": value, "isError": refused}, nil
 }
 
-func (s *Service) remoteEventList(params json.RawMessage, modern bool) map[string]any {
-	return map[string]any{"events": []any{remoteEventDefinition(modern && remoteDeclaresEvents(params), s.Sealer != nil)}}
+// remoteEventList: push is listed only through the internal API, since only the Rust /mcp serves events/stream.
+func (s *Service) remoteEventList(params json.RawMessage, modern, push bool) map[string]any {
+	return map[string]any{"events": []any{remoteEventDefinition(modern && remoteDeclaresEvents(params), s.Sealer != nil, push)}}
 }
 
 func remoteUUID(now time.Time) string {
