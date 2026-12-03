@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-EVENT-RECV-002-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "리뷰가 지목한 두 줄 범위의 후속 수정",
+  "request_file": ".fullops/tasks/SAR-MCP-EVENT-RECV-002-DEV/request.md",
+  "request_sha256": "8f44a9621a42e17415d82d56cf35beec5a4e046a69e267daee6c3f4e5f93614d",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796270807,
+  "history": []
+}

@@ -1,0 +1,1 @@
+SAR-MCP-EVENT-RECV-001-DEV 보안 리뷰 low 2건 수정(remote_stream 입장 실패 뒤 agent 잔존, 원격 push와 로컬 events 상한 분리)
