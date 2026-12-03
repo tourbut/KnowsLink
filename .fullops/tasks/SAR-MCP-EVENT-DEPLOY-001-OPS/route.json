@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-MCP-EVENT-DEPLOY-001-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "기존 배포 스크립트 패턴 반복",
+  "request_file": ".fullops/tasks/SAR-MCP-EVENT-DEPLOY-001-OPS/request.md",
+  "request_sha256": "c36b50fc5cbfa7a1d5220fa1b1e8a9f0a265d019c29925ba518166a032e276c5",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796271465,
+  "history": []
+}
