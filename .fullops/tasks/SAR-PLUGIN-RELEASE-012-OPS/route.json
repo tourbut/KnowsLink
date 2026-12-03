@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-PLUGIN-RELEASE-012-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "기존 설치 묶음 게시 절차 반복",
+  "request_file": ".fullops/tasks/SAR-PLUGIN-RELEASE-012-OPS/request.md",
+  "request_sha256": "8544dee488aad45473ef01b4485d370555651bd73f150fbcccd6fa802e50839f",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796272029,
+  "history": []
+}
