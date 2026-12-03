@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-RECV-SENDER-NAME-DEPLOY-001-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "기존 배포 스크립트 패턴 반복",
+  "request_file": ".fullops/tasks/SAR-RECV-SENDER-NAME-DEPLOY-001-OPS/request.md",
+  "request_sha256": "76ffc1ab6bff8488aee68d7d631a0eb924b395d16da3dc5665dabce087bced0c",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796267282,
+  "history": []
+}

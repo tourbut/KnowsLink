@@ -1,0 +1,1 @@
+SAR-RECV-SENDER-NAME-001-DEV 병합분(relay·mcp)을 운영에 배포하는 스크립트·sha256 준비
