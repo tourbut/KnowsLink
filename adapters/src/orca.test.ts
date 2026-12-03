@@ -1,7 +1,15 @@
 // Orca host: fixed-form schema, signing bytes without kind unchanged, doorbell without text or sender, ring once,
 // failure releases the marker for the next poll, answer item goes to --item, receive marks untrusted.
 import assert from "node:assert/strict";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { uuid7 } from "./core.js";
@@ -14,11 +22,14 @@ import {
   RUN_VALUE,
   autostartArgs,
   claimWatch,
+  engineOk,
   installedCommand,
   isWatch,
   liveWatch,
+  nodeNeedsCopy,
   orcaDefaults,
   releaseWatch,
+  replaceFiles,
   toolsAdd,
   watchLock,
 } from "./orca-host.js";
@@ -295,6 +306,57 @@ try {
     toolsAdd(installedCommand("C:\\Program Files\\K")),
     `orca bot tools add '"${join("C:\\Program Files\\K", "node.exe")}" "${join("C:\\Program Files\\K", "dist", "plugin.js")}"' --name knowslink`,
   );
+  // 5b. node.exe replace (SAR-ORCA-INSTALL-ERR-001): the same node or an installed node within engines stays;
+  // a failed copy restarts the stopped watch and names only a short code.
+  assert.ok(engineOk("v22.22.2\n") && engineOk("v22.23.0"));
+  assert.ok(!engineOk("v22.21.9") && !engineOk("v24.13.0") && !engineOk(""));
+  const nd = await mkdtemp(join(tmpdir(), "knowslink-node-"));
+  try {
+    const [sys, inst] = [join(nd, "sys.exe"), join(nd, "node.exe")];
+    await writeFile(sys, "system-node-v24");
+    const v = (out: string) => () => Promise.resolve(out);
+    assert.equal(await nodeNeedsCopy(sys, inst, v("v22.22.2")), true);
+    assert.equal(await nodeNeedsCopy(sys, sys, v("v22.22.2")), false);
+    await writeFile(inst, "installed-v22-x");
+    assert.equal(await nodeNeedsCopy(sys, inst, v("v24.13.0")), false);
+    await writeFile(inst, "installed-v22");
+    assert.equal(await nodeNeedsCopy(sys, inst, v("v22.22.2")), false);
+    assert.equal(await nodeNeedsCopy(sys, inst, v("v22.1.0")), true);
+    let restarts = 0;
+    const restart = async () => {
+      restarts++;
+    };
+    await replaceFiles([[sys, inst]], restart);
+    assert.equal(await readFile(inst, "utf8"), "system-node-v24");
+    assert.equal(restarts, 0);
+    await assert.rejects(
+      replaceFiles([[sys, join(nd, "no", "node.exe")]], restart),
+      /^Error: copy_failed$/,
+    );
+    assert.equal(restarts, 1);
+    if (process.platform === "win32") {
+      // A running image cannot be overwritten on Windows: this is the bot MCP holding the installed node.exe.
+      const busy = join(nd, "busy", "node.exe");
+      await mkdir(join(nd, "busy"));
+      await copyFile(process.execPath, busy);
+      const child = spawn(busy, ["-e", "setTimeout(() => {}, 30000)"], {
+        stdio: "ignore",
+      });
+      await new Promise((r) => child.once("spawn", r));
+      try {
+        await assert.rejects(
+          replaceFiles([[sys, busy]], restart),
+          /^Error: node_in_use$/,
+        );
+      } finally {
+        child.kill();
+        await new Promise((r) => child.once("exit", r));
+      }
+      assert.equal(restarts, 2);
+    }
+  } finally {
+    await rm(nd, { recursive: true, force: true });
+  }
   const runKey = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
   assert.deepEqual(autostartArgs("x y"), [
     "add",
@@ -444,7 +506,7 @@ try {
   assert.equal(none.state, "peer_not_found");
   assert.equal(none.candidates.length, 4);
   process.stdout.write(
-    "PASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name\n",
+    "PASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, node.exe kept or replaced with restart on failure, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name\n",
   );
 } finally {
   await rm(root, { recursive: true, force: true });

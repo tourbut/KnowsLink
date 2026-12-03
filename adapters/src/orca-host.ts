@@ -195,6 +195,52 @@ export async function stop(folder: string) {
   return "stopped";
 }
 
+// package.json engines: node >=22.22.2 <23.
+export const engineOk = (v: string) => {
+  const m = /^v22\.(\d+)\.(\d+)$/.exec(v.trim());
+  return !!m && (+m[1]! > 22 || (+m[1]! === 22 && +m[2]! >= 2));
+};
+const nodeVersion = async (node: string) =>
+  (await execAsync(node, ["--version"], quiet)).stdout;
+// Decided before the watch stops. A running bot MCP keeps node.exe open (SAR-ORCA-INSTALL-ERR-001), so the same
+// build, or an installed node within engines, stays and is never overwritten.
+export async function nodeNeedsCopy(
+  from: string,
+  node: string,
+  version = nodeVersion,
+) {
+  if (resolve(from) === resolve(node)) return false;
+  const size = (p: string) =>
+    stat(p).then(
+      (s) => s.size,
+      () => -1,
+    );
+  const [a, b] = await Promise.all([size(from), size(node)]);
+  if (b < 0) return true;
+  if (a === b) return false;
+  return !engineOk(await version(node).catch(() => ""));
+}
+// Copies node.exe before the bundle; on failure the stopped watch starts again on the unchanged install, and the
+// error is a short code with no path.
+export async function replaceFiles(
+  copies: (readonly [string, string])[],
+  restart: () => Promise<void>,
+) {
+  for (const [from, to] of copies)
+    try {
+      await copyFile(from, to);
+    } catch (e) {
+      await restart().catch(() => undefined);
+      const code = (e as NodeJS.ErrnoException).code;
+      throw new Error(
+        basename(to) === "node.exe" && (code === "EBUSY" || code === "EPERM")
+          ? "node_in_use"
+          : "copy_failed",
+        { cause: e },
+      );
+    }
+}
+
 export async function install(folder: string, argv: string[]) {
   if (process.platform !== "win32")
     throw new Error("orca install is Windows only");
@@ -207,24 +253,24 @@ export async function install(folder: string, argv: string[]) {
   ) as { relay: string };
   const dir = flag(argv, "--dir") ?? (root && join(root, "orca"));
   if (!dir) throw new Error("usage");
-  for (const f of new Set([folder, process.env.KNOWSLINK_AGENT_FOLDER]))
-    if (f) await stop(f);
-  await mkdir(join(dir, "dist"), { recursive: true });
   const plugin = join(dir, "dist", "plugin.js");
-  if (resolve(process.argv[1]!) !== resolve(plugin))
-    await copyFile(process.argv[1]!, plugin);
   const node = join(dir, "node.exe");
-  // A running bot MCP keeps node.exe open, so the same build is not copied again.
-  const size = (p: string) =>
-    stat(p).then(
-      (s) => s.size,
-      () => -1,
-    );
-  if (
-    resolve(process.execPath) !== resolve(node) &&
-    (await size(process.execPath)) !== (await size(node))
-  )
-    await copyFile(process.execPath, node);
+  const copyNode = await nodeNeedsCopy(process.execPath, node);
+  let stopped = false;
+  for (const f of new Set([folder, process.env.KNOWSLINK_AGENT_FOLDER]))
+    if (f && (await stop(f)) === "stopped") stopped = true;
+  await mkdir(join(dir, "dist"), { recursive: true });
+  await replaceFiles(
+    [
+      ...(copyNode ? [[process.execPath, node] as const] : []),
+      ...(resolve(process.argv[1]!) !== resolve(plugin)
+        ? [[process.argv[1]!, plugin] as const]
+        : []),
+    ],
+    async () => {
+      if (stopped) await execAsync(node, [plugin, "orca", "start"], quiet);
+    },
+  );
   await writeFile(
     join(dir, "defaults.json"),
     JSON.stringify(orcaDefaults(resolve(folder), bot, relay), null, 2) + "\n",
