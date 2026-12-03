@@ -48,7 +48,7 @@ summary: shared JSON 업무 엔티티와 권한 및 보존 경계를 정의한�
 
 ## SAR-SSE-INSTALL-001 SSE 상태
 
-`State.Streams`는 무작위 입장 ID를 키로 하는 `{Agent,Exp}` map이다. 원문·credential·키는 넣지 않는다. singleton lock에서 전체16/agent당2를 검사하고65초 기한을 부여한다. 연결은55초 이내에 끝나며 정상 취소/종료 때 해당 기록을 삭제한다. 정리 DB 장애는 Exp 이후 기존 sweep이 회수한다. 이전 JSON은 nil map으로 읽고 최초 입장 때만 생성한다. 기존 Agent/Key/Pair/Message/Inbox는 보존한다. 실제 table·migration·sqlc·D08은 바꾸지 않는다.
+`State.Streams`는 무작위 입장 ID를 키로 하는 `{Agent,Exp,Remote}` map이다. `Remote`는 원격 `events/stream` 입장이고(생략 시 false) 원격은 전체 16 중 8개까지다. 원문·credential·키는 넣지 않는다. singleton lock에서 전체16/agent당2를 검사하고65초 기한을 부여한다. 연결은55초 이내에 끝나며 정상 취소/종료 때 해당 기록을 삭제한다. 정리 DB 장애는 Exp 이후 기존 sweep이 회수한다. 이전 JSON은 nil map으로 읽고 최초 입장 때만 생성한다. 기존 Agent/Key/Pair/Message/Inbox는 보존한다. 실제 table·migration·sqlc·D08은 바꾸지 않는다.
 
 
 ### Remote OAuth·Cloud 설치

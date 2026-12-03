@@ -15,11 +15,17 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-const eventLifetime = 55 * time.Second
+const (
+	eventLifetime = 55 * time.Second
+	// Remote events/stream admissions take at most half of the 16, so remote installs cannot starve local auto-receive.
+	streamLimit       = 16
+	remoteStreamLimit = 8
+)
 
 type eventStream struct {
-	Agent string
-	Exp   time.Time
+	Agent  string
+	Exp    time.Time
+	Remote bool `json:",omitempty"`
 }
 
 func (st *State) eventPending(agent string, now time.Time) string {
@@ -57,20 +63,23 @@ func (st *State) eventVersion(now time.Time) [32]byte {
 }
 
 // enterStream admits one stream of agent for life; expiry recovers an admission whose cleanup never ran.
-func (st *State) enterStream(id, agent string, now time.Time, life time.Duration) error {
-	count := 0
+func (st *State) enterStream(id, agent string, now time.Time, life time.Duration, remote bool) error {
+	count, remotes := 0, 0
 	for _, stream := range st.Streams {
 		if stream.Agent == agent {
 			count++
 		}
+		if stream.Remote {
+			remotes++
+		}
 	}
-	if len(st.Streams) >= 16 || count >= 2 {
+	if len(st.Streams) >= streamLimit || count >= 2 || (remote && remotes >= remoteStreamLimit) {
 		return fault("capacity")
 	}
 	if st.Streams == nil {
 		st.Streams = map[string]eventStream{}
 	}
-	st.Streams[id] = eventStream{agent, now.Add(life + 10*time.Second)}
+	st.Streams[id] = eventStream{agent, now.Add(life + 10*time.Second), remote}
 	return nil
 }
 
@@ -106,7 +115,7 @@ func (s *Service) textEvents(w http.ResponseWriter, r *http.Request) {
 			if !st.publicOwner(st.Agents[a].Owner) {
 				return nil, fault("sender_not_allowed")
 			}
-			if err = st.enterStream(id, a, now, eventLifetime); err != nil {
+			if err = st.enterStream(id, a, now, eventLifetime, false); err != nil {
 				return nil, err
 			}
 			return a, nil

@@ -10,6 +10,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -158,5 +159,37 @@ func TestInternalEventStream(t *testing.T) {
 			t.Fatal("stream admissions not released", n)
 		}
 		time.Sleep(100 * time.Millisecond)
+	}
+}
+
+// An admission whose save fails after its closure answers the error and stops: no SSE follows the JSON error.
+func TestInternalEventStreamCommitFailure(t *testing.T) {
+	b := newBlackbox(t)
+	secret := strings.Repeat("k", 40)
+	srv := httptest.NewServer(b.s.InternalHandler(secret))
+	defer srv.Close()
+	token := b.mint()
+	// Only the stream admission saves Streams, so this trigger fails that save after its closure succeeded.
+	exec := func(sql string) {
+		t.Helper()
+		if _, err := b.s.Pool.Exec(context.Background(), sql); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exec(`CREATE FUNCTION refuse_stream_save() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.state::text LIKE '%"Streams"%' THEN RAISE EXCEPTION 'refused'; END IF; RETURN NEW; END $$`)
+	exec(`CREATE TRIGGER refuse_stream_save BEFORE UPDATE ON relay_state FOR EACH ROW EXECUTE FUNCTION refuse_stream_save()`)
+	defer exec(`DROP TRIGGER refuse_stream_save ON relay_state; DROP FUNCTION refuse_stream_save()`)
+	body := `{"id":"s1","params":{"name":"knowslink.text.arrived","cursor":null,"heartbeatMs":1000,"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{"extensions":{"io.modelcontextprotocol/events":{}}}}}}`
+	req, _ := http.NewRequest("POST", srv.URL+"/internal/mcp/events/stream", strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set(InternalSecretHeader, secret)
+	res, err := (&http.Client{Timeout: 5 * time.Second}).Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	raw, err := io.ReadAll(res.Body)
+	if err != nil || strings.Contains(string(raw), "data:") || !strings.Contains(string(raw), "unavailable") {
+		t.Fatalf("commit failure kept streaming: %v %q", err, raw)
 	}
 }
