@@ -1,6 +1,6 @@
 {
   "name": "knowslink",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Google client connection and approved member text; held until configured.",
   "author": {
     "name": "KnowsLink"
