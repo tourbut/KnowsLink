@@ -3,7 +3,7 @@ title: SAR-MCP-EVENT-LIVE-001-TESTER QA 보고 (lite)
 status: draft
 updated: 2026-12-03
 owner: tester
-summary: LLM 없는 SDK 시험 클라이언트로 MCP Events 로컬 stdio·운영 원격 실제 수신 확인, 시험 agent 철회 완료
+summary: "LLM 없는 SDK 시험 클라이언트로 MCP Events 로컬 stdio·운영 원격 실제 수신 확인, 시험 agent 철회 완료"
 ---
 
 # SAR-MCP-EVENT-LIVE-001-TESTER QA 보고 (lite)
