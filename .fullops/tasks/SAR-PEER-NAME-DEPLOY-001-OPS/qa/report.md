@@ -38,3 +38,9 @@ ops는 서버에 접속하지 않았다. 실행은 주인이 하며 순서는 **
 - 로컬 compose(프로젝트 `kl-peername`, 실제 `compose.ops.yaml`): 옛 `3cdab72a` up → 검사 → 롤백 태그 → `ea47db7c` 체크아웃 → relay만 빌드(27초)·교체 → relay 이미지 변경, mcp 이미지·시작 시각·postgres·redis 불변, events 401×4·healthz 200·owner 401·web 200·`web app=true` → 태그 복원·체크아웃 `3cdab72a`·relay 재생성 → relay가 옛 id, mcp 불변, 같은 검사 통과.
 - 게시 스크립트: 가짜 서버(가짜 docker·로컬 HTTP)로 check·publish·재게시 거부·변조 뒤 verify 실패·abort, 서버 HEAD에 대상이 없을 때 중단을 확인했다. `bash -n`, LF(CR 0), `npm run check`·묶음 `--verify` 통과.
 - 정리: `kl-peername` 컨테이너·볼륨·망·이미지·롤백 태그는 이름으로 지웠다. 못 한 것: 서버 전체 실행, 실제 Claude Code·Codex·Orca 재설치.
+## 배포 뒤 확인(2026-12-03, D110 주인 승인·쿠어 실행)
+| 대상 | 결과 |
+|---|---|
+| relay `ea47db7c` | 서버 sha256 일치, deploy 종료 0, head=ea47db7c, relay healthy·재시작 0, mcp·postgres·redis·cloudflared 불변, 상태 전후 동일 |
+| install/0.1.3 | 해시 4개 일치, check 통과, PUBLISHED 0.1.3, 로컬·공개 sha256 ok, notes 404, 0.1.2·0.1.1 불변 |
+| 각 PC 재설치 | 쿠어 봇: 0.1.3 plugin.js로 `orca install`(401 조치 뒤). 이 PC는 설치기 이력이 없어 설치기 미실행. 결과는 쿠어 확인 뒤 |
