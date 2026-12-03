@@ -1,3 +1,11 @@
+---
+title: SAR-MCP-EVENT-RECV-001-DEV QA 보고 (lite)
+status: draft
+updated: 2026-12-03
+owner: dev
+summary: MCP Events push 원격·로컬 stdio 구현 검증(lite)
+---
+
 # SAR-MCP-EVENT-RECV-001-DEV QA 보고 (lite)
 
 ## 변경
