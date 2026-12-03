@@ -477,6 +477,8 @@ try {
     agent_d: "agent_x",
     agent_e: "agent_a",
     agent_f: "events-test-a",
+    // A stored name in another (unpaired) agent's generated ID form, saved before the relay refused such names.
+    agent_g: "agent_0123456789abcdef012345",
   };
   const relay = Object.assign(Object.create(TextTransport.prototype), {
     request: async (path: string) =>
@@ -493,6 +495,22 @@ try {
   assert.equal(await relay.resolvePeer("agent_x"), "agent_d");
   // A paired ID wins over a name: agent_e naming itself agent_a does not take agent_a's text.
   assert.equal(await relay.resolvePeer("agent_a"), "agent_a");
+  // A generated-ID-form value is never a name: text to that ID does not go to agent_g.
+  assert.equal(
+    await relay.resolvePeer("agent_0123456789abcdef012345"),
+    "agent_0123456789abcdef012345",
+  );
+  // Contacts down: a generated ID still sends as given; a name reports the lookup failure.
+  const down = Object.assign(Object.create(TextTransport.prototype), {
+    request: async () => {
+      throw new Error("contacts down");
+    },
+  }) as TextTransport;
+  assert.equal(
+    await down.resolvePeer("agent_0123456789abcdef012345"),
+    "agent_0123456789abcdef012345",
+  );
+  await assert.rejects(down.resolvePeer("코디"), /contacts down/);
   const refused = (to: string) =>
     relay.resolvePeer(to).then(
       () => assert.fail(`resolved ${to}`),
@@ -509,7 +527,7 @@ try {
   );
   const none = await refused("남의 에이전트");
   assert.equal(none.state, "peer_not_found");
-  assert.equal(none.candidates.length, 6);
+  assert.equal(none.candidates.length, 7);
   process.stdout.write(
     "PASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, node.exe kept or replaced with restart on failure, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name\n",
   );

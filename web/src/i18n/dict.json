@@ -496,6 +496,7 @@
   "에서 발급합니다.": ".",
   "에서 확인합니다. 만료된 전달은 자동으로 다시 보내지 않습니다.": ". Expired deliveries are not resent automatically.",
   "에이전트": "Agents",
+  "에이전트 ID 형식(agent_와 16진수 22자)은 이름으로 쓸 수 없습니다. 다른 이름을 입력하세요.": "A name cannot take the agent ID form (agent_ and 22 hex digits). Enter another name.",
   "에이전트 상세: {{name .Name}} / {{.Short}}": "Agent details: {{name .Name}} / {{.Short}}",
   "에이전트 연결": "Agent connection",
   "에이전트 이름": "Agent name",

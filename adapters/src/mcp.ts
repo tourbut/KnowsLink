@@ -13,6 +13,7 @@ import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { setTimeout as sleep } from "node:timers/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { trialMode, testTransport } from "./test-transport.js";
@@ -187,10 +188,10 @@ async function signalArrivals(): Promise<void> {
         )
         .catch(() => failures++);
       const delay = Math.min(60000, 1000 * 2 ** Math.min(failures, 6));
-      await new Promise((r) => {
-        setTimeout(r, delay).unref();
-        c.signal.addEventListener("abort", r, { once: true });
-      });
+      // Node removes its abort listener when the wait ends, so reconnects do not pile listeners on c.signal.
+      await sleep(delay, undefined, { signal: c.signal, ref: false }).catch(
+        () => {},
+      );
     }
   } finally {
     if (signals === c) signals = undefined;

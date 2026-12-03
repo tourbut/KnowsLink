@@ -52,6 +52,8 @@ export function signingBytes(envelope: Envelope): Buffer {
 }
 // Must match internal/relay/protocol.go agentPattern/uuidPattern; no g/y flags, so shared .test() stays stateless.
 export const AGENT = /^[a-z][a-z0-9_:-]*$/;
+// Must match internal/relay/protocol.go generatedAgentID: a relay-made agent ID, never resolved as a display name.
+export const GENERATED_AGENT = /^agent_[0-9a-f]{22}$/;
 export const MESSAGE_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export function validText(text: string): boolean {

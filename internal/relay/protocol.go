@@ -20,6 +20,9 @@ import (
 )
 
 var agentPattern = regexp.MustCompile(`^[a-z][a-z0-9_:-]*$`)
+
+// generatedAgentID is newMemberAgentID's form. No display name may take it, so a name never stands in for such an ID.
+var generatedAgentID = regexp.MustCompile(`^agent_[0-9a-f]{22}$`)
 var uuidPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
 var kidPattern = regexp.MustCompile(`^[A-Za-z0-9_:-]+$`)
 var extensionPattern = regexp.MustCompile(`^[a-z0-9-]+(\.[a-z0-9-]+)+$`)

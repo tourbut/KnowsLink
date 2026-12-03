@@ -58,13 +58,14 @@ func acceptHumans(t *testing.T, st *State, ids map[string]string, now time.Time)
 }
 
 func TestHumanNamesAndIdentity(t *testing.T) {
-	for _, raw := range []string{"", " \t ", strings.Repeat("가", 41), "a\x00b", "a\u202eb", "a\u2066b", string([]byte{255})} {
+	for _, raw := range []string{"", " \t ", strings.Repeat("가", 41), "a\x00b", "a\u202eb", "a\u2066b", string([]byte{255}), "agent_0123456789abcdef012345", "agent_0123456789abcdef\u200b012345"} {
 		if _, ok := validName(raw); ok {
 			t.Fatalf("accepted unsafe name %q", raw)
 		}
 	}
 	chars := "이름에 줄바꿈·제어 문자·방향 제어 문자는 쓸 수 없습니다. 보이는 글자로 1–40자를 입력하세요."
 	for raw, want := range map[string][2]string{
+		" agent_0123456789abcdef012345\u200b": {"\uc5d0\uc774\uc804\ud2b8 ID \ud615\uc2dd(agent_\uc640 16\uc9c4\uc218 22\uc790)\uc740 \uc774\ub984\uc73c\ub85c \uc4f8 \uc218 \uc5c6\uc2b5\ub2c8\ub2e4. \ub2e4\ub978 \uc774\ub984\uc744 \uc785\ub825\ud558\uc138\uc694.", " agent_0123456789abcdef012345\u200b"},
 		"a\u202eb\n":                          {chars, "ab"},
 		"\x00" + strings.Repeat("가", 41):      {chars, strings.Repeat("가", 41)},
 		"\u2066":                              {chars, ""},

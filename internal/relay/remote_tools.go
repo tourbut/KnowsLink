@@ -45,6 +45,7 @@ func (st *State) remoteContacts(agent string) []map[string]string {
 
 // remotePeer resolves a send's to as the TS adapter does: a paired agent's exact ID first (so a name cannot redirect an
 // ID), then exactly one paired display name; an unmatched ID-shaped to passes through for authorisation to refuse.
+// A generated-ID-form to is never a name, so a stored name in that form cannot take that agent's text.
 func (st *State) remotePeer(agent, to string) (string, remoteChoice) {
 	all, hits := st.remoteContacts(agent), []map[string]string{}
 	for _, c := range all {
@@ -53,7 +54,7 @@ func (st *State) remotePeer(agent, to string) (string, remoteChoice) {
 		}
 	}
 	for _, c := range all {
-		if c["name"] != "" && c["name"] == strings.TrimSpace(to) {
+		if c["name"] != "" && c["name"] == strings.TrimSpace(to) && !generatedAgentID.MatchString(c["name"]) {
 			hits = append(hits, c)
 		}
 	}

@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import {
   AGENT,
   Adapter,
+  GENERATED_AGENT,
   MESSAGE_ID,
   canonical,
   relayBase,
@@ -254,10 +255,17 @@ export class TextTransport extends Adapter {
   // A send's to/peer: a paired agent's exact ID, else exactly one paired agent with that display name, else an ID-shaped
   // value as given (the relay refuses an unpaired one). IDs are matched first, so a peer naming itself like another
   // paired agent's ID cannot take that ID's text; only the returned ID is signed and sent. Same rule as remote_tools.go.
+  // A generated-ID-form value is never a name, and still sends when the contacts lookup fails; a name then fails.
   async resolvePeer(to: string): Promise<string> {
-    const all = await this.contacts();
-    if (all.some((c) => c.agent === to)) return to;
-    const hits = all.filter((c) => c.name !== "" && c.name === to.trim());
+    const generated = GENERATED_AGENT.test(to.trim());
+    const all = await this.contacts().catch((e: unknown) => {
+      if (GENERATED_AGENT.test(to)) return null;
+      throw e;
+    });
+    if (!all || all.some((c) => c.agent === to)) return to;
+    const hits = generated
+      ? []
+      : all.filter((c) => c.name !== "" && c.name === to.trim());
     if (hits.length === 1) return hits[0]!.agent;
     if (!hits.length && AGENT.test(to)) return to;
     throw new PeerChoice(

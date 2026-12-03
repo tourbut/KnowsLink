@@ -596,6 +596,11 @@ func TestRemoteSenderNamesAndSendByName(t *testing.T) {
 	if r := send(9, "agent_a"); r["structuredContent"].(map[string]any)["receipt"].(Receipt).To != "agent_a" {
 		t.Fatal("a name redirected an ID", r)
 	}
+	// A stored name in another agent's generated ID form never takes text sent to that ID.
+	st.Agents["agent_c"].Name = "agent_0123456789abcdef012345"
+	if _, err := st.remoteCall(i, json.RawMessage(`{"name":"knowslink_send","arguments":{"to":"agent_0123456789abcdef012345","text":"x","idempotency_key":"remote-name-send-0010"}}`), "", now); err == nil {
+		t.Fatal("a generated-ID-form name took that ID's text")
+	}
 	// A format character is not part of a shown name, as in the adapters' shownLabel.
 	st.Agents["agent_c"].Name = "코\u200b디"
 	if c := choice(7, "코디", "peer_ambiguous"); len(c) != 2 || c[1]["name"] != "코디" {

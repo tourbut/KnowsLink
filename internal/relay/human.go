@@ -37,7 +37,7 @@ func validName(raw string) (string, bool) {
 	if !utf8.ValidString(name) || utf8.RuneCountInString(name) < 1 || utf8.RuneCountInString(name) > 40 {
 		return name, false
 	}
-	if strings.IndexFunc(name, forbiddenNameRune) >= 0 {
+	if strings.IndexFunc(name, forbiddenNameRune) >= 0 || generatedAgentID.MatchString(shownName(name)) {
 		return name, false
 	}
 	return name, true
@@ -50,6 +50,9 @@ func forbiddenNameRune(r rune) bool {
 // nameRefusal explains a rejected name and keeps only the visible characters for the person to review; it never saves.
 func nameRefusal(raw string) (problem, kept string) {
 	if strings.IndexFunc(strings.TrimSpace(raw), forbiddenNameRune) < 0 {
+		if generatedAgentID.MatchString(shownName(strings.TrimSpace(raw))) {
+			return "에이전트 ID 형식(agent_와 16진수 22자)은 이름으로 쓸 수 없습니다. 다른 이름을 입력하세요.", raw
+		}
 		return "이름은 1–40자로 입력하세요", raw // validName trims first, so edge newlines/tabs are not the fault.
 	}
 	kept = strings.Map(func(r rune) rune {

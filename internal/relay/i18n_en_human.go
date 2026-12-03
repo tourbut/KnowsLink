@@ -295,6 +295,7 @@ var enHuman = map[string]string{
 	"연결 범위에 동의해야 친구 요청을 보낼 수 있습니다.":                         "Agree to the connection scope to send a friend request.",
 	"언어를 저장하지 못했습니다. 이전 설정이 그대로입니다. 잠시 뒤 다시 시도하세요.":         "The language could not be saved. The previous setting is unchanged. Try again shortly.",
 	"이름은 1–40자로 입력하세요": "Enter a name of 1–40 characters",
+	"에이전트 ID 형식(agent_와 16진수 22자)은 이름으로 쓸 수 없습니다. 다른 이름을 입력하세요.": "A name cannot take the agent ID form (agent_ and 22 hex digits). Enter another name.",
 	"이름에 줄바꿈·제어 문자·방향 제어 문자는 쓸 수 없습니다. 보이는 글자로 1–40자를 입력하세요.": "A name cannot contain line breaks, control characters or bidirectional control characters. Enter 1–40 visible characters.",
 	"이전 요청":        "Earlier request",
 	"입력한 코드 형식 다름": "Entered code format differs",
