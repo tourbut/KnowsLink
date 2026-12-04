@@ -2450,3 +2450,4 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-04 11:22 SAR-ORCA-LINUX-BUNDLE-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 0 | -
 - 2026-12-04 11:48 SAR-ORCA-LINUX-BUNDLE-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 1 | -
 - 2026-12-04 11:57 SAR-ORCA-LINUX-SVC-ENV-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 0 | -
+- 2026-12-04 12:20 SAR-RELEASE-014-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_50f6572a8327 | 재배정 0 | -
