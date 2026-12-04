@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-ORCA-LINUX-WATCH-RECV-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "adapters Linux watch 버그 진단·수정",
+  "request_file": ".fullops/tasks/SAR-ORCA-LINUX-WATCH-RECV-001-DEV/request.md",
+  "request_sha256": "e88ce915fdd3e43654324e84e521b41ebea4c0eb8c51201ffc4e121b3b69980c",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796359694,
+  "history": []
+}
