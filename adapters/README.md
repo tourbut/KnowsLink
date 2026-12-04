@@ -479,7 +479,7 @@ Remote 설치 agent도 같은 주인의 `self:` agent이므로 아래 grant 규�
 
 #### 고정 위치 설치와 자동 시작 — SAR-ORCA-HOST-001-DEV
 
-워크트리 빌드에 기대지 않고 이 PC에 고정 설치한다. Windows만 지원한다. 연결된 폴더(`orca setup-connect`를 마친 폴더)가 먼저 있어야 한다.
+워크트리 빌드에 기대지 않고 이 PC에 고정 설치한다. Windows와 Linux를 지원한다(Linux는 아래 [Linux](#linux--sar-orca-linux-bundle-001-dev)). 연결된 폴더(`orca setup-connect`를 마친 폴더)가 먼저 있어야 한다.
 
 ```powershell
 node <빌드한 adapters\dist\plugin.js> orca install <연결 폴더> --bot <봇 이름>
@@ -500,7 +500,24 @@ node <빌드한 adapters\dist\plugin.js> orca install <연결 폴더> --bot <봇
 - 수신자는 watch 하나다. 봇 MCP는 `KNOWSLINK_AUTO_RECEIVE=off`라 자기 수신 loop를 돌리지 않는다. `knowslink_text_receive`는 같은 Inbox에서 읽고, 비었을 때만 relay에서 1건을 받는다(`orca receive`와 같다). `KNOWSLINK_HOST=orca`인 MCP에는 원격 `/mcp`와 같은 이름의 도구 둘이 더 있다. `knowslink_send`(`to`, `kind`, `body` 객체, `idempotency_key`)는 `orca send`와 같은 스키마 검사 뒤 grant 경로로 보낸다. 형식이 틀리면 `invalid_schema`, grant 밖이면 `relay HTTP 403 approval_required`다. `knowslink_receive`는 `orca receive`와 같은 `{id,from,kind,item?,body,untrusted:true}`를 `message`로 낸다. 일반 text는 `knowslink_text_send`이고 발송마다 승인한다. `knowslink_status`의 `state`는 relay에 연결하지 않고 설정만 읽으므로 늘 `public_node_configured_unverified`다.
 - 끄기: `<설치>\node.exe <설치>\dist\plugin.js orca autostart off`는 Run 값을 지우고 watch를 멈춘다. `orca stop`은 watch만 멈추고 `orca start`·`orca autostart on`으로 다시 켠다. 세 명령은 `defaults.json`의 폴더와 봇 이름을 쓴다.
 - 도어벨의 receive 명령은 설치된 `node.exe`의 전체 경로를 쓴다. 봇 셸의 PATH에 node가 없어도 된다.
-- 한계: macOS·Linux 자동 시작은 없다. 생존 판정은 명령줄의 폴더 인자까지는 맞추지 않는다(한 PC에서 폴더 여러 개의 watch를 돌릴 때만 문제다). `watch.log`는 순환하지 않는다.
+- 한계: macOS 자동 시작은 없다. 생존 판정은 명령줄의 폴더 인자까지는 맞추지 않는다(한 PC에서 폴더 여러 개의 watch를 돌릴 때만 문제다). `watch.log`는 순환하지 않는다.
+
+##### Linux — SAR-ORCA-LINUX-BUNDLE-001-DEV
+
+설치 묶음과 설치 스크립트로 설치한다. 저장소 클론·root 권한은 쓰지 않는다. 절차는 [Orca 봇 연결 (Linux)](../docs/hosts.md#orca-봇-연결-linux-내-컴퓨터)다.
+
+```bash
+curl -fsSL https://link.knowslog.com/install/0.1.4/knowslink-setup.sh | bash -s -- --bot <봇 이름>
+```
+
+- `knowslink-setup.sh`(bash, `set -euo pipefail`)는 root면 멈춘다. 묶음과 (필요할 때) Node `22.22.2` tar.gz의 SHA-256이 고정값과 다르면 아무것도 바꾸지 않고 멈춘다. 옵션은 `--bot <이름>`(필수), `--folder <연결 폴더>`, `--lang ko|en`이다. `agent.json`이 있는 폴더는 `setup-connect`를 건너뛰어 같은 agent를 갱신한다. 출력은 경로·agent ID·연결 링크·지문·`install` 결과 한 줄과 마지막 `toolsAdd` 한 줄이며 키·credential은 없다.
+- 설치 폴더는 `${XDG_DATA_HOME:-~/.local/share}/knowslink/orca/`(`--dir`로 바꿈)이고 `dist/plugin.js`, `node`, `defaults.json`을 둔다. 기본 연결 폴더는 `…/knowslink/orca-agent`다. node 복사 규칙은 Windows와 같다(같은 크기이거나 engines 안이면 두고, 실행 중이라 바꿀 수 없으면 `ETXTBSY` → `node_in_use`). Linux 경로는 Orca 명령만 쓰고 다른 호스트의 기본 폴더는 그대로다.
+- 자동 시작은 systemd 사용자 서비스 `${XDG_CONFIG_HOME:-~/.config}/systemd/user/knowslink-orca.service`다. `ExecStart`는 설치본 `node`로 `orca watch <연결 폴더> --bot <이름>`을 전경에서 돌린다. 인자마다 큰따옴표로 감싸고 `%`·`$`·`\`·`"`는 escape한다. `Environment="PATH=…"`는 설치한 셸의 PATH라서 도어벨이 Orca CLI(`orca-ide`)를 찾는다. `Restart=on-failure`(30초), `SuccessExitStatus=130`(`orca stop`의 SIGTERM은 재시작하지 않는다), `WantedBy=default.target`이다. 설치는 `systemctl --user daemon-reload`·`enable`·`restart`를 한다. 출력은 `journalctl --user -u knowslink-orca`로 본다.
+- `systemctl`이 실패하면(컨테이너, 세션 버스 없음) 서비스 파일은 두고 watch를 지금 detached로 띄운다. 출력 `systemd`가 `enabled` 또는 `unavailable`이고 `autostart`는 서비스 파일 경로다. 로그인 세션에서 `systemctl --user enable --now knowslink-orca.service`로 켠다.
+- `loginctl enable-linger`는 하지 않는다. linger가 없으면 서비스는 주인이 로그인한 동안만 돈다. 설치기가 안내만 한다.
+- 같은 agent의 옛 watch는 `ps -eo args=`로 찾아 Windows와 같은 규칙으로 멈춘다. `orca stop`·`orca start`는 Windows와 같다(`start`는 서비스 밖 detached watch). `orca autostart on|off`는 `systemctl --user enable|disable knowslink-orca.service`이고 `off`는 watch도 멈춘다.
+- 묶음은 `package_plugin.py --release`가 `<dir>/<버전>/`에 `knowslink-orca-linux.tar.gz`(`knowslink/dist/plugin.js`, `package.json`, `THIRD_PARTY_NOTICES.txt`, 고정 mtime·mode)와 `knowslink-setup.sh`로 쓴다. 두 번 만들면 바이트가 같다. `--host orca-linux --verify`는 풀어 낸 plugin으로 MCP 시험을 돌린다.
+- 한계: systemd 실행 자체는 Docker에서 확인하지 않았다(서비스 파일 생성과 detached 대체 경로까지 확인). `ps`는 인자를 공백으로 이어 보이므로 공백 있는 폴더의 옛 watch는 찾지 못한다. Orca CLI 이름은 PATH의 `orca-ide`다(`KNOWSLINK_ORCA_BIN`으로 바꿈).
 
 ## Google 연결 — SAR-GOOGLE-CONNECT-001-DEV
 

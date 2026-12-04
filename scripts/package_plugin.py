@@ -2,12 +2,15 @@
 
 from hashlib import sha256
 import argparse
+import gzip
+import io
 import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import tarfile
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
@@ -28,6 +31,57 @@ def add(archive, name, content):
     entry.compress_type = ZIP_DEFLATED
     entry.external_attr = 0o100644 << 16
     archive.writestr(entry, content)
+
+
+def package_json():
+    return json.dumps({"name": "knowslink", "version": VERSION, "private": True, "type": "module", "engines": {"node": ">=22.22.2 <23"}}) + "\n"
+
+
+def third_party_notices():
+    notices = []
+    packages = json.loads((ROOT / "adapters/package-lock.json").read_text(encoding="utf-8"))["packages"]
+    for name, metadata in sorted(packages.items()):
+        if not name or metadata.get("dev"):
+            continue
+        directory = ROOT / "adapters" / name
+        licenses = sorted(path for path in directory.iterdir() if path.is_file() and path.name.lower().startswith(("license", "copying")))
+        if not licenses:
+            raise RuntimeError(f"Missing third-party license: {name}")
+        notices.append(f"{name} {metadata['version']}\n" + "\n".join(path.read_text(encoding="utf-8") for path in licenses))
+    return "\n\n".join(notices)
+
+
+def run_mcp_test(plugin, host):
+    result = subprocess.run(["node", "adapters/dist/mcp.test.js", str(plugin)], cwd=ROOT)
+    print(f"{host} extracted standalone MCP test exit={result.returncode}", flush=True)
+    if result.returncode:
+        raise SystemExit(result.returncode)
+
+
+ORCA_LINUX = "knowslink-orca-linux.tar.gz"
+
+
+def orca_bundle(verify):
+    # Linux Orca bot bundle (SAR-ORCA-LINUX-BUNDLE-001): tar.gz because unzip is often missing; fixed metadata so builds match.
+    plugin = ROOT / "adapters/dist/plugin.js"
+    if not plugin.is_file() or plugin.is_symlink():
+        raise RuntimeError("Missing regular plugin file: dist/plugin.js; run make build first")
+    files = {"knowslink/dist/plugin.js": plugin.read_bytes(), "knowslink/package.json": package_json().encode(), "knowslink/THIRD_PARTY_NOTICES.txt": third_party_notices().encode()}
+    output = ROOT / "build" / ORCA_LINUX
+    output.parent.mkdir(exist_ok=True)
+    with open(output, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as packed, tarfile.open(fileobj=packed, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+        for name, data in files.items():
+            entry = tarfile.TarInfo(name)
+            entry.size, entry.mode, entry.mtime = len(data), 0o644, 0
+            archive.addfile(entry, io.BytesIO(data))
+    print(f"Plugin: {output.relative_to(ROOT)}; sha256: {sha256(output.read_bytes()).hexdigest()}")
+    if verify:
+        with TemporaryDirectory(prefix="knowslink-orca-test-") as temporary:
+            with tarfile.open(output) as archive:
+                assert archive.getnames() == list(files), "Linux bundle must hold only the allowlisted files"
+                archive.extractall(temporary, filter="data")
+            run_mcp_test(Path(temporary) / "knowslink/dist/plugin.js", "orca-linux")
+    return output
 
 
 def package(host, verify):
@@ -53,28 +107,14 @@ def package(host, verify):
         prefix = "" if host == "claude-desktop" else "knowslink/"
         for name, path in sources:
             add(archive, prefix + name, path.read_bytes())
-        add(archive, prefix + "package.json", json.dumps({"name": "knowslink", "version": VERSION, "private": True, "type": "module", "engines": {"node": ">=22.22.2 <23"}}) + "\n")
-        notices = []
-        packages = json.loads((ROOT / "adapters/package-lock.json").read_text(encoding="utf-8"))["packages"]
-        for name, metadata in sorted(packages.items()):
-            if not name or metadata.get("dev"):
-                continue
-            directory = ROOT / "adapters" / name
-            licenses = sorted(path for path in directory.iterdir() if path.is_file() and path.name.lower().startswith(("license", "copying")))
-            if not licenses:
-                raise RuntimeError(f"Missing third-party license: {name}")
-            notices.append(f"{name} {metadata['version']}\n" + "\n".join(path.read_text(encoding="utf-8") for path in licenses))
-        add(archive, prefix + "THIRD_PARTY_NOTICES.txt", "\n\n".join(notices))
+        add(archive, prefix + "package.json", package_json())
+        add(archive, prefix + "THIRD_PARTY_NOTICES.txt", third_party_notices())
     print(f"Plugin: {output.relative_to(ROOT)}; sha256: {sha256(output.read_bytes()).hexdigest()}")
     if verify:
         with TemporaryDirectory(prefix="knowslink-plugin-test-") as temporary:
             with ZipFile(output) as archive:
                 archive.extractall(temporary)
-            command = ["node", "adapters/dist/mcp.test.js", str(Path(temporary) / prefix / "dist/plugin.js")]
-            result = subprocess.run(command, cwd=ROOT)
-            print(f"{host} extracted standalone MCP test exit={result.returncode}", flush=True)
-            if result.returncode:
-                raise SystemExit(result.returncode)
+            run_mcp_test(Path(temporary) / prefix / "dist/plugin.js", host)
             if host != "claude-desktop":
                 destination = Path(temporary) / "prepared"
                 install(output, host, destination, True)
@@ -143,6 +183,13 @@ def release(directory, relay):
     built = [package(host, False) for host in ("claude", "codex")]
     for host, path in zip(("claude", "codex"), built):
         values[f"__SHA_{host.upper()}__"] = sha256(path.read_bytes()).hexdigest()
+    orca = orca_bundle(False)
+    values["__SHA_ORCA__"] = sha256(orca.read_bytes()).hexdigest()
+    linux = (ROOT / "scripts/autosetup/knowslink-setup.sh").read_text(encoding="utf-8")
+    for key, value in values.items():
+        linux = linux.replace(key, value)
+    if re.search(r"__[A-Z_]+__", linux):
+        raise RuntimeError("Unfilled Linux installer placeholder")
     script = (ROOT / "scripts/autosetup/knowslink-setup.ps1").read_text(encoding="utf-8")
     for key, value in values.items():
         script = script.replace(key, value)
@@ -153,10 +200,12 @@ def release(directory, relay):
         raise RuntimeError("Unfilled installer placeholder")
     # Create the immutable version folder only after every input check, so a failed run can be retried.
     target.mkdir(parents=True, exist_ok=False)
-    for path in built:
+    for path in [*built, orca]:
         shutil.copyfile(path, target / path.name)
     (target / "knowslink-setup.ps1").write_text(script, encoding="utf-8", newline="\n")
+    (target / "knowslink-setup.sh").write_text(linux, encoding="utf-8", newline="\n")
     print(f"Auto-setup {version}: {target}; command: & ([scriptblock]::Create((irm {values['__BASE__']}/knowslink-setup.ps1))) -App claude -Lang ko")
+    print(f"Linux Orca bot: curl -fsSL {values['__BASE__']}/knowslink-setup.sh | bash -s -- --bot <name>")
     return target
 
 
@@ -198,12 +247,12 @@ Use host-supported event subscriptions for knowslink.text.arrived. Availability 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--host", choices=["all", *HOST_FILES, "openai-cloud"], default="all")
+    parser.add_argument("--host", choices=["all", *HOST_FILES, "orca-linux", "openai-cloud"], default="all")
     parser.add_argument("--app-id", help="Actual registered OpenAI app ID for a private cloud plugin; never guesses an ID")
     parser.add_argument("--verify", action="store_true", help="Run MCP checks against each extracted standalone bundle")
     parser.add_argument("--install-dir", type=Path, help="Prepare one host in a new absolute directory; never changes host settings")
     parser.add_argument("--connect", action="store_true", help="Prepare public-node settings with a fresh private sibling folder; does not start login")
-    parser.add_argument("--release", type=Path, help="Write the pinned Windows auto-setup installer and Claude/Codex ZIPs under <dir>/<version>")
+    parser.add_argument("--release", type=Path, help="Write the pinned Windows and Linux Orca installers and their bundles under <dir>/<version>")
     parser.add_argument("--relay-url", default=PRODUCTION_RELAY, help="Service URL baked into a --release installer; non-production URLs are isolated fixtures")
     options = parser.parse_args()
     if options.release:
@@ -219,6 +268,11 @@ def main():
         return
     if options.app_id:
         parser.error("--app-id applies only to --host openai-cloud")
+    if options.host == "orca-linux":
+        if options.install_dir or options.connect:
+            parser.error("The Linux Orca bundle installs through knowslink-setup.sh")
+        orca_bundle(options.verify)
+        return
     if options.install_dir and options.host == "all":
         parser.error("--install-dir requires one --host")
     if options.install_dir and options.host == "claude-desktop":
@@ -229,6 +283,8 @@ def main():
         output = package(host, options.verify)
         if options.install_dir:
             install(output, host, options.install_dir, options.connect)
+    if options.host == "all":
+        orca_bundle(options.verify)
 
 
 if __name__ == "__main__":

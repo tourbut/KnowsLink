@@ -11,7 +11,7 @@ import {
   stat,
   writeFile,
 } from "node:fs/promises";
-import { uptime } from "node:os";
+import { homedir, uptime } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { root } from "./defaults.js";
@@ -78,7 +78,19 @@ export const watchFolder = (cmd: string) => {
 };
 // Folders of the running watches on this PC; none when they cannot be listed.
 export async function watchFolders(): Promise<string[]> {
-  if (process.platform !== "win32") return []; // shortcut: Windows only, like install; read ps output for a Linux service.
+  if (process.platform === "linux")
+    try {
+      // shortcut: ps joins argv with spaces, so a folder path holding a space is cut; read /proc/<pid>/cmdline if one does.
+      const { stdout } = await execAsync("ps", ["-eo", "args="], quiet);
+      return stdout
+        .split("\n")
+        .filter((c) => isWatch({ exe: c.trim().split(/\s+/)[0] ?? "", cmd: c }))
+        .map(watchFolder)
+        .filter((f): f is string => !!f);
+    } catch {
+      return [];
+    }
+  if (process.platform !== "win32") return [];
   try {
     const { stdout } = await execAsync(
       "powershell.exe",
@@ -176,6 +188,15 @@ export function releaseWatch(folder: string) {
   }
 }
 
+// Orca's own data root: %LOCALAPPDATA%\KnowsLink on Windows, ${XDG_DATA_HOME:-~/.local/share}/knowslink on Linux
+// (SAR-ORCA-LINUX-BUNDLE-001). Only Orca uses the Linux root, so other hosts' default folders stay as they were.
+export const orcaRoot = (env: NodeJS.ProcessEnv = process.env) =>
+  root ??
+  (process.platform === "linux"
+    ? join(env.XDG_DATA_HOME || join(homedir(), ".local", "share"), "knowslink")
+    : undefined);
+export const NODE_BIN = process.platform === "win32" ? "node.exe" : "node";
+
 // Fixed install (SAR-ORCA-HOST-001): bundle, node and defaults.json under <root>\orca, so nothing depends on a worktree.
 // defaults.json carries only modes, the relay URL, the folder path and the bot name; keys stay in the agent folder.
 export function orcaDefaults(folder: string, bot: string, relay: string) {
@@ -195,7 +216,7 @@ const quote = (p: string) => (/\s/.test(p) ? `"${p}"` : p);
 export const toolsAdd = (mcp: string) =>
   `orca bot tools add ${mcp.includes('"') ? `'${mcp}'` : `"${mcp}"`} --name knowslink`;
 export const installedCommand = (dir: string, ...args: string[]) =>
-  [join(dir, "node.exe"), join(dir, "dist", "plugin.js"), ...args]
+  [join(dir, NODE_BIN), join(dir, "dist", "plugin.js"), ...args]
     .map(quote)
     .join(" ");
 const RUN_KEY = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
@@ -205,6 +226,47 @@ export const autostartArgs = (command?: string) =>
   command
     ? ["add", RUN_KEY, "/v", RUN_VALUE, "/t", "REG_SZ", "/d", command, "/f"]
     : ["delete", RUN_KEY, "/v", RUN_VALUE, "/f"];
+// Linux logon start (SAR-ORCA-LINUX-BUNDLE-001): a systemd user service, no root. Without linger it runs only while
+// the owner is logged in; install never runs `loginctl enable-linger`.
+export const SERVICE = "knowslink-orca.service";
+export const serviceFile = (env: NodeJS.ProcessEnv = process.env) =>
+  join(
+    env.XDG_CONFIG_HOME || join(homedir(), ".config"),
+    "systemd",
+    "user",
+    SERVICE,
+  );
+// One double-quoted unit word: % is a specifier everywhere, $ a variable only in ExecStart.
+export const unitWord = (s: string, exec = true) => {
+  if (/[\p{Cc}]/u.test(s)) throw new Error("usage");
+  const q = s.replace(/[\\"]/g, "\\$&").replace(/%/g, "%%");
+  return `"${exec ? q.replace(/\$/g, "$$$$") : q}"`;
+};
+// The service runs the watch in the foreground; `orca stop` (SIGTERM, exit 130) is a stop, not a failure to restart.
+export const serviceUnit = (
+  dir: string,
+  folder: string,
+  bot: string,
+  path = process.env.PATH ?? "",
+) =>
+  [
+    "[Unit]",
+    "Description=KnowsLink Orca watch",
+    "",
+    "[Service]",
+    `ExecStart=${[join(dir, NODE_BIN), join(dir, "dist", "plugin.js"), "orca", "watch", folder, "--bot", bot].map((w) => unitWord(w)).join(" ")}`,
+    // The installing shell's PATH, so the doorbell finds the Orca CLI; systemd's own PATH has only system folders.
+    ...(path ? [`Environment=${unitWord(`PATH=${path}`, false)}`] : []),
+    "Restart=on-failure",
+    "RestartSec=30",
+    "SuccessExitStatus=130",
+    "",
+    "[Install]",
+    "WantedBy=default.target",
+    "",
+  ].join("\n");
+const systemctl = (...args: string[]) =>
+  execAsync("systemctl", ["--user", ...args], quiet);
 const installed = () => dirname(dirname(resolve(process.argv[1]!)));
 export const configured = () => {
   const folder = process.env.KNOWSLINK_AGENT_FOLDER;
@@ -279,7 +341,8 @@ export async function replaceFiles(
       await restart().catch(() => undefined);
       const code = (e as NodeJS.ErrnoException).code;
       throw new Error(
-        basename(to) === "node.exe" && (code === "EBUSY" || code === "EPERM")
+        basename(to) === NODE_BIN &&
+        (code === "EBUSY" || code === "EPERM" || code === "ETXTBSY")
           ? "node_in_use"
           : "copy_failed",
         { cause: e },
@@ -288,8 +351,8 @@ export async function replaceFiles(
 }
 
 export async function install(folder: string, argv: string[]) {
-  if (process.platform !== "win32")
-    throw new Error("orca install is Windows only");
+  if (process.platform !== "win32" && process.platform !== "linux")
+    throw new Error("orca install is Windows or Linux only");
   const bot = flag(argv, "--bot");
   if (!argValue(bot, 80)) throw new Error("invalid orca bot or handle");
   // A connected folder only: memberTransport checks the private files; the relay URL comes from the folder itself.
@@ -297,10 +360,11 @@ export async function install(folder: string, argv: string[]) {
   const { relay } = JSON.parse(
     await readFile(join(folder, "agent.json"), "utf8"),
   ) as { relay: string };
-  const dir = flag(argv, "--dir") ?? (root && join(root, "orca"));
+  const base = orcaRoot();
+  const dir = flag(argv, "--dir") ?? (base && join(base, "orca"));
   if (!dir) throw new Error("usage");
   const plugin = join(dir, "dist", "plugin.js");
-  const node = join(dir, "node.exe");
+  const node = join(dir, NODE_BIN);
   const copyNode = await nodeNeedsCopy(process.execPath, node);
   let stopped = false;
   for (const f of new Set([folder, process.env.KNOWSLINK_AGENT_FOLDER]))
@@ -321,20 +385,45 @@ export async function install(folder: string, argv: string[]) {
     join(dir, "defaults.json"),
     JSON.stringify(orcaDefaults(resolve(folder), bot, relay), null, 2) + "\n",
   );
-  await execAsync(
-    "reg.exe",
-    autostartArgs(installedCommand(dir, "orca", "start")),
-    quiet,
-  );
-  const started = (await execAsync(node, [plugin, "orca", "start"], quiet)) as {
-    stdout: string;
-  };
+  let auto: object = { autostart: RUN_VALUE };
+  let watch: unknown;
+  if (process.platform === "win32")
+    await execAsync(
+      "reg.exe",
+      autostartArgs(installedCommand(dir, "orca", "start")),
+      quiet,
+    );
+  else {
+    const file = serviceFile();
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, serviceUnit(dir, resolve(folder), bot));
+    try {
+      await systemctl("daemon-reload");
+      await systemctl("enable", SERVICE);
+      await systemctl("restart", SERVICE);
+      watch = { state: "started", service: SERVICE };
+      auto = { autostart: file, systemd: "enabled" };
+    } catch {
+      // No user systemd (container, no session bus): the file stays for later, and the watch starts detached now.
+      auto = { autostart: file, systemd: "unavailable" };
+    }
+  }
+  if (!watch) {
+    const started = (await execAsync(
+      node,
+      [plugin, "orca", "start"],
+      quiet,
+    )) as {
+      stdout: string;
+    };
+    watch = JSON.parse(started.stdout.trim()) as unknown;
+  }
   const mcp = installedCommand(dir);
   say({
     installed: dir,
     agent: t.agentId,
-    autostart: RUN_VALUE,
-    watch: JSON.parse(started.stdout.trim()) as unknown,
+    ...auto,
+    watch,
     ...(old.stopped.length || old.running.length ? { oldWatches: old } : {}),
     mcp,
     toolsAdd: toolsAdd(mcp),
@@ -344,15 +433,17 @@ export async function install(folder: string, argv: string[]) {
 // Off also ends the running watch, so nothing receives until autostart or start runs again.
 export async function autostart(mode: "on" | "off") {
   const { folder } = configured();
-  await execAsync(
-    "reg.exe",
-    autostartArgs(
-      mode === "on"
-        ? installedCommand(installed(), "orca", "start")
-        : undefined,
-    ),
-    quiet,
-  );
+  if (process.platform === "win32")
+    await execAsync(
+      "reg.exe",
+      autostartArgs(
+        mode === "on"
+          ? installedCommand(installed(), "orca", "start")
+          : undefined,
+      ),
+      quiet,
+    );
+  else await systemctl(mode === "on" ? "enable" : "disable", SERVICE);
   say({
     autostart: mode,
     watch: mode === "off" ? await stop(folder) : undefined,
