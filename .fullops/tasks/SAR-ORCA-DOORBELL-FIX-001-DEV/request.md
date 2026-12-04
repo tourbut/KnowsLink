@@ -1,0 +1,1 @@
+Orca 봇 도어벨이 no_active_sender_terminal로 실패. 현재 Orca CLI 기준 보내는 방식(--from/--type)으로 고치고, install이 옛 폴더 watch를 남기지 않게 한다
