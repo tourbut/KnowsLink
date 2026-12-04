@@ -50,7 +50,9 @@ worker가 먼저 읽을 경로를 적는다. `fullops context`로 분류했다�
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 구체적 작업과 수정할 파일
+- [x] origin/main 병합 확인(이미 조상)
+- [x] DOC-003: `tasks/SAR-ORCA-DOORBELL-FIX-001-DEV/qa/report.md` front matter
+- [x] SLOP-002: `adapters/src/orca.ts:199` 조건부 스프레드 제거
 
 큰 변경은 예상 변경 규모(추가 줄 수·주요 파일)를 적는다. lint SIZE-002가 발생하면 실제 차이와 분할하지 않은 이유를 완료 보고에 남긴다.
 
@@ -104,3 +106,20 @@ UI가 없는 작업은 해당 없음과 이유를 적는다. UI 작업은 아래
 항목당 1~2줄로 쓰고 상세는 `tasks/<과제 키>/qa/report.md`(역할별로 나눈 키는 `<키>-DEV` 그대로) 링크로 대신한다. 브랜치와 완료 SHA는 여기에 적는다. worker_done 메시지에만 적지 않는다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다. 다른 역할의 후속(예: tester 독립 QA)은 `fullops done --followup "<역할>: <글>"`로 넘기면 병합할 때 PLANS.md `## 완료 보고 후속 요청`에 등재된다.
 lint DEP-001이 있으면 파일별 의존성 변경 여부·필요성·표준 라이브러리 대안을 적는다. 의존성 변경이 없으면 그 근거를 적는다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+### 결과 (재작업 1)
+- 브랜치 / SHA: `fullops/dev` / 아래 완료 커밋(수정 커밋 f956de56)
+- 변경 이유: 병합 뒤 lint ERROR DOC-003(QA 보고 front matter 없음)과 지시된 SLOP-002 정리.
+- 검토 필요: `orca.ts` 한 줄(`code` 필드가 없을 때 JSON 출력에서 빠짐, 기존 테스트 통과).
+- 검증한 것: `fullops lint --from origin/main` 통과(ERROR 0, WARNING 5, product-lint·product-test 통과).
+
+```
+[passed] product-lint: python3 scripts/make.py lint (19.3초)
+[passed] product-test: python3 scripts/make.py test (263.6초)
+통과: head f956de564679 / ERROR 0 / WARNING 5 / 실행 불가 0
+```
+
+- 못 한 것: 남은 WARNING(`orca-host.ts:338` SLOP-002, SIZE-001 3건, LINT-002)은 범위 밖이라 두었다.
+- 선택과 되돌리기: 스프레드를 `code` 직접 기록으로 바꿨다. 되돌리려면 f956de56의 `orca.ts` 줄을 되돌린다.
+- 산출물: [QA 보고](../tasks/SAR-ORCA-DOORBELL-FIX-001-DEV/qa/report.md)
+- 의존성 변경 없음. 남은 일: 없음.

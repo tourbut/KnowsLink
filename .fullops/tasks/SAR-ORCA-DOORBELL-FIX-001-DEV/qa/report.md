@@ -30,3 +30,10 @@ summary: Orca 도어벨 --from 고정과 같은 agent 옛 watch 정리의 lite Q
 - 실제 수신 확인은 아직: 실제 수신 때 watch.log 성공 기록은 병합 뒤 lead가 쿠어를 통해 확인한다(lead 결정, 이 시험으로 완료).
 - 시험 도어벨이 쿠어에게 도착했는지는 lead가 쿠어에게 확인 중이다.
 - Linux 경로(`orcaBin` Unix, `watchFolders` ps)는 다음 과제.
+
+## 병합 뒤 lint 수정 (재작업 1)
+- origin/main(a324dd4 포함)은 이미 HEAD 조상(82308802)이라 추가 병합 없음.
+- ERROR DOC-003: 이 보고에 front matter가 없었다. `fullops doc stamp`로 붙였다.
+- SLOP-002 `orca.ts:199`: `...(code ? { code } : {})`를 `code`로 바꿨다. `say`가 `JSON.stringify`로 쓰므로 `undefined`는 빠지고 출력은 같다(189행 `item`과 같은 방식).
+- 남긴 WARNING: `orca-host.ts:338` SLOP-002와 SIZE-001 3건은 이번 범위 밖이라 그대로 둔다.
+- 검증: `fullops lint --from origin/main` → `통과: head f956de564679 / ERROR 0 / WARNING 5`, product-test 통과.
