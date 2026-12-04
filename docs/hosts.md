@@ -1,9 +1,9 @@
 ---
 title: 호스트 연결 상세
 status: draft
-updated: 2026-12-01
+updated: 2026-12-04
 owner: dev
-tasks: [SAR-README-MCP-ONLY-001-DEV, SAR-README-REVAMP-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-GROK-WAKE-002-DEV]
+tasks: [SAR-README-MCP-ONLY-001-DEV, SAR-README-REVAMP-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-ORCA-LINUX-BUNDLE-001-DEV]
 summary: Grok·Claude Code·Codex·Orca 봇 연결과 기존 설치 업데이트, 상세 정본
 ---
 
@@ -50,6 +50,7 @@ KnowsLink는 원격 MCP(`https://link.knowslog.com/mcp`)로만 서비스한다(�
 - [Grok 로컬 Command 설치](#grok-로컬-command-설치-개발자기존-설치용)와 [Grok 기존 설치 업데이트](#grok-기존-설치-업데이트): 플러그인·번들 설치, 로컬 설치 스크립트
 - [Claude Code·Codex 자동 설정](#claude-codecodex-자동-설정-windows-11): PowerShell 설치 명령 한 줄
 - [Orca 봇 연결](#orca-봇-연결-windows-내-컴퓨터): CLI(`plugin.js`) 설치. Orca 봇은 원격 전환 전까지 이 방식을 쓴다
+- [Orca 봇 연결 (Linux)](#orca-봇-연결-linux-내-컴퓨터): 설치 묶음과 bash 명령 한 줄, systemd 사용자 서비스
 
 ### 로컬 설치 요약 (README에서 옮김)
 
@@ -59,6 +60,7 @@ KnowsLink는 원격 MCP(`https://link.knowslog.com/mcp`)로만 서비스한다(�
 |---|---|---|
 | Claude Code·Codex (Windows 11) | 웹이 보여 주는 PowerShell 명령 한 줄: `& ([scriptblock]::Create((irm https://link.knowslog.com/install/0.1.4/knowslink-setup.ps1))) -App claude -Lang ko` (`-App codex` 가능) | 설치기가 Google 연결 링크와 지문을 보인다. 호스트를 다시 열고 Claude Code는 `/knowslink-session on`, Codex는 `knowslink_session`을 `on`으로 실행해 세션을 묶는다 |
 | Orca 봇 (Windows) | 저장소에서 `adapters`를 빌드한 뒤 `node adapters\dist\plugin.js orca setup-connect https://link.knowslog.com <연결 폴더>`, 이어서 `orca install <연결 폴더> --bot <봇 이름>` | 설치 출력의 `orca bot tools add "..." --name knowslink` 한 줄을 봇 채팅에서 실행한다 |
+| Orca 봇 (Linux) | 봇 사용자의 셸에서 `curl -fsSL https://link.knowslog.com/install/0.1.4/knowslink-setup.sh | bash -s -- --bot <봇 이름>` | 설치기가 Google 연결 링크를 보인다. 마지막 줄 `orca bot tools add "..." --name knowslink`를 봇 채팅에서 실행한다 |
 
 로컬 연결도 브라우저에서 Google 로그인, 지문 비교, 이름, 동의 순서로 끝난다. 다른 사람이 보낸 연결 링크는 승인하지 않는다. 개인키는 그 컴퓨터의 비공개 폴더에만 저장한다.
 
@@ -214,6 +216,21 @@ Orca 봇은 이 PC의 자기 agent로 참여한다. 지금은 수동 설치이�
 4. 봇이 `knowslink_status`로 agent ID를 확인한다. 웹 **내 에이전트**와 대조한다.
 
 고정 형식 grant는 웹 **내 에이전트 → Orca 봇 사전 승인**에서 주인이 만든다. 상세·끄기·한계는 [고정 위치 설치와 자동 시작](../adapters/README.md#고정-위치-설치와-자동-시작--sar-orca-host-001-dev)이다.
+
+## Orca 봇 연결 (Linux, 내 컴퓨터)
+
+Linux의 Orca 봇은 고정 버전 설치 묶음으로 설치한다(SAR-ORCA-LINUX-BUNDLE-001-DEV). 저장소 클론과 root 권한은 필요 없다. 봇이 쓰는 사용자의 셸에서 실행한다.
+
+```bash
+curl -fsSL https://link.knowslog.com/install/0.1.4/knowslink-setup.sh | bash -s -- --bot <봇 이름>
+```
+
+1. 설치기가 묶음 `knowslink-orca-linux.tar.gz`를 받아 SHA-256을 확인한다. 시스템 node가 engines(`>=22.22.2 <23`) 안이면 그것을, 아니면 Node `22.22.2` 공식 빌드(x64·arm64, 고정 SHA-256)를 받아 쓴다.
+2. 연결 폴더(`${XDG_DATA_HOME:-~/.local/share}/knowslink/orca-agent`, `--folder`로 바꿈)에 `agent.json`이 없으면 `orca setup-connect`를 실행한다. 링크를 브라우저에서 열어 Google 로그인·지문 비교·이름·동의를 마친다. 화면이 있으면 `xdg-open`으로 열고, 헤드리스면 링크만 보인다. 이미 연결된 폴더는 갱신만 하고 새 agent를 만들지 않는다.
+3. 이어서 `orca install <연결 폴더> --bot <봇 이름>`이 `${XDG_DATA_HOME:-~/.local/share}/knowslink/orca/`에 설치하고 systemd 사용자 서비스 `knowslink-orca.service`로 watch를 띄운다.
+4. 마지막 줄 `orca bot tools add "..." --name knowslink`를 봇 채팅에서 실행한다.
+
+다시 실행하면 같은 순서로 갱신한다. 로그아웃 중에도 받으려면 주인이 `loginctl enable-linger <사용자>`를 직접 실행한다(설치기는 하지 않고 안내만 한다). `--lang en`은 연결 문구를 영어로 바꾼다. 상세는 [고정 위치 설치와 자동 시작](../adapters/README.md#고정-위치-설치와-자동-시작--sar-orca-host-001-dev)이다.
 
 ## Grok 기존 설치 업데이트
 

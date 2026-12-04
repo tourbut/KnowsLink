@@ -10,7 +10,7 @@ import {
   rm,
   writeFile,
 } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { uuid7 } from "./core.js";
 import { AutoReceiver, Inbox } from "./inbox.js";
@@ -25,7 +25,9 @@ import {
   type Exec,
 } from "./orca.js";
 import {
+  NODE_BIN,
   RUN_VALUE,
+  SERVICE,
   autostartArgs,
   claimWatch,
   engineOk,
@@ -36,6 +38,9 @@ import {
   orcaDefaults,
   releaseWatch,
   sameAgentWatches,
+  serviceFile,
+  serviceUnit,
+  unitWord,
   watchFolder,
   replaceFiles,
   toolsAdd,
@@ -328,19 +333,19 @@ try {
   );
   assert.equal(
     installedCommand("C:\\K\\orca", "orca", "start"),
-    `${join("C:\\K\\orca", "node.exe")} ${join("C:\\K\\orca", "dist", "plugin.js")} orca start`,
+    `${join("C:\\K\\orca", NODE_BIN)} ${join("C:\\K\\orca", "dist", "plugin.js")} orca start`,
   );
   assert.equal(
     installedCommand("C:\\Program Files\\K"),
-    `"${join("C:\\Program Files\\K", "node.exe")}" "${join("C:\\Program Files\\K", "dist", "plugin.js")}"`,
+    `"${join("C:\\Program Files\\K", NODE_BIN)}" "${join("C:\\Program Files\\K", "dist", "plugin.js")}"`,
   );
   assert.equal(
     toolsAdd(installedCommand("C:\\K\\orca")),
-    `orca bot tools add "${join("C:\\K\\orca", "node.exe")} ${join("C:\\K\\orca", "dist", "plugin.js")}" --name knowslink`,
+    `orca bot tools add "${join("C:\\K\\orca", NODE_BIN)} ${join("C:\\K\\orca", "dist", "plugin.js")}" --name knowslink`,
   );
   assert.equal(
     toolsAdd(installedCommand("C:\\Program Files\\K")),
-    `orca bot tools add '"${join("C:\\Program Files\\K", "node.exe")}" "${join("C:\\Program Files\\K", "dist", "plugin.js")}"' --name knowslink`,
+    `orca bot tools add '"${join("C:\\Program Files\\K", NODE_BIN)}" "${join("C:\\Program Files\\K", "dist", "plugin.js")}"' --name knowslink`,
   );
   // 5b. node.exe replace (SAR-ORCA-INSTALL-ERR-001): the same node or an installed node within engines stays;
   // a failed copy restarts the stopped watch and names only a short code.
@@ -348,7 +353,7 @@ try {
   assert.ok(!engineOk("v22.21.9") && !engineOk("v24.13.0") && !engineOk(""));
   const nd = await mkdtemp(join(tmpdir(), "knowslink-node-"));
   try {
-    const [sys, inst] = [join(nd, "sys.exe"), join(nd, "node.exe")];
+    const [sys, inst] = [join(nd, "sys.exe"), join(nd, NODE_BIN)];
     await writeFile(sys, "system-node-v24");
     const v = (out: string) => () => Promise.resolve(out);
     assert.equal(await nodeNeedsCopy(sys, inst, v("v22.22.2")), true);
@@ -366,13 +371,13 @@ try {
     assert.equal(await readFile(inst, "utf8"), "system-node-v24");
     assert.equal(restarts, 0);
     await assert.rejects(
-      replaceFiles([[sys, join(nd, "no", "node.exe")]], restart),
+      replaceFiles([[sys, join(nd, "no", NODE_BIN)]], restart),
       /^Error: copy_failed$/,
     );
     assert.equal(restarts, 1);
     if (process.platform === "win32") {
       // A running image cannot be overwritten on Windows: this is the bot MCP holding the installed node.exe.
-      const busy = join(nd, "busy", "node.exe");
+      const busy = join(nd, "busy", NODE_BIN);
       await mkdir(join(nd, "busy"));
       await copyFile(process.execPath, busy);
       const child = spawn(busy, ["-e", "setTimeout(() => {}, 30000)"], {
@@ -453,6 +458,45 @@ try {
     "C:\\K\\a",
   );
   assert.equal(watchFolder("node plugin.js orca start"), undefined);
+  // SAR-ORCA-LINUX-BUNDLE-001: Linux ps lines and the systemd user unit; each unit word stays one argv operand.
+  const lw =
+    "/h/.local/share/knowslink/orca/node /h/.local/share/knowslink/orca/dist/plugin.js orca watch /h/.local/share/knowslink/orca-agent --bot 코디";
+  assert.ok(isWatch({ exe: lw.split(" ")[0]!, cmd: lw }));
+  assert.equal(watchFolder(lw), "/h/.local/share/knowslink/orca-agent");
+  assert.equal(
+    serviceFile({ XDG_CONFIG_HOME: "/cfg" }),
+    join("/cfg", "systemd", "user", "knowslink-orca.service"),
+  );
+  assert.equal(
+    serviceFile({}),
+    join(homedir(), ".config", "systemd", "user", SERVICE),
+  );
+  assert.equal(unitWord('a b"c\\d%e$f'), '"a b\\"c\\\\d%%e$$f"');
+  assert.equal(unitWord("PATH=/a$b%", false), '"PATH=/a$b%%"');
+  assert.throws(() => unitWord("a\nb"), /usage/);
+  const unit = serviceUnit("/d/orca", "/d/agent x", "코디", "/usr/bin:/opt/o");
+  const unitExec = [
+    join("/d/orca", NODE_BIN),
+    join("/d/orca", "dist", "plugin.js"),
+    "orca",
+    "watch",
+    "/d/agent x",
+    "--bot",
+    "코디",
+  ];
+  assert.ok(
+    unit.includes(
+      `\nExecStart=${unitExec.map((w) => unitWord(w)).join(" ")}\n`,
+    ),
+  );
+  for (const l of [
+    'Environment="PATH=/usr/bin:/opt/o"',
+    "Restart=on-failure",
+    "SuccessExitStatus=130",
+    "WantedBy=default.target",
+  ])
+    assert.ok(unit.split("\n").includes(l), l);
+  assert.ok(!serviceUnit("/d", "/a", "b", "").includes("Environment="));
   const agentDir = async (name: string, agent: string) => {
     const d = join(root, name);
     await mkdir(d, { recursive: true });
@@ -596,7 +640,7 @@ try {
   assert.equal(none.state, "peer_not_found");
   assert.equal(none.candidates.length, 7);
   process.stdout.write(
-    "PASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, node.exe kept or replaced with restart on failure, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name, doorbell sender and refusal code, same-agent old watch\n",
+    "PASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, Linux systemd unit and ps watch, node.exe kept or replaced with restart on failure, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name, doorbell sender and refusal code, same-agent old watch\n",
   );
 } finally {
   await rm(root, { recursive: true, force: true });
