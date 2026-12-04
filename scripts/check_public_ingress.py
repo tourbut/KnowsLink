@@ -18,6 +18,7 @@ for path in ("/", "/privacy", "/terms", "/auth/google", "/auth/google/callback",
              "/remote/oauth/token", "/remote/oauth/revoke", "/remote/consent/" + "a" * 43,
              "/install/0.1.0/knowslink-setup.ps1", "/install/0.1.0/knowslink-claude-plugin.zip",
              "/install/0.1.0/knowslink-codex-plugin.zip",
+             "/install/0.1.4/knowslink-setup.sh", "/install/0.1.4/knowslink-orca-linux.tar.gz",
              # Web app (KNOWSLINK_WEB_UI=1): hashed build files and the /web/api mirror of the page and action routes.
              "/assets/index-DIHz9_Xo.js", "/assets/index-B6U9Vkbt.css", "/assets/rolldown-runtime-Dl_DZoUm.js",
              "/web/api/", "/web/api/lang/ko", "/web/api/auth/start", "/web/api/auth/verify", "/web/api/auth/google",
@@ -37,7 +38,11 @@ for path in ("/owner", "/owner/gates/x", "/v1/owners", "/v1/agents", "/v1/keys",
              "/web/api/auth/google/callback", "/web/api/auth/unknown", "/web/api/lang/fr", "/web/api/home/unknown",
              "/web/api/home/friends/a/b", "/web/api/home/gates/a/b", "/web/api/home/../owner", "/web/api/home/",
              "/web/api/connect/short", "/web/api/remote/consent/short", "/web/api/mcp", "/web/api/web/api/home",
-             "/install/", "/install/0.1.0/", "/install/0.1/knowslink-setup.ps1", "/install/0.1.0/a/knowslink-setup.ps1", "/install/0.1.0/other.txt"):
+             "/install/", "/install/0.1.0/", "/install/0.1/knowslink-setup.ps1", "/install/0.1.0/a/knowslink-setup.ps1", "/install/0.1.0/other.txt",
+             # Exact names only: other knowslink-* names and the other extensions of the five names stay closed.
+             "/install/0.1.0/knowslink-other.ps1", "/install/0.1.0/knowslink-other.zip", "/install/0.1.0/knowslink-setup.zip", "/install/0.1.0/knowslink-setup.tar.gz",
+             "/install/0.1.0/knowslink-claude-plugin.ps1", "/install/0.1.0/knowslink-grok-plugin.zip", "/install/0.1.0/knowslink-orca-linux.zip",
+             "/install/0.1.0/knowslink-orca-linux.sh", "/install/0.1.0/knowslink-orca-linux.tar.gz.sig", "/install/0.1.0/evil.sh", "/install/0.1.4/knowslink-setup.SH"):
     assert not public.fullmatch(path), f"protected path exposed: {path}"
 assert "hostname: link.knowslog.com" in source and "service: http://relay:8080" in source
 assert "required: false" in source
