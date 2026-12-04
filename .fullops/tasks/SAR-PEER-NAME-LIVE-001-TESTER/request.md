@@ -1,0 +1,1 @@
+0.1.3(이름 해석 배포) 뒤 실수신 시험: 시험 agent B(knowslog01)→A(scshin88)를 이름으로 보내고, A에서 Events 도착 이벤트·본문·peer.name을 확인한 뒤 시험 agent를 철회한다
