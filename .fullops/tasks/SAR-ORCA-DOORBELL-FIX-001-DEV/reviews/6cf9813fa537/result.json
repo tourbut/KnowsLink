@@ -1,0 +1,110 @@
+{
+  "v": 1,
+  "key": "SAR-ORCA-DOORBELL-FIX-001-DEV",
+  "base": "d602cf4efadf719c796c0c7ca41b58d8d52e9c54",
+  "head": "6cf9813fa537f7a3bb85fa7914c745eab151f842",
+  "reviewer_session": "d081799e-ce76-4ab1-896e-a6e8f83b875d",
+  "implementer_session": "3f08c56e-3374-48a4-9960-81e96460754c",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-a2dacfb2",
+  "snapshot_head": "6cf9813fa537f7a3bb85fa7914c745eab151f842",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/SAR-ORCA-DOORBELL-FIX-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-ORCA-DOORBELL-FIX-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/.claude-plugin/plugin.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/.codex-plugin/plugin.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/.cursor-plugin/plugin.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/.grok-plugin/plugin.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/manifest.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca-host.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/hosts.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "adapters/README.md",
+      "start_line": 468,
+      "category": "documentation",
+      "content": "도어벨 문단 가운데에 과제 키가 문장 주어처럼 끼어 있다: '... `orca.ts` 한곳에 있다. SAR-ORCA-DOORBELL-FIX-001-DEV 본문에는 검증한 ID(최대 10개)…'. 원래 문장은 '본문에는'(도어벨 본문)이었고, 지금은 과제 키가 '본문'을 수식하는 것처럼 읽혀 도어벨 본문 설명이 흐려진다. 수정안: 과제 키를 앞 문장 끝 괄호로 옮기거나 지우고 '본문에는'으로 되돌린다. 동작 결함은 아니다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "adapters/README.md",
+      "start_line": 493,
+      "category": "documentation",
+      "content": "'oldWatches.running은 … 멈추지 못한 폴더다(주인이 그 pid를 직접 멈춘다)'라고 쓰지만 install 출력(orca-host.ts:283-285, 338)의 oldWatches.running에는 폴더 경로만 있고 pid가 없다. 잠금이 없는 경우라 install도 pid를 모른다. 주인이 pid를 찾을 방법(예: 작업 관리자나 Get-CimInstance Win32_Process에서 그 폴더를 인수로 가진 node.exe)을 적거나, watchFolders가 이미 읽는 ProcessId를 함께 내면 된다. 기능 결함은 아니다."
+    }
+  ]
+}
