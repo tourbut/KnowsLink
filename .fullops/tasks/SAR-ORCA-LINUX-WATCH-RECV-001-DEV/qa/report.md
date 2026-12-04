@@ -1,9 +1,9 @@
 ---
-title: SAR-ORCA-LINUX-WATCH-RECV-001-DEV QA (lite, 중단)
+title: "SAR-ORCA-LINUX-WATCH-RECV-001-DEV QA (lite, 중단)"
 status: draft
 updated: 2026-12-04
 owner: dev
-summary: "주인 판단(회사 네트워크 문제)으로 중단. 0.1.5 watch 로그 보강 2cc4e62e까지"
+summary: 주인 판단(회사 네트워크 문제)으로 중단. 0.1.5 watch 로그 보강 2cc4e62e까지
 ---
 
 # SAR-ORCA-LINUX-WATCH-RECV-001-DEV QA (lite, 중단)
