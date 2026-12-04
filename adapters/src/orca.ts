@@ -196,7 +196,7 @@ export class OrcaWake {
       this.log({
         event: "knowslink_orca_doorbell_failed",
         ids: ids.length,
-        ...(code ? { code } : {}),
+        code,
       });
       return false;
     }

@@ -1,3 +1,11 @@
+---
+title: SAR-ORCA-DOORBELL-FIX-001-DEV QA (lite)
+status: draft
+updated: 2026-12-04
+owner: dev
+summary: Orca 도어벨 --from 고정과 같은 agent 옛 watch 정리의 lite QA 보고
+---
+
 # SAR-ORCA-DOORBELL-FIX-001-DEV QA (lite)
 
 ## Orca CLI 근거 (1.4.287, 이 PC)
