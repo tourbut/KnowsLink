@@ -1,0 +1,1 @@
+Linux systemd 서비스에 orca 실행 파일 경로가 전달되지 않아 도어벨 미검증(리뷰 medium) 수정
