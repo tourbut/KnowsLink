@@ -21,7 +21,7 @@ summary: 호스트별 로컬 플러그인 설치와 Google 연결 및 클라우�
 
 긴 대화는 `knowslink_text_send`로 새 text를 반복한다. 각 발송은 새 ID·멱등키와 독립된 기한이다. 기한은 자기 agent 사이 최대 1시간, 그 밖 최대 180초다(주인 결정 2026-11-28, D076). adapter는 기본 3590초를 요청하고 relay가 쌍의 상한으로 줄여 받는다. 기존 reply_to는 원요청당 한 관련 답장인 호환 API이며 오래된 부모에 의존해 대화를 이어가지 않는다. 웹 참여 세션의 새 대화 사본은 수락24h까지 조회하며 로컬 Inbox/backup 삭제와 별개다. 실제 두 계정의 대화·질문 없는 알림 수락 범위와 장시간/재시작/갱신 한계는 루트 README를 따른다.
 
-공식 Grok Bot에 연결할 MCP 플러그인 패키지다. 현재 버전은 `0.1.4`이며 기본 설정은 held다. 설치만으로 relay를 호출하지 않는다. 사용자가 명시적으로 설정하면 Google로 각 클라이언트를 연결하고 승인한 회원 연결 확인 text를 교환할 수 있다. 실제 Grok/Dots 계정의 왕복은 루트 README에 연결한 별도 수락 근거로 확인한다. 다른 호스트의 합성/CLI 검사를 실제 계정 수락으로 확대하지 않는다. 업무 발송·실데이터·calendar effect·유료 inference는 제공하지 않는다.
+공식 Grok Bot에 연결할 MCP 플러그인 패키지다. 현재 버전은 `0.1.5`이며 기본 설정은 held다. 설치만으로 relay를 호출하지 않는다. 사용자가 명시적으로 설정하면 Google로 각 클라이언트를 연결하고 승인한 회원 연결 확인 text를 교환할 수 있다. 실제 Grok/Dots 계정의 왕복은 루트 README에 연결한 별도 수락 근거로 확인한다. 다른 호스트의 합성/CLI 검사를 실제 계정 수락으로 확대하지 않는다. 업무 발송·실데이터·calendar effect·유료 inference는 제공하지 않는다.
 
 ## 호스트별 설치 — SAR-SSE-INSTALL-001
 
@@ -246,9 +246,9 @@ grok mcp doctor knowslink --json
 
 | 단계 | 기대 결과 |
 |---|---|
-| validate | `Plugin manifest is valid.`, `name: knowslink`, `version: 0.1.4`, `MCP servers` |
+| validate | `Plugin manifest is valid.`, `name: knowslink`, `version: 0.1.5`, `MCP servers` |
 | install | `Installed 1 plugin(s) from ...: knowslink` |
-| list | `"name": "knowslink"`, `"version": "0.1.4"` |
+| list | `"name": "knowslink"`, `"version": "0.1.5"` |
 | doctor | `"healthy": true`, `command found`, `handshake OK`, `9 tools discovered` |
 
 install은 파일을 `~/.grok/installed-plugins/`로 복사하므로 준비 폴더는 지워도 된다. `grok mcp list`는 config.toml 서버만 보여 주므로 plugin 서버 확인에는 `grok mcp doctor` 또는 `grok inspect --json`을 사용한다. 새 Grok 세션에서 `knowslink_status`를 호출하면 `held`가 정상이다. 제거는 `grok plugin uninstall knowslink`다.
@@ -461,7 +461,7 @@ Remote HTTPS MCP로 연결한 agent에 text가 대기하면 relay가 주인의 G
 Orca 봇은 주인의 자기 agent로 참여한다. PC의 CLI는 모두 `node <plugin.js> orca <cmd>`이다. 고정 설치 뒤에는 봇 채팅에 stdio MCP도 붙인다([고정 위치 설치](#고정-위치-설치와-자동-시작--sar-orca-host-001-dev)).
 
 - `orca setup-connect <relay URL> [<폴더>] [--lang ko|en] [--fresh]`: 기존 setup-connect와 같고 host는 `orca`다. 기본 폴더는 `%LOCALAPPDATA%\KnowsLink\orca-agent`다. `setup-connect ... --host orca`도 같다.
-- `orca watch <폴더> --bot <봇 이름> [--from <Orca 터미널 handle>]`: 기존 polling/SSE·서명 검증·Inbox·persist/ACK 뒤 도어벨 메일만 보낸다. stdout은 ID·kind·크기·대기 수뿐이다.
+- `orca watch <폴더> --bot <봇 이름> [--from <Orca 터미널 handle>]`: 기존 polling/SSE·서명 검증·Inbox·persist/ACK 뒤 도어벨 메일만 보낸다. stdout은 ID·kind·크기·대기 수뿐이다. 시작할 때 `knowslink_orca_watch`(agent ID·pid·receiveMode·대기 수)를 한 줄 내고, 10초마다 relay 상태가 바뀌면 `knowslink_relay`(`ok`·`unreachable`·`error`와 고정 오류 문구)를 낸다. 첫 상태도 낸다. 그래서 받지 못하는 watch도 서비스 로그에 이유가 남는다(SAR-ORCA-LINUX-WATCH-RECV-001-DEV).
 - `orca receive <폴더>`: 가장 오래된 메시지를 읽음으로 바꾸고 `{id,from,kind,item?,body,untrusted:true}` 한 줄을 낸다. 비면 `null`.
 - `orca send <폴더> --to <agent> --kind orca.task.v1|orca.decision.v1|orca.answer.v1 --file <json> [--key <16–128자>]`: 형식 스키마를 검사하고 JCS로 정규화한 본문(2 KB 이하)에 서명해 보낸다. `{id,transport}`를 낸다.
 
@@ -507,7 +507,7 @@ node <빌드한 adapters\dist\plugin.js> orca install <연결 폴더> --bot <봇
 설치 묶음과 설치 스크립트로 설치한다. 저장소 클론·root 권한은 쓰지 않는다. 절차는 [Orca 봇 연결 (Linux)](../docs/hosts.md#orca-봇-연결-linux-내-컴퓨터)다.
 
 ```bash
-curl -fsSL https://link.knowslog.com/install/0.1.4/knowslink-setup.sh | bash -s -- --bot <봇 이름>
+curl -fsSL https://link.knowslog.com/install/0.1.5/knowslink-setup.sh | bash -s -- --bot <봇 이름>
 ```
 
 - `knowslink-setup.sh`(bash, `set -euo pipefail`)는 root면 멈춘다. 묶음과 (필요할 때) Node `22.22.2` tar.gz의 SHA-256이 고정값과 다르면 아무것도 바꾸지 않고 멈춘다. 옵션은 `--bot <이름>`(필수), `--folder <연결 폴더>`, `--lang ko|en`이다. `agent.json`이 있는 폴더는 `setup-connect`를 건너뛰어 같은 agent를 갱신한다. 출력은 경로·agent ID·연결 링크·지문·`install` 결과 한 줄과 마지막 `toolsAdd` 한 줄이며 키·credential은 없다.
@@ -517,7 +517,8 @@ curl -fsSL https://link.knowslog.com/install/0.1.4/knowslink-setup.sh | bash -s 
 - `loginctl enable-linger`는 하지 않는다. linger가 없으면 서비스는 주인이 로그인한 동안만 돈다. 설치기가 안내만 한다.
 - 같은 agent의 옛 watch는 `ps -eo args=`로 찾아 Windows와 같은 규칙으로 멈춘다. `orca stop`·`orca start`는 Windows와 같다(`start`는 서비스 밖 detached watch). `orca autostart on|off`는 `systemctl --user enable|disable knowslink-orca.service`이고 `off`는 watch도 멈춘다.
 - 묶음은 `package_plugin.py --release`가 `<dir>/<버전>/`에 `knowslink-orca-linux.tar.gz`(`knowslink/dist/plugin.js`, `package.json`, `THIRD_PARTY_NOTICES.txt`, 고정 mtime·mode)와 `knowslink-setup.sh`로 쓴다. 두 번 만들면 바이트가 같다. `--host orca-linux --verify`는 풀어 낸 plugin으로 MCP 시험을 돌린다.
-- 한계: systemd 실행 자체는 Docker에서 확인하지 않았다(서비스 파일 생성과 detached 대체 경로까지 확인). `ps`는 인자를 공백으로 이어 보이므로 공백 있는 폴더의 옛 watch는 찾지 못한다. Orca CLI 경로는 설치 때 고정되므로 옮기면 install을 다시 한다.
+- systemd 실행은 Docker systemd 컨테이너(사용자 서비스, 가짜 relay·`orca-ide`)에서 받기·도어벨까지 확인했다(SAR-ORCA-LINUX-WATCH-RECV-001-DEV).
+- 한계: `ps`는 인자를 공백으로 이어 보이므로 공백 있는 폴더의 옛 watch는 찾지 못한다. Orca CLI 경로는 설치 때 고정되므로 옮기면 install을 다시 한다.
 
 ## Google 연결 — SAR-GOOGLE-CONNECT-001-DEV
 

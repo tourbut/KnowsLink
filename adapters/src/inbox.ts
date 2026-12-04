@@ -121,6 +121,31 @@ export function safeError(e: unknown): string {
     : "failed";
 }
 
+// Relay health from a receive loop's status, said only when it changes: unreachable (outage) and error (key, friend or
+// other refusal) need different advice (SP-11, V07). The error is safeError's fixed text, never a body or key.
+export function relayHealth(
+  status: AutoStatus,
+  say: (event: object) => void,
+  relay = "ok",
+): () => void {
+  return () => {
+    const error = status.lastError ?? "";
+    const now =
+      status.state !== "backoff"
+        ? "ok"
+        : /^relay (unreachable|HTTP 5)/.test(error)
+          ? "unreachable"
+          : "error";
+    if (now === relay) return;
+    relay = now;
+    say({
+      event: "knowslink_relay",
+      state: now,
+      error: now === "ok" ? undefined : error,
+    });
+  };
+}
+
 // A doorbell: GrokWake or OrcaWake. retry lists IDs certainly not rung when only some of a ring failed.
 export type Wake = {
   ring(

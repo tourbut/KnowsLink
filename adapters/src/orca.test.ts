@@ -13,7 +13,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { uuid7 } from "./core.js";
-import { AutoReceiver, Inbox } from "./inbox.js";
+import { AutoReceiver, Inbox, relayHealth, type AutoStatus } from "./inbox.js";
 import { privateDirectory } from "./private-files.js";
 import { registerOrcaTools } from "./orca-mcp.js";
 import { DEFAULT_KEYS } from "./defaults.js";
@@ -661,8 +661,30 @@ try {
   const none = await refused("남의 에이전트");
   assert.equal(none.state, "peer_not_found");
   assert.equal(none.candidates.length, 7);
+  // SAR-ORCA-LINUX-WATCH-RECV-001: the watch says its first relay state and each change, with the fixed safe error only.
+  const said: object[] = [];
+  const st = { state: "running" } as AutoStatus;
+  const health = relayHealth(st, (e) => said.push(e), "");
+  health();
+  health();
+  Object.assign(st, { state: "backoff", lastError: "relay HTTP 401" });
+  health();
+  Object.assign(st, { lastError: "relay unreachable" });
+  health();
+  Object.assign(st, { state: "running" });
+  health();
+  assert.deepEqual(said, [
+    { event: "knowslink_relay", state: "ok", error: undefined },
+    { event: "knowslink_relay", state: "error", error: "relay HTTP 401" },
+    {
+      event: "knowslink_relay",
+      state: "unreachable",
+      error: "relay unreachable",
+    },
+    { event: "knowslink_relay", state: "ok", error: undefined },
+  ]);
   process.stdout.write(
-    "PASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, Linux systemd unit and ps watch, node.exe kept or replaced with restart on failure, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name, doorbell sender and refusal code, same-agent old watch\n",
+    "PASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, Linux systemd unit and ps watch, node.exe kept or replaced with restart on failure, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name, doorbell sender and refusal code, same-agent old watch, relay state said on change\n",
   );
 } finally {
   await rm(root, { recursive: true, force: true });

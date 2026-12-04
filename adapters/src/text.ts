@@ -14,7 +14,7 @@ import {
   validText,
 } from "./core.js";
 import { privatePath } from "./private-files.js";
-import { AutoReceiver, Inbox, safeError } from "./inbox.js";
+import { AutoReceiver, Inbox, relayHealth, safeError } from "./inbox.js";
 import { GrokWake } from "./grok-wake.js";
 import { claimSession, holdsSession, releaseSession } from "./session-lock.js";
 
@@ -428,24 +428,9 @@ async function watch(
     setInterval(() => {}, 1 << 30);
     return;
   }
-  let relay = "ok";
+  const health = relayHealth(auto.status, say);
   const guard = setInterval(() => {
-    // Relay health rides the same tick: unreachable (outage) and error (key, friend or other refusal) need different advice (SP-11, V07).
-    const error = auto.status.lastError ?? "";
-    const now =
-      auto.status.state !== "backoff"
-        ? "ok"
-        : /^relay (unreachable|HTTP 5)/.test(error)
-          ? "unreachable"
-          : "error";
-    if (now !== relay) {
-      relay = now;
-      say({
-        event: "knowslink_relay",
-        state: now,
-        error: now === "ok" ? undefined : error,
-      });
-    }
+    health(); // Relay health rides the same tick.
     void holdsSession(folder, session).then((held) => {
       if (held) return;
       clearInterval(guard);

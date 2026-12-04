@@ -9,7 +9,7 @@ import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import { MESSAGE_ID, canonical } from "./core.js";
 import type { WakeResult } from "./grok-wake.js";
-import { AutoReceiver, Inbox, safeError } from "./inbox.js";
+import { AutoReceiver, Inbox, relayHealth, safeError } from "./inbox.js";
 import {
   argValue,
   autostart,
@@ -291,8 +291,17 @@ async function watch(folder: string, bot: string, from?: string) {
     },
     wake,
   );
+  // SAR-ORCA-LINUX-WATCH-RECV-001: the service log names the agent it serves and every relay state change (the first
+  // check included), so a watch that pulls nothing is never silent. Agent IDs are public; no key, credential or text.
+  say({
+    event: "knowslink_orca_watch",
+    agent: transport.agentId,
+    pid: process.pid,
+    receiveMode: auto.status.receiveMode,
+    pending: (await inbox.pending()).length,
+  });
   auto.start();
-  setInterval(() => {}, 1 << 30);
+  setInterval(relayHealth(auto.status, say, ""), 10000);
 }
 
 // The oldest message from the shared Inbox the watch fills, else one pulled now; shared by the CLI and the Orca MCP tool.
