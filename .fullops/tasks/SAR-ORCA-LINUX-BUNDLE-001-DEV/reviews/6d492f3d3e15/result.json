@@ -1,0 +1,120 @@
+{
+  "v": 1,
+  "key": "SAR-ORCA-LINUX-BUNDLE-001-DEV",
+  "base": "38eec892720b3ed809b03e372b28756b4c990af8",
+  "head": "6d492f3d3e15612b9f9bcc71ff44bdf05c1962de",
+  "reviewer_session": "term_8374cc62-6a87-47ce-ae9a-33db83fe7ab8",
+  "implementer_session": "5289f36a-68ea-4000-82d9-c2ca83cff8b2",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-ff600bc7",
+  "snapshot_head": "6d492f3d3e15612b9f9bcc71ff44bdf05c1962de",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-ORCA-LINUX-BUNDLE-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-ORCA-LINUX-BUNDLE-001-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca-host.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/hosts.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/install_files.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/install_files_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "scripts/autosetup/knowslink-setup.sh",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "scripts/package_plugin.py",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "adapters/src/orca-host.ts",
+      "start_line": 259,
+      "end_line": 259,
+      "severity": "medium",
+      "resolved": false,
+      "content": "[도어벨 환경] systemd 유닛은 설치한 셸의 PATH만 옮긴다. orcaBin(orca.ts:94)이 먼저 보는 KNOWSLINK_ORCA_BIN·ORCA_HELM_BIN은 유닛에 없어서, 이 변수로 Orca CLI를 찾는 PC는 detached watch(셸 환경 상속)에서는 울리고 systemd watch에서는 `orca-ide`를 PATH에서 못 찾아 knowslink_orca_doorbell_failed만 남긴다. README 520행의 '`KNOWSLINK_ORCA_BIN`으로 바꿈'도 서비스에는 맞지 않는다. 설치 때 두 변수가 있으면 Environment= 줄로 같이 옮기거나(unitWord exec=false 그대로), 문서에 서비스는 PATH만 쓴다고 적는다. systemd 아래 도어벨 실행은 QA 한계에도 미확인으로 남아 있어 코디 적용 뒤 첫 수신으로 확인해야 한다."
+    },
+    {
+      "path": "adapters/src/orca-host.ts",
+      "start_line": 404,
+      "end_line": 409,
+      "severity": "low",
+      "resolved": false,
+      "content": "[대체 경로 뒤 서비스 재시도] systemctl이 실패하면 detached watch를 띄우고, 설치기는 'systemctl --user enable --now knowslink-orca.service'를 안내한다. 그 detached watch가 살아 있는 동안 서비스는 claimWatch에서 'orca watch already running'(exit 1)으로 끝나 Restart=on-failure로 30초마다 다시 실패한다. enable은 됐는데 restart만 실패한 경우도 같은 상태를 'unavailable'로 보고한다. 수신은 detached watch가 계속 하므로 데이터 손실은 없고 journal 소음뿐이다. 안내 앞에 'orca stop'을 넣거나 이미 돌고 있으면 exit 0으로 끝내면 된다."
+    },
+    {
+      "path": "scripts/autosetup/knowslink-setup.sh",
+      "start_line": 5,
+      "end_line": 104,
+      "severity": "low",
+      "resolved": false,
+      "content": "[curl | bash 부분 실행] 본문이 함수로 감싸져 있지 않아 다운로드가 중간에 끊기면 받은 줄까지 실행된다. set -euo pipefail, 묶음·node SHA-256 확인, 미완성 줄의 구문 오류로 실제 피해 경로는 찾지 못했지만, 관례대로 본문을 main() { … }로 감싸고 마지막 줄에서 main \"$@\"를 부르면 완전히 받은 뒤에만 실행된다."
+    },
+    {
+      "path": "scripts/autosetup/knowslink-setup.sh",
+      "start_line": 87,
+      "end_line": 89,
+      "severity": "low",
+      "resolved": false,
+      "content": "[xdg-open stdin] while 루프 안의 xdg-open은 setup-connect JSON 파이프를 stdin으로 물려받는다. 열린 프로그램이 stdin을 읽으면 이후의 connected·failed 줄을 가져가 화면 출력에서 빠질 수 있다(종료코드 판정은 pipefail이라 영향 없음). `</dev/null`을 붙이면 끝난다."
+    }
+  ]
+}
