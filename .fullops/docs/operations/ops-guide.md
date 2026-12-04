@@ -820,3 +820,6 @@ D106 뒤 운영 `2e52e6bb`에서 Events(relay `events/stream` 내부 스트림·
 
 ## 이름 해석 relay 배포·설치 묶음 0.1.3 준비 — SAR-PEER-NAME-DEPLOY-001-OPS
 운영 `3cdab72a`(D107)에서 이름 해석 규칙·생성 ID 형식 이름 거절이 든 `ea47db7c`로 올리는 `deploy-ea47db7c.sh deploy <40자 SHA>`와 설치 묶음 `install/0.1.3`을 올리는 `publish-0.1.3.sh`를 준비했고 아직 실행하지 않았다. relay 이미지만 교체하고(mcp는 `mcp/` 무변화라 컨테이너·이미지 그대로, migrate·ingress·DB·`.env` 무변경), 롤백은 `bash <스크립트> rollback`(태그 1개 + 체크아웃 `3cdab72a`). 순서는 배포 → 게시 → 각 PC 재설치. 근거: [qa 보고](../../tasks/SAR-PEER-NAME-DEPLOY-001-OPS/qa/report.md).
+
+## Linux 설치 파일 허용 relay 배포·설치 묶음 0.1.4 준비 — SAR-RELEASE-014-OPS
+운영 `ea47db7c`(D110)에서 relay 허용 목록(`knowslink-setup.sh`, `knowslink-orca-linux.tar.gz`)과 공개 ingress의 설치 경로 정확 이름 5개 규칙을 담은 커밋으로 올리는 `deploy-fbce56ac.sh deploy <40자 SHA>`(relay만 교체, ingress 규칙 교체와 자동 롤백 포함)와 설치 묶음 `install/0.1.4`(Windows 3·Linux 2)를 올리는 `publish-0.1.4.sh publish <폴더> <40자 SHA>`를 준비했고 아직 실행하지 않았다. 순서는 배포 → 게시 → 재설치(Windows 쿠어 봇, Linux 코디). 근거: [qa 보고](../../tasks/SAR-RELEASE-014-OPS/qa/report.md).
