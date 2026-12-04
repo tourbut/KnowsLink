@@ -1,0 +1,1 @@
+Linux Orca 봇(코디)용 KnowsLink 설치 묶음, systemd 사용자 서비스 watch, orca bot tools add 한 줄

@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-ORCA-LINUX-BUNDLE-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "adapters 설치 묶음·orca-host 확장, 한 역할",
+  "request_file": ".fullops/tasks/SAR-ORCA-LINUX-BUNDLE-001-DEV/request.md",
+  "request_sha256": "0822e0a1d9fb9a59411939d45d2626f84b1049c47583bd81a46c571eebf07c25",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796350901,
+  "history": []
+}
