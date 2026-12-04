@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-RELEASE-014-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "운영 준비 스크립트",
+  "request_file": ".fullops/tasks/SAR-RELEASE-014-OPS/request.md",
+  "request_sha256": "e0204401326fd44e7ef1dad69c3e9b729a0cec627e573142a5a0fd7c752288c7",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796354422,
+  "history": []
+}
