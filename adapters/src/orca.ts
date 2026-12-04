@@ -88,6 +88,7 @@ export function orcaBody(kind: string, body: unknown): string {
   return text;
 }
 
+// Platform-specific Orca CLI details live here (orcaBin, orcaEnv) so a Linux service reuses the doorbell unchanged.
 // shortcut: Unix uses the PATH name only (orca-helm also probes ~/.local/bin etc.); add those if a Mac/Linux bot needs them.
 export function orcaBin(env: NodeJS.ProcessEnv = process.env): string {
   const set = env.KNOWSLINK_ORCA_BIN || env.ORCA_HELM_BIN;
@@ -106,6 +107,16 @@ export function orcaBin(env: NodeJS.ProcessEnv = process.env): string {
     "orca.exe",
   );
 }
+
+// An Orca plugin worker runs without APPDATA, and orca on Windows needs it to find its runtime.
+export function orcaEnv(env: NodeJS.ProcessEnv = process.env) {
+  return process.platform === "win32" && !env.APPDATA
+    ? { ...env, APPDATA: join(homedir(), "AppData", "Roaming") }
+    : env;
+}
+// Orca 1.4 refuses a send with no sender (no_active_sender_terminal), and an autostarted watch has no terminal.
+// A fixed name no pane owns: a real pane handle would act on that pane's mailbox, and an "orca:" name is Orca's own.
+export const DOORBELL_FROM = "knowslink-watch";
 
 export type Exec = (
   bin: string,
@@ -164,28 +175,29 @@ export class OrcaWake {
       `KnowsLink: 새 메시지 ${ids.length}건`,
       "--body",
       body,
-      ...(this.from ? ["--from", this.from] : []),
+      "--from",
+      this.from ?? DOORBELL_FROM,
       ...(item ? ["--item", String(item)] : []),
     ];
-    // An Orca plugin worker runs without APPDATA, and orca on Windows needs it to find its runtime.
-    const env =
-      process.platform === "win32" && !process.env.APPDATA
-        ? {
-            ...process.env,
-            APPDATA: join(homedir(), "AppData", "Roaming"),
-          }
-        : process.env;
     try {
       await this.exec(orcaBin(), args, {
         shell: false,
         windowsHide: true,
         timeout: 10000,
-        env,
+        env: orcaEnv(),
       });
       this.log({ event: "knowslink_orca_doorbell", ids: ids.length, item });
       return true;
-    } catch {
-      this.log({ event: "knowslink_orca_doorbell_failed", ids: ids.length });
+    } catch (e) {
+      // Only Orca's error code (e.g. no_active_sender_terminal): its stderr also echoes the command, body included.
+      const code = /error: ([a-z_]{1,64}):/.exec(
+        String((e as { stderr?: unknown }).stderr ?? ""),
+      )?.[1];
+      this.log({
+        event: "knowslink_orca_doorbell_failed",
+        ids: ids.length,
+        ...(code ? { code } : {}),
+      });
       return false;
     }
   }

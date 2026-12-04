@@ -71,6 +71,52 @@ export const isWatch = (p: ProcessInfo | null) =>
   /^node(\.exe)?$/i.test(basename(p.exe.replace(/\\/g, "/"))) &&
   /\borca"?\s+"?watch\b/.test(p.cmd);
 
+// The folder operand of an `orca watch` command line, as start() spawns it (quoted when it holds spaces).
+export const watchFolder = (cmd: string) => {
+  const m = /\borca"?\s+"?watch"?\s+(?:"([^"]+)"|(\S+))/.exec(cmd);
+  return m?.[1] ?? m?.[2];
+};
+// Folders of the running watches on this PC; none when they cannot be listed.
+export async function watchFolders(): Promise<string[]> {
+  if (process.platform !== "win32") return []; // shortcut: Windows only, like install; read ps output for a Linux service.
+  try {
+    const { stdout } = await execAsync(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -like '*watch*' } | ForEach-Object { $_.CommandLine })",
+      ],
+      quiet,
+    );
+    return (JSON.parse(stdout) as string[])
+      .map(watchFolder)
+      .filter((f): f is string => !!f);
+  } catch {
+    return [];
+  }
+}
+// Watches of the same agent in another folder (an older install's folder): two would both pull and ring.
+// Another agent's watch never matches: its agent.json names a different agent.
+export async function sameAgentWatches(
+  folder: string,
+  agent: string,
+  list: () => Promise<string[]> = watchFolders,
+) {
+  const key = (f: string) => resolve(f).toLowerCase();
+  const out = new Set<string>();
+  for (const f of await list()) {
+    if (key(f) === key(folder) || out.has(f)) continue;
+    const id = await readFile(join(f, "agent.json"), "utf8").then(
+      (t) => (JSON.parse(t) as { agent?: unknown }).agent,
+      () => undefined,
+    );
+    if (id === agent) out.add(f);
+  }
+  return [...out];
+}
+
 // One watch per agent folder (SAR-ORCA-HOST-001): the watch is the folder's only automatic receiver.
 // A lock from before this boot, of a dead pid, or of a pid now running something else is stale: never kill it.
 type WatchLock = { pid: number; since: string };
@@ -259,6 +305,10 @@ export async function install(folder: string, argv: string[]) {
   let stopped = false;
   for (const f of new Set([folder, process.env.KNOWSLINK_AGENT_FOLDER]))
     if (f && (await stop(f)) === "stopped") stopped = true;
+  // An older folder's watch of this agent stops too; one it cannot stop (no live lock) is named for the owner.
+  const old = { stopped: [] as string[], running: [] as string[] };
+  for (const f of await sameAgentWatches(folder, t.agentId))
+    old[(await stop(f)) === "stopped" ? "stopped" : "running"].push(f);
   await mkdir(join(dir, "dist"), { recursive: true });
   const copies: [string, string][] = [];
   if (copyNode) copies.push([process.execPath, node]);
@@ -285,6 +335,7 @@ export async function install(folder: string, argv: string[]) {
     agent: t.agentId,
     autostart: RUN_VALUE,
     watch: JSON.parse(started.stdout.trim()) as unknown,
+    ...(old.stopped.length || old.running.length ? { oldWatches: old } : {}),
     mcp,
     toolsAdd: toolsAdd(mcp),
   });

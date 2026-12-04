@@ -21,7 +21,7 @@ summary: 호스트별 로컬 플러그인 설치와 Google 연결 및 클라우�
 
 긴 대화는 `knowslink_text_send`로 새 text를 반복한다. 각 발송은 새 ID·멱등키와 독립된 기한이다. 기한은 자기 agent 사이 최대 1시간, 그 밖 최대 180초다(주인 결정 2026-11-28, D076). adapter는 기본 3590초를 요청하고 relay가 쌍의 상한으로 줄여 받는다. 기존 reply_to는 원요청당 한 관련 답장인 호환 API이며 오래된 부모에 의존해 대화를 이어가지 않는다. 웹 참여 세션의 새 대화 사본은 수락24h까지 조회하며 로컬 Inbox/backup 삭제와 별개다. 실제 두 계정의 대화·질문 없는 알림 수락 범위와 장시간/재시작/갱신 한계는 루트 README를 따른다.
 
-공식 Grok Bot에 연결할 MCP 플러그인 패키지다. 현재 버전은 `0.1.3`이며 기본 설정은 held다. 설치만으로 relay를 호출하지 않는다. 사용자가 명시적으로 설정하면 Google로 각 클라이언트를 연결하고 승인한 회원 연결 확인 text를 교환할 수 있다. 실제 Grok/Dots 계정의 왕복은 루트 README에 연결한 별도 수락 근거로 확인한다. 다른 호스트의 합성/CLI 검사를 실제 계정 수락으로 확대하지 않는다. 업무 발송·실데이터·calendar effect·유료 inference는 제공하지 않는다.
+공식 Grok Bot에 연결할 MCP 플러그인 패키지다. 현재 버전은 `0.1.4`이며 기본 설정은 held다. 설치만으로 relay를 호출하지 않는다. 사용자가 명시적으로 설정하면 Google로 각 클라이언트를 연결하고 승인한 회원 연결 확인 text를 교환할 수 있다. 실제 Grok/Dots 계정의 왕복은 루트 README에 연결한 별도 수락 근거로 확인한다. 다른 호스트의 합성/CLI 검사를 실제 계정 수락으로 확대하지 않는다. 업무 발송·실데이터·calendar effect·유료 inference는 제공하지 않는다.
 
 ## 호스트별 설치 — SAR-SSE-INSTALL-001
 
@@ -246,9 +246,9 @@ grok mcp doctor knowslink --json
 
 | 단계 | 기대 결과 |
 |---|---|
-| validate | `Plugin manifest is valid.`, `name: knowslink`, `version: 0.1.3`, `MCP servers` |
+| validate | `Plugin manifest is valid.`, `name: knowslink`, `version: 0.1.4`, `MCP servers` |
 | install | `Installed 1 plugin(s) from ...: knowslink` |
-| list | `"name": "knowslink"`, `"version": "0.1.3"` |
+| list | `"name": "knowslink"`, `"version": "0.1.4"` |
 | doctor | `"healthy": true`, `command found`, `handshake OK`, `9 tools discovered` |
 
 install은 파일을 `~/.grok/installed-plugins/`로 복사하므로 준비 폴더는 지워도 된다. `grok mcp list`는 config.toml 서버만 보여 주므로 plugin 서버 확인에는 `grok mcp doctor` 또는 `grok inspect --json`을 사용한다. 새 Grok 세션에서 `knowslink_status`를 호출하면 `held`가 정상이다. 제거는 `grok plugin uninstall knowslink`다.
@@ -465,7 +465,7 @@ Orca 봇은 주인의 자기 agent로 참여한다. PC의 CLI는 모두 `node <p
 - `orca receive <폴더>`: 가장 오래된 메시지를 읽음으로 바꾸고 `{id,from,kind,item?,body,untrusted:true}` 한 줄을 낸다. 비면 `null`.
 - `orca send <폴더> --to <agent> --kind orca.task.v1|orca.decision.v1|orca.answer.v1 --file <json> [--key <16–128자>]`: 형식 스키마를 검사하고 JCS로 정규화한 본문(2 KB 이하)에 서명해 보낸다. `{id,transport}`를 낸다.
 
-도어벨은 `orca orchestration send --to bot:<이름> --type status --subject "KnowsLink: 새 메시지 N건" --body <고정 문장>`이다(Windows는 `orca.exe`, shell 없음, 10s). 본문에는 검증한 ID(최대 10개)·대기 수·receive 명령만 있고 메시지 text·발신자·키는 없다. `orca.answer.v1`에 정수 `item`이 있으면 그 ID 하나만 `--item <n>` 메일로 보낸다. item은 wake marker를 잡은 뒤 저장된 본문에서 읽는다. 그 사이 receive가 가져간 메시지는 이미 읽혔으므로 울리지 않는다(`--item` 없는 answer 메일은 없다). 같은 ID는 한 번만 울린다(wake marker). 실행 실패·0 아닌 종료·timeout은 marker를 풀어 다음 poll에서 다시 울린다. 시험은 `KNOWSLINK_ORCA_BIN`(또는 `ORCA_HELM_BIN`)으로 바이너리를 바꾼다.
+도어벨은 `orca orchestration send --to bot:<이름> --type status --subject "KnowsLink: 새 메시지 N건" --body <고정 문장> --from <handle>`이다(Windows는 `orca.exe`, shell 없음, 10s). Orca 1.4는 보내는 쪽이 없는 send를 `no_active_sender_terminal`로 거절하고 자동 시작 watch에는 터미널이 없다. 그래서 `--from`을 주지 않으면 어느 창도 갖지 않는 고정 이름 `knowslink-watch`를 쓴다(실제 창 handle은 그 창의 메일함을 건드리고 `orca:`는 Orca 예약이다). 실패하면 `knowslink_orca_doorbell_failed`에 Orca 오류 코드(`code`)만 남긴다. Orca 실행 파일 경로와 환경(`orcaBin`·`orcaEnv`)은 `orca.ts` 한곳에 있다. SAR-ORCA-DOORBELL-FIX-001-DEV 본문에는 검증한 ID(최대 10개)·대기 수·receive 명령만 있고 메시지 text·발신자·키는 없다. `orca.answer.v1`에 정수 `item`이 있으면 그 ID 하나만 `--item <n>` 메일로 보낸다. item은 wake marker를 잡은 뒤 저장된 본문에서 읽는다. 그 사이 receive가 가져간 메시지는 이미 읽혔으므로 울리지 않는다(`--item` 없는 answer 메일은 없다). 같은 ID는 한 번만 울린다(wake marker). 실행 실패·0 아닌 종료·timeout은 marker를 풀어 다음 poll에서 다시 울린다. 시험은 `KNOWSLINK_ORCA_BIN`(또는 `ORCA_HELM_BIN`)으로 바이너리를 바꾼다.
 
 Remote MCP 설치(Grok Bot)는 CLI 대신 `/mcp` 도구를 쓴다. `knowslink_send`에 `text` 대신 `kind`(`orca.task.v1|orca.decision.v1|orca.answer.v1`)와 `body` 객체를 넣으면 서버가 같은 스키마로 검사하고 JCS 정규화 본문에 설치 키로 서명한다. 형식이 틀리면 `invalid_schema`다. `knowslink_receive`는 `kinds`(ID→형식)와 `untrusted:true`를 함께 낸다.
 
@@ -490,7 +490,7 @@ node <빌드한 adapters\dist\plugin.js> orca install <연결 폴더> --bot <봇
 - 재설치는 설치본 node로 실행한다: `& "$env:LOCALAPPDATA\KnowsLink\orca\node.exe" <빌드한 plugin.js> orca install <연결 폴더> --bot <봇 이름>`. 설치본 node 자체를 바꿀 때만 봇을 끄고 새 node로 실행한다.
 - `defaults.json`에는 `KNOWSLINK_MODE=public-node`, `RELAY_URL`(연결 폴더의 `agent.json` 값), `KNOWSLINK_HOST=orca`, `KNOWSLINK_AGENT_FOLDER`, `KNOWSLINK_ORCA_BOT`, `KNOWSLINK_AUTO_RECEIVE=off`만 있다. 키·credential은 연결 폴더에만 있다. 설정한 환경 변수가 이긴다.
 - 자동 시작은 관리자 권한이 필요 없는 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`의 `KnowsLinkOrcaWatch` 값이다. 값은 `<설치>\node.exe <설치>\dist\plugin.js orca start`다. 로그온 때 콘솔 창이 잠깐 보였다가 닫히고 watch는 창 없이 돈다. 출력은 `<설치>\watch.log`(ID·kind·크기·대기 수)다.
-- 설치는 이 폴더의 기존 watch를 멈추고 파일을 바꾼 뒤 watch를 다시 시작한다. 출력 한 줄의 `agent`로 기존 agent ID를 확인한다. `toolsAdd`가 봇 채팅에서 실행할 한 줄이다. 설치 경로에 공백이 있으면 경로마다 큰따옴표가 붙고 명령 전체는 작은따옴표로 감싼다(PowerShell·sh에서 그대로 실행된다).
+- 설치는 이 폴더의 기존 watch를 멈추고 파일을 바꾼 뒤 watch를 다시 시작한다. 같은 agent ID로 다른 폴더(옛 설치 폴더)에서 도는 watch도 멈춘다. 그 폴더의 `agent.json` agent가 같을 때만이며 다른 agent의 watch는 건드리지 않는다. 출력 `oldWatches.stopped`는 멈춘 폴더, `oldWatches.running`은 살아 있는 잠금이 없어 멈추지 못한 폴더다(주인이 그 pid를 직접 멈춘다). 출력 한 줄의 `agent`로 기존 agent ID를 확인한다. `toolsAdd`가 봇 채팅에서 실행할 한 줄이다. 설치 경로에 공백이 있으면 경로마다 큰따옴표가 붙고 명령 전체는 작은따옴표로 감싼다(PowerShell·sh에서 그대로 실행된다).
 
   ```text
   orca bot tools add "<설치>\node.exe <설치>\dist\plugin.js" --name knowslink

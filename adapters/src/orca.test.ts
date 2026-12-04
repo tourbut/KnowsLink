@@ -17,7 +17,13 @@ import { AutoReceiver, Inbox } from "./inbox.js";
 import { privateDirectory } from "./private-files.js";
 import { registerOrcaTools } from "./orca-mcp.js";
 import { DEFAULT_KEYS } from "./defaults.js";
-import { OrcaWake, orcaBody, orcaView, type Exec } from "./orca.js";
+import {
+  DOORBELL_FROM,
+  OrcaWake,
+  orcaBody,
+  orcaView,
+  type Exec,
+} from "./orca.js";
 import {
   RUN_VALUE,
   autostartArgs,
@@ -29,6 +35,8 @@ import {
   nodeNeedsCopy,
   orcaDefaults,
   releaseWatch,
+  sameAgentWatches,
+  watchFolder,
   replaceFiles,
   toolsAdd,
   watchLock,
@@ -194,6 +202,34 @@ try {
   assert(!itemMail.args.join(" ").includes(task.id), "one ID per item mail");
   const batchMail = last.find((c) => !c.args.includes("--item"))!;
   assert(batchMail.args.join(" ").includes(task.id));
+
+  // 3a. SAR-ORCA-DOORBELL-FIX-001: with no --from the doorbell names the fixed sender (Orca 1.4 refuses none); a
+  // refusal logs only Orca's error code, never the stderr that echoes the body, and the ring is retried.
+  const logged: object[] = [];
+  const sentArgs: string[][] = [];
+  const noFrom = new OrcaWake(
+    "coor",
+    undefined,
+    inbox,
+    "receive",
+    async (_bin, args) => {
+      sentArgs.push(args);
+      throw Object.assign(new Error("exit 1"), {
+        stderr: `error: no_active_sender_terminal: Could not determine ${args.join(" ")}`,
+      });
+    },
+    (e) => logged.push(e),
+  );
+  const r3a = await noFrom.ring([task.id], 2);
+  assert.equal(r3a.state, "retry");
+  assert.equal(sentArgs[0]![sentArgs[0]!.indexOf("--from") + 1], DOORBELL_FROM);
+  assert.deepEqual(logged, [
+    {
+      event: "knowslink_orca_doorbell_failed",
+      ids: 1,
+      code: "no_active_sender_terminal",
+    },
+  ]);
 
   // 4. Receive view: parsed body, item, untrusted.
   const taken = (await inbox.take())!;
@@ -405,6 +441,37 @@ try {
     }),
   );
   assert.ok(!isWatch(null));
+  // SAR-ORCA-DOORBELL-FIX-001: install finds the same agent's watch in another folder, never another agent's.
+  assert.equal(
+    watchFolder(
+      '"C:\\K\\node.exe" "C:\\K\\dist\\plugin.js" orca watch "C:\\A B\\agent" --bot b',
+    ),
+    "C:\\A B\\agent",
+  );
+  assert.equal(
+    watchFolder("node plugin.js orca watch C:\\K\\a --bot b"),
+    "C:\\K\\a",
+  );
+  assert.equal(watchFolder("node plugin.js orca start"), undefined);
+  const agentDir = async (name: string, agent: string) => {
+    const d = join(root, name);
+    await mkdir(d, { recursive: true });
+    await writeFile(join(d, "agent.json"), JSON.stringify({ agent }));
+    return d;
+  };
+  const cur = await agentDir("cur", "agent_same");
+  const older = await agentDir("older", "agent_same");
+  const otherAgent = await agentDir("other", "agent_other");
+  assert.deepEqual(
+    await sameAgentWatches(cur, "agent_same", async () => [
+      cur.toUpperCase(),
+      older,
+      older,
+      otherAgent,
+      join(root, "missing"),
+    ]),
+    [older],
+  );
   const other = process.ppid; // alive, this boot, not this process
   const since = new Date().toISOString();
   await writeFile(watchLock(wf), JSON.stringify({ pid: other, since }));
@@ -529,7 +596,7 @@ try {
   assert.equal(none.state, "peer_not_found");
   assert.equal(none.candidates.length, 7);
   process.stdout.write(
-    "PASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, node.exe kept or replaced with restart on failure, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name\n",
+    "PASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, node.exe kept or replaced with restart on failure, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name, doorbell sender and refusal code, same-agent old watch\n",
   );
 } finally {
   await rm(root, { recursive: true, force: true });
