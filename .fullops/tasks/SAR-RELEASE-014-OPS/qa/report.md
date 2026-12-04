@@ -4,7 +4,7 @@ status: review
 updated: 2026-12-04
 owner: ops
 tasks: [SAR-RELEASE-014-OPS]
-summary: "relay 허용 목록 배포(공개 ingress 정확 이름 규칙 교체 포함)와 설치 묶음 0.1.4(Windows 3·Linux 2) 게시 스크립트를 준비했다. 운영 접속·실행은 하지 않았다"
+summary: relay 허용 목록 배포(공개 ingress 정확 이름 규칙 교체 포함)와 설치 묶음 0.1.4(Windows 3·Linux 2) 게시 스크립트를 준비했다. 운영 접속·실행은 하지 않았다
 ---
 
 # SAR-RELEASE-014-OPS 배포·게시 준비 보고
