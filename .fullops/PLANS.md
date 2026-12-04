@@ -2441,3 +2441,4 @@ DEV는 일반 회원 Node 로컬 연결·키별 credential·회전/선택 철회
 - 2026-12-03 21:20 SAR-PEER-NAME-EVENTS-FIX-002-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_8f9ea2a102d6 | 재배정 0 | -
 - 2026-12-03 21:35 SAR-PEER-NAME-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_8f9ea2a102d6 | 재배정 0 | -
 - 2026-12-03 21:56 SAR-KURO-401-DIAG-001-TESTER → tester | claude/claude-sonnet-5-5/high | fresh | run run_2728f1591d46 | 재배정 0 | -
+- 2026-12-04 09:28 SAR-PEER-NAME-LIVE-001-TESTER → tester | claude/claude-sonnet-5-5/high | fresh | run run_13ef21ed2613 | 재배정 0 | -
