@@ -3,7 +3,7 @@ title: SAR-ORCA-LINUX-SVC-ENV-001-DEV QA (lite)
 status: draft
 updated: 2026-12-04
 owner: dev
-summary: systemd 서비스 watch에 Orca CLI 절대 경로 고정, 리뷰 low 3건 수정의 lite 검증
+summary: "systemd 서비스 watch에 Orca CLI 절대 경로 고정, 리뷰 low 3건 수정의 lite 검증"
 ---
 
 # SAR-ORCA-LINUX-SVC-ENV-001-DEV QA (lite)
