@@ -1,7 +1,7 @@
 // Orca bot host on this PC (SAR-ORCA-HOST-001/002): one watch per agent folder, fixed install and per-user autostart.
 // Nothing here prints keys or message text: only paths, IDs, pids and states.
 import { execFile, spawn } from "node:child_process";
-import { readFileSync, rmSync } from "node:fs";
+import { accessSync, constants, readFileSync, rmSync, statSync } from "node:fs";
 import {
   copyFile,
   mkdir,
@@ -12,7 +12,14 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { homedir, uptime } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import {
+  basename,
+  delimiter,
+  dirname,
+  isAbsolute,
+  join,
+  resolve,
+} from "node:path";
 import { promisify } from "node:util";
 import { root } from "./defaults.js";
 import { alive } from "./session-lock.js";
@@ -242,11 +249,35 @@ export const unitWord = (s: string, exec = true) => {
   const q = s.replace(/[\\"]/g, "\\$&").replace(/%/g, "%%");
   return `"${exec ? q.replace(/\$/g, "$$$$") : q}"`;
 };
+// The absolute executable a name resolves to on PATH (a name with a slash resolves from here), or null.
+export function findExec(bin: string, path = process.env.PATH ?? "") {
+  const tries =
+    isAbsolute(bin) || bin.includes("/")
+      ? [resolve(bin)]
+      : path
+          .split(delimiter)
+          .filter(Boolean)
+          .map((d) => resolve(d, bin));
+  return (
+    tries.find((p) => {
+      try {
+        accessSync(p, constants.X_OK);
+        return statSync(p).isFile();
+      } catch {
+        return false;
+      }
+    }) ?? null
+  );
+}
+// Exit code of a watch that finds another live watch on its folder; the service does not restart on it.
+export const WATCH_HELD = 4;
 // The service runs the watch in the foreground; `orca stop` (SIGTERM, exit 130) is a stop, not a failure to restart.
+// systemd passes no shell variable, so the Orca CLI found at install goes in as an absolute KNOWSLINK_ORCA_BIN.
 export const serviceUnit = (
   dir: string,
   folder: string,
   bot: string,
+  orca: string,
   path = process.env.PATH ?? "",
 ) =>
   [
@@ -257,9 +288,12 @@ export const serviceUnit = (
     `ExecStart=${[join(dir, NODE_BIN), join(dir, "dist", "plugin.js"), "orca", "watch", folder, "--bot", bot].map((w) => unitWord(w)).join(" ")}`,
     // The installing shell's PATH, so the doorbell finds the Orca CLI; systemd's own PATH has only system folders.
     ...(path ? [`Environment=${unitWord(`PATH=${path}`, false)}`] : []),
+    `Environment=${unitWord(`KNOWSLINK_ORCA_BIN=${orca}`, false)}`,
     "Restart=on-failure",
     "RestartSec=30",
     "SuccessExitStatus=130",
+    // A detached watch left by the systemctl fallback holds the folder: stop once, not a failure every 30s.
+    `RestartPreventExitStatus=${WATCH_HELD}`,
     "",
     "[Install]",
     "WantedBy=default.target",
@@ -350,11 +384,14 @@ export async function replaceFiles(
     }
 }
 
-export async function install(folder: string, argv: string[]) {
+export async function install(folder: string, argv: string[], bin: string) {
   if (process.platform !== "win32" && process.platform !== "linux")
     throw new Error("orca install is Windows or Linux only");
   const bot = flag(argv, "--bot");
   if (!argValue(bot, 80)) throw new Error("invalid orca bot or handle");
+  // Checked before anything stops or changes: a service without the Orca CLI would only log doorbell failures.
+  const orca = process.platform === "linux" ? findExec(bin) : null;
+  if (process.platform === "linux" && !orca) throw new Error("orca_not_found");
   // A connected folder only: memberTransport checks the private files; the relay URL comes from the folder itself.
   const t = await memberTransport(folder);
   const { relay } = JSON.parse(
@@ -396,7 +433,7 @@ export async function install(folder: string, argv: string[]) {
   else {
     const file = serviceFile();
     await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, serviceUnit(dir, resolve(folder), bot));
+    await writeFile(file, serviceUnit(dir, resolve(folder), bot, orca!));
     try {
       await systemctl("daemon-reload");
       await systemctl("enable", SERVICE);

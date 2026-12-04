@@ -11,7 +11,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { uuid7 } from "./core.js";
 import { AutoReceiver, Inbox } from "./inbox.js";
 import { privateDirectory } from "./private-files.js";
@@ -28,9 +28,11 @@ import {
   NODE_BIN,
   RUN_VALUE,
   SERVICE,
+  WATCH_HELD,
   autostartArgs,
   claimWatch,
   engineOk,
+  findExec,
   installedCommand,
   isWatch,
   liveWatch,
@@ -474,7 +476,13 @@ try {
   assert.equal(unitWord('a b"c\\d%e$f'), '"a b\\"c\\\\d%%e$$f"');
   assert.equal(unitWord("PATH=/a$b%", false), '"PATH=/a$b%%"');
   assert.throws(() => unitWord("a\nb"), /usage/);
-  const unit = serviceUnit("/d/orca", "/d/agent x", "코디", "/usr/bin:/opt/o");
+  const unit = serviceUnit(
+    "/d/orca",
+    "/d/agent x",
+    "코디",
+    "/opt/o rc/orca-ide",
+    "/usr/bin:/opt/o",
+  );
   const unitExec = [
     join("/d/orca", NODE_BIN),
     join("/d/orca", "dist", "plugin.js"),
@@ -491,12 +499,26 @@ try {
   );
   for (const l of [
     'Environment="PATH=/usr/bin:/opt/o"',
+    'Environment="KNOWSLINK_ORCA_BIN=/opt/o rc/orca-ide"',
     "Restart=on-failure",
     "SuccessExitStatus=130",
+    `RestartPreventExitStatus=${WATCH_HELD}`,
     "WantedBy=default.target",
   ])
     assert.ok(unit.split("\n").includes(l), l);
-  assert.ok(!serviceUnit("/d", "/a", "b", "").includes("Environment="));
+  assert.ok(!serviceUnit("/d", "/a", "b", "/o", "").includes("PATH="));
+  // The Orca CLI resolves to an absolute executable file on PATH, or to nothing.
+  const binDir = join(root, "bin dir");
+  await mkdir(join(binDir, "orca-dir"), { recursive: true });
+  await writeFile(join(binDir, "orca-ide"), "#!/bin/sh\n", { mode: 0o755 });
+  const binPath = ["", join(root, "none"), binDir].join(delimiter);
+  assert.equal(findExec("orca-ide", binPath), join(binDir, "orca-ide"));
+  assert.equal(
+    findExec(join(binDir, "orca-ide"), ""),
+    join(binDir, "orca-ide"),
+  );
+  assert.equal(findExec("orca-dir", binPath), null);
+  assert.equal(findExec("orca-ide", join(root, "none")), null);
   const agentDir = async (name: string, agent: string) => {
     const d = join(root, name);
     await mkdir(d, { recursive: true });

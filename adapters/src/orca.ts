@@ -22,6 +22,7 @@ import {
   say,
   start,
   stop,
+  WATCH_HELD,
 } from "./orca-host.js";
 import { setupConnect } from "./setup-connect.js";
 import {
@@ -384,7 +385,8 @@ export async function orcaMain(argv: string[]): Promise<void> {
       if (!bot) throw new Error("usage");
       await watch(first, bot, flag(argv, "--from"));
     } else if (cmd === "receive" && first) say(await orcaReceive(first));
-    else if (cmd === "install" && first) await install(first, argv.slice(2));
+    else if (cmd === "install" && first)
+      await install(first, argv.slice(2), orcaBin());
     else if (cmd === "start") await start();
     else if (cmd === "stop") say({ state: await stop(configured().folder) });
     else if (cmd === "autostart" && (first === "on" || first === "off"))
@@ -394,7 +396,7 @@ export async function orcaMain(argv: string[]): Promise<void> {
   } catch (e) {
     const local =
       e instanceof Error &&
-      /^(usage|invalid orca (body|bot or handle|send request)|orca body too large|orca watch already running|orca install is Windows or Linux only|node_in_use|copy_failed)$/.test(
+      /^(usage|invalid orca (body|bot or handle|send request)|orca body too large|orca watch already running|orca install is Windows or Linux only|orca_not_found|node_in_use|copy_failed)$/.test(
         e.message,
       )
         ? e.message
@@ -412,8 +414,10 @@ export async function orcaMain(argv: string[]): Promise<void> {
           ? `${safe}. 이 메시지는 주인의 사전 승인(grant) 밖입니다. 주인이 웹 "내 에이전트"에서 이 형식의 grant를 만들거나 갱신해야 합니다. 그 전에는 발송마다 승인하는 일반 경로로 보내세요.\n`
           : safe === "node_in_use"
             ? `${safe}. 설치본 node(.exe)를 봇 MCP 등이 쓰고 있어 바꾸지 않았습니다. 멈춘 watch는 다시 시작합니다. 설치본 node로 install을 실행하거나 봇을 끈 뒤 다시 실행하세요.\n`
-            : `${safe}. KnowsLink Orca ${cmd ?? ""} failed.\n`,
+            : safe === "orca_not_found"
+              ? `${safe}. Orca CLI(orca-ide)를 PATH에서 찾지 못했습니다. orca-ide를 PATH에 두거나 KNOWSLINK_ORCA_BIN에 그 경로를 넣고 다시 실행하세요.\n`
+              : `${safe}. KnowsLink Orca ${cmd ?? ""} failed.\n`,
     );
-    process.exitCode = 1;
+    process.exitCode = safe === "orca watch already running" ? WATCH_HELD : 1;
   }
 }

@@ -4,6 +4,9 @@
 # Prints only paths, IDs, the connect link and its fingerprint; keys stay in the agent folder.
 set -euo pipefail
 
+# The whole body is one function called on the last line: a download cut short by `curl | bash` runs nothing.
+main() {
+
 VERSION="__VERSION__"
 BASE="__BASE__"
 RELAY="__RELAY__"
@@ -85,7 +88,7 @@ else
       opened=1
       echo "브라우저에서 이 링크를 열어 Google 로그인·지문 확인·동의를 마치세요: $url"
       if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v xdg-open >/dev/null; then
-        xdg-open "$url" >/dev/null 2>&1 || true
+        xdg-open "$url" </dev/null >/dev/null 2>&1 || true
       fi
     fi
   done || die "Google 연결을 마치지 못했습니다. 같은 명령을 다시 실행하세요"
@@ -95,10 +98,13 @@ out="$("$NODE" "$PLUGIN" orca install "$FOLDER" --bot "$BOT")" || die "orca inst
 echo "$out"
 line="$(printf '%s\n' "$out" | tail -n 1 | "$NODE" -e 'const o=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log([o.toolsAdd,o.systemd??""].join("\n"))')"
 if [ "$(printf '%s\n' "$line" | sed -n 2p)" != "enabled" ]; then
-  echo "systemd 사용자 서비스를 켜지 못해 watch를 지금만 띄웠습니다. 로그인 세션에서 'systemctl --user enable --now knowslink-orca.service'를 실행하세요."
+  echo "systemd 사용자 서비스를 켜지 못해 watch를 지금만 띄웠습니다. 로그인 세션에서 'systemctl --user enable knowslink-orca.service'를 실행하면 다음 로그인부터 서비스가 watch를 맡습니다."
 fi
 if command -v loginctl >/dev/null && [ "$(loginctl show-user "$(id -un)" -p Linger --value 2>/dev/null || true)" != "yes" ]; then
   echo "로그아웃 중에도 받으려면 주인이 'loginctl enable-linger $(id -un)'을 직접 실행하세요(설치기는 하지 않습니다)."
 fi
 echo "봇 채팅에서 이 한 줄을 실행하세요:"
 printf '%s\n' "$line" | sed -n 1p
+}
+
+main "$@"
