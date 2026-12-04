@@ -39,3 +39,11 @@ ops는 서버에 접속하지 않았다. 순서는 **배포(relay+ingress) → �
 - ingress: 후보 1줄만 변경, 실제 터널 이미지(2026.9.1) `validate` OK, 경로 25개 일치. `check_public_ingress.py`·`test_public_config.sh` 통과.
 - 게시 스크립트: 가짜 서버(가짜 docker·로컬 HTTP·임시 git)로 check·publish·재게시 거부·변조 verify 실패·abort·0.1.2 변경 시 중단 11건 통과.
 - **못 한 것**: 배포 스크립트 전체 실행(서버 컨테이너명·터널 필요, 후보 생성·검증·각 검사 함수는 따로 확인), 실제 재설치. 404는 속도 제한(429)이 있어 검사가 20초씩 재시도한다.
+## 배포 뒤 확인(2026-12-04, D111 주인 승인·쿠어 실행)
+| 대상 | 결과 |
+|---|---|
+| relay `5e146356`+ingress | sha256 일치, exit 0(183초), cloudflared 1회 재시작, mcp·postgres·redis 불변, 오류·재시작 0, 상태 전후 동일, ingress `958419ca`→`f62a2d33`(백업 `rel014-ops-20261204/config.yml.pre-rel014`) |
+| install/0.1.4 | check 통과, PUBLISHED 0.1.4, 공개 5파일 sha256·content-type 일치, 옛 버전 불변 |
+| 쿠어 봇(Windows) | dev 설치 0.1.4 수정본 사용 중(게시본과 같은 코드) |
+| 코디(Linux) | 안내 전달(기존 agent 이어 연결, 주인 결정). 결과 대기 |
+- 후속(낮음): 게시 직후 로컬 verify가 setup.sh 1건 429(rate limit, text/html)로 실패했고 재실행도 같았다. 직접 curl로는 로컬·공개 모두 200·해시 일치. verify가 relay rate limit에 걸리지 않게 요청 간격·재시도를 두거나 429를 구분해 보고해야 한다.
