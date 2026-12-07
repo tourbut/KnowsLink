@@ -4,7 +4,7 @@ status: review
 updated: 2026-12-08
 owner: ops
 tasks: [SAR-ARRIVAL-DIGEST-DEPLOY-001-OPS]
-summary: 운영 relay 5e146356 → 8b5d97cc 교체, 확인 통과, 롤백 없음
+summary: "운영 relay 5e146356 → 8b5d97cc 교체, 확인 통과, 롤백 없음"
 ---
 
 # SAR-ARRIVAL-DIGEST-DEPLOY-001-OPS relay 배포 기록
