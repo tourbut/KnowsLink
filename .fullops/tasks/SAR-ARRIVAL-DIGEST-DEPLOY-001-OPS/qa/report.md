@@ -4,7 +4,7 @@ status: review
 updated: 2026-12-08
 owner: ops
 tasks: [SAR-ARRIVAL-DIGEST-DEPLOY-001-OPS]
-summary: 주인 승인(item 34)으로 운영 relay를 5e146356에서 8b5d97cc(PR #11, 도착 프레임 opt-in 대기 집합 digest)로 교체했다. 확인 통과, 롤백 없음
+summary: 주인 승인(item 34)으로 운영 relay를 5e146356에서 8b5d97cc(PR
 ---
 
 # SAR-ARRIVAL-DIGEST-DEPLOY-001-OPS relay 배포 기록
