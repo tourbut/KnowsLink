@@ -3,6 +3,7 @@ package relay
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 )
@@ -75,5 +76,20 @@ func TestRemoteStreamsLeaveLocalBudget(t *testing.T) {
 	}
 	if st.enterStream("local overflow", "fresh", now, eventLifetime, false) == nil {
 		t.Fatal("global stream cap")
+	}
+}
+
+// Opted-in clients see the queued set's digest: equal when a new stream repeats it, different once it changes.
+// Others keep data: {}, which released adapters match exactly.
+func TestArrivalFrameQueueDigest(t *testing.T) {
+	if arrivalFrame("a,b", false) != "event: arrival\ndata: {}\n\n" {
+		t.Fatal("default frame changed")
+	}
+	one, again, other := arrivalFrame("a,b", true), arrivalFrame("a,b", true), arrivalFrame("b", true)
+	if one != again || one == other || !strings.HasPrefix(one, "event: arrival\ndata: {\"queue\":\"") || len(one) != len("event: arrival\ndata: {\"queue\":\"\"}\n\n")+16 {
+		t.Fatalf("digest frame %q %q", one, other)
+	}
+	if strings.Contains(one, "a,b") {
+		t.Fatal("message IDs in frame")
 	}
 }
