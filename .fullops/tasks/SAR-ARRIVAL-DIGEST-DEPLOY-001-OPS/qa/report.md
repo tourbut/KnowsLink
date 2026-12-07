@@ -4,7 +4,7 @@ status: review
 updated: 2026-12-08
 owner: ops
 tasks: [SAR-ARRIVAL-DIGEST-DEPLOY-001-OPS]
-summary: 주인 승인(item 34)으로 운영 relay를 5e146356에서 8b5d97cc(PR
+summary: 운영 relay 5e146356 → 8b5d97cc 교체, 확인 통과, 롤백 없음
 ---
 
 # SAR-ARRIVAL-DIGEST-DEPLOY-001-OPS relay 배포 기록
@@ -44,7 +44,7 @@ summary: 주인 승인(item 34)으로 운영 relay를 5e146356에서 8b5d97cc(PR
 | `X-Knowslink-Arrival: queue` | 200, `ready` 프레임 같음. 대기열이 비어 있어 arrival digest는 운영에서 보지 못했다. digest 형식은 통합 시험 `TestTextEventsHTTP`로 확인했다. 시험 메시지는 보내지 않았다(지시) |
 | `/mcp` events/stream 무토큰 | local과 public 모두 401 + Bearer, 스트림 아님 |
 | relay 오류·재시작 | 오류 줄 0, RestartCount 0, healthy(StartedAt 15:02:21Z) |
-| 쿠어 watch | 프로세스 PID 28572(12-05 기동)가 살아 있고 lock을 유지한다. poll 방식이라 끊긴 스트림이 없다. watch.log는 이벤트만 적어서 이번 구간에 줄이 없다. 쿠어 agent의 `Used`는 재시작 뒤 15:03:00Z로 갱신됐다(아래 재확인) |
+| 쿠어 watch | 프로세스 PID 28572(12-05 기동)가 살아 있고 lock을 유지한다. poll 방식이라 끊긴 스트림이 없다. watch.log는 이벤트만 적어서 이번 구간에 줄이 없다. 쿠어 agent의 `Used`(분 단위)는 재시작(15:02:21Z) 뒤 15:03:00Z로 갱신됐다. 제 스트림 호출이 없던 15:04:00Z에도 다시 갱신돼 watch의 poll이 다시 붙은 것으로 판단했다 |
 
 ## 롤백
 - 하지 않았다.
