@@ -823,3 +823,6 @@ D106 뒤 운영 `2e52e6bb`에서 Events(relay `events/stream` 내부 스트림·
 
 ## Linux 설치 파일 허용 relay 배포·설치 묶음 0.1.4 준비 — SAR-RELEASE-014-OPS
 운영 `ea47db7c`(D110)에서 relay 허용 목록(`knowslink-setup.sh`, `knowslink-orca-linux.tar.gz`)과 공개 ingress의 설치 경로 정확 이름 5개 규칙을 담은 커밋으로 올리는 `deploy-fbce56ac.sh deploy <40자 SHA>`(relay만 교체, ingress 규칙 교체와 자동 롤백 포함)와 설치 묶음 `install/0.1.4`(Windows 3·Linux 2)를 올리는 `publish-0.1.4.sh publish <폴더> <40자 SHA>`를 준비했고 아직 실행하지 않았다. 순서는 배포 → 게시 → 재설치(Windows 쿠어 봇, Linux 코디). 근거: [qa 보고](../../tasks/SAR-RELEASE-014-OPS/qa/report.md).
+
+## 도착 digest relay 배포 — SAR-ARRIVAL-DIGEST-DEPLOY-001-OPS
+2026-12-07 주인 승인(item 34)으로 운영 `5e146356`을 `8b5d97cc`(PR #11: `X-Knowslink-Arrival: queue` 헤더를 보낸 클라이언트만 arrival 프레임에 대기 집합 digest)로 올렸다. `deploy-8b5d97cc.sh`를 실행했고 exit 0이었다. relay 이미지만 교체했고 mcp·DB·ingress·`.env`는 그대로다. 롤백은 `bash /tmp/deploy-8b5d97cc.sh rollback`(태그 `knowslink-rollback:5e146356-relay-arrival001`)이다. 근거: [배포 기록](../../tasks/SAR-ARRIVAL-DIGEST-DEPLOY-001-OPS/qa/report.md).
