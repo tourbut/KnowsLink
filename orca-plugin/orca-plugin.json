@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 2,
+  "id": "knowslink-notify",
+  "name": "KnowsLink Notify",
+  "version": "0.1.0",
+  "description": "Hears KnowsLink arrival doorbells for agents that cannot yet read MCP Events, then notifies and nudges one Orca agent terminal.",
+  "engines": { "orca": ">=1.4.276" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    { "kind": "agent:read" },
+    { "kind": "terminal:send" },
+    { "kind": "notifications:show" },
+    { "kind": "storage:own" },
+    { "kind": "secrets:own" },
+    { "kind": "settings:own" }
+  ],
+  "contributes": {
+    "commands": [
+      { "id": "importCredential", "title": "KnowsLink: 연결 자격 가져오기" },
+      { "id": "pickTarget", "title": "KnowsLink: 알림 대상 터미널 지정" },
+      { "id": "clearUnread", "title": "KnowsLink: 미확인 수 지우기" }
+    ],
+    "events": [{ "on": "agent.status.changed" }],
+    "settings": [
+      {
+        "key": "agentFolder",
+        "title": "KnowsLink agent folder (empty: the installed Orca watch's folder)",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "targetTerminal",
+        "title": "Agent terminal id to nudge (empty: notify only)",
+        "type": "string",
+        "default": ""
+      }
+    ],
+    "statusBarItems": [
+      { "id": "unread", "text": "KnowsLink", "icon": "bell", "tooltip": "KnowsLink: 미확인 0", "command": "clearUnread" }
+    ],
+    "mcpServers": [
+      {
+        "name": "knowslink-orca",
+        "command": "node",
+        "args": [
+          "-e",
+          "const p=require('path'),w=process.platform==='win32',d=w?p.join(process.env.LOCALAPPDATA||'','KnowsLink','orca'):p.join(process.env.XDG_DATA_HOME||p.join(require('os').homedir(),'.local','share'),'knowslink','orca'),c=require('child_process').spawn(p.join(d,w?'node.exe':'node'),[p.join(d,'dist','plugin.js')],{stdio:'inherit'});c.on('error',()=>process.exit(1));c.on('exit',x=>process.exit(x??1))"
+        ]
+      }
+    ]
+  }
+}
