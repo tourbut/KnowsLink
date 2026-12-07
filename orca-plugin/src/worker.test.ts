@@ -8,6 +8,7 @@ import * as main from './worker'
 
 const CRED = 'c'.repeat(43)
 const ARRIVAL = 'event: arrival\ndata: {}\n\n'
+const queued = (q: string) => `event: arrival\ndata: {"queue":"${q}"}\n\n`
 const until = async (ok: () => boolean) => {
   for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10))
   assert.ok(ok())
@@ -22,10 +23,12 @@ afterEach(async () => cleanup?.())
 async function relay(code = 200) {
   const streams: ServerResponse[] = []
   const auth: (string | undefined)[] = []
+  const arrival: (string | string[] | undefined)[] = []
   let connects = 0
   const server = createServer((req, res) => {
     connects++
     auth.push(req.headers.authorization)
+    arrival.push(req.headers['x-knowslink-arrival'])
     if (code !== 200) return res.writeHead(code).end()
     res.writeHead(200, { 'content-type': 'text/event-stream' })
     res.write('event: ready\ndata: {}\n\n')
@@ -37,6 +40,7 @@ async function relay(code = 200) {
     url,
     streams,
     auth,
+    arrival,
     connects: () => connects,
     close: () =>
       new Promise<void>((r) => {
@@ -54,7 +58,8 @@ async function start(r: { url: string; close: () => Promise<void> }, extra: { st
     storage: { relay: r.url, ...(extra.storage as object) },
     settings: { targetTerminal: 't1', agentFolder: '' },
     results: {
-      'agents.list': () => ({ agents: [{ terminalId: 't1', title: 'Claude', agent: 'claude', state: state(), stateStartedAt: 0 }] })
+      'agents.list': () => ({ agents: [{ terminalId: 't1', title: 'Claude', agent: 'claude', state: state(), stateStartedAt: 0 }] }),
+      'terminal.sendText': { accepted: true }
     }
   })
   const w = await mountWorker(main, { host })
@@ -93,34 +98,62 @@ test('arrival notifies, counts, and nudges the target only once it is done', asy
   assert.deepEqual(w.refusals, [])
 })
 
-test('a queue repeated after each reconnect counts once; a new arrival after an empty queue counts again', async () => {
+test('a queue repeated on each new stream counts once; a new message right after ready always counts', async () => {
   const r = await relay()
   const { host } = await start(r)
   await until(() => r.streams.length === 1)
-  r.streams[0]!.write(ARRIVAL)
+  assert.equal(r.arrival[0], 'queue')
+  r.streams[0]!.write(queued('1111111111111111'))
   await until(() => host.data().storage.unread === 1)
 
-  // Relay lifetime ends while the message is still queued: the next streams repeat it right after ready.
+  // Relay lifetime ends while M1 is still queued: the next streams repeat the same set right after ready.
   for (let i = 1; i <= 3; i++) {
     r.streams[i - 1]!.end()
     await until(() => r.streams.length === i + 1)
-    r.streams[i]!.write(ARRIVAL)
+    r.streams[i]!.write(queued('1111111111111111'))
     await settle()
   }
   assert.equal(host.data().storage.unread, 1)
   assert.equal(host.callsOf('notifications.show').length, 1)
 
-  // The message was taken: the next stream opens on an empty queue (heartbeat, no arrival), then a new one comes.
+  // Review repro: M1 was taken, a new stream opens on an empty queue and M2 arrives before the first heartbeat,
+  // then the following stream repeats M2. M2 is announced exactly once.
   r.streams[3]!.end()
   await until(() => r.streams.length === 5)
-  r.streams[4]!.write(': heartbeat\n\n')
-  await settle()
-  assert.equal(host.data().storage.announced, false)
+  r.streams[4]!.write(queued('2222222222222222'))
+  await until(() => host.data().storage.unread === 2)
   r.streams[4]!.end()
   await until(() => r.streams.length === 6)
-  r.streams[5]!.write(ARRIVAL)
-  await until(() => host.data().storage.unread === 2)
+  r.streams[5]!.write(queued('2222222222222222'))
+  await settle()
+  assert.equal(host.data().storage.unread, 2)
   assert.equal(host.callsOf('notifications.show').length, 2)
+})
+
+test('a line the terminal refused stays pending for the next done', async () => {
+  const r = await relay()
+  let accepted = false
+  const host = mockHost({
+    secrets: { credential: CRED },
+    storage: { relay: r.url, pending: true },
+    settings: { targetTerminal: 't1', agentFolder: '' },
+    results: {
+      'agents.list': () => ({ agents: [{ terminalId: 't1', title: 'Claude', agent: 'claude', state: 'done', stateStartedAt: 0 }] }),
+      'terminal.sendText': () => ({ accepted })
+    }
+  })
+  const w = await mountWorker(main, { host })
+  cleanup = async () => {
+    await w.deactivate()
+    await r.close()
+  }
+  await until(() => host.callsOf('terminal.sendText').length === 1)
+  await settle()
+  assert.equal(host.data().storage.pending, true)
+  accepted = true
+  await w.emit('agent.status.changed', status('done'))
+  assert.equal(host.callsOf('terminal.sendText').length, 2)
+  assert.equal(host.data().storage.pending, false)
 })
 
 test('two arrivals in one chunk count twice and type one line', async () => {

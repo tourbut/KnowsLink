@@ -19,12 +19,18 @@ export function relayBase(value: string): string {
   throw new Error('invalid relay')
 }
 
-// One SSE connection; calls onEvent with each frame's event name ('' for a comment such as the heartbeat).
-export async function listen(base: string, credential: string, onEvent: (name: string) => void, signal: AbortSignal): Promise<void> {
+// One SSE connection; calls onEvent with each frame's event name ('' for a comment such as the heartbeat) and its
+// queue digest. The header asks the relay to name the queued set, so a repeat on a new stream is recognisable.
+export async function listen(
+  base: string,
+  credential: string,
+  onEvent: (name: string, queue?: string) => void,
+  signal: AbortSignal
+): Promise<void> {
   const r = await fetch(`${base}/v1/text/events`, {
     redirect: 'error',
     signal,
-    headers: { Authorization: `Bearer ${credential}`, Accept: 'text/event-stream' }
+    headers: { Authorization: `Bearer ${credential}`, Accept: 'text/event-stream', 'X-Knowslink-Arrival': 'queue' }
   })
   if (!r.ok || !r.body || !r.headers.get('content-type')?.startsWith('text/event-stream')) {
     await r.body?.cancel()
@@ -35,9 +41,9 @@ export async function listen(base: string, credential: string, onEvent: (name: s
   for await (const chunk of r.body as unknown as AsyncIterable<Uint8Array>) {
     buffer = (buffer + decoder.decode(chunk, { stream: true })).replace(/\r\n/g, '\n')
     for (let i = buffer.indexOf('\n\n'); i >= 0; i = buffer.indexOf('\n\n')) {
-      const name = /^event: ?(.*)$/m.exec(buffer.slice(0, i))?.[1]?.trim()
+      const frame = buffer.slice(0, i)
       buffer = buffer.slice(i + 2)
-      onEvent(name ?? '')
+      onEvent(/^event: ?(.*)$/m.exec(frame)?.[1]?.trim() ?? '', /^data: ?\{"queue":"([0-9a-f]{16})"\}$/m.exec(frame)?.[1])
     }
     if (buffer.length > 4096) throw new Error('arrival stream too large')
   }
@@ -98,16 +104,21 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (states.get(target) !== 'done') return
     await orca.storage.set('pending', false)
     states.set(target, 'sent')
-    await orca.host.call('terminal.sendText', { terminalId: target, text: NUDGE, enter: true }).catch((e: Error) => {
+    const r = await orca.host.call('terminal.sendText', { terminalId: target, text: NUDGE, enter: true }).catch((e: Error) => {
       orca.log(`nudge failed: ${e.message}`)
+      return { accepted: false }
     })
+    if (r?.accepted === false) {
+      // Not typed: keep the line for the next status change and forget the 'sent' that would block it.
+      await orca.storage.set('pending', true)
+      states.delete(target)
+    }
   }
 
   async function arrived(): Promise<void> {
     const n = (await count()) + 1
     await orca.storage.set('unread', n)
     await orca.storage.set('pending', true)
-    await orca.storage.set('announced', true)
     void showCount(n)
     void orca.host.call('notifications.show', { title: 'KnowsLink', body: '새 메시지가 도착했습니다.' }).catch(() => undefined)
     await nudge()
@@ -132,28 +143,22 @@ export default function activate(orca: OrcaWorkerApi): void {
         c.abort()
       }, IDLE_MS)
     let idle = arm()
-    // Each new stream (relay lifetime 55 s) repeats the current queue right after ready, with no message id in
-    // the frame: that first arrival is the queue already announced, unless the previous stream found it empty.
-    let afterReady = false
     try {
       await listen(
         relayBase(relay),
         credential,
-        (name) => {
+        (name, queue) => {
           clearTimeout(idle)
           idle = arm()
           failures = 0
-          if (name === 'ready') afterReady = true
-          else if (name === 'arrival') {
-            const repeat = afterReady
-            afterReady = false
-            void serial(async () => {
-              if (!(repeat && (await orca.storage.get('announced')))) await arrived()
-            })
-          } else if (afterReady) {
-            afterReady = false
-            void serial(() => orca.storage.set('announced', false)) // Connected to an empty queue.
-          }
+          if (name !== 'arrival') return
+          // Each new stream (relay lifetime 55 s) repeats the queued set: the same digest is not a new message.
+          // shortcut: a relay without the digest gets every arrival counted, repeats included, until it is deployed.
+          void serial(async () => {
+            if (queue && queue === (await orca.storage.get('queue'))) return
+            if (queue) await orca.storage.set('queue', queue)
+            await arrived()
+          })
         },
         c.signal
       )
