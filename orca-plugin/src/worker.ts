@@ -19,7 +19,7 @@ export function relayBase(value: string): string {
   throw new Error('invalid relay')
 }
 
-// One SSE connection; calls onEvent with each event name until the stream ends or fails.
+// One SSE connection; calls onEvent with each frame's event name ('' for a comment such as the heartbeat).
 export async function listen(base: string, credential: string, onEvent: (name: string) => void, signal: AbortSignal): Promise<void> {
   const r = await fetch(`${base}/v1/text/events`, {
     redirect: 'error',
@@ -37,7 +37,7 @@ export async function listen(base: string, credential: string, onEvent: (name: s
     for (let i = buffer.indexOf('\n\n'); i >= 0; i = buffer.indexOf('\n\n')) {
       const name = /^event: ?(.*)$/m.exec(buffer.slice(0, i))?.[1]?.trim()
       buffer = buffer.slice(i + 2)
-      if (name) onEvent(name)
+      onEvent(name ?? '')
     }
     if (buffer.length > 4096) throw new Error('arrival stream too large')
   }
@@ -62,7 +62,14 @@ export default function activate(orca: OrcaWorkerApi): void {
   let controller: AbortController | undefined
   let retry: ReturnType<typeof setTimeout> | undefined
   let failures = 0
+  let generation = 0
   let stopped = false
+  // Arrivals, nudges and clears run one at a time, so two arrivals never both read pending or the same count.
+  let chain: Promise<unknown> = Promise.resolve()
+  const serial = (f: () => Promise<unknown>) => {
+    chain = chain.then(f).catch((e: Error) => orca.log(`failed: ${e.message}`))
+    return chain
+  }
 
   const count = async () => Number(await orca.storage.get('unread')) || 0
   const showCount = (n: number) =>
@@ -80,13 +87,17 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (!(await orca.storage.get('pending'))) return
     const target = await orca.settings.get('targetTerminal')
     if (typeof target !== 'string' || !target) return
-    if (!states.has(target)) {
+    // Re-read before typing: a cached done may belong to an agent that has since exited.
+    // shortcut: agents.list sees only the focused workspace, so a target elsewhere relies on status events.
+    // After a line, only the agent's next status event (not a list that may still say done) clears 'sent'.
+    if (states.get(target) !== 'sent') {
       const { agents } = await orca.host.call('agents.list', {}).catch(() => ({ agents: [] }))
       const a = agents.find((x) => x.terminalId === target)
       if (a) states.set(target, a.state)
     }
     if (states.get(target) !== 'done') return
     await orca.storage.set('pending', false)
+    states.set(target, 'sent')
     await orca.host.call('terminal.sendText', { terminalId: target, text: NUDGE, enter: true }).catch((e: Error) => {
       orca.log(`nudge failed: ${e.message}`)
     })
@@ -96,41 +107,76 @@ export default function activate(orca: OrcaWorkerApi): void {
     const n = (await count()) + 1
     await orca.storage.set('unread', n)
     await orca.storage.set('pending', true)
+    await orca.storage.set('announced', true)
     void showCount(n)
     void orca.host.call('notifications.show', { title: 'KnowsLink', body: '새 메시지가 도착했습니다.' }).catch(() => undefined)
     await nudge()
   }
 
   async function connect(): Promise<void> {
+    const g = ++generation
     clearTimeout(retry)
     controller?.abort()
     if (stopped) return
     const credential = await orca.secrets.get('credential')
     const relay = await orca.storage.get('relay')
+    // A later connect() started while this one awaited: it owns the stream.
+    if (g !== generation || stopped) return
     if (!credential || typeof relay !== 'string') return // Waits for importCredential.
     const c = new AbortController()
     controller = c
-    let idle = setTimeout(() => c.abort(), IDLE_MS)
+    let idled = false
+    const arm = () =>
+      setTimeout(() => {
+        idled = true
+        c.abort()
+      }, IDLE_MS)
+    let idle = arm()
+    // Each new stream (relay lifetime 55 s) repeats the current queue right after ready, with no message id in
+    // the frame: that first arrival is the queue already announced, unless the previous stream found it empty.
+    let afterReady = false
     try {
       await listen(
         relayBase(relay),
         credential,
         (name) => {
           clearTimeout(idle)
-          idle = setTimeout(() => c.abort(), IDLE_MS)
+          idle = arm()
           failures = 0
-          if (name === 'arrival') void arrived().catch((e: Error) => orca.log(`arrival failed: ${e.message}`))
+          if (name === 'ready') afterReady = true
+          else if (name === 'arrival') {
+            const repeat = afterReady
+            afterReady = false
+            void serial(async () => {
+              if (!(repeat && (await orca.storage.get('announced')))) await arrived()
+            })
+          } else if (afterReady) {
+            afterReady = false
+            void serial(() => orca.storage.set('announced', false)) // Connected to an empty queue.
+          }
         },
         c.signal
       )
     } catch (e) {
-      failures++
+      const status = (e as { status?: number }).status
+      if (status === 401 || status === 403) {
+        // A revoked credential never heals by retrying: stop until importCredential.
+        orca.log(`stream: ${status}, stopped`)
+        void orca.host
+          .call('statusBar.update', { id: 'unread', text: 'KnowsLink 연결 끊김', tone: 'danger', tooltip: 'KnowsLink: 연결 자격을 다시 가져오세요' })
+          .catch(() => undefined)
+        void orca.host
+          .call('notifications.show', { title: 'KnowsLink', body: '연결 자격이 거절되었습니다. 연결 자격을 다시 가져오세요.' })
+          .catch(() => undefined)
+        return
+      }
+      if (!idled) failures++
       // Never log the credential: only the status code or the error class.
-      if (!c.signal.aborted) orca.log(`stream: ${(e as { status?: number }).status ?? (e as Error).name}`)
+      if (!c.signal.aborted) orca.log(`stream: ${status ?? (e as Error).name}`)
     } finally {
       clearTimeout(idle)
     }
-    if (stopped || controller !== c) return
+    if (stopped || g !== generation) return
     // The relay ends each stream after its lifetime; reconnect at once after a clean end, back off after failures.
     retry = setTimeout(() => void connect(), failures ? Math.min(60000, 1000 * 2 ** Math.min(failures, 6)) : 0)
   }
@@ -138,7 +184,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   orca.events.on('agent.status.changed', async (e) => {
     if (!e.terminalId) return
     states.set(e.terminalId, e.state)
-    await nudge()
+    await serial(nudge)
   })
 
   orca.commands.register('importCredential', async () => {
@@ -147,6 +193,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (!a.credential || !CREDENTIAL.test(a.credential) || !a.relay) throw new Error('invalid agent.json')
     await orca.secrets.set('credential', a.credential)
     await orca.storage.set('relay', relayBase(a.relay))
+    void count().then(showCount)
     void connect()
     return `KnowsLink: ${a.agent ?? 'agent'} 연결 자격을 가져왔습니다.`
   })
@@ -160,11 +207,12 @@ export default function activate(orca: OrcaWorkerApi): void {
         : '이 워크스페이스에 에이전트가 없습니다.'
     await orca.settings.set('targetTerminal', ids[0]!.terminalId!)
     states.set(ids[0]!.terminalId!, ids[0]!.state)
+    void serial(nudge)
     return `KnowsLink 알림 대상: ${ids[0]!.title ?? ids[0]!.terminalId}`
   })
 
   orca.commands.register('clearUnread', async () => {
-    await orca.storage.set('unread', 0)
+    await serial(() => orca.storage.set('unread', 0))
     void showCount(0)
     return 'KnowsLink: 미확인 0'
   })
@@ -175,6 +223,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     controller?.abort()
   }
   void count().then(showCount)
+  void serial(nudge) // A line left pending before a restart goes out once the target is done.
   void connect()
 }
 

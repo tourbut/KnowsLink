@@ -15,9 +15,24 @@ Claude Code 등은 아직 MCP Events를 받지 못한다. 이 플러그인은 Or
 
 relay는 agent마다 동시 도어벨 연결을 2개까지 받는다. watch를 `KNOWSLINK_RECEIVE_MODE=sse`로 돌리면 한 자리를 같이 쓴다.
 
+## 한계
+
+- **중복 거르기:** 도어벨 프레임에는 메시지 id가 없다(`data: {}`). relay는 스트림을 55초마다 닫고, 새 스트림을 열면 `ready` 바로 뒤에 아직 대기 중인 메시지를 다시 알린다. 그래서 이미 알린 상태(storage `announced`)에서 `ready` 바로 뒤에 오는 arrival은 세지 않는다. 새 스트림이 빈 대기열로 열리면(`ready` 다음이 heartbeat) 이 표시를 지운다. 미확인 수는 대기열이 바뀐 횟수에 가깝다. 메시지 하나가 빠졌는데 다른 메시지가 남아 있으면, 그 변화도 한 번 셀 수 있다.
+- **대상 상태:** `agents.list`는 포커스된 워크스페이스만 본다. 대상이 다른 워크스페이스에 있으면 `agent.status.changed`로 받은 상태만 쓴다. 그래서 재시작 직후에는 그 에이전트의 다음 상태 변화까지 안내를 미룬다.
+- **자격 거절:** 401·403을 받으면 재시도하지 않는다. 상태 표시줄에 `KnowsLink 연결 끊김`이 뜬다. 연결 자격을 다시 가져오면 다시 붙는다.
+- **`knowslink-orca` MCP 로더:**
+  - `PATH`에 시스템 `node`가 있어야 한다. 설치본에도 node가 있어서 node가 둘 필요하다.
+  - Windows에서 `LOCALAPPDATA`가 비어 있으면 경로가 상대경로로 풀린다.
+  - macOS는 지원하지 않는다.
+  - `orca install --dir`로 설치 위치를 바꿨다면 로더가 찾지 못한다. `agentFolder`의 기본값도 같다. 이때는 설정 `agentFolder`를 직접 적는다.
+  - Linux에서 부모 프로세스만 SIGTERM으로 끝나면, 자식은 stdin EOF가 올 때까지 남을 수 있다.
+- **MCP는 하나만:** 이미 `orca bot tools add`로 `knowslink`를 등록했다면 같은 agent 폴더를 쓰는 MCP가 둘이 된다. 둘 중 하나만 켠다.
+
 ## 시험
 
 ```sh
 orca plugin test . --json
 orca plugin check . --json
 ```
+
+`tsc` 확인에는 `@types/node`가 필요하다. 예: `npm i --no-save typescript @types/node` 뒤 `npx tsc -p . --types node,orca,orca-host,orca-frame,orca-worker,orca-services,orca-testing`.
