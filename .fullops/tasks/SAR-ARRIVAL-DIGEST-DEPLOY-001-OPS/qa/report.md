@@ -1,6 +1,6 @@
 ---
 title: SAR-ARRIVAL-DIGEST-DEPLOY-001-OPS relay 배포 기록
-status: done
+status: review
 updated: 2026-12-08
 owner: ops
 tasks: [SAR-ARRIVAL-DIGEST-DEPLOY-001-OPS]
