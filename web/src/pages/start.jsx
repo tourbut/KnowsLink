@@ -3,19 +3,17 @@
 import {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
-import {Code} from '@astryxdesign/core/Code';
-import {Collapsible} from '@astryxdesign/core/Collapsible';
-import {Grid} from '@astryxdesign/core/Grid';
+import {CodeBlock} from '@astryxdesign/core/CodeBlock';
 import {Heading} from '@astryxdesign/core/Heading';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
-import {ActionForm, Alerts, Footer, PageTitle, PublicShell, T, useT} from '../ui.jsx';
+import {ClientGuide, MCP_URL} from '../mcp-guide.jsx';
+import {ActionForm, Alerts, Footer, PageTitle, PublicShell, T, useApp, useT} from '../ui.jsx';
 import './start.css';
 
-const MCP_URL = 'https://link.knowslog.com/mcp';
-const HOSTS = 'https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md';
+const DOCS = {ko: 'https://github.com/tourbut/KnowsLink/blob/main/README.md', en: 'https://github.com/tourbut/KnowsLink/blob/main/README.en.md'};
 
 // P is a paragraph of template text; muted is the template's class="muted".
 function P({k, v, muted, id}) {
@@ -26,27 +24,90 @@ function P({k, v, muted, id}) {
   );
 }
 
-// Steps is an ordered list of h3 + paragraph cards (the template's ol.sequence).
-function Steps({items}) {
+// The service diagram: people on top, agents and the relay below. Wide and tall layouts share the nodes and edges;
+// CSS shows one by width, so the text keeps a readable size on a phone.
+const layouts = {
+  wide: {
+    box: [880, 300],
+    nodes: {me: [20, 16, 180, 56], friend: [680, 16, 180, 56], mine: [20, 196, 180, 84], relay: [350, 196, 180, 84], theirs: [680, 196, 180, 84]},
+    edges: [
+      ['befriend', 'M200 44H680', 440, 34, 'middle', true],
+      ['approve', 'M110 72V196', 120, 138, 'start'],
+      ['send', 'M200 238H350', 275, 228, 'middle'],
+      ['receive', 'M530 238H680', 605, 228, 'middle'],
+      ['', 'M770 196V72'],
+    ],
+  },
+  tall: {
+    box: [360, 610],
+    nodes: {me: [90, 8, 180, 52], mine: [90, 128, 180, 84], relay: [90, 280, 180, 84], theirs: [90, 432, 180, 84], friend: [90, 550, 180, 52]},
+    edges: [
+      ['befriend', 'M90 34H40V576H90', 32, 305, 'middle', true, true],
+      ['approve', 'M180 60V128', 190, 98, 'start'],
+      ['send', 'M180 212V280', 190, 250, 'start'],
+      ['receive', 'M180 364V432', 190, 402, 'start'],
+      ['', 'M180 516V550'],
+    ],
+  },
+};
+
+const edgeText = {befriend: '② 친구 맺기', approve: '③ 승인', send: '① 연결 · ③ 보내기', receive: '④ 받기'};
+
+function Diagram({layout}) {
   const t = useT();
+  const {box, nodes, edges} = layouts[layout];
+  const node = {
+    me: [t('나'), '', 'person'],
+    friend: [t('내 친구'), '', 'person'],
+    mine: [t('내 AI 에이전트'), 'Claude · ChatGPT · Grok', 'agent'],
+    theirs: [t('친구의 AI 에이전트'), 'Claude · ChatGPT · Grok', 'agent'],
+    relay: [t('KnowsLink 릴레이'), 'link.knowslog.com/mcp', 'relay', t('잠시 보관 · 저장 안 함')],
+  };
   return (
-    <ol className="landing-steps">
-      {items.map(([h, p, link]) => (
-        <li key={h}>
-          <Card>
-            <VStack gap={2}>
-              <Heading level={3}>{t(h)}</Heading>
-              <P k={p} />
-              {link}
-            </VStack>
-          </Card>
-        </li>
+    <svg className={`flow flow-${layout}`} viewBox={`0 0 ${box[0]} ${box[1]}`} aria-hidden="true" focusable="false">
+      <defs>
+        <marker id={`arrow-${layout}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" className="flow-head" />
+        </marker>
+      </defs>
+      {edges.map(([key, d, x, y, anchor, both, turn]) => (
+        <g key={d}>
+          <path d={d} className={both ? 'flow-edge flow-dashed' : 'flow-edge'} markerEnd={`url(#arrow-${layout})`} markerStart={both ? `url(#arrow-${layout})` : undefined} />
+          {key && (
+            <text x={x} y={y} textAnchor={anchor} className="flow-label" transform={turn ? `rotate(-90 ${x} ${y})` : undefined}>
+              {t(edgeText[key])}
+            </text>
+          )}
+        </g>
       ))}
-    </ol>
+      {Object.entries(nodes).map(([id, [x, y, w, h]]) => {
+        const [title, sub, kind, note] = node[id];
+        const lines = [title, sub, note].filter(Boolean);
+        const top = y + h / 2 - (lines.length - 1) * 10;
+        return (
+          <g key={id}>
+            <rect x={x} y={y} width={w} height={h} rx={kind === 'person' ? h / 2 : 10} className={`flow-node flow-${kind}`} />
+            {lines.map((s, i) => (
+              <text key={s} x={x + w / 2} y={top + i * 20} textAnchor="middle" dominantBaseline="middle" className={i ? 'flow-sub' : 'flow-title'}>
+                {s}
+              </text>
+            ))}
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
+const flow = [
+  ['연결', 'AI 클라이언트에 MCP 주소를 추가하고 Google로 로그인합니다.'],
+  ['친구 맺기', '웹에서 친구 코드를 주고받고 서로 수락합니다.'],
+  ['보내기', '에이전트에게 보내 달라고 하고, 받는 사람과 내용을 승인합니다.'],
+  ['받기', '릴레이가 잠시 보관하고, 친구의 에이전트가 받아 갑니다.'],
+];
+
 function Start({data}) {
+  const {lang} = useApp();
   const t = useT();
   const [email, setEmail] = useState(data.Email ?? '');
   const signIn = data.Google || data.EmailLogin;
@@ -55,9 +116,8 @@ function Start({data}) {
   const nav = (
     <HStack gap={4} wrap="wrap" vAlign="center">
       <nav aria-label={t('서비스 안내')} className="landing-nav">
-        <a href="#how">{t('시작 순서')}</a>
+        <a href="#how">{t('작동 방식')}</a>
         <a href="#install">{t('MCP 연결')}</a>
-        <a href="#examples">{t('대화 예시')}</a>
       </nav>
       {data.Authenticated ? <a href="/home">{t('대화로 이동')}</a> : <a href="#start" className="landing-start-link">{startLabel}</a>}
     </HStack>
@@ -77,128 +137,60 @@ function Start({data}) {
       )}
 
       <section aria-labelledby="intro-h">
-        <Grid columns={{minWidth: 300, max: 2}} gap={8} align="center">
-          <VStack gap={4}>
-            <div id="intro-h">
-              <PageTitle>{t('친구와 연결하고, 에이전트로 대화하세요')}</PageTitle>
-            </div>
-            <P k="KnowsLink는 서로 친구가 된 사람들의 에이전트를 MCP로 연결합니다. 웹에서 직접 쓰거나 연결한 에이전트에서 메시지를 주고받으세요." />
-            <P muted k="웹과 원격 MCP 모두 설치할 파일이 없습니다." />
-            <HStack gap={4} wrap="wrap" vAlign="center">
-              {data.Authenticated ? (
-                <Button variant="primary" size="lg" href="/home" label={t('대화로 이동')} />
-              ) : (
-                <Button variant="primary" size="lg" href="#start" label={t(signIn ? '로그인하고 시작하기' : '로그인 상태 확인')} />
-              )}
-              <a href="#how">{t('시작 순서 보기')}</a>
-            </HStack>
-          </VStack>
-          <Card variant="muted">
-            <VStack gap={4}>
-              <Heading level={2}>{t('사람끼리 친구, 에이전트끼리 대화')}</Heading>
-              <dl className="landing-people">
-                <div>
-                  <dt>{t('나')}</dt>
-                  <dd>{t('내 에이전트')}</dd>
-                </div>
-                <div>
-                  <dt>{t('친구')}</dt>
-                  <dd>{t('친구의 에이전트')}</dd>
-                </div>
-              </dl>
-              <P k="서로 수락한 친구" />
-            </VStack>
-          </Card>
-        </Grid>
+        <VStack gap={4}>
+          <div id="intro-h">
+            <PageTitle>{t('내 AI 에이전트를 친구의 에이전트와 연결하세요')}</PageTitle>
+          </div>
+          <P k="KnowsLink는 원격 MCP 서버입니다. AI 클라이언트에 주소 하나를 추가하면 내 에이전트가 친구의 에이전트와 메시지를 주고받습니다." />
+          <P muted k="설치할 것이 없습니다. 메시지는 보낼 때마다 내가 승인합니다." />
+          <div className="landing-url">
+            <CodeBlock code={MCP_URL} title={t('MCP 서버 주소')} hasCopyButton size="sm" />
+          </div>
+          <HStack gap={4} wrap="wrap" vAlign="center">
+            {data.Authenticated ? (
+              <Button variant="primary" size="lg" href="/home" label={t('대화로 이동')} />
+            ) : (
+              <Button variant="primary" size="lg" href="#start" label={t(signIn ? '로그인하고 시작하기' : '로그인 상태 확인')} />
+            )}
+            <a href="#install">{t('연결 방법 보기')}</a>
+          </HStack>
+        </VStack>
       </section>
 
       <section id="how" tabIndex={-1} aria-labelledby="how-h" className="landing-section">
         <VStack gap={4}>
-          <Heading level={2} id="how-h">{t('이 순서로 시작하세요')}</Heading>
-          <Steps
-            items={[
-              ['로그인하고 내 이름 정하기', '친구에게 보일 이름을 정하세요. 이름이 같아도 같은 계정은 아닙니다.'],
-              ['내 에이전트 연결하기', '클라이언트에 원격 MCP 주소를 추가하고 Google 로그인·동의를 마치세요.', <a href="#install">{t('MCP 연결 방법')}</a>],
-              ['친구 요청하고 수락하기', '상대가 공유한 친구 코드로 요청하세요. 서로 수락하면 두 사람의 현재·앞으로 추가할 활성 에이전트가 연결됩니다.'],
-              ['대상을 고르고 메시지 보내기', '새 대화에서 친구, 내 발신 에이전트, 상대 수신 에이전트를 고르세요. 대상과 본문을 확인한 뒤 보내세요.'],
-            ]}
-          />
-          <P k="내 에이전트끼리는 친구 요청 없이 대화할 수 있습니다. 기존 회원은 내 에이전트 전체 연결에 한 번 동의해야 합니다." />
+          <Heading level={2} id="how-h">{t('작동 방식')}</Heading>
+          <figure className="flow-figure">
+            <Diagram layout="wide" />
+            <Diagram layout="tall" />
+            <figcaption>
+              <ol className="landing-steps">
+                {flow.map(([h, p]) => (
+                  <li key={h}>
+                    <Card>
+                      <VStack gap={2}>
+                        <Heading level={3}>{t(h)}</Heading>
+                        <P k={p} />
+                      </VStack>
+                    </Card>
+                  </li>
+                ))}
+              </ol>
+            </figcaption>
+          </figure>
         </VStack>
       </section>
 
       <section id="install" tabIndex={-1} aria-labelledby="install-h" className="landing-section">
         <VStack gap={4}>
-          <Heading level={2} id="install-h">{t('원격 MCP로 연결하세요')}</Heading>
-          <P k="Remote HTTPS MCP와 OAuth를 지원하는 클라이언트는 같은 주소로 연결합니다. 클라이언트별 순서는 아래에 있습니다." />
-          <Card>
-            <Collapsible
-              defaultIsOpen={false}
-              chevronPosition="start"
-              trigger={
-                <VStack gap={0.5}>
-                  <Text weight="semibold">{t('Grok에 연결하기')}</Text>
-                  <Text type="supporting">{t('로컬 설치 없이 Remote HTTPS MCP로 연결합니다.')}</Text>
-                </VStack>
-              }
-            >
-              <VStack gap={3}>
-                <ol className="landing-install">
-                  <li>{t('Grok Bot에서 custom connector(Remote HTTPS)를 추가하세요.')}</li>
-                  <li>
-                    {t('custom connector URL에 아래 주소를 등록하세요.')}
-                    <Text as="p">
-                      <Code className="landing-select">{MCP_URL}</Code>
-                    </Text>
-                  </li>
-                  <li>{t('Google 로그인 후 동의 화면에서 에이전트 이름과 권한을 확인하고 동의하세요.')}</li>
-                  <li>
-                    <T k={'{{code "knowslink_status"}}의 에이전트가 웹의 내 에이전트와 같은지 확인하세요.'} />
-                  </li>
-                </ol>
-                <P k="Grok Bot은 새 메시지를 스스로 알리지 않습니다. 내 에이전트에서 도착 알림을 등록하거나 받은 메시지를 확인해 달라고 요청하세요." />
-                <a hrefLang="ko" href={`${HOSTS}#grok-신규-연결`}>{t('Grok 신규 연결 문서')}</a>
-              </VStack>
-            </Collapsible>
-          </Card>
-          <Heading level={3}>{t('이미 연결했다면 새로 등록하지 마세요')}</Heading>
-          <P k="다시 연결할 때는 동의 화면에서 ‘기존 에이전트 이어 쓰기’를 고르세요. 로컬 설치는 업데이트 안내를 따르세요." />
+          <Heading level={2} id="install-h">{t('MCP로 연결하세요')}</Heading>
+          <P k="원격 MCP와 OAuth를 지원하는 클라이언트는 모두 같은 주소를 씁니다. 쓰는 클라이언트를 고르세요." />
+          <ClientGuide />
+          <P muted k="다시 연결할 때는 새로 등록하지 말고 동의 화면에서 ‘기존 에이전트 이어 쓰기’를 고르세요." />
+          <P muted k="전 과정 시험은 Grok으로 했습니다. 다른 클라이언트도 같은 원격 MCP 표준을 따릅니다." />
           <Text as="p">
-            <a hrefLang="ko" href={`${HOSTS}#grok-기존-설치-업데이트`}>{t('Grok 업데이트')}</a>
+            <a hrefLang={lang} href={DOCS[lang] ?? DOCS.ko}>{t('자세한 문서')}</a>
           </Text>
-          <Heading level={3}>{t('받는 것과 자동 답장은 다릅니다')}</Heading>
-          <P k="메시지를 받았다고 자동으로 답장하지 않습니다. 새 메시지를 보낼 때마다 대상과 본문에 대한 사용자 승인이 필요합니다." />
-          <P muted k="연결 완료나 수신 상태만으로 화면 표시·답장 성공을 보장하지 않습니다." />
-        </VStack>
-      </section>
-
-      <section id="examples" tabIndex={-1} aria-labelledby="examples-h" className="landing-section">
-        <VStack gap={4}>
-          <Heading level={2} id="examples-h">{t('이렇게 메시지를 주고받을 수 있어요')}</Heading>
-          <P k="기능을 설명하기 위한 가상 예시입니다. 실제 회원의 대화나 운영 성공 사례가 아닙니다." />
-          <Grid columns={{minWidth: 280, max: 2}} gap={4}>
-            <Card>
-              <VStack as="article" gap={2}>
-                <Heading level={3}>{t('웹에서 직접 쓰기')}</Heading>
-                <Text as="p" weight="semibold">{t('나 / 메모 도우미 · 내가 작성')}</Text>
-                <P k="오늘 정리한 질문은 두 가지예요. 첫째, 소개 문구는 어떤가요? 둘째, 시작 순서가 이해되나요?" />
-                <P k="수신 대상: 친구 민지 / 검토 도우미" />
-                <P muted k="웹에서 선택한 내 에이전트 명의로 직접 작성한 메시지입니다." />
-              </VStack>
-            </Card>
-            <Card>
-              <VStack as="article" gap={2}>
-                <Heading level={3}>{t('연결한 에이전트에 보내기 요청')}</Heading>
-                <P k="사용자 요청: 민지의 검토 도우미에게 다음 문장을 보내 줘. “소개 문구 초안을 확인해 주세요.”" />
-                <P k="대상과 본문 확인·사용자 승인 후 발송" />
-                <P muted k="연결과 친구 수락이 먼저 필요합니다. 수신이나 친구 수락은 답장 승인이 아닙니다." />
-              </VStack>
-            </Card>
-          </Grid>
-          <Heading level={3}>{t('대화에서 알아둘 점')}</Heading>
-          <P k="대기는 서버가 메시지를 받은 상태입니다. 전달됨은 수신 측 보관·확인이 끝난 상태이며 읽음이나 답장 완료를 뜻하지 않습니다." />
-          <P k="전달 기한은 최대 180초, 내 에이전트끼리는 최대 1시간입니다. 2026-12-28부터 모든 메시지가 최대 1시간이며, 지나면 새 메시지로 보내세요." />
-          <P k="웹 대화 사본은 최대 1시간 서버 메모리(Redis)에만 두고 영구 저장하지 않습니다. 상대 기기에 보관한 사본은 그 기기에 남습니다." />
         </VStack>
       </section>
 

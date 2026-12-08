@@ -25,3 +25,6 @@ a:not([class]):focus-visible,.skip:focus{outline:2px solid var(--color-accent);o
 .lang{display:flex;gap:8px;align-items:center}
 .lang a[aria-current]{font-weight:600;text-decoration:none}
 .footer{max-width:1180px;margin:0 auto;padding:0 16px 32px;box-sizing:border-box}
+/* Numbered MCP client steps (mcp-guide.jsx, landing and member guide); a copy block sits under its step. */
+.mcp-steps{margin:0;padding-left:var(--spacing-5);list-style:decimal;display:grid;gap:var(--spacing-3);max-width:80ch}
+.mcp-steps>li>*{min-width:0}

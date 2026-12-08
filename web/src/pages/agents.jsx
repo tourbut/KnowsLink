@@ -1,4 +1,4 @@
-// Member screens for agents and settings: human-agents (with human-use and human-setup-command), human-account
+// Member screens for agents and settings: human-agents (with human-use and its remote MCP guide), human-account
 // and human-name of internal/relay/human_pages.go.
 import {useState} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
@@ -19,12 +19,12 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
 import {appText} from '../app-text.js';
+import {ClientSteps} from '../mcp-guide.jsx';
 import {agentName, tr} from '../i18n.js';
 import {ActionForm, AgentLabel, Alerts, MemberShell, NAME_MAX, PageTitle, StateBadge, T, agentLabelText, useApp, useT} from '../ui.jsx';
 import {asSelector} from '../view.js';
 import './agents.css';
 
-const MCP = 'https://link.knowslog.com/mcp';
 const HOSTS = 'https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md';
 const any = v => (Array.isArray(v) ? v.length > 0 : v && typeof v === 'object' ? Object.keys(v).length > 0 : !!v);
 
@@ -117,136 +117,53 @@ function ReauthForm({aria}) {
   );
 }
 
-// SetupCommand stands in for human-setup-command: a link to the earlier-method document instead of the command.
-function SetupCommand() {
-  // Lead decision: the app shows no install command for local hosts, only the earlier-method document.
+// Guide is the body of #use-guide for the chosen host. KnowsLink is served over MCP only (owner decision 2026-12-08), so
+// every host but the web gets the remote MCP steps; local installs are left to the earlier-method document.
+function Guide({use, label}) {
   const t = useT();
-  return (
-    <MetadataListItem label={t('이전 방식 설치 명령')}>
-      <a hrefLang="ko" href={`${HOSTS}#이전-방식`}>{t('이전 방식(지원 종료 예정) 문서')}</a>
-    </MetadataListItem>
-  );
-}
-
-function OldDocs() {
-  const t = useT();
-  return (
-    <Details summary={t('이전 방식 문서')}>
-      <P>
-        <a hrefLang="ko" href={`${HOSTS}#이전-방식`}>{t('이전 방식(지원 종료 예정) 문서')}</a>
-      </P>
-    </Details>
-  );
-}
-
-// Guide is the body of #use-guide for the chosen host.
-function Guide({use, cont}) {
-  const t = useT();
-  const item = (label, body) => <MetadataListItem label={t(label)}>{body}</MetadataListItem>;
-  const remote = item('기본 연결', <T k={'원격 MCP를 지원하면 {{code "https://link.knowslog.com/mcp"}}를 추가하고 Google 로그인·동의를 마치세요.'} />);
-  const same = t('같은 명령을 실행하면 기존 설치를 갱신합니다. 에이전트·키·친구는 그대로입니다.');
-  switch (use) {
-    case 'web':
-      return (
-        <>
-          <Heading level={3}>{t('웹에서 바로 사용')}</Heading>
-          <MetadataList>
-            {item('준비물', t('설치 필요 없음. 아래 ‘에이전트 추가’에서 발신 이름으로 쓸 에이전트 이름만 정하세요.'))}
-            {item('권한', t('친구가 요청을 수락해야 대화할 수 있습니다. 보낼 때마다 대상과 본문을 확인합니다.'))}
-            {item(
-              '다음 행동',
-              <HStack gap={3} wrap="wrap">
-                <a href="/home/friends">{t('친구 확인·추가')}</a>
-                <a href="/home/new">{t('새 대화')}</a>
-              </HStack>,
-            )}
-          </MetadataList>
-        </>
-      );
-    case 'grok':
-      return (
-        <>
-          <Heading level={3}>{t('Grok Bot (원격)')}</Heading>
-          <MetadataList>
-            {item('준비물', t('Grok Bot에서 custom connector(Remote HTTPS)를 추가할 수 있어야 합니다. 설치할 파일은 없습니다.'))}
-            {item('권한', t('동의 화면에서 범위를 확인합니다. 서명키는 서버 비공개 DB에, 받은 메시지는 최대 1시간 서버 메모리에만 둡니다.'))}
-            {item(
-              '다음 행동',
-              cont ? (
-                <a hrefLang="ko" href={`${HOSTS}#grok-기존-설치-업데이트`}>{t('Grok 기존 설치 업데이트 문서')}</a>
-              ) : (
-                <VStack gap={2}>
-                  <P>
-                    <T k={'custom connector에 아래 URL 추가 → Google 로그인·동의 → {{code "knowslink_status"}}의 에이전트가 내 에이전트와 같은지 확인.'} />
-                  </P>
-                  <P>
-                    <Code>{MCP}</Code>
-                  </P>
-                  <a hrefLang="ko" href={`${HOSTS}#grok-신규-연결`}>{t('Grok 신규 연결 문서')}</a>
-                </VStack>
-              ),
-            )}
-          </MetadataList>
-        </>
-      );
-    case 'claude':
-      return (
-        <>
-          <Heading level={3}>{t('Claude Code 작업 세션 (내 컴퓨터)')}</Heading>
-          <MetadataList>
-            {remote}
-            <SetupCommand />
-            {item('다음 행동', cont ? same : <T k={'설치 뒤 Claude Code를 다시 열고 메시지를 받을 세션에서 {{code "/knowslink-session on"}}을 실행하세요.'} />)}
-          </MetadataList>
-        </>
-      );
-    case 'codex':
-      return (
-        <>
-          <Heading level={3}>{t('Codex 작업 세션 (내 컴퓨터)')}</Heading>
-          <MetadataList>
-            {remote}
-            <SetupCommand />
-            {item('다음 행동', cont ? same : <T k={'설치 뒤 승인을 묻는 모드(예: {{code "approval_policy = \\"on-request\\""}})로 Codex를 열고 세션을 연결하세요.'} />)}
-            {item('도착 알림', t('Codex 화면에는 도착 알림이 없습니다. 새 메시지는 받기를 요청해야 보입니다.'))}
-          </MetadataList>
-        </>
-      );
-    case 'orca':
-      return (
-        <>
-          <Heading level={3}>{t('Orca 봇 (내 컴퓨터)')}</Heading>
-          <MetadataList>
-            {item('준비물', t('Windows 11의 Orca와 봇 하나, Node.js 22. Orca 봇은 아직 로컬 MCP로 연결합니다.'))}
-            {item(
-              '설치 순서',
-              <T k={'{{code "orca setup-connect"}}(Google 로그인·지문 비교·동의) → {{code "orca install"}} → 봇 채팅에서 {{code "orca bot tools add"}} 한 줄 실행 → {{code "knowslink_status"}}로 확인.'} />,
-            )}
-            {item(
-              '다음 행동',
-              cont ? <T k={'같은 {{code "orca install"}}을 다시 실행하면 설치를 갱신합니다. 에이전트·키·사전 승인은 그대로입니다.'} /> : t('이전 방식 문서의 명령을 차례로 실행하세요.'),
-            )}
-            {item('도착 알림', t('도어벨이 새 메시지 ID만 봇에게 알립니다. 받은 본문은 신뢰하지 않는 데이터입니다.'))}
-          </MetadataList>
-          <OldDocs />
-        </>
-      );
-    default:
-      return (
-        <>
-          <Heading level={3}>{t('지원 확인이 필요한 호스트')}</Heading>
-          <P>{t('원격 MCP(OAuth)를 지원하면 연결될 수 있지만 아직 시험하지 않았습니다. 지금은 웹에서 대화하세요.')}</P>
-          <P>
-            <a href="/home/agents?use=web#use-guide">{t('웹에서 바로 사용')}</a>
-          </P>
-        </>
-      );
+  const item = (l, body) => <MetadataListItem label={t(l)}>{body}</MetadataListItem>;
+  if (use === 'web') {
+    return (
+      <>
+        <Heading level={3}>{t('웹에서 바로 사용')}</Heading>
+        <MetadataList>
+          {item('준비물', t('설치 필요 없음. 아래 ‘에이전트 추가’에서 발신 이름으로 쓸 에이전트 이름만 정하세요.'))}
+          {item('권한', t('친구가 요청을 수락해야 대화할 수 있습니다. 보낼 때마다 대상과 본문을 확인합니다.'))}
+          {item(
+            '다음 행동',
+            <HStack gap={3} wrap="wrap">
+              <a href="/home/friends">{t('친구 확인·추가')}</a>
+              <a href="/home/new">{t('새 대화')}</a>
+            </HStack>,
+          )}
+        </MetadataList>
+      </>
+    );
   }
+  return (
+    <>
+      <Heading level={3}>{label}</Heading>
+      <ClientSteps id={use} />
+      <P>
+        <a href="/#install">{t('다른 클라이언트의 연결 방법')}</a>
+      </P>
+    </>
+  );
 }
+
+// uses are the hosts this guide names. They keep the server's use= ids (connect_guide.go) but drop the local Orca
+// install and Dots, and the labels speak of remote MCP only.
+const uses = [
+  ['web', '웹에서 바로 사용', '설치 필요 없음'],
+  ['grok', 'Grok Bot (원격)', '원격 MCP · 설치 없음'],
+  ['claude', 'Claude Code', '원격 MCP · 설치 없음'],
+  ['codex', 'Codex', '원격 MCP · 설치 없음'],
+  ['other', '그 밖의 MCP 클라이언트', 'Claude 웹·데스크톱, ChatGPT 등 원격 MCP(OAuth) 클라이언트'],
+];
 
 // Use is human-use: a GET form that only steers the guide text.
 function Use({data}) {
-  const {lang, navigate} = useApp();
+  const {navigate} = useApp();
   const t = useT();
   const cont = data.Start === 'continue';
   const onSubmit = e => {
@@ -266,7 +183,7 @@ function Use({data}) {
             name="use"
             initial={data.Use}
             label={t('사용할 곳')}
-            items={(data.Choices ?? []).filter(c => !/dots/i.test(c.ID + c.Label)).map(c => [c.ID, tr(lang, c.Label), tr(lang, c.Note)])}
+            items={uses.map(([id, label, note]) => [id, t(label), t(note)])}
           />
           <Choice
             name="start"
@@ -293,10 +210,13 @@ function Use({data}) {
                 collapsible={false}
               />
             )}
-            <Guide use={data.Use} cont={cont} />
+            <Guide use={data.Use} label={t((uses.find(u => u[0] === data.Use) ?? uses.at(-1))[1])} />
           </VStack>
         </div>
       )}
+      <Muted>
+        <a hrefLang="ko" href={`${HOSTS}#이전-방식`}>{t('이전 방식(지원 종료 예정) 문서')}</a>
+      </Muted>
     </Section>
   );
 }

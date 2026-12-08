@@ -23,7 +23,8 @@ var hangul = regexp.MustCompile(`[\x{AC00}-\x{D7A3}\x{3131}-\x{318E}]`)
 
 func validLang(l string) bool { return l == "ko" || l == "en" }
 
-// pageLang follows the U3 priority table: member value, explicit browser cookie, one-response ?lang= hint, Korean.
+// pageLang follows the U3 priority table: member value, explicit browser cookie, one-response ?lang= hint, then the
+// browser's first Accept-Language (Korean stays Korean, any other language reads English), Korean without one.
 // An unknown or damaged value is never shown; it simply loses to the next source.
 func pageLang(r *http.Request, m *Member) string {
 	if m != nil && validLang(m.Locale) {
@@ -35,7 +36,14 @@ func pageLang(r *http.Request, m *Member) string {
 	if l := r.URL.Query().Get("lang"); validLang(l) {
 		return l
 	}
-	return "ko"
+	first, _, _ := strings.Cut(r.Header.Get("Accept-Language"), ",")
+	first, _, _ = strings.Cut(first, ";")
+	switch first = strings.ToLower(strings.TrimSpace(first)); {
+	case first == "" || first == "*" || first == "ko" || strings.HasPrefix(first, "ko-"):
+		return "ko"
+	default:
+		return "en"
+	}
 }
 
 // browserLang records the pre-login language on the response so every page and refusal of this request can read it.

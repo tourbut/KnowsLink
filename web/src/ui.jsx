@@ -169,6 +169,7 @@ function Skip() {
 
 // Footer is landing-footer: policy links and the install document.
 export function Footer({current}) {
+  const {lang} = useApp();
   const t = useT();
   return (
     <footer className="footer">
@@ -177,7 +178,7 @@ export function Footer({current}) {
         <a href="/privacy" aria-current={current === 'privacy' ? 'page' : undefined}>{t('개인정보처리방침')}</a>
         <a href="/terms" aria-current={current === 'terms' ? 'page' : undefined}>{t('서비스 약관')}</a>
         {current && <a href="/">{t('홈')}</a>}
-        <a hrefLang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/README.md">{t('설치·사용 문서')}</a>
+        <a hrefLang={lang} href={`https://github.com/tourbut/KnowsLink/blob/main/${lang === 'en' ? 'README.en.md' : 'README.md'}`}>{t('사용 문서')}</a>
         <a href="#main">{t('맨 위로')}</a>
       </HStack>
     </footer>
