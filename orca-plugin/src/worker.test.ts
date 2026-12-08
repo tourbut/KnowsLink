@@ -14,7 +14,6 @@ const until = async (ok: () => boolean) => {
   assert.ok(ok())
 }
 const settle = () => new Promise((r) => setTimeout(r, 100))
-const status = (state: 'working' | 'done') => ({ workspaceId: null, paneKey: 'p', terminalId: 't1', state, receivedAt: 1 })
 
 let cleanup: (() => Promise<void>) | undefined
 afterEach(async () => cleanup?.())
@@ -50,18 +49,8 @@ async function relay(code = 200) {
   }
 }
 
-// The target's state as agents.list answers it now.
-async function start(r: { url: string; close: () => Promise<void> }, extra: { state?: () => string; storage?: Record<string, unknown> } = {}) {
-  const state = extra.state ?? (() => 'working')
-  const host = mockHost({
-    secrets: { credential: CRED },
-    storage: { relay: r.url, ...(extra.storage as object) },
-    settings: { targetTerminal: 't1', agentFolder: '' },
-    results: {
-      'agents.list': () => ({ agents: [{ terminalId: 't1', title: 'Claude', agent: 'claude', state: state(), stateStartedAt: 0 }] }),
-      'terminal.sendText': { accepted: true }
-    }
-  })
+async function start(r: { url: string; close: () => Promise<void> }) {
+  const host = mockHost({ secrets: { credential: CRED }, storage: { relay: r.url }, settings: { agentFolder: '' } })
   const w = await mountWorker(main, { host })
   cleanup = async () => {
     await w.deactivate()
@@ -70,26 +59,15 @@ async function start(r: { url: string; close: () => Promise<void> }, extra: { st
   return { host, w }
 }
 
-test('arrival notifies, counts, and nudges the target only once it is done', async () => {
+test('arrival notifies and counts; pressing the item clears the count', async () => {
   const r = await relay()
-  let state = 'working'
-  const { host, w } = await start(r, { state: () => state })
+  const { host, w } = await start(r)
   await until(() => r.streams.length === 1)
   assert.equal(r.auth[0], `Bearer ${CRED}`)
 
   r.streams[0]!.write(ARRIVAL)
   await until(() => host.callsOf('notifications.show').length === 1)
   await until(() => host.data().storage.unread === 1)
-  assert.deepEqual(host.callsOf('terminal.sendText'), []) // working: deferred
-
-  await w.emit('agent.status.changed', status('working'))
-  assert.deepEqual(host.callsOf('terminal.sendText'), [])
-  state = 'done'
-  await w.emit('agent.status.changed', status('done'))
-  assert.deepEqual(host.callsOf('terminal.sendText'), [{ terminalId: 't1', text: main.NUDGE, enter: true }])
-  await w.emit('agent.status.changed', status('done'))
-  assert.equal(host.callsOf('terminal.sendText').length, 1) // one line per pending arrival
-
   const bar = host.callsOf('statusBar.update').at(-1) as { text: string }
   assert.equal(bar.text, 'KnowsLink 1')
   assert.equal(await w.command('clearUnread'), 'KnowsLink: 미확인 0')
@@ -130,58 +108,15 @@ test('a queue repeated on each new stream counts once; a new message right after
   assert.equal(host.callsOf('notifications.show').length, 2)
 })
 
-test('a line the terminal refused stays pending for the next done', async () => {
+test('two arrivals in one chunk count twice', async () => {
   const r = await relay()
-  let accepted = false
-  const host = mockHost({
-    secrets: { credential: CRED },
-    storage: { relay: r.url, pending: true },
-    settings: { targetTerminal: 't1', agentFolder: '' },
-    results: {
-      'agents.list': () => ({ agents: [{ terminalId: 't1', title: 'Claude', agent: 'claude', state: 'done', stateStartedAt: 0 }] }),
-      'terminal.sendText': () => ({ accepted })
-    }
-  })
-  const w = await mountWorker(main, { host })
-  cleanup = async () => {
-    await w.deactivate()
-    await r.close()
-  }
-  await until(() => host.callsOf('terminal.sendText').length === 1)
-  await settle()
-  assert.equal(host.data().storage.pending, true)
-  accepted = true
-  await w.emit('agent.status.changed', status('done'))
-  assert.equal(host.callsOf('terminal.sendText').length, 2)
-  assert.equal(host.data().storage.pending, false)
-})
-
-test('two arrivals in one chunk count twice and type one line', async () => {
-  const r = await relay()
-  const { host } = await start(r, { state: () => 'done' })
+  const { host } = await start(r)
   await until(() => r.streams.length === 1)
   r.streams[0]!.write(': heartbeat\n\n' + ARRIVAL + ARRIVAL)
   await until(() => host.data().storage.unread === 2)
   await settle()
-  assert.equal(host.callsOf('terminal.sendText').length, 1)
-})
-
-test('an arrival racing a done event types one line', async () => {
-  const r = await relay()
-  const { host, w } = await start(r, { state: () => 'done' })
-  await until(() => r.streams.length === 1)
-  r.streams[0]!.write(': heartbeat\n\n' + ARRIVAL)
-  await Promise.all([w.emit('agent.status.changed', status('done')), w.emit('agent.status.changed', status('done'))])
-  await until(() => host.data().storage.unread === 1)
-  await settle()
-  assert.equal(host.callsOf('terminal.sendText').length, 1)
-})
-
-test('a line pending before a restart goes out when the worker starts', async () => {
-  const r = await relay()
-  const { host } = await start(r, { state: () => 'done', storage: { pending: true, unread: 1 } })
-  await until(() => host.callsOf('terminal.sendText').length === 1)
-  assert.equal(host.data().storage.pending, false)
+  assert.equal(host.data().storage.unread, 2)
+  assert.equal(host.callsOf('notifications.show').length, 2)
 })
 
 test('a refused credential stops retrying and shows it', async () => {
@@ -206,7 +141,6 @@ test('reconnects after the relay ends a stream', async () => {
   await until(() => r.streams.length === 2)
   r.streams[1]!.write(ARRIVAL)
   await until(() => host.callsOf('notifications.show').length === 1)
-  assert.deepEqual(host.callsOf('terminal.sendText'), []) // no target: notify only
 })
 
 test('importCredential copies the credential into secrets only, with one stream', async () => {
