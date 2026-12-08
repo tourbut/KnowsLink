@@ -1,11 +1,10 @@
 // Hears the relay's arrival doorbell (GET /v1/text/events) and turns knowslink.text.arrived into an Orca notification,
-// a status bar count, and one fixed line typed into the chosen agent terminal once it is done. Bodies never pass here.
+// and a status bar unread count. Bodies never pass here.
 import type { OrcaWorkerApi } from 'orca/worker'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-export const NUDGE = '새 KnowsLink 메시지가 있습니다. knowslink_text_receive로 확인하세요.'
 // Must match adapters/src/text.ts memberTransport.
 const CREDENTIAL = /^[A-Za-z0-9_-]{43}$/
 // The relay sends a heartbeat every 15 s; silence past this means a dead connection.
@@ -64,13 +63,12 @@ async function agentFolder(setting: unknown): Promise<string> {
 let shutdown: (() => void) | undefined
 
 export default function activate(orca: OrcaWorkerApi): void {
-  const states = new Map<string, string>()
   let controller: AbortController | undefined
   let retry: ReturnType<typeof setTimeout> | undefined
   let failures = 0
   let generation = 0
   let stopped = false
-  // Arrivals, nudges and clears run one at a time, so two arrivals never both read pending or the same count.
+  // Arrivals and clears run one at a time, so two arrivals never read the same count.
   let chain: Promise<unknown> = Promise.resolve()
   const serial = (f: () => Promise<unknown>) => {
     chain = chain.then(f).catch((e: Error) => orca.log(`failed: ${e.message}`))
@@ -88,40 +86,11 @@ export default function activate(orca: OrcaWorkerApi): void {
       })
       .catch(() => undefined)
 
-  // Types the line only into a done agent; working, blocked or unknown waits for agent.status.changed.
-  async function nudge(): Promise<void> {
-    if (!(await orca.storage.get('pending'))) return
-    const target = await orca.settings.get('targetTerminal')
-    if (typeof target !== 'string' || !target) return
-    // Re-read before typing: a cached done may belong to an agent that has since exited.
-    // shortcut: agents.list sees only the focused workspace, so a target elsewhere relies on status events.
-    // After a line, only the agent's next status event (not a list that may still say done) clears 'sent'.
-    if (states.get(target) !== 'sent') {
-      const { agents } = await orca.host.call('agents.list', {}).catch(() => ({ agents: [] }))
-      const a = agents.find((x) => x.terminalId === target)
-      if (a) states.set(target, a.state)
-    }
-    if (states.get(target) !== 'done') return
-    await orca.storage.set('pending', false)
-    states.set(target, 'sent')
-    const r = await orca.host.call('terminal.sendText', { terminalId: target, text: NUDGE, enter: true }).catch((e: Error) => {
-      orca.log(`nudge failed: ${e.message}`)
-      return { accepted: false }
-    })
-    if (r?.accepted === false) {
-      // Not typed: keep the line for the next status change and forget the 'sent' that would block it.
-      await orca.storage.set('pending', true)
-      states.delete(target)
-    }
-  }
-
   async function arrived(): Promise<void> {
     const n = (await count()) + 1
     await orca.storage.set('unread', n)
-    await orca.storage.set('pending', true)
     void showCount(n)
     void orca.host.call('notifications.show', { title: 'KnowsLink', body: '새 메시지가 도착했습니다.' }).catch(() => undefined)
-    await nudge()
   }
 
   async function connect(): Promise<void> {
@@ -186,12 +155,6 @@ export default function activate(orca: OrcaWorkerApi): void {
     retry = setTimeout(() => void connect(), failures ? Math.min(60000, 1000 * 2 ** Math.min(failures, 6)) : 0)
   }
 
-  orca.events.on('agent.status.changed', async (e) => {
-    if (!e.terminalId) return
-    states.set(e.terminalId, e.state)
-    await serial(nudge)
-  })
-
   orca.commands.register('importCredential', async () => {
     const folder = await agentFolder(await orca.settings.get('agentFolder'))
     const a = JSON.parse(await readFile(join(folder, 'agent.json'), 'utf8')) as { relay?: string; credential?: string; agent?: string }
@@ -201,19 +164,6 @@ export default function activate(orca: OrcaWorkerApi): void {
     void count().then(showCount)
     void connect()
     return `KnowsLink: ${a.agent ?? 'agent'} 연결 자격을 가져왔습니다.`
-  })
-
-  orca.commands.register('pickTarget', async () => {
-    const { agents } = await orca.host.call('agents.list', {})
-    const ids = agents.filter((a) => a.terminalId)
-    if (ids.length !== 1)
-      return ids.length
-        ? `에이전트가 ${ids.length}개입니다. 설정 targetTerminal에 하나를 적으세요: ${ids.map((a) => `${a.terminalId} (${a.title ?? a.agent ?? ''})`).join(', ')}`
-        : '이 워크스페이스에 에이전트가 없습니다.'
-    await orca.settings.set('targetTerminal', ids[0]!.terminalId!)
-    states.set(ids[0]!.terminalId!, ids[0]!.state)
-    void serial(nudge)
-    return `KnowsLink 알림 대상: ${ids[0]!.title ?? ids[0]!.terminalId}`
   })
 
   orca.commands.register('clearUnread', async () => {
@@ -228,7 +178,6 @@ export default function activate(orca: OrcaWorkerApi): void {
     controller?.abort()
   }
   void count().then(showCount)
-  void serial(nudge) // A line left pending before a restart goes out once the target is done.
   void connect()
 }
 
