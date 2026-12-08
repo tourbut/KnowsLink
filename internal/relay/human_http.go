@@ -212,13 +212,23 @@ func (st *State) humanView(id string, session *Session, path string, r *http.Req
 		conversations = append(conversations, humanConversation{ID: key, Name: person, FromName: fa, ToName: ta, State: humanTransport(msg.Receipt.State), URL: conversationURL(from, to)})
 	}
 	v["Conversations"] = conversations
+	if path == "home" || path == "agents" {
+		// The home overview and the agent screen both show each agent's connection state and last use.
+		resume := map[string]agentResume{}
+		for _, a := range own {
+			resume[a.ID] = st.agentResume(a.ID, now)
+		}
+		v["Resume"], v["Usage"] = resume, st.agentUsage(own, now, lang)
+	}
 	switch path {
+	case "home":
+		v["Title"] = "홈"
 	case "name":
 		v["Title"] = "내 이름"
 	case "account":
 		v["Title"], v["Section"] = "설정", "account"
 	case "agents":
-		v["Title"], v["Section"] = "내 에이전트", "agents"
+		v["Title"], v["Section"] = "에이전트", "agents"
 		// The chosen host and start only steer the guide text; nothing about them is stored or treated as progress.
 		v["Choices"], v["Start"] = useChoices, "first"
 		for _, c := range useChoices {
@@ -229,17 +239,13 @@ func (st *State) humanView(id string, session *Session, path string, r *http.Req
 		if r.URL.Query().Get("start") == "continue" {
 			v["Start"] = "continue"
 		}
-		resume := map[string]agentResume{}
-		for _, a := range own {
-			resume[a.ID] = st.agentResume(a.ID, now)
-		}
 		sent := 0
 		for _, f := range requests {
 			if !f.Incoming && f.State == "pending" {
 				sent++
 			}
 		}
-		v["Resume"], v["SentRequests"], v["Usage"] = resume, sent, st.agentUsage(own, now, lang)
+		v["SentRequests"] = sent
 		// M-01: keyless attempts and agents needing a name come first; an empty list hides its whole section.
 		unnamed := []humanAgent{}
 		for _, a := range own {
@@ -478,7 +484,7 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 				return "/home/agents", nil
 			case "friend-code":
 				m.FriendCode = randomToken()
-				return "/home/account", nil
+				return "/home/friends#my-code", nil // the code is issued and shared from the friends screen
 			case "language":
 				// Saving changes only the member's own locale (U3); the browser cookie of a later anonymous visitor is untouched.
 				if l := r.FormValue("lang"); validLang(l) {
@@ -520,6 +526,7 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 				}
 				view["FormTemplate"], view["FormStatus"], view["Problem"] = "human-agents", status, safeProblem(e)
 				view["Reason"] = e.Error() // the web API answers this code; the page shows only the problem
+				view["Advanced"] = true    // the web app opens its collapsed advanced area, where this form lives
 				view["GrantFrom"], view["GrantTo"], view["GrantKind"] = r.FormValue("from"), r.FormValue("to"), r.FormValue("kind")
 				return view, nil
 			case "routine-set", "routine-remove":
@@ -549,7 +556,7 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 					status = 403
 				}
 				view["FormTemplate"], view["FormStatus"], view["Problem"], view["RoutineOff"] = "human-agents", status, safeProblem(e), s.Sealer == nil
-				view["Reason"] = e.Error()
+				view["Reason"], view["Advanced"] = e.Error(), true
 				return view, nil
 			case "self-connect":
 				if r.FormValue("consent") != "yes" {

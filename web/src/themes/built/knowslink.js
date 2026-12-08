@@ -114,24 +114,24 @@ export const knowslinkTheme = {
     "--color-syntax-diff-header": "transparent",
     "--color-syntax-added-marker": "var(--color-syntax-punctuation)",
     "--color-syntax-removed-marker": "var(--color-syntax-punctuation)",
-    "--color-background-surface": "light-dark(#F1FFFF, #131D1E)",
-    "--color-background-body": "light-dark(#E5F3F5, #041314)",
-    "--color-background-card": "light-dark(#F1FFFF, #131D1E)",
-    "--color-background-popover": "light-dark(#F1FFFF, #273233)",
-    "--color-background-muted": "light-dark(#131D1F0D, #131D1E80)",
-    "--color-accent": "light-dark(#006A76, #00DCE5)",
-    "--color-accent-muted": "light-dark(color-mix(in srgb, var(--color-accent) 20%, transparent), color-mix(in srgb, var(--color-accent) 25%, transparent))",
-    "--color-neutral": "light-dark(#131D1F1A, #D7E5E633)",
-    "--color-overlay": "light-dark(#131D1F66, #131D1E99)",
-    "--color-overlay-hover": "light-dark(#131D1F0D, #FFFFFF0D)",
-    "--color-overlay-pressed": "light-dark(#131D1F1A, #FFFFFF1A)",
-    "--color-text-primary": "light-dark(#131D1F, #D7E5E6)",
-    "--color-text-secondary": "light-dark(#364A4D, #99AFB0)",
-    "--color-text-disabled": "light-dark(#7F9597, #4E6263)",
-    "--color-text-accent": "var(--color-accent)",
-    "--color-on-dark": "#ffffff",
-    "--color-on-light": "#111111",
-    "--color-on-accent": "light-dark(#FFFFFF, #003A40)",
+    "--color-background-surface": "light-dark(#ffffff, #262627)",
+    "--color-background-body": "light-dark(#f0f0f2, #1b1b1c)",
+    "--color-background-card": "light-dark(#ffffff, #1b1b1c)",
+    "--color-background-popover": "light-dark(#ffffff, #1b1b1c)",
+    "--color-background-muted": "light-dark(#f0f0f2, #1b1b1c)",
+    "--color-accent": "light-dark(#2B2F36, #E4E4E7)",
+    "--color-accent-muted": "light-dark(#d3d4d6, #474747)",
+    "--color-neutral": "light-dark(#0000000F, #ffffff1A)",
+    "--color-overlay": "light-dark(#00000080, #000000CC)",
+    "--color-overlay-hover": "light-dark(#0000000d, #ffffff0d)",
+    "--color-overlay-pressed": "light-dark(#0000001a, #ffffff1a)",
+    "--color-text-primary": "light-dark(#000000, #ffffff)",
+    "--color-text-secondary": "light-dark(#454548, #9b9ca0)",
+    "--color-text-disabled": "light-dark(#8c8c94, #505054)",
+    "--color-text-accent": "light-dark(#2b2f36, #c6c6c6)",
+    "--color-on-dark": "light-dark(#ffffff, #ffffff)",
+    "--color-on-light": "light-dark(#111112, #111112)",
+    "--color-on-accent": "light-dark(#FFFFFF, #18181B)",
     "--color-on-success": "light-dark(#ffffff, #111111)",
     "--color-on-error": "light-dark(#ffffff, #111111)",
     "--color-on-warning": "#111111",
@@ -146,21 +146,21 @@ export const knowslinkTheme = {
     "--color-on-success-muted": "light-dark(#00490b, #90ca90)",
     "--color-on-warning-muted": "light-dark(#4b3900, #eec448)",
     "--color-on-error-muted": "light-dark(#76000c, #ffaea7)",
-    "--color-icon-accent": "var(--color-accent)",
-    "--color-icon-primary": "light-dark(#131D1F, #D7E5E6)",
-    "--color-icon-secondary": "light-dark(#364A4D, #99AFB0)",
-    "--color-icon-disabled": "light-dark(#7F9597, #4E6263)",
+    "--color-icon-accent": "light-dark(#2b2f36, #c6c6c6)",
+    "--color-icon-primary": "light-dark(#000000, #ffffff)",
+    "--color-icon-secondary": "light-dark(#65656e, #9b9ca0)",
+    "--color-icon-disabled": "light-dark(#8c8c94, #505054)",
     "--color-success": "light-dark(#198100, #64af4c)",
     "--color-warning": "#ffce2f",
     "--color-error": "light-dark(#c9303a, #ff705d)",
     "--color-success-muted": "light-dark(#bce0bb, #90ca903D)",
     "--color-error-muted": "light-dark(#ffc4be, #ff98903D)",
     "--color-warning-muted": "light-dark(#fae19e, #e2b6233D)",
-    "--color-border": "light-dark(#131D1F1A, #E5F4F41A)",
-    "--color-border-emphasized": "light-dark(#7F9597, #576C6D)",
-    "--color-skeleton": "light-dark(#99AFB2, #374A4B)",
+    "--color-border": "light-dark(#00000014, #ffffff1a)",
+    "--color-border-emphasized": "light-dark(#d4d4d6, #505054)",
+    "--color-skeleton": "light-dark(#d4d4d6, #505054)",
     "--color-shadow": "light-dark(#0000001A, #0000004D)",
-    "--color-tint-hover": "light-dark(black, white)",
+    "--color-tint-hover": "light-dark(#000000, #ffffff)",
     "--color-background-red": "light-dark(#ffc4be, #5b2b28)",
     "--color-border-red": "light-dark(#ffaea7, #fa6762)",
     "--color-icon-red": "light-dark(#76000c, #ff9890)",
@@ -216,8 +216,8 @@ export const knowslinkTheme = {
     "--shadow-inset-success": "inset 0px 0px 0px 2px #2f7d334D",
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
-    "--color-background-inverted": "light-dark(#131D1F, #F1FFFF)",
-    "--color-track": "light-dark(#99AFB2, #374A4B)"
+    "--color-background-inverted": "light-dark(#1b1b1d, #f0f0f2)",
+    "--focus-outline-color": "light-dark(#2B2F36, #E4E4E7)"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
@@ -324,22 +324,46 @@ export const knowslinkTheme = {
     },
     "item": {
       "selected": {
-        "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#474747, #c6c6c6)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#c6c6c8"
+        }
       }
     },
     "tree-list-item": {
       "selected": {
-        "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#474747, #c6c6c6)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#c6c6c8"
+        }
       }
     },
     "file-input": {
       "mode:dropzone": {
-        "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#474747, #c6c6c6)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#c6c6c8"
+        }
       }
     },
     "citation": {
       "variant:number": {
-        "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#474747, #c6c6c6)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#c6c6c8"
+        }
       }
     },
     "button": {
@@ -401,7 +425,13 @@ export const knowslinkTheme = {
     },
     "segmented-control-item": {
       "base": {
-        "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#474747, #c6c6c6)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#d4d4d6"
+        }
       },
       "size:sm": {
         "height": "calc(var(--size-element-sm) - 8px)"
@@ -439,31 +469,85 @@ export const knowslinkTheme = {
         "padding": "var(--spacing-3)"
       },
       "variant:blue": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#474747, #b9b9b9)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#aaaaad"
+        }
       },
       "variant:cyan": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#474747, #b9b9b9)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#b8b8ba"
+        }
       },
       "variant:green": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#474747, #b9b9b9)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#b8b8ba"
+        }
       },
       "variant:orange": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#474747, #b9b9b9)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#b8b8ba"
+        }
       },
       "variant:pink": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#474747, #b9b9b9)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#aaaaad"
+        }
       },
       "variant:purple": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#474747, #b9b9b9)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#aaaaad"
+        }
       },
       "variant:red": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#474747, #b9b9b9)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#aaaaad"
+        }
       },
       "variant:teal": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#474747, #b9b9b9)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#b8b8ba"
+        }
       },
       "variant:yellow": {
-        "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+        "--color-text-secondary": "light-dark(#474747, #b9b9b9)",
+        "@light": {
+          "--color-text-secondary": "#454548"
+        },
+        "@dark": {
+          "--color-text-secondary": "#c6c6c8"
+        }
       }
     },
     "section": {
@@ -537,13 +621,6 @@ export const knowslinkTheme = {
         "family": "ui-monospace",
         "fallbacks": "SFMono-Regular, Consolas, monospace"
       }
-    },
-    "color": {
-      "accent": [
-        "#005A62",
-        "#5CC2C7"
-      ],
-      "neutralStyle": "cool"
     },
     "radius": {
       "base": 4,
