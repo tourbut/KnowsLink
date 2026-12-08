@@ -390,6 +390,9 @@ func TestLanguageChoiceOrderAndLink(t *testing.T) {
 	w = httptest.NewRecorder()
 	browserLang(w, httptest.NewRequest("GET", "/?lang=en", nil))
 	render(w, 200, "start", (&Service{}).startView(""))
+	if w.Header().Get("Vary") != "Accept-Language" {
+		t.Fatal("a browser-language page must vary by Accept-Language", w.Header())
+	}
 	if body := w.Body.String(); !strings.Contains(body, `<html lang="en">`) || !strings.Contains(body, "only") || w.Header().Get(langUnsavedHeader) != "" {
 		t.Fatal("one-response language without the saved-cookie notice", w.Header())
 	}

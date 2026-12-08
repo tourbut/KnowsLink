@@ -166,6 +166,8 @@ function Use({data}) {
   const {navigate} = useApp();
   const t = useT();
   const cont = data.Start === 'continue';
+  // A use= value this guide no longer names (orca, dots) reads as the other-clients guide, so the radio matches it.
+  const use = !data.Use || uses.some(u => u[0] === data.Use) ? data.Use : 'other';
   const onSubmit = e => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -181,7 +183,7 @@ function Use({data}) {
         <VStack gap={4}>
           <Choice
             name="use"
-            initial={data.Use}
+            initial={use}
             label={t('사용할 곳')}
             items={uses.map(([id, label, note]) => [id, t(label), t(note)])}
           />
@@ -199,7 +201,7 @@ function Use({data}) {
           </HStack>
         </VStack>
       </form>
-      {data.Use && (
+      {use && (
         <div id="use-guide" tabIndex={-1}>
           <VStack gap={3}>
             {cont && (
@@ -210,12 +212,12 @@ function Use({data}) {
                 collapsible={false}
               />
             )}
-            <Guide use={data.Use} label={t((uses.find(u => u[0] === data.Use) ?? uses.at(-1))[1])} />
+            <Guide use={use} label={t(uses.find(u => u[0] === use)[1])} />
           </VStack>
         </div>
       )}
       <Muted>
-        <a hrefLang="ko" href={`${HOSTS}#이전-방식`}>{t('이전 방식(지원 종료 예정) 문서')}</a>
+        <a hrefLang="ko" href={`${HOSTS}#이전-방식지원-종료-예정`}>{t('이전 방식(지원 종료 예정) 문서')}</a>
       </Muted>
     </Section>
   );

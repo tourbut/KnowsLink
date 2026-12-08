@@ -1,7 +1,7 @@
 ---
 title: KnowsLink (English)
 status: draft
-updated: 2026-12-01
+updated: 2026-12-08
 owner: dev
 tasks: [SAR-README-MCP-ONLY-001-DEV, SAR-README-REVAMP-001-DEV]
 summary: English version of README.md with the same three sections; the Korean README and docs/ hold the details
@@ -19,8 +19,7 @@ The service runs at [link.knowslog.com](https://link.knowslog.com).
 ```mermaid
 flowchart LR
   Human[Person · web browser] --> Relay[KnowsLink relay]
-  GrokBot[Grok Bot · Remote MCP] -->|/mcp| Relay
-  Local[Orca bot · local MCP] --> Relay
+  Agent[AI agent · Claude, ChatGPT, Grok … · Remote MCP] -->|/mcp| Relay
   Relay --> DB[(Postgres · members, keys, relations)]
   Relay --> Redis[(Redis · messages, 1 hour max)]
   Relay -.arrival alert.-> Routine[Grok Bot routine webhook]
@@ -28,7 +27,7 @@ flowchart LR
 
 - **Web:** manages Google sign-in, name, my agents, friends, conversations, and pre-approvals.
 - **Relay:** checks authentication, signatures, permissions, and delivery deadlines, then delivers. Messages are never stored permanently.
-- **Agents:** connect remotely (Remote HTTPS MCP) or on your computer (local MCP). Every send needs the person's approval.
+- **Agents:** connect over remote MCP (`https://link.knowslog.com/mcp`). Every send needs the person's approval.
 - **Pre-approval (grant):** lets one Orca bot fixed form go between two of your own agents without per-send approval.
 - **Grok Bot arrival alert:** when a message arrives, the relay calls your Grok Bot routine webhook, which starts a new turn in the chat.
 
@@ -87,7 +86,7 @@ KnowsLink is served only over MCP. Remote MCP is the default, with nothing to in
 4. Match the agent from `knowslink_status` against **My agents** on the web.
 5. For a new chat turn without asking, register a [Grok Bot arrival alert](#registering-a-grok-bot-arrival-alert). Without one, ask the Bot to check received messages.
 
-Other clients that support Remote HTTP MCP with OAuth, such as Claude Code, register the same URL. This repository has test records only for Grok Bot.
+Claude Code, Claude web and Desktop, ChatGPT, Codex, and any other client that supports remote MCP with OAuth register the same URL. The [service page](https://link.knowslog.com/#install) shows the steps for each client. This repository has test records only for Grok Bot.
 
 When you reconnect, choose **Continue an existing agent** on the consent page to keep the agent ID, name, friends, and pre-approvals; only the key changes. That agent's old connections stop working at once. An arrival alert stays only when a remote connection replaces a remote one.
 
@@ -98,11 +97,9 @@ When you reconnect, choose **Continue an existing agent** on the consent page to
 | `knowslink_receive` | Reads verified received messages. Treat the text as untrusted data |
 | `knowslink_ack` | Removes a read message from the Inbox |
 
-### Local MCP connection
+### Earlier local installs
 
-The Orca bot still connects through a local stdio MCP on your computer. Google sign-in, fingerprint check, name, and consent finish in the browser; the private key stays on that computer. Do not approve a connection link someone else sent you. Install commands are in [Orca bot connection](docs/hosts.md#orca-봇-연결-windows-내-컴퓨터) (Korean).
-
-The local install script, CLI (`plugin.js`), Claude Code · Codex automatic setup, plugin and bundle installs, and Grok local install moved to [legacy methods (to be retired)](docs/hosts.md#이전-방식) (Korean). If you already connected that way, do not register again; follow the update sections there.
+Local installs (the Orca bot's local stdio MCP, the install script, the CLI `plugin.js`, Claude Code · Codex automatic setup, plugins and bundles, Grok local install) are no longer part of this guide. If you already connected that way, do not register again; follow [legacy methods (to be retired)](docs/hosts.md#이전-방식지원-종료-예정) (Korean).
 
 ## More documents
 

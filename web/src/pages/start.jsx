@@ -51,7 +51,8 @@ const layouts = {
   },
 };
 
-const edgeText = {befriend: '② 친구 맺기', approve: '③ 승인', send: '① 연결 · ③ 보내기', receive: '④ 받기'};
+// Edge labels carry no step numbers: the send path spans two edges, so numbers would not match the step cards 1:1.
+const edgeText = {befriend: '친구 맺기', approve: '보낼 때 승인', send: 'MCP · 보내기', receive: '받기'};
 
 function Diagram({layout}) {
   const t = useT();

@@ -52,6 +52,8 @@ func browserLang(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Language", pageLang(r, nil))
+	// The page language can follow Accept-Language, so no shared cache may hand one language's page to another browser.
+	w.Header().Add("Vary", "Accept-Language")
 	if !validLang(readCookie(r, langCookie)) && validLang(r.URL.Query().Get("lang")) {
 		w.Header().Set(langUnsavedHeader, "1")
 	}
