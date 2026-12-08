@@ -21,7 +21,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {appText} from '../app-text.js';
 import {ClientSteps} from '../mcp-guide.jsx';
 import {agentName, tr} from '../i18n.js';
-import {ActionForm, AgentLabel, Alerts, MemberShell, NAME_MAX, PageTitle, StateBadge, T, agentLabelText, useApp, useT} from '../ui.jsx';
+import {ActionForm, AgentLabel, Alerts, MemberShell, ModeSelect, NAME_MAX, PageTitle, StateBadge, T, agentLabelText, useApp, useT} from '../ui.jsx';
 import {asSelector} from '../view.js';
 import './agents.css';
 
@@ -619,6 +619,11 @@ function AccountBody({data}) {
             </HStack>
           </VStack>
         </ActionForm>
+      </Section>
+      <Section id="display" title={appText(lang, '화면 모드')}>
+        <HStack>
+          <ModeSelect />
+        </HStack>
       </Section>
       <Section title={t('로그인과 보안')}>
         <Muted>{t('키·연결 변경에는 5분 안의 재확인이 필요합니다.')}</Muted>
