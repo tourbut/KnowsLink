@@ -387,12 +387,20 @@ function HumanFriends({data}) {
               <P muted id="my-code-help">
                 {t('전체 선택(Ctrl+A 또는 ⌘A)·복사해 친구에게 직접 공유하세요. 친구 요청에만 쓰이며 로그인이나 연결 권한이 아닙니다.')}
               </P>
+              <Details summary={`${t('친구 코드')} ${t('교체')}`}>
+                <P>{t('새 코드를 받으면 이전 코드로 새 요청을 받을 수 없습니다. 기존 친구와 이미 받은 요청은 유지됩니다.')}</P>
+                <ActionForm action="/home/friend-code">
+                  <Button type="submit" label={t('새 친구 코드 받기')} />
+                </ActionForm>
+              </Details>
             </VStack>
           ) : (
-            <P>
-              {t('내 친구 코드는')} <a href="/home/account">{t('설정')}</a>
-              {t('에서 발급합니다.')}
-            </P>
+            <VStack gap={2}>
+              <P id="my-code">{t('친구 코드를 발급해 친구에게 직접 공유하세요.')}</P>
+              <ActionForm action="/home/friend-code">
+                <Button type="submit" label={t('새 친구 코드 받기')} />
+              </ActionForm>
+            </VStack>
           )}
           <Heading level={3}>{t('친구 코드로 요청 보내기')}</Heading>
           <RequestForm data={data} />
