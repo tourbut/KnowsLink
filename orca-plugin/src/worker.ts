@@ -2,6 +2,8 @@
 // and a status bar unread count. Bodies never pass here.
 import type { OrcaWorkerApi } from 'orca/worker'
 import { readFile } from 'node:fs/promises'
+import { request as httpRequest } from 'node:http'
+import { request as httpsRequest } from 'node:https'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -20,32 +22,53 @@ export function relayBase(value: string): string {
 
 // One SSE connection; calls onEvent with each frame's event name ('' for a comment such as the heartbeat) and its
 // queue digest. The header asks the relay to name the queued set, so a repeat on a new stream is recognisable.
-export async function listen(
+// node:http(s), not fetch: Orca's worker runtime differs by platform (undici, web streams), and a fetch TypeError
+// hides its cause. http.request never follows a redirect, so a 3xx fails like any other non-200.
+export function listen(
   base: string,
   credential: string,
   onEvent: (name: string, queue?: string) => void,
   signal: AbortSignal
 ): Promise<void> {
-  const r = await fetch(`${base}/v1/text/events`, {
-    redirect: 'error',
-    signal,
-    headers: { Authorization: `Bearer ${credential}`, Accept: 'text/event-stream', 'X-Knowslink-Arrival': 'queue' }
+  return new Promise((resolve, reject) => {
+    const u = new URL('/v1/text/events', base)
+    const req = (u.protocol === 'https:' ? httpsRequest : httpRequest)(
+      u,
+      { signal, headers: { Authorization: `Bearer ${credential}`, Accept: 'text/event-stream', 'X-Knowslink-Arrival': 'queue' } },
+      (res) => {
+        if (res.statusCode !== 200 || !String(res.headers['content-type'] ?? '').startsWith('text/event-stream')) {
+          res.resume()
+          reject(Object.assign(new Error(`relay HTTP ${res.statusCode}`), { status: res.statusCode }))
+          return
+        }
+        res.setEncoding('utf8')
+        let buffer = ''
+        res.on('data', (chunk: string) => {
+          buffer = (buffer + chunk).replace(/\r\n/g, '\n')
+          for (let i = buffer.indexOf('\n\n'); i >= 0; i = buffer.indexOf('\n\n')) {
+            const frame = buffer.slice(0, i)
+            buffer = buffer.slice(i + 2)
+            onEvent(/^event: ?(.*)$/m.exec(frame)?.[1]?.trim() ?? '', /^data: ?\{"queue":"([0-9a-f]{16})"\}$/m.exec(frame)?.[1])
+          }
+          if (buffer.length > 4096) req.destroy(new Error('arrival stream too large'))
+        })
+        res.on('end', () => resolve())
+        res.on('error', reject)
+        res.on('close', () => resolve()) // After end or error the promise is already settled.
+      }
+    )
+    req.on('error', reject)
+    req.end()
   })
-  if (!r.ok || !r.body || !r.headers.get('content-type')?.startsWith('text/event-stream')) {
-    await r.body?.cancel()
-    throw Object.assign(new Error(`relay HTTP ${r.status}`), { status: r.status })
-  }
-  const decoder = new TextDecoder()
-  let buffer = ''
-  for await (const chunk of r.body as unknown as AsyncIterable<Uint8Array>) {
-    buffer = (buffer + decoder.decode(chunk, { stream: true })).replace(/\r\n/g, '\n')
-    for (let i = buffer.indexOf('\n\n'); i >= 0; i = buffer.indexOf('\n\n')) {
-      const frame = buffer.slice(0, i)
-      buffer = buffer.slice(i + 2)
-      onEvent(/^event: ?(.*)$/m.exec(frame)?.[1]?.trim() ?? '', /^data: ?\{"queue":"([0-9a-f]{16})"\}$/m.exec(frame)?.[1])
-    }
-    if (buffer.length > 4096) throw new Error('arrival stream too large')
-  }
+}
+
+// What failed, for the log: status, error code and message of the error and its cause. Never the credential:
+// these come from the socket, TLS or DNS layer, which never sees the Authorization header.
+export function failure(e: unknown): string {
+  const x = e as { status?: number; name?: string; code?: string; message?: string; cause?: { code?: string; message?: string } }
+  if (x.status) return `HTTP ${x.status}`
+  const part = (v?: { code?: string; message?: string }) => [v?.code, v?.message?.slice(0, 160)].filter(Boolean).join(' ')
+  return [x.name, part(x), x.cause && `cause: ${part(x.cause)}`].filter(Boolean).join(' ')
 }
 
 // The folder the installed Orca watch uses (defaults.json), unless the setting names one.
@@ -145,8 +168,8 @@ export default function activate(orca: OrcaWorkerApi): void {
         return
       }
       if (!idled) failures++
-      // Never log the credential: only the status code or the error class.
-      if (!c.signal.aborted) orca.log(`stream: ${status ?? (e as Error).name}`)
+      // relay is the stored origin, never a secret; failure() carries no request header.
+      if (!c.signal.aborted) orca.log(`stream ${relay}: ${failure(e)}`)
     } finally {
       clearTimeout(idle)
     }
