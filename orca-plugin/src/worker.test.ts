@@ -167,3 +167,21 @@ test('refuses a plain-http relay off loopback', () => {
   assert.throws(() => main.relayBase('http://link.knowslog.com'))
   assert.equal(main.relayBase('https://link.knowslog.com/x'), 'https://link.knowslog.com')
 })
+
+test('a refused connection logs the origin and the socket error code, never the credential', async () => {
+  const r = await relay()
+  await r.close() // Nothing listens on that port any more.
+  const host = mockHost({ secrets: { credential: CRED }, storage: { relay: r.url } })
+  const w = await mountWorker(main, { host })
+  cleanup = () => w.deactivate()
+  await until(() => w.logs.some((l) => l.includes('ECONNREFUSED')))
+  const line = w.logs.find((l) => l.includes('ECONNREFUSED'))!
+  assert.ok(line.startsWith(`stream ${r.url}: `), line)
+  assert.ok(!JSON.stringify(w.logs).includes(CRED))
+})
+
+test('failure names a fetch-style TypeError cause', () => {
+  const e = new TypeError('fetch failed', { cause: Object.assign(new Error('unable to get local issuer certificate'), { code: 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY' }) })
+  assert.equal(main.failure(e), 'TypeError fetch failed cause: UNABLE_TO_GET_ISSUER_CERT_LOCALLY unable to get local issuer certificate')
+  assert.equal(main.failure(Object.assign(new Error('relay HTTP 503'), { status: 503 })), 'HTTP 503')
+})

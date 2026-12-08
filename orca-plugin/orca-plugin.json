@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "knowslink-notify",
   "name": "KnowsLink Notify",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Hears KnowsLink arrival doorbells for agents that cannot yet read MCP Events, then shows a desktop notification and an unread count.",
   "engines": { "orca": ">=1.4.248" },
   "execution": "trusted-worker",
