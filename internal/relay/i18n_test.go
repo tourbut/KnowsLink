@@ -346,6 +346,19 @@ func TestLanguageChoiceOrderAndLink(t *testing.T) {
 			t.Fatalf("%+v cookie %q query %q: %q", c.member, c.cookie, c.query, got)
 		}
 	}
+	// Accept-Language is the last source before Korean: only a Korean first choice stays Korean.
+	for accept, want := range map[string]string{"en-US,en;q=0.9": "en", "fr": "en", "ko-KR,ko;q=0.9,en;q=0.8": "ko", "KO": "ko", "*": "ko", " ja ;q=1": "en", "kok": "en"} {
+		r := req("", "")
+		r.Header.Set("Accept-Language", accept)
+		if got := pageLang(r, nil); got != want {
+			t.Fatalf("Accept-Language %q: %q", accept, got)
+		}
+	}
+	saved := req("ko", "")
+	saved.Header.Set("Accept-Language", "en")
+	if pageLang(saved, nil) != "ko" || pageLang(saved, &Member{Locale: "ko"}) != "ko" {
+		t.Fatal("cookie and saved choice outrank Accept-Language")
+	}
 	for raw, want := range map[string]string{"/auth/verify": "/auth/verify", "/remote/consent/x?y=1": "/remote/consent/x?y=1", "https://evil.invalid/": "/", "//evil.invalid": "/", "home": "/", "": "/", "/a\\b": "/"} {
 		if got := safeBack(raw); got != want {
 			t.Fatalf("safeBack(%q) = %q", raw, got)
@@ -377,6 +390,9 @@ func TestLanguageChoiceOrderAndLink(t *testing.T) {
 	w = httptest.NewRecorder()
 	browserLang(w, httptest.NewRequest("GET", "/?lang=en", nil))
 	render(w, 200, "start", (&Service{}).startView(""))
+	if w.Header().Get("Vary") != "Accept-Language" {
+		t.Fatal("a browser-language page must vary by Accept-Language", w.Header())
+	}
 	if body := w.Body.String(); !strings.Contains(body, `<html lang="en">`) || !strings.Contains(body, "only") || w.Header().Get(langUnsavedHeader) != "" {
 		t.Fatal("one-response language without the saved-cookie notice", w.Header())
 	}

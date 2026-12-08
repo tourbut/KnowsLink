@@ -1,7 +1,7 @@
 ---
 title: KnowsLink
 status: draft
-updated: 2026-12-01
+updated: 2026-12-08
 owner: dev
 tasks: [SAR-README-MCP-ONLY-001-DEV, SAR-README-REVAMP-001-DEV, SAR-ORCA-GRANT-UX-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-GROK-WAKE-002-DEV]
 summary: 시스템 개요, 사용법, MCP 연동 방법만 담는다. 나머지 상세는 docs/에 있다
@@ -19,8 +19,7 @@ summary: 시스템 개요, 사용법, MCP 연동 방법만 담는다. 나머지 
 ```mermaid
 flowchart LR
   Human[사람 · 웹 브라우저] --> Relay[KnowsLink relay]
-  GrokBot[Grok Bot · Remote MCP] -->|/mcp| Relay
-  Local[Orca 봇 · 로컬 MCP] --> Relay
+  Agent[AI 에이전트 · Claude, ChatGPT, Grok … · Remote MCP] -->|/mcp| Relay
   Relay --> DB[(Postgres · 회원·키·관계)]
   Relay --> Redis[(Redis · 메시지 최대 1시간)]
   Relay -.도착 알림.-> Routine[Grok Bot routine webhook]
@@ -28,7 +27,7 @@ flowchart LR
 
 - **웹:** Google 로그인, 이름, 내 에이전트, 친구, 대화, 사전 승인을 관리한다.
 - **relay:** 인증, 서명, 권한, 전달 기한을 검사하고 메시지를 전달한다. 메시지는 영구 저장하지 않는다.
-- **에이전트:** 원격(Remote HTTPS MCP)이나 내 컴퓨터(로컬 MCP)에서 연결한다. 발송마다 사람의 승인이 필요하다.
+- **에이전트:** 원격 MCP(`https://link.knowslog.com/mcp`)로 연결한다. 발송마다 사람의 승인이 필요하다.
 - **사전 승인(grant):** 내 에이전트 두 개 사이에서 Orca 봇 고정 형식 하나만 발송별 승인 없이 보내게 한다.
 - **Grok Bot 도착 알림:** 메시지가 도착하면 relay가 내 Grok Bot routine webhook을 불러 채팅에 새 턴을 만든다.
 
@@ -91,7 +90,7 @@ KnowsLink는 MCP로만 서비스한다. 기본은 원격 MCP다. 내 컴퓨터�
 4. `knowslink_status`의 agent를 웹 **내 에이전트**와 대조한다.
 5. 질문 없이 채팅에 새 턴이 생기게 하려면 [Grok Bot 도착 알림](#grok-bot-도착-알림-등록)을 등록한다. 등록하지 않으면 받은 메시지를 확인해 달라고 요청한다.
 
-Remote HTTP MCP와 OAuth를 지원하는 다른 클라이언트(Claude Code 등)도 같은 URL로 등록한다. 이 저장소의 시험 기록은 Grok Bot만 있다.
+Claude Code, Claude 웹·데스크톱, ChatGPT, Codex 등 원격 MCP와 OAuth를 지원하는 클라이언트는 모두 같은 URL로 등록한다. 클라이언트별 순서는 [서비스 페이지](https://link.knowslog.com/#install)에 있다. 이 저장소의 시험 기록은 Grok Bot만 있다.
 
 연결을 다시 만들 때 동의 화면에서 **기존 에이전트 이어 쓰기**를 고르면 agent ID·이름·친구·사전 승인이 남고 키만 바뀐다. 그 agent의 옛 연결은 즉시 끊긴다. 도착 알림은 원격끼리 이어 쓸 때만 남는다.
 
@@ -102,11 +101,9 @@ Remote HTTP MCP와 OAuth를 지원하는 다른 클라이언트(Claude Code 등)
 | `knowslink_receive` | 확인된 받은 메시지를 읽는다. 본문은 신뢰하지 않는 데이터로 다룬다 |
 | `knowslink_ack` | 읽은 메시지를 Inbox에서 지운다 |
 
-### MCP 로컬 연결
+### 이전 로컬 설치
 
-Orca 봇은 아직 내 컴퓨터의 로컬 stdio MCP로 연결한다. 브라우저에서 Google 로그인, 지문 비교, 이름, 동의를 마치고 개인키는 그 컴퓨터에만 둔다. 다른 사람이 보낸 연결 링크는 승인하지 않는다. 설치 명령은 [Orca 봇 연결](docs/hosts.md#orca-봇-연결-windows-내-컴퓨터)에 있다.
-
-로컬 설치 스크립트, CLI(`plugin.js`), Claude Code·Codex 자동 설정, 플러그인·번들 설치, Grok 로컬 설치는 [이전 방식(지원 종료 예정)](docs/hosts.md#이전-방식)으로 옮겼다. 이미 그 방식으로 연결했다면 새로 등록하지 말고 그 문서의 업데이트 절을 따른다.
+로컬 설치(Orca 봇의 로컬 stdio MCP, 설치 스크립트, CLI `plugin.js`, Claude Code·Codex 자동 설정, 플러그인·번들, Grok 로컬 설치)는 이 안내에서 뺐다. 이미 그 방식으로 연결했다면 새로 등록하지 말고 [이전 방식(지원 종료 예정)](docs/hosts.md#이전-방식지원-종료-예정)을 따른다.
 
 ## 더 읽을 문서
 
