@@ -164,7 +164,8 @@ function HumanHome({data}) {
                           {g.Status !== 'active' && <StateBadge state={g.Status} />}
                         </HStack>
                         <Text as="p" type="supporting">
-                          {[r && tr(lang, r.State), u?.When && a('마지막 사용 {n}', u.When)].filter(Boolean).join(' · ')}
+                          {/* agentUsage sends its "기록 없음" default already translated, so compare in the page language */}
+                          {[r && tr(lang, r.State), u?.When && (u.When === tr(lang, '기록 없음') ? a('아직 사용 기록 없음') : a('마지막 사용 {n}', u.When))].filter(Boolean).join(' · ')}
                         </Text>
                       </li>
                     );

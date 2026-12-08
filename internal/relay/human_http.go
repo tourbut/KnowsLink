@@ -526,6 +526,7 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 				}
 				view["FormTemplate"], view["FormStatus"], view["Problem"] = "human-agents", status, safeProblem(e)
 				view["Reason"] = e.Error() // the web API answers this code; the page shows only the problem
+				view["Advanced"] = true    // the web app opens its collapsed advanced area, where this form lives
 				view["GrantFrom"], view["GrantTo"], view["GrantKind"] = r.FormValue("from"), r.FormValue("to"), r.FormValue("kind")
 				return view, nil
 			case "routine-set", "routine-remove":
@@ -555,7 +556,7 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 					status = 403
 				}
 				view["FormTemplate"], view["FormStatus"], view["Problem"], view["RoutineOff"] = "human-agents", status, safeProblem(e), s.Sealer == nil
-				view["Reason"] = e.Error()
+				view["Reason"], view["Advanced"] = e.Error(), true
 				return view, nil
 			case "self-connect":
 				if r.FormValue("consent") != "yes" {

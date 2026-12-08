@@ -159,7 +159,7 @@ func TestHumanConversationKeepsDetailsAndDisambiguatesNames(t *testing.T) {
 		}
 	}
 	body := renderHumanPage(t, "human-home", v)
-	if !strings.Contains(body, `<h1>대화</h1>`) || !strings.Contains(body, `aria-label="최근 대화"`) || strings.Contains(body, `<h2>대화</h2>`) {
+	if !strings.Contains(body, `<h1>홈</h1>`) || !strings.Contains(body, `aria-label="최근 대화"`) || strings.Contains(body, `<h2>대화</h2>`) {
 		t.Fatal("home must keep its heading and accessible list without repeating visible headings")
 	}
 }

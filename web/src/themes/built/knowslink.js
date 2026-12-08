@@ -217,7 +217,7 @@ export const knowslinkTheme = {
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
     "--color-background-inverted": "light-dark(#1b1b1d, #f0f0f2)",
-    "--focus-outline-color": "light-dark(#2b2f36, #ababab)"
+    "--focus-outline-color": "light-dark(#2B2F36, #E4E4E7)"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"

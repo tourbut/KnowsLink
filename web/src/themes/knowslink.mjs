@@ -10,8 +10,13 @@ export const knowslinkTheme = defineTheme({
   name: 'knowslink',
   extends: neutralTheme,
   palette: themePalette({accent: '#2B2F36', neutral: '#71717A', vibrancy: 10}),
-  // on-accent does not follow an accent override (defineTheme docs), so both are set as one pair.
-  tokens: {'--color-accent': ['#2B2F36', '#E4E4E7'], '--color-on-accent': ['#FFFFFF', '#18181B']},
+  // on-accent does not follow an accent override (defineTheme docs), so both are set as one pair; the focus ring
+  // takes the same ink so nav items, buttons and links show one ring color.
+  tokens: {
+    '--color-accent': ['#2B2F36', '#E4E4E7'],
+    '--color-on-accent': ['#FFFFFF', '#18181B'],
+    '--focus-outline-color': ['#2B2F36', '#E4E4E7'],
+  },
   typography: {
     body: {family: 'Malgun Gothic', fallbacks: sans},
     heading: {family: 'Malgun Gothic', fallbacks: sans},
