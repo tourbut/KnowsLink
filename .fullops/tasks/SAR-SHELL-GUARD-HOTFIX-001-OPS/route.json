@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-SHELL-GUARD-HOTFIX-001-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "RSI-35 병합(910d262c) 회귀: scan()이 None이면 check()의 data가 정의되지 않아 UnboundLocalError로 deny. 삭제 안전 hook은 ops 소유",
+  "request_file": ".fullops/tasks/SAR-SHELL-GUARD-HOTFIX-001-OPS/request.md",
+  "request_sha256": "92500c4726acb79405d59a7f8b46f6c0cb51c3151108ea955e6e918e4b914318",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796855596,
+  "history": []
+}
