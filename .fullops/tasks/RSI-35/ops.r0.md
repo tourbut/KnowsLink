@@ -53,11 +53,11 @@ worker가 먼저 읽을 경로를 적는다. `fullops context`로 분류했다�
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 먼저 오탐 사례를 허용으로 단언하는 시험을 `scripts/test_shell_guard.py`에 더한다(빨강 확인): `cat > f <<'EOF'` 본문의 `rm -rf`·`ssh`, 파이썬 heredoc의 `s.replace('rmSync', …)`, 따옴표 안 인자 속 삭제 낱말.
-- [ ] 차단 유지 시험도 더한다(이미 있으면 그대로): `os.remove`·`shutil.rmtree`·`subprocess.run(['rm', …])`를 쓰는 인터프리터 heredoc, 실행 위치의 `rm`·`Remove-Item`·`git clean`, `bash <<EOF` 처럼 셸에 먹이는 heredoc 안의 `rm`, `$(…)`·백틱 치환 안의 삭제.
-- [ ] `check()` 수정: 데이터로 쓰는 heredoc 본문(셸·인터프리터가 아닌 명령으로 들어가는 것)과 따옴표 안 인자는 삭제 낱말 검사에서 뺀다. 인터프리터 heredoc은 `PROGRAM_DELETE`와 subprocess로 부르는 삭제 명령만 본다. 판정이 애매하면 지금처럼 막는다(fail closed).
-- [ ] 기존 시험 무변경 통과(`python3 scripts/test_shell_guard.py`).
-- [ ] RSI가 모은 차단 고유 명령 50건으로 재생: lead가 따로 넘기지 않았으니, 세션 기록(`%USERPROFILE%` 아래 Claude 프로젝트 기록의 shell_guard 차단 줄)에서 직접 모을 수 있으면 모아 새 `check()`에 넣고 결과 표를 report에 남긴다. 모을 수 없으면 그 이유와 대표 사례 10건 이상의 재생 결과를 남긴다. 기록 원문(비밀값 가능)은 커밋하지 않고 `.fullops/local/RSI-35/`에 둔다.
+- [x] 먼저 오탐 사례를 허용으로 단언하는 시험을 `scripts/test_shell_guard.py`에 더한다(빨강 확인): `cat > f <<'EOF'` 본문의 `rm -rf`·`ssh`, 파이썬 heredoc의 `s.replace('rmSync', …)`, 따옴표 안 인자 속 삭제 낱말.
+- [x] 차단 유지 시험도 더한다(이미 있으면 그대로): `os.remove`·`shutil.rmtree`·`subprocess.run(['rm', …])`를 쓰는 인터프리터 heredoc, 실행 위치의 `rm`·`Remove-Item`·`git clean`, `bash <<EOF` 처럼 셸에 먹이는 heredoc 안의 `rm`, `$(…)`·백틱 치환 안의 삭제.
+- [x] `check()` 수정: 데이터로 쓰는 heredoc 본문(셸·인터프리터가 아닌 명령으로 들어가는 것)과 따옴표 안 인자는 삭제 낱말 검사에서 뺀다. 인터프리터 heredoc은 `PROGRAM_DELETE`와 subprocess로 부르는 삭제 명령만 본다. 판정이 애매하면 지금처럼 막는다(fail closed).
+- [x] 기존 시험 무변경 통과(`python3 scripts/test_shell_guard.py`).
+- [x] RSI가 모은 차단 고유 명령 50건으로 재생: lead가 따로 넘기지 않았으니, 세션 기록(`%USERPROFILE%` 아래 Claude 프로젝트 기록의 shell_guard 차단 줄)에서 직접 모을 수 있으면 모아 새 `check()`에 넣고 결과 표를 report에 남긴다. 모을 수 없으면 그 이유와 대표 사례 10건 이상의 재생 결과를 남긴다. 기록 원문(비밀값 가능)은 커밋하지 않고 `.fullops/local/RSI-35/`에 둔다.
 
 큰 변경은 예상 변경 규모(추가 줄 수·주요 파일)를 적는다. lint SIZE-002가 발생하면 실제 차이와 분할하지 않은 이유를 완료 보고에 남긴다.
 
@@ -110,7 +110,15 @@ UI가 없는 작업은 해당 없음과 이유를 적는다. UI 작업은 아래
 
 ## 완료 보고
 
-브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
+- 브랜치 / SHA: `fullops/ops` / 코드 `8cdeec33`(lint 통과 head, 이후 이 기록 커밋만 추가). 기준 `02e60a97`.
+- 변경 이유: shell_guard가 heredoc 본문·따옴표 인자 속 삭제 낱말을 실행 삭제로 오인해 막던 오탐을 줄였다. 데이터 heredoc·실행기 없는 줄의 따옴표 인자는 검사에서 빼고, python/node heredoc은 문자열 밖 삭제·실행 호출만 본다. `$(…)`·백틱 치환은 안쪽을 다시 검사해 따옴표 안 치환 속 삭제 구멍도 막았다.
+- 검토 필요(보안 경계 완화): 데이터 heredoc 허용 범위(`DATA_VERBS`)와 쓰기+실행 동시 차단 규칙. lead가 결정 카드로 사람 승인 뒤 병합.
+- 검증: `python3 scripts/test_shell_guard.py` 통과(DENY 29·ALLOW 12 추가만, 기존 줄 변경 0). 재생 55건 중 heredoc 본문 전용 막힘 14건에서 11건 허용(79%), 3건은 쓴 스크립트 실행이라 계속 막힘, 실행 위치 삭제 사례는 계속 차단. `fullops lint` 통과(ERROR 0, WARNING 2). 표본이 14건뿐이라 "15건 이상"은 비율로만 대조.
+- 스스로 정한 선택: DATA_VERBS 목록 구성, ruby/perl heredoc은 코드로 취급, SIZE-001/002는 경고로 두고 사유를 report에 기록. 되돌리기: `git revert 8cdeec33 b6912209`.
+- 산출물: `.fullops/tasks/RSI-35/qa/report.md`, 원문 재생 자료는 `.fullops/local/RSI-35/`(미커밋).
+- 남은 일: 없음. 쓴 스크립트를 다른 호출에서 실행하는 우회는 가드 밖(report 참고). `fullops rsi check RSI-35`는 "완료 보고 SHA·기준 없음"으로 검사 못 함(종료 0).
+
+(양식) 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/<과제 키>/qa/report.md`(역할별로 나눈 키는 `<키>-DEV` 그대로) 링크로 대신한다. 브랜치와 완료 SHA는 여기에 적는다. worker_done 메시지에만 적지 않는다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다. 다른 역할의 후속(예: tester 독립 QA)은 `fullops done --followup "<역할>: <글>"`로 넘기면 병합할 때 PLANS.md `## 완료 보고 후속 요청`에 등재된다.
 lint DEP-001이 있으면 파일별 의존성 변경 여부·필요성·표준 라이브러리 대안을 적는다. 의존성 변경이 없으면 그 근거를 적는다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
