@@ -9,6 +9,11 @@ The only allowed recursive deletion is one standalone PowerShell command:
     Remove-Item -LiteralPath '<absolute path>' -Recurse [-Force]
 for an existing path inside the workspace that is not the workspace, a drive root, .git, or a link.
 
+Text that only gets stored or passed as an argument is not scanned for deletion words: heredoc bodies of
+cat/tee/git/fullops-style receivers, and quoted arguments of commands that are not a shell or interpreter. A
+python/node heredoc body is screened for deletion calls, and `$(...)`/backtick substitutions are checked as commands.
+Anything unclear (unknown receiver, unbalanced quotes) is checked as before.
+
 This is a pre-execution text check, not a complete security boundary: script files, aliases,
 generated code and deliberate obfuscation bypass it. Claude Code and Grok let the call run when
 this script cannot start (python3 unresolved, timeout); Codex blocks on exit 2 and treats any other failure as
@@ -30,6 +35,17 @@ ENCODED = re.compile(r'(?<![\w-])-(?:e|ec|enc|encodedcommand)\s+[A-Za-z0-9+/=]{1
 INTERPRETER = re.compile(r'(?<![\w.-])(?:python3?|py|node|deno|bun|ruby|perl)(?:\.exe)?(?=\s)', re.I)
 PROGRAM_DELETE = re.compile(r'rmtree|rmsync|rmdirsync|unlinksync|rimraf|removeall|os\.remove|os\.unlink|\.unlink\(|rmdir\(|fs\.rm\b', re.I)
 DOTNET_DELETE = re.compile(r'\]::delete\(|\.delete\(\s*\$true', re.I)
+HEREDOC = re.compile(r'<<(-?)[ \t]*(["\']?)([A-Za-z_]\w*)\2')
+# Commands that only store or read heredoc text. Anything else (unknown, wrapper, shell) gets the body checked as code.
+DATA_VERBS = {'cat', 'tee', 'git', 'fullops', 'orca', 'gh', 'grep', 'rg', 'head', 'tail', 'sort', 'wc', 'jq', 'psql',
+              'sqlite3', 'curl', 'cd', 'mkdir', 'touch', 'echo', 'printf', 'ls', 'pwd', 'export', 'true'}
+# String literals of the interpreter languages whose heredoc bodies are screened (python, node, deno, bun).
+STRING = re.compile(r'''"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|`[^`]*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*\'''')
+SCREENED = re.compile(r'(?<![\w.-])(?:python3?|py|node|deno|bun)(?:\.exe)?(?=\s)', re.I)
+EXEC_CALL = re.compile(r'subprocess|os\.(?:system|popen|exec|spawn)|popen|child_process|exec(?:file)?(?:sync)?\(|'
+                       r'spawn(?:sync)?\(|\bsystem\b|deno\.command', re.I)
+DYNAMIC = re.compile(r'getattr|__import__|importlib|\beval\b|\bexec\b|globals\(|vars\(|__dict__|compile\(', re.I)
+SUBSTITUTED = '$SUBST'  # stands for a command substitution; the substitution text is checked on its own
 VERBS = {'rm', 'rmdir', 'rd', 'del', 'erase', 'ri', 'remove-item', 'unlink', 'shred', 'rimraf'}
 PREFIXES = {'sudo', 'doas', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'xargs', 'nice', 'timeout',
             'stdbuf', 'ionice', 'chrt', 'unbuffer', 'strace', 'watch'}
@@ -175,21 +191,175 @@ def sanctioned(words, root):
     return None
 
 
+def substitution(text, i):
+    """Return (inner text, index after it) for the $( ) or backtick substitution at i, else None."""
+    if text[i] == '`':
+        j = text.find('`', i + 1)
+        return None if j < 0 else (text[i + 1:j], j + 1)
+    scanned = scan(text, i + 2, True)
+    return scanned and (text[i + 2:scanned[4]], scanned[4] + 1)
+
+
+def body_substitutions(body):
+    """Substitutions the shell expands inside an unquoted-delimiter heredoc; an unclosed one is returned whole."""
+    out, i = [], 0
+    while i < len(body):
+        if body[i] == '\\':
+            i += 2
+        elif body[i] == '`' or body.startswith('$(', i):
+            sub = substitution(body, i)
+            out.append(sub[0] if sub else body[i:])
+            i = sub[1] if sub else len(body)
+        else:
+            i += 1
+    return out
+
+
+def heredoc_body(text, pos, dash, delim):
+    """Return (body, index after the closing delimiter line) for the heredoc whose body starts at pos."""
+    lines = []
+    while pos < len(text):
+        end = text.find('\n', pos)
+        end = len(text) if end < 0 else end
+        line, pos = text[pos:end], end + 1
+        if (line.lstrip('\t') if dash else line).rstrip('\r') == delim:
+            break
+        lines.append(line)
+    return '\n'.join(lines), pos
+
+
+def heredoc_kind(skeleton, raw):
+    """'code' (a shell reads it), 'program' (an interpreter reads it) or 'data' (only stored or read as text)."""
+    if LAUNCHER.search(skeleton):
+        return 'code'
+    if SCREENED.search(skeleton):
+        return 'program'
+    if INTERPRETER.search(skeleton):  # ruby, perl: backticks run shell commands, so read the body as code
+        return 'code'
+    commands = tokenize(raw)  # unknown receivers fail closed: their body is checked as code
+    return 'data' if commands and all(verb_of(words)[0] in DATA_VERBS for words in commands) else 'code'
+
+
+def scan(text, i=0, nested=False):
+    """Walk the command once with the tokenizer's quote rules.
+
+    Returns (segments, (substitution, segment index) pairs, program bodies, data bodies, end) or None when quotes or a substitution are
+    unbalanced. A segment is [raw, skeleton] for one run between ; | & newline: raw keeps quoted text, skeleton drops
+    it. Data and program heredoc bodies are cut out of the segments; code bodies stay as segments of their own.
+    With nested, stops at the unmatched ) that closes a $( ) substitution and end is its index.
+    """
+    segs, subs, programs, data, pending = [['', '']], [], [], [], []
+    mode, depth, line = None, 0, 0
+
+    def put(piece, bare=True):
+        segs[-1][0] += piece
+        if bare:
+            segs[-1][1] += piece
+
+    while i < len(text):
+        c, nxt = text[i], text[i + 1:i + 2]
+        if mode == "'":
+            put(c, c == "'")
+            mode = None if c == "'" else mode
+        elif mode == '"' and c in '\\`' and nxt and nxt in '"$`\\':
+            put(text[i:i + 2], False)
+            i += 1
+        elif mode is None and c in '\\`' and nxt in ('\n', '\r'):  # line continuation keeps one command
+            k = 3 if text[i + 1:i + 3] == '\r\n' else 2
+            put(text[i:i + k])
+            i += k - 1
+        elif c == '`' or (c == '$' and nxt == '('):
+            sub = substitution(text, i)
+            if sub is None:
+                return None
+            subs.append((sub[0], len(segs) - 1))
+            put(SUBSTITUTED, mode is None)
+            i = sub[1] - 1
+        elif mode == '"':
+            put(c, c == '"')
+            mode = None if c == '"' else mode
+        elif c in '\'"':
+            put(c)
+            mode = c
+        elif c == '<' and nxt == '<' and text[i + 2:i + 3] != '<' and HEREDOC.match(text, i):
+            m = HEREDOC.match(text, i)
+            pending.append((bool(m.group(1)), m.group(2) == '', m.group(3)))
+            put(m.group(0))
+            i = m.end() - 1
+        elif c == '\n':
+            put(c)
+            skeleton, raw = ' '.join(s[1] for s in segs[line:]), ''.join(s[0] for s in segs[line:])
+            pos = i + 1
+            for dash, expands, delim in pending:
+                body, pos = heredoc_body(text, pos, dash, delim)
+                subs.extend((b, None) for b in body_substitutions(body) if expands)
+                kind = heredoc_kind(skeleton, raw)
+                if kind == 'code':
+                    segs.append([body + '\n', body + '\n'])
+                else:
+                    (programs if kind == 'program' else data).append(body)
+            pending, i = [], pos - 1
+            segs.append(['', ''])
+            line = len(segs) - 1
+        elif c in ';|' or (c == '&' and nxt != '>' and text[i - 1:i] not in ('<', '>')):
+            put(c)
+            segs.append(['', ''])
+        elif c == ')' and nested and depth == 0:
+            return segs, subs, programs, data, i
+        else:
+            depth += (c == '(') - (c == ')' and depth > 0)
+            put(c)
+        i += 1
+    return None if mode or nested else (segs, subs, programs, data, len(text))
+
+
+def program_deny(body):
+    """Reason to refuse an interpreter heredoc body, or None. Only code that deletes or builds commands counts."""
+    bare = STRING.sub('""', body)  # a deletion word inside a string only counts when code outside it runs commands
+    if PROGRAM_DELETE.search(bare):
+        return 'programmatic deletion inside a heredoc script cannot be verified'
+    if (DYNAMIC.search(bare) or EXEC_CALL.search(bare)) and (PROGRAM_DELETE.search(body) or DELETE_WORD.search(body)):
+        return 'heredoc script runs or builds commands next to a deletion word; cannot be verified'
+    return None
+
+
 def check(command, root):
     """Return a deny reason for the command, or None to allow."""
     text = command.strip()
     if not text:
         return None
-    if ENCODED.search(text) and LAUNCHER.search(text):
+    scanned = scan(text)
+    if scanned:
+        segs, subs, programs, data, _ = scanned
+        for inner, _ in subs:
+            reason = check(inner, root)
+            if reason:
+                return reason
+        for body in programs:
+            reason = program_deny(body)
+            if reason:
+                return reason
+        text = ''.join(raw for raw, _ in segs)
+        # Quoted text only counts where a shell or interpreter may run it; elsewhere it is an argument.
+        runs = [bool(LAUNCHER.search(bare) or INTERPRETER.search(bare)) for _, bare in segs]
+        code = ''.join(raw if run else bare for run, (raw, bare) in zip(runs, segs))
+        # bash -c "$(cat <<'EOF' ... )": a shell or interpreter runs what the substitution prints, so read it as code.
+        code += ''.join('\n' + inner for inner, at in subs if at is not None and runs[at])
+        if data and (LAUNCHER.search(code) or INTERPRETER.search(code)) and any(
+                DELETE_WORD.search(b) or PROGRAM_DELETE.search(b) for b in data):
+            return 'heredoc text with a deletion word is written in a command that also runs a shell or interpreter'
+    else:
+        code = text
+    if ENCODED.search(code) and LAUNCHER.search(code):
         return 'encoded shell command cannot be verified'
-    if LAUNCHER.search(text) and DELETE_WORD.search(text):
+    if LAUNCHER.search(code) and DELETE_WORD.search(code):
         return ('cross-shell or indirect deletion: deletion text is passed to another shell or evaluator, '
                 'where the outer shell can expand variables to empty paths')
-    if DOTNET_DELETE.search(text) or (INTERPRETER.search(text) and (PROGRAM_DELETE.search(text) or DELETE_WORD.search(text))):
+    if DOTNET_DELETE.search(code) or (INTERPRETER.search(code) and (PROGRAM_DELETE.search(code) or DELETE_WORD.search(code))):
         return 'programmatic deletion inside an inline command cannot be verified'
     commands = tokenize(text)
     if commands is None:
-        return 'unbalanced quotes around a deletion command' if DELETE_WORD.search(text) else None
+        return 'unbalanced quotes around a deletion command' if DELETE_WORD.search(code) else None
     for words in commands:
         verb, at = verb_of(words)
         args = words[at + 1:]

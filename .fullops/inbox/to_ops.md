@@ -53,11 +53,11 @@ worker가 먼저 읽을 경로를 적는다. `fullops context`로 분류했다�
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 먼저 오탐 사례를 허용으로 단언하는 시험을 `scripts/test_shell_guard.py`에 더한다(빨강 확인): `cat > f <<'EOF'` 본문의 `rm -rf`·`ssh`, 파이썬 heredoc의 `s.replace('rmSync', …)`, 따옴표 안 인자 속 삭제 낱말.
-- [ ] 차단 유지 시험도 더한다(이미 있으면 그대로): `os.remove`·`shutil.rmtree`·`subprocess.run(['rm', …])`를 쓰는 인터프리터 heredoc, 실행 위치의 `rm`·`Remove-Item`·`git clean`, `bash <<EOF` 처럼 셸에 먹이는 heredoc 안의 `rm`, `$(…)`·백틱 치환 안의 삭제.
-- [ ] `check()` 수정: 데이터로 쓰는 heredoc 본문(셸·인터프리터가 아닌 명령으로 들어가는 것)과 따옴표 안 인자는 삭제 낱말 검사에서 뺀다. 인터프리터 heredoc은 `PROGRAM_DELETE`와 subprocess로 부르는 삭제 명령만 본다. 판정이 애매하면 지금처럼 막는다(fail closed).
-- [ ] 기존 시험 무변경 통과(`python3 scripts/test_shell_guard.py`).
-- [ ] RSI가 모은 차단 고유 명령 50건으로 재생: lead가 따로 넘기지 않았으니, 세션 기록(`%USERPROFILE%` 아래 Claude 프로젝트 기록의 shell_guard 차단 줄)에서 직접 모을 수 있으면 모아 새 `check()`에 넣고 결과 표를 report에 남긴다. 모을 수 없으면 그 이유와 대표 사례 10건 이상의 재생 결과를 남긴다. 기록 원문(비밀값 가능)은 커밋하지 않고 `.fullops/local/RSI-35/`에 둔다.
+- [x] 먼저 오탐 사례를 허용으로 단언하는 시험을 `scripts/test_shell_guard.py`에 더한다(빨강 확인): `cat > f <<'EOF'` 본문의 `rm -rf`·`ssh`, 파이썬 heredoc의 `s.replace('rmSync', …)`, 따옴표 안 인자 속 삭제 낱말.
+- [x] 차단 유지 시험도 더한다(이미 있으면 그대로): `os.remove`·`shutil.rmtree`·`subprocess.run(['rm', …])`를 쓰는 인터프리터 heredoc, 실행 위치의 `rm`·`Remove-Item`·`git clean`, `bash <<EOF` 처럼 셸에 먹이는 heredoc 안의 `rm`, `$(…)`·백틱 치환 안의 삭제.
+- [x] `check()` 수정: 데이터로 쓰는 heredoc 본문(셸·인터프리터가 아닌 명령으로 들어가는 것)과 따옴표 안 인자는 삭제 낱말 검사에서 뺀다. 인터프리터 heredoc은 `PROGRAM_DELETE`와 subprocess로 부르는 삭제 명령만 본다. 판정이 애매하면 지금처럼 막는다(fail closed).
+- [x] 기존 시험 무변경 통과(`python3 scripts/test_shell_guard.py`).
+- [x] RSI가 모은 차단 고유 명령 50건으로 재생: lead가 따로 넘기지 않았으니, 세션 기록(`%USERPROFILE%` 아래 Claude 프로젝트 기록의 shell_guard 차단 줄)에서 직접 모을 수 있으면 모아 새 `check()`에 넣고 결과 표를 report에 남긴다. 모을 수 없으면 그 이유와 대표 사례 10건 이상의 재생 결과를 남긴다. 기록 원문(비밀값 가능)은 커밋하지 않고 `.fullops/local/RSI-35/`에 둔다.
 
 큰 변경은 예상 변경 규모(추가 줄 수·주요 파일)를 적는다. lint SIZE-002가 발생하면 실제 차이와 분할하지 않은 이유를 완료 보고에 남긴다.
 
