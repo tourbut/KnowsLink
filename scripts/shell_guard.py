@@ -363,7 +363,7 @@ def check(command, root):
                 DELETE_WORD.search(b) or PROGRAM_DELETE.search(b) for b in data):
             return 'heredoc text with a deletion word is written in a command that also runs a shell or interpreter'
     else:
-        code = text
+        code, data = text, []
     if ENCODED.search(code) and LAUNCHER.search(code):
         return 'encoded shell command cannot be verified'
     if LAUNCHER.search(code) and DELETE_WORD.search(code):
