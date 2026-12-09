@@ -4,7 +4,7 @@ status: approved
 updated: 2026-12-09
 owner: coor
 tasks: [FULLOPS-UPDATE-2.7.1]
-summary: 레포 적용 2.7.0에서 2.7.1로 올리고 [rsi] lead 주소와 지시서 양식 사본을 맞춘 기록
+summary: "레포 적용 2.7.0에서 2.7.1로 올리고 [rsi] lead 주소와 지시서 양식 사본을 맞춘 기록"
 ---
 
 # FullOps 2.7.1 업데이트 (2026-12-09)
