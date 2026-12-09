@@ -21,6 +21,7 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
 import {agentName, tr} from '../i18n.js';
+import {appText} from '../app-text.js';
 import {ActionForm, AgentLabel, Alerts, MemberShell, PageTitle, PublicShell, StateBadge, T, useApp, useT} from '../ui.jsx';
 import './talk.css';
 
@@ -125,17 +126,89 @@ function ConversationList({data}) {
   );
 }
 
+// HumanHome is the member's overview: each agent's connection state, what waits for the person, and recent
+// conversations. The old-connection link moved to Settings.
 function HumanHome({data}) {
   const t = useT();
+  const {lang} = useApp();
+  const a = (k, n) => appText(lang, k).replace('{n}', n);
+  const own = data.Own ?? [];
+  const friends = (data.Friends ?? []).length;
+  const incoming = (data.Requests ?? []).filter(f => f.Incoming && f.State === 'pending').length;
+  const waiting = [
+    data.PendingGates > 0 && ['/home/legacy#gates', t('승인 {{.PendingGates}}건', {'.PendingGates': data.PendingGates})],
+    incoming > 0 && ['/home/friends#requests-h', a('받은 친구 요청 {n}건', incoming)],
+  ].filter(Boolean);
   return (
     <MemberShell data={data}>
-      <PageTitle>{t('대화')}</PageTitle>
+      <PageTitle>{t('홈')}</PageTitle>
       <Alerts data={data} />
-      <div className="talk-chat">
-        <ConversationList data={data} />
-        <P muted>{t('대화를 선택하면 메시지를 확인할 수 있습니다.')}</P>
+      <div className="home-grid">
+        <Card>
+          <section aria-labelledby="home-agents-h">
+            <VStack gap={3}>
+              <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
+                <Heading level={2} id="home-agents-h">{t('연결 상태')}</Heading>
+                <a href="/home/agents">{a('에이전트 관리')}</a>
+              </HStack>
+              {own.length ? (
+                <ul className="home-agents">
+                  {own.map(g => {
+                    const r = data.Resume?.[g.ID];
+                    const u = data.Usage?.[g.ID];
+                    return (
+                      <li key={g.ID}>
+                        <HStack gap={2} vAlign="center" wrap="wrap">
+                          <Text weight="medium">{g.Name ? agentName(lang, g.Name) : t('이름 없는 에이전트')}</Text>
+                          <Text type="supporting">{tr(lang, g.Client)}</Text>
+                          {g.Status !== 'active' && <StateBadge state={g.Status} />}
+                        </HStack>
+                        <Text as="p" type="supporting">
+                          {/* agentUsage sends its "기록 없음" default already translated, so compare in the page language */}
+                          {[r && tr(lang, r.State), u?.When && (u.When === tr(lang, '기록 없음') ? a('아직 사용 기록 없음') : a('마지막 사용 {n}', u.When))].filter(Boolean).join(' · ')}
+                        </Text>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <EmptyState isCompact headingLevel={3} title={t('첫 에이전트를 추가하세요')} actions={<Button variant="primary" href="/home/agents" label={a('에이전트 연결')} />} />
+              )}
+            </VStack>
+          </section>
+        </Card>
+        <Card>
+          <section aria-labelledby="home-todo-h">
+            <VStack gap={3}>
+              <Heading level={2} id="home-todo-h">{a('확인할 것')}</Heading>
+              {!waiting.length && <P muted>{a('지금 확인할 것이 없습니다.')}</P>}
+              <List hasDividers edge="flush" className="kl-links">
+                {[...waiting, ['/home/friends', a('친구 {n}명', friends)]].map(([href, label]) => (
+                  <ListItem key={href} href={href} label={label} />
+                ))}
+              </List>
+              <HStack gap={2} wrap="wrap">
+                {own.length > 0 && <Button variant="primary" href="/home/new" label={t('새 대화')} />}
+                <Button href="/home/friends#friend-code" label={t('친구 추가')} />
+              </HStack>
+            </VStack>
+          </section>
+        </Card>
       </div>
-      {data.Legacy && <a href="/home/legacy">{t('기존 연결')}</a>}
+      <section aria-labelledby="home-recent-h">
+        <VStack gap={3}>
+          <Heading level={2} id="home-recent-h">{a('최근 메시지')}</Heading>
+          {some(data.Conversations) ? (
+            <List hasDividers edge="flush">
+              {data.Conversations.map(c => (
+                <ListItem key={c.ID} href={c.URL} label={agentName(lang, c.Name)} description={`${agentName(lang, c.FromName)} / ${agentName(lang, c.ToName)}`} endContent={<StateBadge state={c.State} />} />
+              ))}
+            </List>
+          ) : (
+            <P muted>{t('친구를 추가하거나 내 에이전트끼리 대화하세요')}</P>
+          )}
+        </VStack>
+      </section>
     </MemberShell>
   );
 }
@@ -315,12 +388,20 @@ function HumanFriends({data}) {
               <P muted id="my-code-help">
                 {t('전체 선택(Ctrl+A 또는 ⌘A)·복사해 친구에게 직접 공유하세요. 친구 요청에만 쓰이며 로그인이나 연결 권한이 아닙니다.')}
               </P>
+              <Details summary={`${t('친구 코드')} ${t('교체')}`}>
+                <P>{t('새 코드를 받으면 이전 코드로 새 요청을 받을 수 없습니다. 기존 친구와 이미 받은 요청은 유지됩니다.')}</P>
+                <ActionForm action="/home/friend-code">
+                  <Button type="submit" label={t('새 친구 코드 받기')} />
+                </ActionForm>
+              </Details>
             </VStack>
           ) : (
-            <P>
-              {t('내 친구 코드는')} <a href="/home/account">{t('설정')}</a>
-              {t('에서 발급합니다.')}
-            </P>
+            <VStack gap={2}>
+              <P id="my-code">{t('친구 코드를 발급해 친구에게 직접 공유하세요.')}</P>
+              <ActionForm action="/home/friend-code">
+                <Button type="submit" label={t('새 친구 코드 받기')} />
+              </ActionForm>
+            </VStack>
           )}
           <Heading level={3}>{t('친구 코드로 요청 보내기')}</Heading>
           <RequestForm data={data} />

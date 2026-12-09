@@ -1,5 +1,5 @@
 schema = 2
-applied_version = "2.4.2"
+applied_version = "2.7.0"
 mode = "coor"
 routing = "split"
 tech_plan_role = "dev"
@@ -74,3 +74,6 @@ tester = [
   { agent = "claude", model = "claude-sonnet-5-5", effort = "high", about = "실패 경계·연동 회귀 검증. 사용자 2026-10-09 추가" },
   { agent = "grok", model = "grok-4.7", effort = "high", about = "독립 QA·시나리오·회귀 검증. 사용자 2026-10-03 지정" },
 ]
+
+[rsi]
+enabled = true

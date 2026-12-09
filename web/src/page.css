@@ -5,6 +5,8 @@ body{margin:0;background:var(--color-background-body);color:var(--color-text-pri
 .loading{padding:24px 16px}
 .brand{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:var(--spacing-2)}
 .brand-mark{color:var(--color-text-accent,var(--color-accent));flex:none}
+/* On a phone the member menu needs the row: the linked brand keeps its mark (and aria-label) only. */
+@media (max-width:480px){a.brand>:not(svg){display:none}}
 /* Header band: same max width and side gutter as .page, so the brand lines up with the content below. */
 .astryx-top-nav{padding-inline:max(16px,calc((100% - 1180px) / 2 + 16px))}
 /* Plain links only (Astryx link-mode buttons carry their own classes and colors): underlined, so they never rely on
@@ -25,3 +27,6 @@ a:not([class]):focus-visible,.skip:focus{outline:2px solid var(--color-accent);o
 .lang{display:flex;gap:8px;align-items:center}
 .lang a[aria-current]{font-weight:600;text-decoration:none}
 .footer{max-width:1180px;margin:0 auto;padding:0 16px 32px;box-sizing:border-box}
+/* Numbered MCP client steps (mcp-guide.jsx, landing and member guide); a copy block sits under its step. */
+.mcp-steps{margin:0;padding-left:var(--spacing-5);list-style:decimal;display:grid;gap:var(--spacing-3);max-width:80ch}
+.mcp-steps>li>*{min-width:0}

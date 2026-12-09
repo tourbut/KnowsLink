@@ -9,6 +9,20 @@ const text = {
   '선택하세요': 'Select',
   '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.': 'Could not reach the server. Try again shortly.',
   '화면을 열지 못했습니다.': 'This page could not be opened.',
+  '에이전트 관리': 'Manage agents',
+  '에이전트 연결': 'Connect an agent',
+  '마지막 사용 {n}': 'last used {n}',
+  '아직 사용 기록 없음': 'not used yet',
+  '확인할 것': 'Waiting for you',
+  '받은 친구 요청 {n}건': 'Friend requests: {n}',
+  '지금 확인할 것이 없습니다.': 'Nothing is waiting for you.',
+  '친구 {n}명': 'Friends: {n}',
+  '최근 메시지': 'Recent messages',
+  '고급': 'Advanced',
+  '고급 설정 보기': 'Show advanced settings',
+  '자동 승인 (Orca)': 'Auto-approval (Orca)',
+  '도착 알림 (Grok)': 'Arrival alerts (Grok)',
+  '내 친구 코드는 친구 화면에 있습니다': 'Your friend code is on the Friends page',
 };
 
 export function appText(lang, ko) {
