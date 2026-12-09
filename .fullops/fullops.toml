@@ -78,5 +78,8 @@ tester = [
 [rsi]
 enabled = true
 lead = "term_954533e4-87fb-4300-9ed4-37874fa37860"
+max_cycles_per_day = 120
+max_tasks_per_day = 20
+max_in_flight = 3
 autonomy = "agent"
-release = ".fullops/docs/operations/plugin-release.md"
+release =".fullops/docs/operations/plugin-release.md"
