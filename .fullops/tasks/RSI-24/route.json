@@ -1,0 +1,55 @@
+{
+  "v": 1,
+  "key": "RSI-24",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "시험 실행 스크립트(adapters/package.json scripts, scripts/make.py) 정비로 제품 코드 변경 없음. dev 인박스는 보류 과제 SAR-ORCA-LINUX-WATCH-RECV-001-DEV가 점유, ops 유휴. RSI autonomy=agent로 lead가 수락",
+  "request_file": ".fullops/tasks/RSI-24/request.md",
+  "request_sha256": "dc4b9bac875f19521cf697534f2673cc0c362fbd5ec9e36bdd5f688ddd376ab7",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796832155,
+  "history": [
+    {
+      "v": 1,
+      "key": "RSI-24",
+      "class": "direct",
+      "role": "dev",
+      "deliverables": [
+        "D10"
+      ],
+      "origin": "user",
+      "decided_by": "jev",
+      "reason": "",
+      "request_file": ".fullops/tasks/RSI-24/request.md",
+      "request_sha256": "de7c46852fe8b2302a57ba647e5b196924ae64b7b7c17928dbf0a3e33116438e",
+      "probabilities": {
+        "role": 1.0,
+        "scope": 0.99
+      },
+      "thresholds": {
+        "deliverable": 0.5,
+        "role": 0.6,
+        "scope": 0.8
+      },
+      "tuples": {},
+      "created_at": 1796832134,
+      "history": []
+    }
+  ]
+}
