@@ -42,7 +42,7 @@ DATA_VERBS = {'cat', 'tee', 'git', 'fullops', 'orca', 'gh', 'grep', 'rg', 'head'
 # String literals of the interpreter languages whose heredoc bodies are screened (python, node, deno, bun).
 STRING = re.compile(r'''"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|`[^`]*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*\'''')
 SCREENED = re.compile(r'(?<![\w.-])(?:python3?|py|node|deno|bun)(?:\.exe)?(?=\s)', re.I)
-EXEC_CALL = re.compile(r'subprocess|os\.(?:system|popen|exec|spawn)|popen|child_process|exec(?:file)?(?:sync)?\(|'
+EXEC_CALL = re.compile(r'subprocess|os\.(?:system|popen|exec|spawn)|popen|child_process|exec\w*\(|'
                        r'spawn(?:sync)?\(|\bsystem\b|deno\.command', re.I)
 DYNAMIC = re.compile(r'getattr|__import__|importlib|\beval\b|\bexec\b|globals\(|vars\(|__dict__|compile\(', re.I)
 SUBSTITUTED = '$SUBST'  # stands for a command substitution; the substitution text is checked on its own
