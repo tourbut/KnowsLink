@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "key": "RSI-18",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "jev",
+  "reason": "",
+  "request_file": ".fullops/tasks/RSI-18/request.md",
+  "request_sha256": "3efe5fabae6a42a6ecdadacbcd67da711b4a064e0d9a7d8a35d2ea1d0e4d794f",
+  "probabilities": {
+    "role": 0.66,
+    "scope": 0.95
+  },
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796831322,
+  "history": []
+}
