@@ -130,6 +130,9 @@ DENY = [
     "cat > x.sh <<'EOF'\nrm -rf ~/data\nEOF\nchmod +x x.sh && ./x.sh",
     "psql -d app <<'EOF'\n\\! rm -rf /var/lib/data\nEOF",
     "sqlite3 db <<'EOF'\n.shell rm -rf /var/lib/data\nEOF",
+    # scan() cannot split these (SAR-SHELL-GUARD-HOTFIX-001); the whole-text verdict must stay deny.
+    '% { "$($_.Path.Replace("$PWD\\",\'\'))" }; Remove-Item -Recurse -Force C:\\',
+    'rm -rf "build',
 ]
 
 ALLOW = [
@@ -171,6 +174,8 @@ ALLOW = [
     'echo "$(date) $(git rev-parse HEAD)"',
     'echo `date`',
     'echo "bash 설명 rm -rf"',
+    # SAR-SHELL-GUARD-HOTFIX-001: scan() gives up but tokenize() reads it; this raised UnboundLocalError.
+    '% { "$($_.Path.Replace("$PWD\\",\'\')):$($_.LineNumber)" }',
 ]
 
 
