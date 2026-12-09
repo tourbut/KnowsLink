@@ -60,3 +60,24 @@ OK
 - SIZE-002(변경 추가 1911줄): 기준 02e60a97 이후 lead의 RSI 회차 기록·배정 커밋이 함께 잡힌 값이다. 이 과제의 실제 변경은 `scripts/shell_guard.py` +174/-4, `scripts/test_shell_guard.py` +44, 이 보고서와 인박스뿐이다.
 - SIZE-001(`shell_guard.py` 329줄, 상한 300): 데이터·프로그램 heredoc 분류와 치환 재검사가 한 번의 스캔에 묶여 있어 분할하면 `scan()`·`tokenize()`가 서로를 부르는 모듈 경계가 어색해진다. 경고로 두고 후속에서 분할을 판단한다.
 - ANTI-002는 `DYNAMIC`·`EXEC_CALL` 정규식 문자열이 `exec(` 꼴로 잡힌 오탐이라 정규식을 `exec\w*\(`로 바꿔 해소했다(코드에 `eval`/`exec` 호출은 없다).
+
+## 재작업 1차
+
+lead 리뷰(`6a2a7267`)가 지적한 회귀 3건과 `psql`·`sqlite3` 구멍 2건을 `scripts/shell_guard.py`에서 고쳤다(+약 20줄).
+
+- 따옴표 친 셸·인터프리터 이름: `QUOTED_LAUNCHER`(인자 전체가 `"bash"`·`'sh'` 등인 낱말)가 든 구간은 실행 구간이다. `"bash 설명"` 같은 문장은 해당하지 않는다. `INTERPRETER`의 뒤 조건에 따옴표를 더해 `"python" "-c"`도 잡는다.
+- 데이터 heredoc에 삭제 낱말이 있고 같은 명령에서 `./파일`·경로 실행, `source`·`.`, `chmod +x`·모드 숫자가 있으면 막는다(`executes_file`). 경로가 든 실행이면 `/usr/bin/git`도 막는다(애매하면 막는다).
+- `psql`·`sqlite3`를 `DATA_VERBS`에서 뺐다. 본문이 code가 되어도 `\!`·`.shell`·`.system`이 동사로 읽혀 `rm`을 가렸기에, `PREFIXES`에 `!`·`.shell`·`.system`을 더했다(`! rm -rf x`의 bash 부정도 같이 닫힌다).
+
+시험: DENY 5건·ALLOW 1건을 추가만 했다(기존 줄 변경 0). 추가 직후 5건이 빨강이었고 지금 4개 제공자 모두 통과한다.
+
+```
+$ python3 scripts/test_shell_guard.py
+Ran 4 tests in 27.919s
+OK
+```
+
+재생(같은 55건): 결과가 1차와 같다. 본문 전용 16건 중 13건 허용(전에 막힌 14건 중 11건 해제, 79%), 실행 위치 삭제 사례는 계속 차단.
+옛 deny→새 allow 16건 전부: 본문 전용 11건(7·9·10·11·13·14·15·18·21·28·51), `grep` 인자 안 패턴(3), `sed -i` 인자 안 `rm` 줄(16), `fullops rsi add --hypothesis` 인자(42), `docker rm`(24), heredoc 뒤 명시 대상 단일 `rm -f`(6). heredoc 본문·따옴표 인자 오탐뿐이다.
+
+남은 위험: `sqlite3`의 `.once |cmd`·`.output |cmd`·`.read |cmd` 파이프와 `psql \copy ... program`은 보지 못한다. 이미 쓴 스크립트를 다른 호출에서 실행하는 경로도 전과 같다.

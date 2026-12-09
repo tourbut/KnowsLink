@@ -32,13 +32,15 @@ LAUNCHER = re.compile(
     r'(?<![\w.-])(?:[\w.:~-]*[/\\])?(?:bash|sh|zsh|dash|ksh|wsl|cmd|pwsh|powershell|ssh)(?:\.exe)?(?=[\s"\']|$)'
     r'|(?<![\w-])(?:invoke-expression|iex|start-process|saps|eval|invoke-command|icm)(?=[\s"\'(]|$)', re.I)
 ENCODED = re.compile(r'(?<![\w-])-(?:e|ec|enc|encodedcommand)\s+[A-Za-z0-9+/=]{16,}', re.I)
-INTERPRETER = re.compile(r'(?<![\w.-])(?:python3?|py|node|deno|bun|ruby|perl)(?:\.exe)?(?=\s)', re.I)
+INTERPRETER = re.compile(r'(?<![\w.-])(?:python3?|py|node|deno|bun|ruby|perl)(?:\.exe)?(?=[\s"\'])', re.I)
+# A quoted argument that is only a shell or interpreter name (docker exec box "bash" "-c" ...); prose like "bash note" is not.
+QUOTED_LAUNCHER = re.compile(r'(["\'])(?:[\w.:~-]*[/\\])?(?:bash|sh|zsh|dash|ksh|wsl|cmd|pwsh|powershell|ssh|python3?|py|node|deno|bun|ruby|perl)(?:\.exe)?\1', re.I)
 PROGRAM_DELETE = re.compile(r'rmtree|rmsync|rmdirsync|unlinksync|rimraf|removeall|os\.remove|os\.unlink|\.unlink\(|rmdir\(|fs\.rm\b', re.I)
 DOTNET_DELETE = re.compile(r'\]::delete\(|\.delete\(\s*\$true', re.I)
 HEREDOC = re.compile(r'<<(-?)[ \t]*(["\']?)([A-Za-z_]\w*)\2')
 # Commands that only store or read heredoc text. Anything else (unknown, wrapper, shell) gets the body checked as code.
-DATA_VERBS = {'cat', 'tee', 'git', 'fullops', 'orca', 'gh', 'grep', 'rg', 'head', 'tail', 'sort', 'wc', 'jq', 'psql',
-              'sqlite3', 'curl', 'cd', 'mkdir', 'touch', 'echo', 'printf', 'ls', 'pwd', 'export', 'true'}
+DATA_VERBS = {'cat', 'tee', 'git', 'fullops', 'orca', 'gh', 'grep', 'rg', 'head', 'tail', 'sort', 'wc', 'jq', 'curl',
+              'cd', 'mkdir', 'touch', 'echo', 'printf', 'ls', 'pwd', 'export', 'true'}
 # String literals of the interpreter languages whose heredoc bodies are screened (python, node, deno, bun).
 STRING = re.compile(r'''"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|`[^`]*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*\'''')
 SCREENED = re.compile(r'(?<![\w.-])(?:python3?|py|node|deno|bun)(?:\.exe)?(?=\s)', re.I)
@@ -48,7 +50,8 @@ DYNAMIC = re.compile(r'getattr|__import__|importlib|\beval\b|\bexec\b|globals\(|
 SUBSTITUTED = '$SUBST'  # stands for a command substitution; the substitution text is checked on its own
 VERBS = {'rm', 'rmdir', 'rd', 'del', 'erase', 'ri', 'remove-item', 'unlink', 'shred', 'rimraf'}
 PREFIXES = {'sudo', 'doas', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'xargs', 'nice', 'timeout',
-            'stdbuf', 'ionice', 'chrt', 'unbuffer', 'strace', 'watch'}
+            'stdbuf', 'ionice', 'chrt', 'unbuffer', 'strace', 'watch',
+            '!', '.shell', '.system'}  # last row: bash negation, psql \! and sqlite3 .shell/.system run the rest as a command
 UNVERIFIED = re.compile(r'[$%`*?\[{~@]')
 SAFE_HINT = ("Safe path: one PowerShell command `Remove-Item -LiteralPath '<absolute path inside the workspace>' "
              "-Recurse -Force` after checking the path; repo AGENTS.md forbids delete/move cleanup until the "
@@ -240,6 +243,17 @@ def heredoc_kind(skeleton, raw):
     return 'data' if commands and all(verb_of(words)[0] in DATA_VERBS for words in commands) else 'code'
 
 
+def executes_file(commands):
+    """True when a command runs a file by path, sources it or makes something executable; unclear counts as yes."""
+    for words in commands:
+        verb, at = verb_of(words)
+        if verb in ('source', '.') or (at < len(words) and re.search(r'[/\\]', words[at][0])):
+            return True
+        if verb == 'chmod' and any(re.fullmatch(r'[ugoa]*[+=][rwXst]*x[rwxst]*|[0-7]{3,4}', v) for v, _ in words[at + 1:]):
+            return True
+    return False
+
+
 def scan(text, i=0, nested=False):
     """Walk the command once with the tokenizer's quote rules.
 
@@ -341,7 +355,7 @@ def check(command, root):
                 return reason
         text = ''.join(raw for raw, _ in segs)
         # Quoted text only counts where a shell or interpreter may run it; elsewhere it is an argument.
-        runs = [bool(LAUNCHER.search(bare) or INTERPRETER.search(bare)) for _, bare in segs]
+        runs = [bool(LAUNCHER.search(bare) or INTERPRETER.search(bare) or QUOTED_LAUNCHER.search(raw)) for raw, bare in segs]
         code = ''.join(raw if run else bare for run, (raw, bare) in zip(runs, segs))
         # bash -c "$(cat <<'EOF' ... )": a shell or interpreter runs what the substitution prints, so read it as code.
         code += ''.join('\n' + inner for inner, at in subs if at is not None and runs[at])
@@ -360,6 +374,8 @@ def check(command, root):
     commands = tokenize(text)
     if commands is None:
         return 'unbalanced quotes around a deletion command' if DELETE_WORD.search(code) else None
+    if data and any(DELETE_WORD.search(b) or PROGRAM_DELETE.search(b) for b in data) and executes_file(commands):
+        return 'heredoc text with a deletion word is written in a command that also runs or makes a file executable'
     for words in commands:
         verb, at = verb_of(words)
         args = words[at + 1:]

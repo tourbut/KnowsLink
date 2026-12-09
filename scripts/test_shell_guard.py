@@ -124,6 +124,12 @@ DENY = [
     'git commit -m "msg"; rm -rf "$X"',
     "bash -c \"$(cat <<'EOF'\nrm -rf $X\nEOF\n)\"",
     "eval \"$(cat <<'EOF'\nrm -rf $X\nEOF\n)\"",
+    # RSI-35 rework: quoted shell names, a written script run in the same command, psql/sqlite3 shell escapes.
+    'docker exec box "bash" "-c" "rm -rf /data"',
+    'kubectl exec pod -- "sh" "-c" "rm -rf /data"',
+    "cat > x.sh <<'EOF'\nrm -rf ~/data\nEOF\nchmod +x x.sh && ./x.sh",
+    "psql -d app <<'EOF'\n\\! rm -rf /var/lib/data\nEOF",
+    "sqlite3 db <<'EOF'\n.shell rm -rf /var/lib/data\nEOF",
 ]
 
 ALLOW = [
@@ -164,6 +170,7 @@ ALLOW = [
     'echo "rm -rf $HOME"',
     'echo "$(date) $(git rev-parse HEAD)"',
     'echo `date`',
+    'echo "bash 설명 rm -rf"',
 ]
 
 
