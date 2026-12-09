@@ -1,11 +1,12 @@
 ---
 title: <과제 키> — <목표>
 status: draft
-updated: 2026-12-09
+updated: 2026-12-10
 owner: coor
-tasks: [FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.8.3, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.7.1]
+tasks: [FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.8.3, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.7.1, FULLOPS-UPDATE-2.9.1]
 summary: 역할 인박스의 범위·검증·고정 SHA·attempt·탐색 패킷 양식
 ---
+
 # <과제 키> — <목표>
 
 현재 과제는 이 역할 인박스에서 관리한다. 같은 과제의 후속은 본문에 반영하고 다른 과제는 PLANS.md에 대기시킨다. 완료하면 완료 보고 전문을 채우고 `fullops done`으로 지시서·결과를 로그에 보존한다.
@@ -85,6 +86,7 @@ UI가 없는 작업은 해당 없음과 이유를 적는다. UI 작업은 아래
 
 하위 작업은 [위임 기준](../guide/rules/delegation.md)의 병렬 방침을 따른다. 배정 여부와 이유, 하위 목적·파일 소유권·부모가 취합할 결과를 기록한다. 하위에도 현재 테스트 레벨과 승인 범위를 전달한다.
 
+범위 없는 파괴적 정리(`docker volume prune`·`docker system prune`·`docker image prune -a`, 작업 폴더 밖의 `rm -rf`·`git clean`)는 하지 않는다. 이 작업이 만든 대상만 이름이나 `--filter label=<프로젝트>`로 지정해 지운다.
 범위 밖 작업, 공유 계약, 충돌 가능 파일, 사용자 판단이 필요한 사항을 적는다. 디자인·UI 작업은 피할 스타일을 구체적으로 적는다(예: 크림 배경, 알약 버튼, 모노스페이스 라벨). "평범하게 하지 마" 같은 모호한 금지는 쓰지 않는다.
 
 ## 완료 보고
