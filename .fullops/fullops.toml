@@ -79,3 +79,4 @@ tester = [
 enabled = true
 lead = "term_954533e4-87fb-4300-9ed4-37874fa37860"
 autonomy = "agent"
+release = ".fullops/docs/operations/plugin-release.md"
