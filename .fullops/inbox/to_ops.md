@@ -109,6 +109,15 @@ route가 D10을 골랐다. 시험 실행 방식이 바뀌면 D10 문서의 실�
 
 ## 완료 보고
 
+- 브랜치 / SHA: `fullops/ops` / d533d25b (기준 5986ea96)
+- 변경 이유: `adapters/run-tests.mjs`(표준 Node, 4개 병렬, 실패 파일 이름·종료 1)와 `Makefile` `test`의 `make -j4` 4묶음으로 lint product-test를 236초(중앙)에서 143.5초로 줄임. 시험 파일 14개 그대로, 기존 시험 diff 0.
+- 검토 필요: `inbox.test.ts:264` 백오프 시간 단언이 동시성 6에서 6회 중 1회 실패해 기본 동시성을 4로 낮춤. 4에서는 3회 연속 통과(151·151·153초).
+- 검증: 3회 연속 종료 0, 임시 실패 주입 시 종료 1과 `FAILED: dist/session-lock.test.js`, `fullops lint` 통과. `rsi check`는 병합 뒤 lead가 실행. 못 한 것: Linux `make` 실측(같은 Makefile).
+- 의존성(DEP-001): `package.json`은 `test` 스크립트만 바뀌고 의존성 변경 없음.
+- 되돌리기: `git revert d533d25b`. 동시성은 `TEST_JOBS` 환경 변수.
+- 로그: [report](../tasks/RSI-24/qa/report.md)
+- 남은 일: 백오프 단언이 다시 흔들리면 inbox만 마지막 단독 실행으로 이동.
+
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/<과제 키>/qa/report.md`(역할별로 나눈 키는 `<키>-DEV` 그대로) 링크로 대신한다. 브랜치와 완료 SHA는 여기에 적는다. worker_done 메시지에만 적지 않는다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다. 다른 역할의 후속(예: tester 독립 QA)은 `fullops done --followup "<역할>: <글>"`로 넘기면 병합할 때 PLANS.md `## 완료 보고 후속 요청`에 등재된다.
 lint DEP-001이 있으면 파일별 의존성 변경 여부·필요성·표준 라이브러리 대안을 적는다. 의존성 변경이 없으면 그 근거를 적는다.
