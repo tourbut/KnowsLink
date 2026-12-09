@@ -1,0 +1,1 @@
+RSI-24: adapters npm test 시험 파일 직렬 실행을 병렬로 바꾸고 scripts/make.py test 묶음도 병렬화해 lint product-test 시간을 줄인다. 시험 파일·내용 무변경.

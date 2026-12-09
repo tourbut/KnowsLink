@@ -120,7 +120,7 @@ make build
 |---|---|
 | `git diff --check` | 패치 공백 오류 |
 | `make lint` | Go format/vet/module, adapter format/ESLint/type, YAML·Compose·ingress·shell·Python 정적 검사 |
-| `make test` | `cmd`/`internal` Go race, adapter 검사, shell guard 회귀, 자동 설정 PowerShell installer 회귀(`scripts/autosetup/test_get_registered.py`) |
+| `make test` | `cmd`/`internal` Go race, adapter 검사, shell guard 회귀, 자동 설정 PowerShell installer 회귀(`scripts/autosetup/test_get_registered.py`)를 `make -j4`로 동시에 실행하고, adapter 시험 파일 14개는 `adapters/run-tests.mjs`가 4개씩 병렬로 돈다(하나라도 실패하면 비0 종료, `TEST_JOBS`로 조절) |
 | `make build` | relay·migrate 바이너리와 TypeScript/standalone plugin bundle |
 | `make generate` | pinned sqlc 생성. 이후 `git diff --exit-code -- internal/database`로 drift 확인 |
 | `make schema` | 실제 migration 기반 테이블 문서 생성 |
