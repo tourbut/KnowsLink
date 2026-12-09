@@ -416,3 +416,5 @@ D106 뒤 운영 `2e52e6bb`에서 Events(relay `events/stream` 내부 스트림·
 
 ## Linux 설치 파일 허용 relay 배포·설치 묶음 0.1.4 준비 — SAR-RELEASE-014-OPS
 운영 `ea47db7c`(D110)에서 relay 허용 목록(`knowslink-setup.sh`, `knowslink-orca-linux.tar.gz`)과 공개 ingress의 설치 경로 정확 이름 5개 규칙을 담은 커밋으로 올리는 `deploy-fbce56ac.sh deploy <40자 SHA>`(relay만 교체, ingress 규칙 교체와 자동 롤백 포함)와 설치 묶음 `install/0.1.4`(Windows 3·Linux 2)를 올리는 `publish-0.1.4.sh publish <폴더> <40자 SHA>`를 준비했고 아직 실행하지 않았다. 순서는 배포 → 게시 → 재설치(Windows 쿠어 봇, Linux 코디). 근거: [qa 보고](../../tasks/SAR-RELEASE-014-OPS/qa/report.md).
+
+설치 묶음만 릴리스할 때의 정본 절차(운영 배포 제외)는 [plugin-release.md](plugin-release.md)다.
