@@ -120,3 +120,10 @@ UI가 없는 작업은 해당 없음과 이유를 적는다. UI 작업은 아래
 항목당 1~2줄로 쓰고 상세는 `tasks/<과제 키>/qa/report.md`(역할별로 나눈 키는 `<키>-DEV` 그대로) 링크로 대신한다. 브랜치와 완료 SHA는 여기에 적는다. worker_done 메시지에만 적지 않는다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다. 다른 역할의 후속(예: tester 독립 QA)은 `fullops done --followup "<역할>: <글>"`로 넘기면 병합할 때 PLANS.md `## 완료 보고 후속 요청`에 등재된다.
 lint DEP-001이 있으면 파일별 의존성 변경 여부·필요성·표준 라이브러리 대안을 적는다. 의존성 변경이 없으면 그 근거를 적는다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / `fd5206a2`
+- 변경 이유: 따옴표 친 셸 이름(`"bash"`)·heredoc로 쓴 스크립트의 같은 명령 실행·`psql`/`sqlite3` 셸 탈출(`\!`, `.shell`) 5건이 allow로 새던 회귀를 막았다(`shell_guard.py` +21/-5, 시험 +7).
+- 검토 필요: `executes_file`은 경로가 든 모든 실행(`/usr/bin/git` 포함)을 데이터 heredoc 삭제 낱말과 함께 있을 때 막는다(애매하면 막기). `PREFIXES`에 `!`를 더해 `! rm -rf x`도 닫혔다.
+- 검증: 새 시험 5건 먼저 빨강 확인 뒤 `scripts/test_shell_guard.py` 4개 제공자 OK, 재생 55건 결과 1차와 동일(본문 전용 13/16 허용, 옛 deny→새 allow 16건 목록은 report `## 재작업 1차`). `fullops lint --from <base>` 통과(ERROR 0, SIZE-001 경고 1). `fullops rsi check RSI-35`는 기존 시험 파일이 `M`이라 위반 1건을 낸다(내용은 추가만, 삭제 0줄). 못 한 것: `sqlite3 .once |cmd`·`psql \copy program`.
+- 선택과 되돌리기: `psql`·`sqlite3`는 DATA_VERBS에서 빼고 `PREFIXES` 방식으로 막았다. 되돌리려면 `fd5206a2` revert.
+- 로그: `tasks/RSI-35/qa/report.md`. 남은 일: 사람 승인 뒤 병합(삭제 안전 게이트 완화 변경).
