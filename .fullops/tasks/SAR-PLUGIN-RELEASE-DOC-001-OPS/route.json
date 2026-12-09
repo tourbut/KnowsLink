@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-PLUGIN-RELEASE-DOC-001-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "릴리스 운영 절차 문서라 ops 담당. 쿠어 결정 msg_a1ce4f9ecb91(선택 1)",
+  "request_file": ".fullops/tasks/SAR-PLUGIN-RELEASE-DOC-001-OPS/request.md",
+  "request_sha256": "e2e71cc47eeccbc58ddf4fd0a662ed20c916f40896cc94127ec1511f2f75b1f3",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796840337,
+  "history": []
+}
