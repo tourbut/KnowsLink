@@ -1,0 +1,1 @@
+KnowsLink 플러그인 게시를 GitHub 릴리스로 바꾸고 운영 relay 서버가 그 릴리스에서 install/<판>/ 묶음을 해시 검증 뒤 가져가게 한다. plugin-release.md 0절·5절을 새 방식으로 고친다. 첫 운영 배포는 사람 승인.

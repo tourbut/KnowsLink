@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-PLUGIN-GH-RELEASE-001-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "게시 경로를 GitHub 릴리스로 옮기는 운영·릴리스 절차 변경. relay Go 코드 대신 서버 쪽 가져오기(deploy/ 아래 스크립트·compose)로 풀면 ops 소유이고, dev 인박스는 보류 과제가 점유",
+  "request_file": ".fullops/tasks/SAR-PLUGIN-GH-RELEASE-001-OPS/request.md",
+  "request_sha256": "48a54f11e074cd11a2f5810d5926b628392b9f20f6b50b9ce4df6523f82aba57",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796860551,
+  "history": []
+}
