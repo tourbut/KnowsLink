@@ -356,3 +356,4 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-04 11:48 SAR-ORCA-LINUX-BUNDLE-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 1 | -
 - 2026-12-04 11:57 SAR-ORCA-LINUX-SVC-ENV-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 0 | -
 - 2026-12-04 12:20 SAR-RELEASE-014-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_50f6572a8327 | 재배정 0 | -
+- 2026-12-10 00:49 RSI-18 → ops | claude/claude-sonnet-5-5/high | fresh | run run_62f48d53adc5 | 재배정 0 | -
