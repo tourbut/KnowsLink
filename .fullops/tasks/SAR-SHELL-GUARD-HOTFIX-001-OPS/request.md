@@ -1,0 +1,1 @@
+scripts/shell_guard.py check()에서 scan()이 None을 돌려주는 경로(else)에 data를 빈 값으로 정해 UnboundLocalError를 없앤다. 재현 입력을 시험으로 더한다.
