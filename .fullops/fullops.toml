@@ -1,5 +1,5 @@
 schema = 2
-applied_version = "2.7.0"
+applied_version = "2.7.1"
 mode = "coor"
 routing = "split"
 tech_plan_role = "dev"
@@ -77,3 +77,4 @@ tester = [
 
 [rsi]
 enabled = true
+lead = "term_954533e4-87fb-4300-9ed4-37874fa37860"
