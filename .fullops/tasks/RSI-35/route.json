@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-35",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "셸 안전 hook 스크립트와 그 시험 추가만. dev 인박스는 보류 과제 SAR-ORCA-LINUX-WATCH-RECV-001-DEV 점유, ops 유휴. RSI autonomy=agent로 lead 수락. 안전 게이트 완화라 병합 전 결정 카드",
+  "request_file": ".fullops/tasks/RSI-35/request.md",
+  "request_sha256": "9f70cf9bc25767bd93b4e9ec866fe97645e23d99e7f5d92e8668f1d7c759dd7f",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796838338,
+  "history": []
+}

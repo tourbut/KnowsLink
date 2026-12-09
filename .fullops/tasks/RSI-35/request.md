@@ -1,0 +1,1 @@
+RSI-35: scripts/shell_guard.py check()가 데이터 heredoc 본문·따옴표 안 인자 속 삭제 낱말을 실행 삭제로 오인하는 오탐 줄이기. 실행 위치 삭제 차단 유지, 시험은 더하기만.
