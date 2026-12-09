@@ -1,0 +1,46 @@
+{
+  "v": 1,
+  "key": "RSI-1",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "하네스 양식 문서 한 줄 변경(코드 없음). dev 인박스는 SAR-ORCA-LINUX-WATCH-RECV-001-DEV 통합 대기로 점유, ops는 유휴",
+  "request_file": ".fullops/tasks/RSI-1/request.md",
+  "request_sha256": "d89542ce379262cd236042ceaac95776162c03a07bb354757719d32314ab6171",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796778746,
+  "history": [
+    {
+      "v": 1,
+      "key": "RSI-1",
+      "class": "direct",
+      "role": "dev",
+      "deliverables": [],
+      "origin": "user",
+      "decided_by": "jev",
+      "reason": "",
+      "request_file": ".fullops/tasks/RSI-1/request.md",
+      "request_sha256": "e0de33067085f20cd43409e9cbcc671905198a8b96aeb6f0a665df75845e66b7",
+      "probabilities": {
+        "role": 0.81,
+        "scope": 0.8
+      },
+      "thresholds": {
+        "deliverable": 0.5,
+        "role": 0.6,
+        "scope": 0.8
+      },
+      "tuples": {},
+      "created_at": 1796778712,
+      "history": []
+    }
+  ]
+}
