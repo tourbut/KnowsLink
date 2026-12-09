@@ -923,6 +923,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-ORCA-LINUX-BUNDLE-001-DEV | 완료(6d492f3) | dev |
 | SAR-PUBLISH-VERIFY-429-001-OPS | 대기(다음 게시 전) | ops |
 | SAR-SEND-REJECT-REASON-001-DEV | 대기(낮음) | dev |
+| RSI-1 | 보류(미배정: 양식은 바이너리 내장이라 레포 사본 수정 무효, 이 레포 lint:DOC-003 14일 0건. FullOps 플러그인 레포 과제로 회신 msg_644ab14cc936) | ops |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
 
