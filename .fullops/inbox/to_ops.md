@@ -116,4 +116,7 @@ D12 운영자설명서(`ops-guide.md`): front matter `updated`·`tasks`에 RSI-1
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/<과제 키>/qa/report.md`(역할별로 나눈 키는 `<키>-DEV` 그대로) 링크로 대신한다. 브랜치와 완료 SHA는 여기에 적는다. worker_done 메시지에만 적지 않는다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다. 다른 역할의 후속(예: tester 독립 QA)은 `fullops done --followup "<역할>: <글>"`로 넘기면 병합할 때 PLANS.md `## 완료 보고 후속 요청`에 등재된다.
 lint DEP-001이 있으면 파일별 의존성 변경 여부·필요성·표준 라이브러리 대안을 적는다. 의존성 변경이 없으면 그 근거를 적는다.
+- 브랜치 `fullops/ops` / SHA acd76d0a(본 보고 커밋은 그 뒤) / 변경 이유: PLANS.md 2456→358줄, ops-guide.md 825→418줄로 줄여 SIZE-001 해소(지난 이력 절을 원문 그대로 `docs/exec-plans/archive/plans-history-2026-10-{1..6}.md`, `docs/operations/archive/ops-history-2026-10-to-12.md`로 이동).
+- 검토 필요: 없음. 검증: `fullops plan list` 58줄 이동 전후 diff 0, `fullops plan check` 종료 0, `fullops lint --from d01e879f` 통과(ERROR 0, WARNING 1 = SIZE-002 추가 3391줄, 이유는 내용 이동이고 보관 문서를 기간별로 나눴으며 삭제 없음). 못 한 것: 없음.
+- 스스로 정한 선택: `fullops plan list`가 표를 읽는 `## FullOps 0.9.12 업데이트` 절은 PLANS.md에 남겼다. 되돌리기는 `git revert`. 상세는 [qa/report.md](../tasks/RSI-18/qa/report.md). 남은 일: 없음(의존성 변경 없음, 코드·시험 변경 없음).
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
