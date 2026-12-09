@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"sort"
@@ -99,11 +100,25 @@ func (s *Service) listen(ctx context.Context) (*pgx.Conn, func(), error) {
 	}, err
 }
 
+// arrivalQueueHeader opts a client into a queue digest on arrival frames, so it can tell the queue each new stream
+// repeats from a new arrival. Without it frames stay data: {}, which released adapters require exactly.
+const arrivalQueueHeader = "X-Knowslink-Arrival"
+
+// arrivalFrame names the queued set by a short digest of its sorted IDs: equal on a repeat, different once it changes.
+func arrivalFrame(pending string, queue bool) string {
+	if !queue {
+		return "event: arrival\ndata: {}\n\n"
+	}
+	sum := sha256.Sum256([]byte(pending))
+	return fmt.Sprintf("event: arrival\ndata: {\"queue\":\"%x\"}\n\n", sum[:8])
+}
+
 func (s *Service) textEvents(w http.ResponseWriter, r *http.Request) {
 	if r.URL.RawQuery != "" || r.Header.Get("Authorization") == "" {
 		respond(w, nil, fault("invalid_auth"))
 		return
 	}
+	queue := r.Header.Get(arrivalQueueHeader) == "queue"
 	id, agent := randomToken(), ""
 	// Spend the existing rate/HTTP budget only during admission, then release it before streaming.
 	s.boundedHTTP(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -173,7 +188,7 @@ func (s *Service) textEvents(w http.ResponseWriter, r *http.Request) {
 			first = false
 		}
 		if pending != "" && pending != last {
-			if write("event: arrival\ndata: {}\n\n") != nil {
+			if write(arrivalFrame(pending, queue)) != nil {
 				return
 			}
 		}

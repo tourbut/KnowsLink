@@ -126,11 +126,11 @@ function Brand({href}) {
       </Text>
     </>
   );
-  return href ? <a className="brand" href={href}>{content}</a> : <span className="brand">{content}</span>;
+  return href ? <a className="brand" href={href} aria-label="KnowsLink">{content}</a> : <span className="brand">{content}</span>;
 }
 
 // ModeSelect switches light/dark or follows the system setting; the choice stays in this browser only.
-function ModeSelect() {
+export function ModeSelect() {
   const {lang, mode, setMode} = useApp();
   const options = [
     {value: 'system', label: appText(lang, '화면: 시스템')},
@@ -169,6 +169,7 @@ function Skip() {
 
 // Footer is landing-footer: policy links and the install document.
 export function Footer({current}) {
+  const {lang} = useApp();
   const t = useT();
   return (
     <footer className="footer">
@@ -177,7 +178,7 @@ export function Footer({current}) {
         <a href="/privacy" aria-current={current === 'privacy' ? 'page' : undefined}>{t('개인정보처리방침')}</a>
         <a href="/terms" aria-current={current === 'terms' ? 'page' : undefined}>{t('서비스 약관')}</a>
         {current && <a href="/">{t('홈')}</a>}
-        <a hrefLang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/README.md">{t('설치·사용 문서')}</a>
+        <a hrefLang={lang} href={`https://github.com/tourbut/KnowsLink/blob/main/${lang === 'en' ? 'README.en.md' : 'README.md'}`}>{t('사용 문서')}</a>
         <a href="#main">{t('맨 위로')}</a>
       </HStack>
     </footer>
@@ -215,13 +216,14 @@ export function PublicShell({data, children, footer, nav}) {
   );
 }
 
+// The server's "conversations" section is the home overview (connection state, waiting items, recent messages).
 const sections = [
-  ['conversations', '/home', '대화'],
+  ['conversations', '/home', '홈'],
   ['friends', '/home/friends', '친구'],
-  ['agents', '/home/agents', '내 에이전트'],
+  ['agents', '/home/agents', '에이전트'],
 ];
 
-// MemberShell is human-head + human-nav: brand to home, the three sections and settings.
+// MemberShell is human-head + human-nav: brand to home, the three sections and settings (display mode lives there).
 export function MemberShell({data, children}) {
   const t = useT();
   return (
@@ -230,15 +232,9 @@ export function MemberShell({data, children}) {
       <TopNav
         label={t('주요 메뉴')}
         heading={<Brand href="/home" />}
-        startContent={sections.map(([key, href, label]) => (
+        startContent={[...sections, ['account', '/home/account', '설정']].map(([key, href, label]) => (
           <TopNavItem key={key} label={t(label)} href={href} isSelected={data.Section === key} />
         ))}
-        endContent={
-          <HStack gap={3} vAlign="center">
-            <TopNavItem label={t('설정')} href="/home/account" isSelected={data.Section === 'account'} />
-            <ModeSelect />
-          </HStack>
-        }
       />
       <main id="main" tabIndex={-1} className="page">
         <VStack gap={5}>{children}</VStack>

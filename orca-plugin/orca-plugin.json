@@ -1,0 +1,34 @@
+{
+  "manifestVersion": 2,
+  "id": "knowslink-notify",
+  "name": "KnowsLink Notify",
+  "version": "0.2.1",
+  "description": "Hears KnowsLink arrival doorbells for agents that cannot yet read MCP Events, then shows a desktop notification and an unread count.",
+  "engines": { "orca": ">=1.4.248" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    { "kind": "notifications:show" },
+    { "kind": "storage:own" },
+    { "kind": "secrets:own" },
+    { "kind": "settings:own" }
+  ],
+  "contributes": {
+    "commands": [
+      { "id": "importCredential", "title": "KnowsLink: 연결 자격 가져오기" },
+      { "id": "clearUnread", "title": "KnowsLink: 미확인 수 지우기" }
+    ],
+    "settings": [
+      {
+        "key": "agentFolder",
+        "title": "KnowsLink agent folder (empty: the installed Orca watch's folder)",
+        "type": "string",
+        "default": ""
+      }
+    ],
+    "statusBarItems": [
+      { "id": "unread", "text": "KnowsLink", "icon": "bell", "tooltip": "KnowsLink: 미확인 0", "command": "clearUnread" }
+    ]
+  }
+}

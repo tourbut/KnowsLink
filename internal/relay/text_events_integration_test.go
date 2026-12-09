@@ -107,6 +107,20 @@ func TestTextEventsHTTP(t *testing.T) {
 	if _, err := io.ReadFull(reconnected.Body, data); err != nil || string(data) != "event: ready\ndata: {}\n\nevent: arrival\ndata: {}\n\n" {
 		t.Fatal("pending catch-up", err)
 	}
+	// An opted-in client gets the queued set's digest on the repeat, never the ID itself.
+	req, _ := http.NewRequest("GET", server.URL+"/v1/text/events", nil)
+	req.Header.Set("Authorization", "Bearer "+f.tokens["agent_b"])
+	req.Header.Set(arrivalQueueHeader, "queue")
+	digest, err := (&http.Client{Timeout: 25 * time.Second}).Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "event: ready\ndata: {}\n\n" + arrivalFrame(firstID, true)
+	got := make([]byte, len(want))
+	if _, err := io.ReadFull(digest.Body, got); err != nil || string(got) != want || strings.Contains(want, firstID) {
+		t.Fatal("queue digest catch-up", err, string(got))
+	}
+	_ = digest.Body.Close()
 	// Existing API still leases/persists/ACKs the original signed text.
 	lease := f.call("POST", "/v1/text/pull", f.tokens["agent_b"], map[string]any{}, 200)
 	body := map[string]any{"id": firstID, "token": lease["lease_token"]}

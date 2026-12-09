@@ -1,0 +1,1 @@
+RSI-18: .fullops/PLANS.md(2456줄)·.fullops/docs/operations/ops-guide.md(825줄)의 지난 이력 절을 링크한 보관 문서로 옮겨(내용 보존) 각 500줄 이하로 줄인다. plan list 키 집합 유지, plan check 통과. 문서 이동만, 코드 없음.

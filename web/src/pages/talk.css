@@ -1,6 +1,13 @@
 /* Conversation layout: the list beside the open conversation; on narrow screens the open one hides the list. */
 .talk-chat{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:var(--spacing-6);align-items:start}
 .talk-back{display:none}
+/* Home overview: connection state beside what waits for the person; one column on narrow screens. */
+.home-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--spacing-4);align-items:start}
+@media (max-width:760px){.home-grid{grid-template-columns:minmax(0,1fr)}}
+.home-agents{list-style:none;margin:0;padding:0}
+.home-agents>li{padding-block:var(--spacing-3);border-top:1px solid var(--color-border)}
+.home-agents>li:first-child{border-top:0;padding-top:0}
+.home-agents p{margin:var(--spacing-1) 0 0}
 @media (max-width:760px){
   .talk-chat{grid-template-columns:minmax(0,1fr)}
   .talk-chat.has-conversation .talk-list{display:none}

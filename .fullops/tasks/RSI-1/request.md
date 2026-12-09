@@ -1,0 +1,1 @@
+RSI-1: QA 보고서(qa/report.md) front matter를 처음부터 fullops doc stamp로 쓰게 지시서 양식(.fullops/templates/handover.md) 증명·검증 절 보강.
