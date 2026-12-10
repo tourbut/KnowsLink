@@ -24,6 +24,7 @@ const files = [
   "relay-failure",
   "hosts-reasons",
   "plugin-version",
+  "readme-next",
 ];
 const limit = Math.min(
   Number(process.env.TEST_JOBS) || 4,

@@ -452,7 +452,7 @@ Remote HTTPS MCP로 연결한 agent에 text가 대기하면 relay가 주인의 G
 - **보관:** key는 `KNOWSLINK_SEAL_KEY`로 봉인한다(AES-256-GCM, AAD는 agent ID). 화면·로그·응답에 key는 나오지 않고 URL 끝 4자·상태·마지막 성공 시각만 보인다. 봉인 키가 없으면 기능이 꺼진다(등록 폼 대신 안내, 등록 거부, 배달 생략). 저장된 key가 열리지 않으면 '다시 등록 필요'가 된다.
 - **로컬 watcher와의 관계:** 위 로컬 webhook 절은 로컬 Command를 실행하는 Bot 컴퓨터용이다. 같은 agent·routine에 두 경로를 함께 등록하지 않는다. 한 도착이 두 번 울릴 수 있다. 로컬 body에는 `ids`가 있고 relay body에는 없다.
 
-불확실한 송신은 같은 key·같은 내용으로 재시도한다. 중복은 receipt만 반환한다. idempotency_conflict는 이전 내용을 확인하고 별도 새 요청에는 새 key를 사용한다. expired·오프라인은 클라이언트/관계를 확인한 뒤 새 요청을 명시 송신한다. invalid_auth/invalid_signature는 현재 연결·키·지문을 확인한다. capacity/rate_limited는 성공이 아니며 retry_at 뒤 수동으로 재시도한다. 철회된 옛 요청/세대는 새 수락으로 복구되지 않는다.
+불확실한 송신은 같은 key·같은 내용으로 재시도한다. 중복은 receipt만 반환한다. idempotency_conflict는 이전 내용을 확인하고 별도 새 요청에는 새 key를 사용한다. invalid_auth/invalid_signature는 knowslink_connect로 다시 연결한 뒤 보낸다. expired/ttl_too_long은 TTL을 줄여 새 메시지로 보낸다. sender_not_allowed/human_invite_required는 웹에서 친구·초대 관계를 확인한 뒤 보낸다. approval_required는 주인이 승인하기 전에는 재시도하지 않는다. rate_limited/capacity/agent_rate/service_capacity는 성공이 아니며 retry_at 뒤(없으면 조금 뒤) 수동으로 재시도한다. relay에 닿지 않으면 키·친구 문제가 아니므로 나중에 재시도한다. 철회된 옛 요청/세대는 새 수락으로 복구되지 않는다.
 
 회원 홈의 자기 agent·요청 ID 조회에서도 현재 전달·처리·관련 답장·TTL·실패 복구를 확인한다. 로컬 실제 Node/MCP 프로세스 검증은 `make verify-mvp`의 TestPublicNodeProcesses다. 실제 Grok/Dots 왕복·화면 알림은 루트 README의 별도 근거를 따른다. 이 합성 검사는 다른 호스트 계정·실메일·장시간·직접 사람 검수를 대신하지 않는다.
 

@@ -74,7 +74,7 @@ const ttlRefused =
   "The message TTL had expired or was too long: send it again as a new message with a shorter TTL.";
 const limited =
   "The relay is limiting traffic: retry after retry_at, or a little later if none is given. Retry uncertain sends with the same key/content.";
-const NEXT_BY_CODE = new Map<string, string>([
+export const NEXT_BY_CODE = new Map<string, string>([
   ["sender_not_allowed", pairRefused],
   ["human_invite_required", pairRefused],
   ["invalid_auth", authRefused],
