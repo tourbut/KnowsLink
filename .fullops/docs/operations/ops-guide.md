@@ -426,3 +426,8 @@ D113(성철 님 승인) 뒤 2026-12-10 00:16 UTC에 lead가 `deploy-puller.sh`(s
 - 판 0.1.5(RSI-47 MCP 모듈 분리·RSI-48 bot tools add 인용 수정). 태그 `plugin-v0.1.5` → main `30fa4508`.
 - GitHub 릴리스(자산 6개)를 만들고 plugin-puller가 10분 안에 가져가 `install/0.1.5/`에 공개했다. 공개 5파일 해시 일치(`PUBLIC-OK`). 서버 접속·운영 배포 없음.
 - 보고: [SAR-PLUGIN-RELEASE-015-OPS](../../tasks/SAR-PLUGIN-RELEASE-015-OPS/qa/report.md)
+## 플러그인 0.1.6 GitHub 릴리스 게시 — SAR-PLUGIN-RELEASE-016-OPS
+
+- 판 0.1.6(RSI-53 연결 실패 사유 분리·RSI-55 Linux /proc cmdline으로 watch 찾기·RSI-56 메시지 도구 오류 코드별 안내). 태그 `plugin-v0.1.6` → main `0b196b17`.
+- GitHub 릴리스(자산 6개) 뒤 plugin-puller가 7분 안에 `install/0.1.6/`에 공개, 공개 5파일 해시 일치(`PUBLIC-OK`). 서버 접속·운영 배포 없음.
+- 보고: [SAR-PLUGIN-RELEASE-016-OPS](../../tasks/SAR-PLUGIN-RELEASE-016-OPS/qa/report.md)
