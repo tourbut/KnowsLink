@@ -1,6 +1,6 @@
 ---
 title: RSI-56 검증 보고
-status: done
+status: review
 updated: 2026-12-10
 owner: web
 tasks: [RSI-56]
