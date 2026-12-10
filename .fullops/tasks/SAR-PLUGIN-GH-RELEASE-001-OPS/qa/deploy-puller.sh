@@ -35,7 +35,7 @@ precheck() {
   [ -d "$INSTALL" ] && [ -w "$INSTALL" ] || die "$INSTALL missing or not writable by $(id -un)"
   [ "$(docker inspect -f '{{.State.Health.Status}}' "$PROJECT-relay-1")" = healthy ] || die "relay is not healthy"
   echo "target ${SHA:0:8} on origin/main, relay healthy, install folder writable"
-  echo "puller container now: $(docker inspect -f '{{.State.Status}}' "$NAME" 2>/dev/null || echo none)"
+  echo "puller container now: $(docker inspect -f '{{.State.Status}}' "$NAME" 2>/dev/null | grep . || echo none)"
 }
 
 rollback() {
