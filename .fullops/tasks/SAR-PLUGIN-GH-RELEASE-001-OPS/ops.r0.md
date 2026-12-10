@@ -97,3 +97,15 @@ fullops 하네스 문구(`[rsi] release`에서 "외부 공개 채널 게시"는 
 ## 완료 보고
 
 브랜치 / SHA / 변경 이유 / 고른 설계(가져오기 방식·해시 검증 기준)와 이유 / 검증한 것과 못 한 것 / `deploy-puller.sh` sha256 / 남은 운영 배포 단계 / 남은 일을 항목당 1~2줄로 쓰고, 상세는 `tasks/SAR-PLUGIN-GH-RELEASE-001-OPS/qa/report.md`로 링크한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
+
+### 완료 내용 (2026-12-10)
+
+- 브랜치 / SHA: `fullops/ops` / `88b9f9a2`(lint 통과 head).
+- 변경 이유: 게시를 GitHub 릴리스로 옮기고 서버가 사람 손 없이 새 판을 받게 함(주인 결정 msg_e8735b1d5fc5).
+- 설계: 10분 주기 `plugin-puller`(relay 밖, relay Go 변경 없음). 웹훅은 공개 수신 경로가 생겨 쓰지 않음.
+- 해시 검증: 자산=SUMS=`main`의 `adapters/releases/<판>.sha256`, 태그가 main 조상, 설치기 고정 줄.
+- 검증: 시험 12개·compose 검사·컨테이너 한 흐름·배포 스크립트 리허설·`fullops lint --from 43c8149f` 통과(경고 SLOP-004는 의도한 로그, SIZE-002는 시험·스크립트 포함 470줄). 실제 태그·릴리스 생성과 실서버는 확인 못 함.
+- `deploy-puller.sh` sha256: `181990ff39c5c249777d93b4d07b5a70234f24fe2ef11ecdac3e03acebbafa57`.
+- 남은 운영 배포: 병합 → 결정 카드 → `deploy-puller.sh check|deploy <main SHA>`. 운영 서버에 새 이미지 `python:3.12-slim`(digest 고정)이 들어감.
+- 남은 일: fullops의 `[rsi] release` "외부 공개 채널 게시" 문구 확인.
+- 상세: [report.md](../tasks/SAR-PLUGIN-GH-RELEASE-001-OPS/qa/report.md)
