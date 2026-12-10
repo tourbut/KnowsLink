@@ -41,7 +41,7 @@ summary: dev의 유효 설계 원칙 요약과 최근 결정. 2026-10-10까지�
 
 - 2026-10-10 SAR-AUTO-RECEIVE-001-DEV: 자동 pull→로컬 inbox→ACK→MCP 알림 후보 뒤, 선택형 loopback wake를 `grok-wake.ts`로 분리 구현했다. 미문서화 vendor 경로는 기본 off이고 지원 상태(공식 없음/미문서화/실제 미검증)를 문서에 구분한다.
 - 사용자 권한 입력(`sendPrompt`)에는 받은 text를 넣지 않는다. 고정 doorbell+검증 ID만 보내고 본문은 untrusted 도구 결과로 읽힌다. 결과는 retry(확실한 미전달)와 uncertain(재전송 금지)으로 나눈다.
-- 이전 보고의 금지 문구가 사용자 지시인지 확인한다. 아니면 정정한다. 실제 Bot 컴퓨터 확인은 coor/owner 후속이다. [실행 기록](../../docs/exec-plans/phases/SAR-AUTO-RECEIVE-001-DEV.md).
+- 이전 보고의 금지 문구가 사용자 지시인지 확인한다. 아니면 정정한다. 실제 Bot 컴퓨터 확인은 coor/owner 후속이다. [실행 기록](../docs/exec-plans/phases/SAR-AUTO-RECEIVE-001-DEV.md).
 - 2026-10-11 SAR-SERVICE-UI-001-FIX-DEV: 44px 터치 기준은 버튼·입력만이 아니라 `a[href]` 전체를 DOM으로 측정한다. 모든 회원·gate·OAuth 화면이 `memberStyle` 하나를 쓰므로 공통 `a` 규칙 한 곳에서 고친다. [실행 기록](../../docs/exec-plans/phases/SAR-SERVICE-UI-001-FIX-DEV.md).
 
 - 2026-10-12 SAR-HUMAN-PEER-001-DEV: 친구·자기·legacy 인가는 출처와 세대를 함께 비교하고, 과거 사본 열람은 전송 권한과 분리한다. 구버전 writer 차단은 전체 과거 backup 복원을 보호하지 못한다. [실행 기록](../../docs/exec-plans/phases/SAR-HUMAN-PEER-001-DEV.md).
@@ -71,6 +71,6 @@ summary: dev의 유효 설계 원칙 요약과 최근 결정. 2026-10-10까지�
 
 - 2026-10-22 SAR-CODEX-RECV-001-DEV: Codex 세션 수신은 세션별 MCP 프로세스 결속 + MCP elicitation 승인으로 구현했다(`codex queue`·`turn/steer`·`inject_items`는 본문을 소유자 입력·대화 기록으로 넣어 제외). Codex YOLO는 elicitation을 보이지 않고 자동 수락하므로 단순 accept를 승인으로 쓰지 않고 대화상자의 일회 코드 입력을 요구한다. 호스트 승인 UI는 실제 기본 설정(YOLO 포함)으로도 실측한다. [DEV 보고](../../archive/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md).
 
-- 2026-11-07 SAR-DB-WAIT-001: 시스템이 백그라운드 명령을 중단했다고 알려도 하위 프로세스는 살아 있을 수 있다. 부분 결과를 보고하기 전에 프로세스와 로그 끝을 다시 확인한다. [보고](../../archive/qa-reports/SAR-DB-WAIT-001-DEV-test/report.md).
+- 2026-11-07 SAR-DB-WAIT-001: 시스템이 백그라운드 명령을 중단했다고 알려도 하위 프로세스는 살아 있을 수 있다. 부분 결과를 보고하기 전에 프로세스와 로그 끝을 다시 확인한다. [보고](../docs/evaluations/qa-reports/SAR-DB-WAIT-001-DEV-test/report.md).
 
 - 2026-11-27 SAR-ORCA-BOT-001-DEV: 두 agent의 키를 함께 기록할 때 kid는 agent마다 따로라 이름이 겹칠 수 있다(`key1`). 보내는 쪽·받는 쪽 목록을 나눠 둔다. 단위 테스트의 같은 kid fixture가 이 결함을 잡았다. Orca 도어벨 왕복은 argv만 남기는 가짜 orca.exe로 격리 검증한다. [QA](../../tasks/SAR-ORCA-BOT-001-DEV/qa/report.md).

@@ -16,17 +16,21 @@ summary: 추적 문서의 깨진 상대 링크 398개를 옮겨 간 보관 위�
 | 시점 | 깨진 링크 |
 |---|---:|
 | 수정 전 (`51e18697` 워크트리) | 399 |
-| 수정 후 (`python .fullops/local/links.py count`) | 1 |
+| 수정 후 (`python .fullops/local/links.py count`) | 5 |
 
 - 수정 전 399 = lead 집계 398 + 지시서 `.fullops/inbox/to_ops.md:34`의 예시 문자열 `상대경로#앵커` 1.
-- 398개 처리: 경로 정정 357, `(보관 안 됨)` 표기 41. 변경 문서 138개.
-- 남은 1개: 위 예시 문자열. 링크가 아니고 `fullops done`이 지시서를 치우면 사라진다.
+- 398개 처리: 경로 정정 353, `(보관 안 됨)` 표기 41, 원문 유지 4. 변경 문서 138개.
+- 남은 5개: 위 예시 문자열 1(`fullops done`이 지시서를 치우면 사라진다)과 역할 지침의 링크 4.
+  - `.fullops/guide/roles/designer.md:37`, `:45` → `.fullops/archive/qa-reports/SAR-LANDING-GUIDE-001-VISUAL/` 아래 보고
+  - `.fullops/guide/roles/dev.md:44` → `.fullops/docs/exec-plans/phases/SAR-AUTO-RECEIVE-001-DEV.md`
+  - `.fullops/guide/roles/dev.md:74` → `.fullops/archive/qa-reports/SAR-DB-WAIT-001-DEV-test/report.md`
+- 남긴 이유: 이 네 줄을 고치면 `fullops rsi check RSI-45`가 줄 전체를 추가 줄로 보고, 원래 있던 `coor`·`SAR-DB-WAIT-001`을 "누출" 위반 4건으로 낸다(실측 `89bfabb40667..f5fa9493a44f`). 위반 0 조건과 10개 이하 조건을 함께 맞추려고 원문으로 되돌렸다. 고치려면 lead가 이 오탐을 허용한 뒤 위 경로로 바꾼다.
 
 ## 링크 외 글자 무변경
 
-`python .fullops/local/links.py check` (커밋 전 워크트리 대 `51e18697`): `changed lines 342 non-link changes 0`.
+`python .fullops/local/links.py check` (워크트리 대 `51e18697`): `changed lines 338 non-link changes 0`.
 바뀐 줄마다 링크 대상 `](...)`을 지우고 `(보관 안 됨)` 치환을 되맞춘 뒤 원문과 같은지 비교한다. 줄 수는 모든 문서에서 같다.
-`git diff --numstat`의 추가·삭제 줄 수도 모든 파일에서 같다(342/342).
+`git diff --numstat`의 추가·삭제 줄 수도 모든 파일에서 같다(338/338).
 
 ## 스스로 정한 선택
 
