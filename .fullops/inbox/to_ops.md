@@ -76,3 +76,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-55/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / 코드 8589cad2.
+- 변경 이유: `ps`가 argv를 공백으로 이어 붙여 공백 든 폴더가 잘렸다. Linux는 `/proc/<pid>/cmdline`을 읽고, `processInfo`도 같은 읽기를 쓴다.
+- 검토 필요: lint WARNING 2건(`orca-host.ts` 465줄로 상한 초과(이전 435), 시험 끝의 ok 출력은 기존 시험 관례).
+- 검증한 것과 못 한 것: Node 22.22.2 check·시험 17개 파일 통과, Docker `node:22` 실제 `/proc` 확인. systemd 설치 상태의 watch는 미확인.
+- 스스로 정한 선택과 되돌리는 방법: `processInfo`까지 `/proc` 사용, 새 시험을 `run-tests.mjs`에 등록. 되돌리기는 8589cad2 revert.
+- 산출물·로그 링크: `tasks/RSI-55/qa/report.md`.
+- 남은 일: 플러그인 릴리스(lead).
