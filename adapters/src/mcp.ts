@@ -22,20 +22,19 @@ const ended = () => {
   void state.session?.off();
 };
 process.stdin.once("end", ended).once("close", ended);
+// The only copy of the plugin version in code; knowslink_status reports it too (RSI-66).
+const info = { name: "knowslink", version: "0.1.8" };
 function build(modern: boolean): McpServer {
-  const s = new McpServer(
-    { name: "knowslink", version: "0.1.8" },
-    {
-      capabilities: {
-        logging: {},
-        ...(modern ? { extensions: { [EVENTS]: {} } } : {}),
-      },
-      requestState: { verify: stateCodec.verify },
-      inputRequired: { roundTimeoutMs: APPROVAL_SECONDS * 1000 },
+  const s = new McpServer(info, {
+    capabilities: {
+      logging: {},
+      ...(modern ? { extensions: { [EVENTS]: {} } } : {}),
     },
-  );
+    requestState: { verify: stateCodec.verify },
+    inputRequired: { roundTimeoutMs: APPROVAL_SECONDS * 1000 },
+  });
   if (modern) registerEventHandlers(s);
-  registerConnectTools(s);
+  registerConnectTools(s, info.version);
   registerTrialTools(s);
   registerTextTools(s);
   // The Orca host also gets the remote /mcp fixed-form send and the doorbell inbox receive (SAR-ORCA-HOST-001).
