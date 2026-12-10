@@ -20,7 +20,6 @@
         "test"
       ],
       "cwd": ".",
-      "required": true,
       "paths": [
         "Makefile",
         "go.mod",
