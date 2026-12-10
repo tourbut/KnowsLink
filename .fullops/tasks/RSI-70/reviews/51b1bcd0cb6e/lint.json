@@ -1,0 +1,58 @@
+{
+  "v": 1,
+  "base": "18be781432394ffaa6ece0aebab9f0d7cd761790",
+  "merge_base": "18be781432394ffaa6ece0aebab9f0d7cd761790",
+  "head": "fa0725849e93e203f9375badb6b95e0bb5931084",
+  "config_sha256": "a8f65c0b3f2c6487f49280a8952735c01e034a3a07ce8e93afec50e949a988f6",
+  "test_level": "lite",
+  "started_at": 1796896128,
+  "seconds": 207.3,
+  "commands": [
+    {
+      "name": "product-lint",
+      "kind": "lint",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "lint"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 34.3,
+      "reason": "",
+      "output_tail": "go vet ./cmd/... ./internal/...\ngo vet -tags=integration,approvalfixture,autosetupfixture,browser,connectfixture,landingfixture,langfixture,namesfixture,orcafixture,receiptfixture ./cmd/... ./internal/...\ngo mod verify\nall modules verified\nnpm run check --prefix adapters\n\n> @knowslink/adapters@0.0.0 check\n> npm run format:check && npm run lint && npm run typecheck\n\n\n> @knowslink/adapters@0.0.0 format:check\n> prettier --check src package.json tsconfig.json eslint.config.mjs mcp.json .cursor-plugin/plugin.json .mcp.json .grok-plugin/plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json config/local.mcp.json manifest.json hooks/hooks.json hooks/register.ts hooks/register.test.ts\n\nChecking formatting...\nAll matched files use Prettier code style!\n\n> @knowslink/adapters@0.0.0 lint\n> eslint src eslint.config.mjs\n\n\n> @knowslink/adapters@0.0.0 typecheck\n> tsc --noEmit\n\nnpm exec --prefix adapters -- prettier --check compose.yaml sqlc.yaml\nChecking formatting...\nAll matched files use Prettier code style!\npython3 scripts/check_compose.py\nCompose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, web UI off by default, OPS override merges\npython3 scripts/check_public_ingress.py\nPublic ingress: Google/member and policy paths only; owner, administrative APIs and trial remain outside this rule\nbash deploy/knowslink/test_public_config.sh\nrendered public candidate; D12 review and edge app removal required before activation\nPublic config: render-only, private, default deny, no overwrite, validation failures propagated\nsh -n scripts/install_bot_mcp.sh\npython3 -m compileall -q -f scripts deploy\n--- stderr ---\n/src/deploy/knowslink/beta.sh: line 83: /tmp/tmp.OZfxStnaPu/state/tunnel/config.public.yml: cannot overwrite existing file\nERROR: candidate exists or cannot be written; live config unchanged\nERROR: invalid tunnel UUID",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/ops/fullops/lint/logs/product-lint.log"
+    },
+    {
+      "name": "product-test",
+      "kind": "test",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "test"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 172.7,
+      "reason": "",
+      "output_tail": "--- ok dist/relay-failure.test.js (0s)\nrelay-failure tests passed\n\n--- ok dist/hosts-reasons.test.js (0s)\n\n--- ok dist/orca.test.js (6s)\nPASS: orca schema, signing bytes without kind unchanged, doorbell metadata only, ring once, retry after failure, --item answer, untrusted receive, fixed install defaults, Linux systemd unit and ps watch, node.exe kept or replaced with restart on failure, autostart argv, one watch per folder, sender names quoted and cleaned, send by unique name, doorbell sender and refusal code, same-agent old watch\n\n--- ok dist/plugin-version.test.js (0s)\nplugin version 0.1.9 matches in 7 files; each of 14 changed spots is reported\n\n--- ok dist/readme-next.test.js (0s)\n\n--- ok dist/status-version.test.js (2s)\nknowslink_status reports version 0.1.9 in 4 modes\n\n--- ok dist/grok-wake.test.js (17s)\nPASS: webhook wake config gate, single path, metadata-only body, headers, 2xx/3xx/4xx/5xx/unreachable/timeout, untrusted config, check without POST, no secret in results\n\n--- ok dist/inbox.test.js (155s)\nPASS: auto poll/verify/local copy before ACK/notice without receive call, duplicate, restart, read marker, expired, revoked, backoff, opt-out, CLI watcher, single in-flight pull, loopback wake refused/accepted/duplicate/restart/off/401/reset/invalid without text or token exposure\n\nall 25 test files passed\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/ops'\n--- stderr ---\n............\n----------------------------------------------------------------------\nRan 12 tests in 9.279s\n\nOK\nshell guard evidence workspace (kept): C:\\Users\\shin\\AppData\\Local\\Temp\\shell-guard-ws-7ulikj6u\n....\n----------------------------------------------------------------------\nRan 4 tests in 73.687s\n\nOK\n\n  dist\\plugin.js  1.5mb\n\nDone in 1263ms",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/ops/fullops/lint/logs/product-test.log"
+    }
+  ],
+  "findings": [
+    {
+      "code": "LINT-002",
+      "severity": "WARNING",
+      "path": ".fullops/config/lint.json",
+      "line": null,
+      "message": "명령 product-test이 173초 걸렸다. 범위 없이 코드 변경마다 돈다.",
+      "suggestion": "개발 중 필요 없으면 `level`이나 `paths`로 범위를 좁힌다(예: `\"paths\": [\"backend/**\"]`. 그 경로가 바뀔 때만 돈다)"
+    }
+  ],
+  "errors": 0,
+  "warnings": 1,
+  "unrunnable": 0,
+  "passed": true
+}

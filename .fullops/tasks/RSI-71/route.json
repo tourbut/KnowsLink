@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-71",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "text.ts 수신 경로는 RSI-56을 한 web. ops는 RSI-70, dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-71/request.md",
+  "request_sha256": "a3a7c7c90d4cbe9f9fc23cd2caa323410658c56fb364cbb92a2128d396acce38",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "web": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796896128,
+  "history": []
+}
