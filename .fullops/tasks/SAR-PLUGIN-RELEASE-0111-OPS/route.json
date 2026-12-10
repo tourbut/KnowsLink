@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-PLUGIN-RELEASE-0111-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "플러그인 릴리스 준비는 ops(plugin-release.md 1~5.1)",
+  "request_file": ".fullops/tasks/SAR-PLUGIN-RELEASE-0111-OPS/request.md",
+  "request_sha256": "c1c8fcfe6e9a8470b650baf9aaa37d12acb67638308dcc2b2f4a2f077cbb328d",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796909180,
+  "history": []
+}

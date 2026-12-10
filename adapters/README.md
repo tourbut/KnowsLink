@@ -21,7 +21,7 @@ summary: 호스트별 로컬 플러그인 설치와 Google 연결 및 클라우�
 
 긴 대화는 `knowslink_text_send`로 새 text를 반복한다. 각 발송은 새 ID·멱등키와 독립된 기한이다. 기한은 자기 agent 사이 최대 1시간, 그 밖 최대 180초다(주인 결정 2026-11-28, D076). adapter는 기본 3590초를 요청하고 relay가 쌍의 상한으로 줄여 받는다. 기존 reply_to는 원요청당 한 관련 답장인 호환 API이며 오래된 부모에 의존해 대화를 이어가지 않는다. 웹 참여 세션의 새 대화 사본은 수락24h까지 조회하며 로컬 Inbox/backup 삭제와 별개다. 실제 두 계정의 대화·질문 없는 알림 수락 범위와 장시간/재시작/갱신 한계는 루트 README를 따른다.
 
-공식 Grok Bot에 연결할 MCP 플러그인 패키지다. 현재 버전은 `0.1.10`이며 기본 설정은 held다. 설치만으로 relay를 호출하지 않는다. 사용자가 명시적으로 설정하면 Google로 각 클라이언트를 연결하고 승인한 회원 연결 확인 text를 교환할 수 있다. 실제 Grok/Dots 계정의 왕복은 루트 README에 연결한 별도 수락 근거로 확인한다. 다른 호스트의 합성/CLI 검사를 실제 계정 수락으로 확대하지 않는다. 업무 발송·실데이터·calendar effect·유료 inference는 제공하지 않는다.
+공식 Grok Bot에 연결할 MCP 플러그인 패키지다. 현재 버전은 `0.1.11`이며 기본 설정은 held다. 설치만으로 relay를 호출하지 않는다. 사용자가 명시적으로 설정하면 Google로 각 클라이언트를 연결하고 승인한 회원 연결 확인 text를 교환할 수 있다. 실제 Grok/Dots 계정의 왕복은 루트 README에 연결한 별도 수락 근거로 확인한다. 다른 호스트의 합성/CLI 검사를 실제 계정 수락으로 확대하지 않는다. 업무 발송·실데이터·calendar effect·유료 inference는 제공하지 않는다.
 
 ## 호스트별 설치 — SAR-SSE-INSTALL-001
 
@@ -55,7 +55,7 @@ python3 scripts/package_plugin.py --release /absolute/new-release-dir
 ```
 
 - 결과는 `<dir>/<버전>/`의 `knowslink-setup.ps1`, `knowslink-claude-plugin.zip`, `knowslink-codex-plugin.zip`이다. 버전은 `.claude-plugin/plugin.json`의 `version`이다. 이미 있는 버전 폴더는 거부한다.
-- 설치기 원본은 `scripts/autosetup/knowslink-setup.ps1`이다. `--release`가 버전·배포 URL·서비스 URL·두 ZIP의 SHA-256을 채운다. Node `22.22.2` win-x64/arm64 zip의 SHA-256은 원본에 고정되어 있다. 채우지 않은 자리표시자가 남으면 실패한다.
+- 설치기 원본은 `scripts/autosetup/knowslink-setup.ps1`이다. `--release`가 버전·배포 URL·서비스 URL·두 ZIP의 SHA-256을 채운다. Node `22.24.0` win-x64/arm64 zip의 SHA-256은 원본에 고정되어 있다. 채우지 않은 자리표시자가 남으면 실패한다.
 - relay는 `KNOWSLINK_INSTALL_DIR=<dir>`일 때 `GET /install/<버전>/<파일>`로 위 세 파일만 보낸다. 설치기는 `text/plain; charset=utf-8`이다. 공개 ingress 규칙은 `deploy/knowslink/tunnel/public-ingress.yml`에 같은 경로를 허용한다.
 - `--relay-url http://127.0.0.1:<port>`는 격리 fixture용 설치기를 만든다. 이때 설치기는 브라우저를 열지 않고 링크만 출력한다.
 - 설치기는 등록 MCP 설정에 `install()`과 같은 값을 쓴다: runtime `node.exe`, 설치 폴더의 `dist/plugin.js`, `public-node`·서비스 URL·`<설치>-private`, `KNOWSLINK_HOST=<claude|codex>`, Claude `KNOWSLINK_AUTO_RECEIVE=off`, Codex `KNOWSLINK_SESSION_HOST=codex`. 설치기는 `KNOWSLINK_LANG=<-Lang>`도 쓴다.
@@ -195,14 +195,14 @@ KnowsLink는 새 공용 서비스 없이 **Command** server 등록을 시도한�
    sh scripts/install_bot_mcp.sh
    ```
 
-   스크립트는 x86_64/aarch64용 Node `v22.22.2` `.tar.gz`를 고정 SHA256으로 확인한다. 그 뒤 bundle을 빌드·패키지·검증한다. 빈 환경(`env -i`)에서 그 Node와 새 bundle로 MCP 경계 검사를 실행한다. 검사를 통과한 Node와 bundle만 `/workspace/.knowslink/node`와 `/workspace/.knowslink/knowslink`로 교체한다. 실패하면 다음 등록 단계로 진행하지 않는다. Node 교체는 bundle 검사보다 먼저 일어날 수 있으므로 전체 설치물이 원자적으로 복구된다고 가정하지 않는다. 다시 실행하면 같은 버전의 Node를 재사용하고 bundle을 교체한다. `~/.grok`와 앱 자격 증명은 바꾸지 않는다.
+   스크립트는 x86_64/aarch64용 Node `v22.24.0` `.tar.gz`를 고정 SHA256으로 확인한다. 그 뒤 bundle을 빌드·패키지·검증한다. 빈 환경(`env -i`)에서 그 Node와 새 bundle로 MCP 경계 검사를 실행한다. 검사를 통과한 Node와 bundle만 `/workspace/.knowslink/node`와 `/workspace/.knowslink/knowslink`로 교체한다. 실패하면 다음 등록 단계로 진행하지 않는다. Node 교체는 bundle 검사보다 먼저 일어날 수 있으므로 전체 설치물이 원자적으로 복구된다고 가정하지 않는다. 다시 실행하면 같은 버전의 Node를 재사용하고 bundle을 교체한다. `~/.grok`와 앱 자격 증명은 바꾸지 않는다.
 
    경로를 바꾸려면 `KNOWSLINK_PREFIX`에 절대 경로를 지정한다. 상대 경로는 아무것도 바꾸지 않고 exit 1이다. 스크립트가 관리하는 경로는 `$KNOWSLINK_PREFIX/node`, `$KNOWSLINK_PREFIX/knowslink`, 실행 중의 `$KNOWSLINK_PREFIX/.stage.*`뿐이다. 같은 폴더의 다른 파일은 보존한다. `node` 또는 `knowslink` 자리에 이 스크립트가 만들지 않은 파일·폴더·링크가 있으면 바꾸지 않고 exit 1이다. 기존 항목을 보존하고 충돌하지 않는 다른 prefix를 선택한다.
 
    `/workspace` 유지는 보장하지 않는다. 공식 문서는 `/workspace` 파일이 일반 update·recovery 뒤에도 유지되도록 설계됐다고 쓴다. 수동 설치한 패키지는 교체 가능한 것으로 취급하라고 쓴다. **Reset**은 최근 변경을 잃을 수 있다([근거](https://docs.x.ai/grok-bot/computer-and-apps#work-with-files)). update·recover·Reset 뒤에는 다음을 확인한다. 하나라도 실패하면 1단계를 다시 실행한다. 등록 값은 같으므로 앱 등록은 다시 하지 않는다.
 
    ```sh
-   env -i /workspace/.knowslink/node/bin/node --version   # v22.22.2
+   env -i /workspace/.knowslink/node/bin/node --version   # v22.24.0
    ls /workspace/.knowslink/knowslink/dist/plugin.js
    ```
 
@@ -246,9 +246,9 @@ grok mcp doctor knowslink --json
 
 | 단계 | 기대 결과 |
 |---|---|
-| validate | `Plugin manifest is valid.`, `name: knowslink`, `version: 0.1.10`, `MCP servers` |
+| validate | `Plugin manifest is valid.`, `name: knowslink`, `version: 0.1.11`, `MCP servers` |
 | install | `Installed 1 plugin(s) from ...: knowslink` |
-| list | `"name": "knowslink"`, `"version": "0.1.10"` |
+| list | `"name": "knowslink"`, `"version": "0.1.11"` |
 | doctor | `"healthy": true`, `command found`, `handshake OK`, `9 tools discovered` |
 
 install은 파일을 `~/.grok/installed-plugins/`로 복사하므로 준비 폴더는 지워도 된다. `grok mcp list`는 config.toml 서버만 보여 주므로 plugin 서버 확인에는 `grok mcp doctor` 또는 `grok inspect --json`을 사용한다. 새 Grok 세션에서 `knowslink_status`를 호출하면 `held`가 정상이다. 제거는 `grok plugin uninstall knowslink`다.
@@ -507,10 +507,10 @@ node <빌드한 adapters\dist\plugin.js> orca install <연결 폴더> --bot <봇
 설치 묶음과 설치 스크립트로 설치한다. 저장소 클론·root 권한은 쓰지 않는다. 절차는 [Orca 봇 연결 (Linux)](../docs/hosts.md#orca-봇-연결-linux-내-컴퓨터)다.
 
 ```bash
-curl -fsSL https://link.knowslog.com/install/0.1.10/knowslink-setup.sh | bash -s -- --bot <봇 이름>
+curl -fsSL https://link.knowslog.com/install/0.1.11/knowslink-setup.sh | bash -s -- --bot <봇 이름>
 ```
 
-- `knowslink-setup.sh`(bash, `set -euo pipefail`)는 root면 멈춘다. 묶음과 (필요할 때) Node `22.22.2` tar.gz의 SHA-256이 고정값과 다르면 아무것도 바꾸지 않고 멈춘다. 옵션은 `--bot <이름>`(필수), `--folder <연결 폴더>`, `--lang ko|en`이다. `agent.json`이 있는 폴더는 `setup-connect`를 건너뛰어 같은 agent를 갱신한다. 출력은 경로·agent ID·연결 링크·지문·`install` 결과 한 줄과 마지막 `toolsAdd` 한 줄이며 키·credential은 없다.
+- `knowslink-setup.sh`(bash, `set -euo pipefail`)는 root면 멈춘다. 묶음과 (필요할 때) Node `22.24.0` tar.gz의 SHA-256이 고정값과 다르면 아무것도 바꾸지 않고 멈춘다. 옵션은 `--bot <이름>`(필수), `--folder <연결 폴더>`, `--lang ko|en`이다. `agent.json`이 있는 폴더는 `setup-connect`를 건너뛰어 같은 agent를 갱신한다. 출력은 경로·agent ID·연결 링크·지문·`install` 결과 한 줄과 마지막 `toolsAdd` 한 줄이며 키·credential은 없다.
 - 설치 폴더는 `${XDG_DATA_HOME:-~/.local/share}/knowslink/orca/`(`--dir`로 바꿈)이고 `dist/plugin.js`, `node`, `defaults.json`을 둔다. 기본 연결 폴더는 `…/knowslink/orca-agent`다. node 복사 규칙은 Windows와 같다(같은 크기이거나 engines 안이면 두고, 실행 중이라 바꿀 수 없으면 `ETXTBSY` → `node_in_use`). Linux 경로는 Orca 명령만 쓰고 다른 호스트의 기본 폴더는 그대로다.
 - 자동 시작은 systemd 사용자 서비스 `${XDG_CONFIG_HOME:-~/.config}/systemd/user/knowslink-orca.service`다. `ExecStart`는 설치본 `node`로 `orca watch <연결 폴더> --bot <이름>`을 전경에서 돌린다. 인자마다 큰따옴표로 감싸고 `%`·`$`·`\`·`"`는 escape한다. `Environment="PATH=…"`는 설치한 셸의 PATH다. systemd는 셸 변수를 넘기지 않으므로 설치가 Orca CLI(`KNOWSLINK_ORCA_BIN`·`ORCA_HELM_BIN`, 없으면 PATH의 `orca-ide`)를 실행 파일 절대 경로로 찾아 `Environment="KNOWSLINK_ORCA_BIN=…"`에 고정한다. 찾지 못하면 아무것도 멈추거나 바꾸기 전에 `orca_not_found`로 실패한다. `Restart=on-failure`(30초), `SuccessExitStatus=130`(`orca stop`의 SIGTERM은 재시작하지 않는다), `RestartPreventExitStatus=4`(다른 watch가 폴더를 잡고 있으면 watch가 4로 끝나고 재시작하지 않는다), `WantedBy=default.target`이다. 설치는 `systemctl --user daemon-reload`·`enable`·`restart`를 한다. 출력은 `journalctl --user -u knowslink-orca`로 본다.
 - `systemctl`이 실패하면(컨테이너, 세션 버스 없음) 서비스 파일은 두고 watch를 지금 detached로 띄운다. 출력 `systemd`가 `enabled` 또는 `unavailable`이고 `autostart`는 서비스 파일 경로다. 로그인 세션에서 `systemctl --user enable knowslink-orca.service`로 켜면 다음 로그인부터 서비스가 맡는다(detached watch가 도는 동안 `--now`로 띄운 서비스는 4로 한 번 끝난다).
