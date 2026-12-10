@@ -107,3 +107,11 @@ daf2f0c54d2eb720271f53475cfe75f3a5c15c05bc13f01dcfcefc0a5469752f  knowslink-setu
 `claude plugin validate`: `x/knowslink` exit 0 `✔ Validation passed with warnings`(`register.ts` 20·`register.test.ts` 35 타입 경고, `LICENSE_MISSING`·`ICON_MISSING`, r1과 같은 종류), `x` exit 0 `✔ Validation passed with warnings`(마켓 `description` 없음 1건). 로그는 `$OUT`의 `*.log`.
 
 남은 일(lead): 병합·push 뒤 5.2(`$OUT`은 **r2**, 노트에 RSI-74 포함), 5.3, 6절.
+
+## 게시 결과 (lead, 5.2~5.3)
+
+- 태그 `plugin-v0.1.9` → `02885ddf34e1a924be0e8e2306c33af3d3f73826`(main). 게시 전 `RECORD-OK`, `BUILT`(r2 `605c20e1`)..SHA 묶음 대상 diff 없음, 게시 파일 5개 해시가 `SHA256SUMS`와 같음(`BYTES-OK`), 태그 비어 있음.
+- 노트(5.2 새 형식, `--notes-file`): RSI-66·RSI-72·RSI-74의 사용자 영향 세 줄과 `설치 안내: docs/hosts.md`.
+- GitHub 릴리스 https://github.com/tourbut/KnowsLink/releases/tag/plugin-v0.1.9 : `isDraft=false`, 자산 6개.
+- 서버 가져오기: 공개 `install/0.1.9/knowslink-setup.sh` 200까지 5회(1분 간격) 대기, 공개 5파일 sha256 일치 → `PUBLIC-OK`. 서버 접속 없음.
+- 해시·크기: claude-plugin.zip `d5c6c7c4…` 332473, codex-plugin.zip `f135d874…` 323206, orca-linux.tar.gz `149021fb…` 285234, setup.ps1 `daf2f0c5…` 35608, setup.sh `6af338ab…` 5270.
