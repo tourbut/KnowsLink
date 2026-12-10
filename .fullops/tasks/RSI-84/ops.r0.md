@@ -72,3 +72,13 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-84/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+### 결과
+
+- 브랜치 / SHA: `fullops/ops` / `dfb85ba8`.
+- 변경 이유: relay 호출 경로 취약점 15건 닫기.
+- 검토 필요: lite 범위. 병합 뒤 운영 배포는 사람 승인.
+- 검증: govulncheck 15→0, lint ERROR 0(WARNING 1 DEP-001), `make test` exit 0, Docker 빌드 성공, rsi check 위반 0. 못 함: integration 태그 시험·런타임 기동.
+- 선택과 되돌리기: Dockerfile은 index digest 고정. `git revert dfb85ba8`.
+- 산출물: `tasks/RSI-84/qa/report.md`.
+- 남은 일: 운영 relay는 아직 1.27.1 빌드.
