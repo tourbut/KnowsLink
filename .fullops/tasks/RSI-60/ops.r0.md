@@ -70,3 +70,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-60/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / `1e2cf675`
+- 변경 이유: 판을 손으로 바꾸는 8곳 중 한 곳이 빠지면 `npm test`가 실패하게 함.
+- 검토 필요: README·hosts.md 대조 자리 선택(보고 `## 변경`).
+- 검증 / 못 한 것: Node 22.22.2에서 `npm test` 21파일·`npm run check`·lint ERROR 0·`rsi check` 위반 0. Linux 실행은 안 함.
+- 스스로 정한 선택 / 되돌리기: URL 외에 "현재 버전" 문장과 README의 validate·list `version`도 대조. `plugin-version.test.ts`의 `sites`에서 해당 패턴 삭제.
+- 산출물: [검증 보고](../tasks/RSI-60/qa/report.md)
+- 남은 일: 없음. 릴리스·배포 안 함.
