@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-79",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "Makefile·lint 실행은 ops 운영 소관. web은 RSI-78, dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-79/request.md",
+  "request_sha256": "5240698b851c477f13f32362ae94550a8405ae0fc88efa14198f8dca3ba8642f",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796901135,
+  "history": []
+}

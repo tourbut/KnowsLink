@@ -1,0 +1,1 @@
+RSI-79: make lint의 독립 그룹을 -j로 함께 돌려 product-lint 시간 줄이기
