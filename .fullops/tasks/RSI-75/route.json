@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-75",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "Orca 플러그인 worker 알림 계산은 adapters 수신 경로를 다룬 web. ops는 릴리스 준비, dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-75/request.md",
+  "request_sha256": "392591522859297fa1b61f6d2ac0d22d739b03c1088b3cb1c04c2d8a42005a72",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796890696,
+  "history": []
+}
