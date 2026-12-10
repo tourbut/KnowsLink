@@ -19,8 +19,8 @@ summary: 일반 서비스 기능 순서와 현재 인박스 및 후속 대기와
 
 | 키·담당 | 제품 완료 조건 | 선행·현재 상태 |
 |---|---|---|
-| SAR-PUBLIC-IDENTITY-001-DEV, dev | PS-01–04, 신원/세션 남용 제한과 자기 owner UI. 일반 이메일 실제 확인·재로그인·교차 계정 거부 | [DEV 인박스](../../handovers/to_dev.md) ready. coor가 최신 main 포함과 dispatch 기준 SHA를 고정한다. |
-| SAR-PUBLIC-IDENTITY-001-TESTER, tester | 같은 후보의 일반 이메일·세션·회원 분리 독립 QA | [TESTER 인박스](../../handovers/to_tester.md) waiting. DEV 고정 후보와 허가된 일반 이메일 환경 이후 실행한다. |
+| SAR-PUBLIC-IDENTITY-001-DEV, dev | PS-01–04, 신원/세션 남용 제한과 자기 owner UI. 일반 이메일 실제 확인·재로그인·교차 계정 거부 | DEV 인박스 `../../handovers/to_dev.md` (보관 안 됨) ready. coor가 최신 main 포함과 dispatch 기준 SHA를 고정한다. |
+| SAR-PUBLIC-IDENTITY-001-TESTER, tester | 같은 후보의 일반 이메일·세션·회원 분리 독립 QA | TESTER 인박스 `../../handovers/to_tester.md` (보관 안 됨) waiting. DEV 고정 후보와 허가된 일반 이메일 환경 이후 실행한다. |
 | SAR-PUBLIC-SERVICE-OPS-READINESS, ops | 신원 제공자·owner-origin 경계·공유 서비스·실제 자원·복구 근거 | 완료 SHA `0313deae0dec9af813b70ee9685e1a6d0a2b84d7`를 확인했다. 신원 바인딩·자원/처리량·백업 복구 미충족을 후속 공개 조건으로 반영한다. OPS 후속 인박스 작성은 coor가 한다. |
 | SAR-PUBLIC-AGENTS-001-DEV, dev | PS-04–07·연결/키/관계 한도와 계정 비활성화. 일반 사용자가 자기 클라이언트에서 연결·회전·철회 | identity 기능 수락 뒤 coor가 PLANS 대기에서 현재 DEV 인박스로 옮긴다. |
 | SAR-PUBLIC-MESSAGES-001-DEV, dev | PS-08–11, 실제 일반 신원 두 클라이언트 왕복·실패·기존 gate 회귀 | agents 기능 수락·지원 실제 클라이언트 확인 뒤 준비한다. |
@@ -60,7 +60,7 @@ P0는 첫 로컬 안전 흐름이다. P1은 실제 제품 연결과 정책을 �
 
 ## 첫 기능의 인계
 
-- 준비 지시서: [SAR-MVP-001-DEV](../../handovers/to_dev.md), [SAR-MVP-001-TESTER](../../handovers/to_tester.md).
+- 준비 지시서: SAR-MVP-001-DEV `../../handovers/to_dev.md` (보관 안 됨), SAR-MVP-001-TESTER `../../handovers/to_tester.md` (보관 안 됨).
 - 현재 실행 기준: 사용자의 구현 시작 승인은 확보됐다. coor가 현재 지시서·규칙과 승인 범위로 001-DEV를 배정하고 진행을 관리한다. 이번 제품 정책 기록은 기존 DEV 범위를 확장하지 않는다.
 - dev는 실제 동작·API·데이터·모듈에 따라 D03, 필요한 D05–D10을 작성한다. D08은 실제 업무 schema와 생성 명령이 있을 때만 만든다.
 - DEV 성공 회신 뒤 coor가 고정 구현 SHA와 독립 QA의 통합 후보 SHA를 기록한다. tester는 그 후보를 독립 검증한다. designer는 같은 UI 후보를 직접 검수한다. 독립 코드 리뷰는 구현자와 다른 세션의 깨끗한 read-only detached snapshot에서 한다.

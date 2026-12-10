@@ -15,7 +15,7 @@ summary: 실제 Grok Bot 앱 카탈로그 미노출의 원인과 Command server 
 
 - 착수 HEAD와 lint 기준: `8c95bde` (`8c95bde ops: prepare actual Bot catalogue failure diagnosis`). 지시서 기준 `4d6ccfd003ee0823928f044b8528723468fba6ba`를 포함한다.
 - 적용 규칙: `fullops-common-0.3.2`, `.fullops-squad/project.md`, FULLOPS.md, ponytail full, diagnosing-bugs.
-- 원천: [이슈1 원본](../../evaluations/jev/SAR-MVP-002-BOT-CATALOG-DEV-issue-1.json) 댓글 5971027648·5971034506, [Jev context](../../evaluations/jev/SAR-MVP-002-BOT-CATALOG-DEV-context.json)의 keep 문서. 충돌 후보 [INSTALL-FIX 기록](SAR-MVP-002-INSTALL-FIX-DEV.md)은 CLI 성공만 주장한다. 이번 재시험이 앱 노출 실패를 보였으므로 이슈 원본을 적용했다.
+- 원천: 이슈1 원본 `../../evaluations/jev/SAR-MVP-002-BOT-CATALOG-DEV-issue-1.json` (보관 안 됨) 댓글 5971027648·5971034506, Jev context `../../evaluations/jev/SAR-MVP-002-BOT-CATALOG-DEV-context.json` (보관 안 됨)의 keep 문서. 충돌 후보 [INSTALL-FIX 기록](SAR-MVP-002-INSTALL-FIX-DEV.md)은 CLI 성공만 주장한다. 이번 재시험이 앱 노출 실패를 보였으므로 이슈 원본을 적용했다.
 - 공식 근거: `https://docs.x.ai/llms.txt`의 Grok Bot 21개 문서를 2026-10-04에 받았다. 관련 발췌는 [official-docs-excerpts](../logs/SAR-MVP-002-BOT-CATALOG-DEV/official-docs-excerpts.txt)에 있다.
 
 ## 증상

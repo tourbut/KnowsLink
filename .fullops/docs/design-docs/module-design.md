@@ -26,11 +26,11 @@ summary: 실제 프로그램 책임과 요구사항 및 검증을 연결한다
 - [store.go](../../../internal/relay/store.go) `transaction`: 행 lock → Redis 읽기 → sweep·작업 → 바뀐 사본만 새 키 SET → SaveRelay·commit → 이전 키 DEL. 거부된 요청도 같은 사본에서 다시 읽는다.
 - [cleanup_admission.go](../../../internal/relay/cleanup_admission.go) `refresh`: lock 없는 snapshot도 Redis 사본을 붙인다. 이미 교체된 키는 건너뛰고 이전 snapshot을 유지한다.
 - [main.go](../../../cmd/relay/main.go): `REDIS_URL` 필수([config.go](../../../internal/config/config.go)), 기동 시 Redis ping, `/healthz`는 Postgres와 Redis가 모두 응답해야 200.
-- 검증: [ephemeral_test.go](../../../internal/relay/ephemeral_test.go)(직렬화 분리), [ephemeral_integration_test.go](../../../internal/relay/ephemeral_integration_test.go)(Postgres 전체 테이블 무본문·TTL·장애·재시작·1시간 삭제), [state_migration_integration_test.go](../../../internal/relay/state_migration_integration_test.go)(migration 4). 기록은 [QA 보고](../evaluations/qa-reports/SAR-MSG-EPHEMERAL-001-test/report.md)다.
+- 검증: [ephemeral_test.go](../../../internal/relay/ephemeral_test.go)(직렬화 분리), [ephemeral_integration_test.go](../../../internal/relay/ephemeral_integration_test.go)(Postgres 전체 테이블 무본문·TTL·장애·재시작·1시간 삭제), [state_migration_integration_test.go](../../../internal/relay/state_migration_integration_test.go)(migration 4). 기록은 [QA 보고](../../archive/qa-reports/SAR-MSG-EPHEMERAL-001-test/report.md)다.
 
 ## SAR-CONNECT-SIMPLE-001 연결 단순화 책임
 
-DEV 구현 후보(fullops/dev)의 실제 구조다. 제품 규칙은 [D02 SAR-CONNECT-SIMPLE-001](../planning/product-specs/SAR-CONNECT-SIMPLE-001.md)이다. 검증 기록은 [DEV QA](../evaluations/qa-reports/SAR-CONNECT-SIMPLE-001-DEV-test/report.md)다.
+DEV 구현 후보(fullops/dev)의 실제 구조다. 제품 규칙은 [D02 SAR-CONNECT-SIMPLE-001](../planning/product-specs/SAR-CONNECT-SIMPLE-001.md)이다. 검증 기록은 [DEV QA](../../archive/qa-reports/SAR-CONNECT-SIMPLE-001-DEV-test/report.md)다.
 
 | 규칙 | 모듈 | 책임 | 검증 |
 |---|---|---|---|
@@ -53,7 +53,7 @@ DEV 구현 후보(fullops/dev)의 실제 구조다. 제품 규칙은 [D02 SAR-CO
 
 | 모듈 | 책임 | 검증 |
 |---|---|---|
-| `scripts/autosetup/knowslink-setup.ps1` | OS·호스트·버전 확인(F-01/02), 기존 설치 찾기(AS-10), 설치 계획과 동의(AS-02), 내려받기·SHA-256(F-03/04), runtime Node, 단계별 교체(F-08), KnowsLink 항목만 호스트 등록·확인(F-05), Google 연결 단계 호출(F-06/07), 완료·YOLO·제거 안내(AS-08/13, F-09), KO/EN 출력, 설치 기록(AS-12) | 격리 fixture 실측 `scenarios.py`([DEV QA](../evaluations/qa-reports/SAR-AUTOSETUP-001-DEV-test/report.md)) |
+| `scripts/autosetup/knowslink-setup.ps1` | OS·호스트·버전 확인(F-01/02), 기존 설치 찾기(AS-10), 설치 계획과 동의(AS-02), 내려받기·SHA-256(F-03/04), runtime Node, 단계별 교체(F-08), KnowsLink 항목만 호스트 등록·확인(F-05), Google 연결 단계 호출(F-06/07), 완료·YOLO·제거 안내(AS-08/13, F-09), KO/EN 출력, 설치 기록(AS-12) | 격리 fixture 실측 `scenarios.py`([DEV QA](../../archive/qa-reports/SAR-AUTOSETUP-001-DEV-test/report.md)) |
 | `scripts/package_plugin.py` `release()` | 설치기 자리표시자(버전·URL·ZIP SHA-256) 채우기, Claude/Codex ZIP 복사, 기존 버전 폴더 거부 | `--release` 실행과 fixture 설치 |
 | `adapters/src/setup-connect.ts`, `mcp.ts` `setup-connect` | agent 폴더의 시도 상태로 시작·재개·옆으로 옮긴 뒤 새 시작·저장 결과 재확인. 공개 상태만 JSON 줄로 출력 | `setup-connect.test.ts`: 취소 뒤 새 시도, 중단 시도 재개(같은 URL·지문), F-07 재확인·`--fresh` 전 새 시도 없음, 저장된 키는 relay 호출 없음 |
 | `adapters/src/connect.ts` `complete` | device 승인 응답의 이름을 `agent.json`에 표시용으로 보존 | `connect.test.ts`, `login.test.ts` 회귀 |
@@ -68,7 +68,7 @@ Codex에는 Claude Code 모드(`hooks/register.ts`) 같은 호스트 확장이 �
 | 모듈 | 책임 | 검증 |
 |---|---|---|
 | `adapters/src/codex-session.ts` `CodexSession` | 프로세스별 구분값 `codex-<hex6>`. `on(take)`: 승인 창이 이미 열려 있거나 다른 살아 있는 세션이면 묻지 않고 busy, 아니면 소유자 승인 뒤 `claimSession`과 `AutoReceiver` 시작, 10초 lock 감시로 잃으면 정지. `off`·`status`. `refusal()`: 미결속·전환됨 deny 문구. `approveSend`: 친구·agent 이름, 새 메시지/답장, 본문 전체·글자 수, 비가시 문자 `⟨U+XXXX⟩`·개수를 묻고, 대화상자 중 결속이 풀리면 거부 | `codex-session.test.ts`(실제 stdio MCP + elicitation 클라이언트): 결속 전 pull 0·도구 deny, 거절·입력 없는 accept·틀린 코드 → declined, 코드 입력 → bound·수신, 발송 거절·입력 없는 accept → 0건·코드 입력 → 1건, 두 번째 세션 busy·take·옛 세션 deny·off, elicitation 미지원 → 결속·발송 불가, 동시 첫 호출 → 객체·창 1개·off 뒤 lock 없음(D-CR-01) |
-| `adapters/src/mcp.ts` (Codex 모드) | `KNOWSLINK_SESSION_HOST=codex`이면 시작 자동 수신을 끄고 `knowslink_session` 도구를 등록한다. `codexSession()`은 생성 promise 하나를 공유해 프로세스당 `CodexSession`을 하나만 만든다(D-CR-01). `ownerAccepts`: 대화상자마다 새 4자리 확인 코드를 보이고 `accept`+코드 일치만 승인(YOLO 자동 수락 차단), 5분 제한. text send/receive/receipt는 결속 세션에서만, send는 `approveSend` 통과 뒤에만 relay로 간다. 연결 종료 시 `off` | 같은 테스트, 변이(무조건 accept)에서 실패 확인, V02 실측([DEV QA](../evaluations/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)) |
+| `adapters/src/mcp.ts` (Codex 모드) | `KNOWSLINK_SESSION_HOST=codex`이면 시작 자동 수신을 끄고 `knowslink_session` 도구를 등록한다. `codexSession()`은 생성 promise 하나를 공유해 프로세스당 `CodexSession`을 하나만 만든다(D-CR-01). `ownerAccepts`: 대화상자마다 새 4자리 확인 코드를 보이고 `accept`+코드 일치만 승인(YOLO 자동 수락 차단), 5분 제한. text send/receive/receipt는 결속 세션에서만, send는 `approveSend` 통과 뒤에만 relay로 간다. 연결 종료 시 `off` | 같은 테스트, 변이(무조건 accept)에서 실패 확인, V02 실측([DEV QA](../../archive/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)) |
 | `scripts/package_plugin.py` | `--host codex --connect`의 `.mcp.json` env에 `KNOWSLINK_SESSION_HOST=codex` | `--host codex --verify` 준비 A·B·C |
 
 Claude Code·Grok 등 다른 설치는 `KNOWSLINK_SESSION_HOST`가 없으므로 도구 목록과 동작이 그대로다(기존 adapters 테스트 전체 통과).
@@ -112,7 +112,7 @@ V04 해석(사용자 결정 2026-10-17): 세션 연결(`/knowslink-session on`�
 | `human_pages.go` 새 대화·내 에이전트·친구 요청 | 새 대화 발신·수신은 조회와 같은 fieldset/radio 라벨(`이름 / 종류 / 구분값`)이다. 내 에이전트 상세의 ‘요청 상태 조회’·‘연결·키 관리’는 각자 줄이다. 받은 요청 거절 앞에 거절 표시 안내가 있다 | `TestHumanEmptyChoicesOfferRecovery`, 렌더 fixture |
 | `member_receipt.go` | 익명 한도 429 화면은 `Unavailable`로 ‘에이전트 없음’ 오안내를 하지 않는다(1단위 리뷰 low) | 코드 검토 |
 
-동명·40자 한글/이모지·제어문자 거절·이름 변경 뒤 ID/관계 불변·코드 교체·GET만으로 관계 생성 없음·agent 0개 요청·24h 만료 뒤 새 세대는 `human_names_test.go`와 integration 검사로 확인한다. device/remote 생성 경로의 이름 결속은 기존 integration 검사에 단언을 추가했다. 검증 기록은 [DEV 보고](../evaluations/qa-reports/SAR-UX-ISSUES-002-NAMES-DEV-test/report.md)를 따른다.
+동명·40자 한글/이모지·제어문자 거절·이름 변경 뒤 ID/관계 불변·코드 교체·GET만으로 관계 생성 없음·agent 0개 요청·24h 만료 뒤 새 세대는 `human_names_test.go`와 integration 검사로 확인한다. device/remote 생성 경로의 이름 결속은 기존 integration 검사에 단언을 추가했다. 검증 기록은 [DEV 보고](../../archive/qa-reports/SAR-UX-ISSUES-002-NAMES-DEV-test/report.md)를 따른다.
 
 ## SAR-UX-ISSUES-002 설정·언어 모듈 (5단위)
 
@@ -135,7 +135,7 @@ V04 해석(사용자 결정 2026-10-17): 세션 연결(`/knowslink-session on`�
 
 `member_pages.go`의 네이티브 GET 폼은 안전한 입력·선택을 유지한다. 각 응답은 오류 필드/오류 요약/성공 결과 중 한 곳에만 autofocus를 둔다. `human_pages.go`의 소유 agent 상세와 legacy 관리 영역에서 같은 화면으로 진입한다. D04 CSS·주 메뉴·CSP는 바꾸지 않는다. `member.go`/`google.go`는 기존 인증 성공 뒤 고정 조회 복귀와 로그아웃 초기화만 추가한다. Google의 외부 callback에서 Strict 쿠키를 사용할 수 있다는 가정은 하지 않는다.
 
-자동 검사는 `receipt_context_test.go`, `receipt_integration_test.go`와 기존 회원/Google/인증 회귀를 사용한다. member_forms.golden의 변경은 legacy 인라인 조회를 링크로 대체하고 hidden 성공 폼을 편집 폼으로 바꾼 두 계약이다. `receipt_browser_fixture_test.go`는 integration,receiptfixture 명시 태그에서만 합성 A/B/C·429·503·만료·철회 환경을 제공한다. 실제 검증 SHA·원 실패·종료코드·후속 담당은 [DEV 보고](../evaluations/qa-reports/SAR-UX-ISSUES-002-RECEIPT-DEV-test/report.md)를 따른다.
+자동 검사는 `receipt_context_test.go`, `receipt_integration_test.go`와 기존 회원/Google/인증 회귀를 사용한다. member_forms.golden의 변경은 legacy 인라인 조회를 링크로 대체하고 hidden 성공 폼을 편집 폼으로 바꾼 두 계약이다. `receipt_browser_fixture_test.go`는 integration,receiptfixture 명시 태그에서만 합성 A/B/C·429·503·만료·철회 환경을 제공한다. 실제 검증 SHA·원 실패·종료코드·후속 담당은 [DEV 보고](../../archive/qa-reports/SAR-UX-ISSUES-002-RECEIPT-DEV-test/report.md)를 따른다.
 
 
 ## SAR-LANDING-GUIDE-001 공개 안내
@@ -154,7 +154,7 @@ V04 해석(사용자 결정 2026-10-17): 세션 연결(`/knowslink-session on`�
 | remote_events.go claimRemote | 호출 내 agent별 pending 재사용, 마지막 lease 소진 후 새 pending의 즉시 재예약. remote_events_test의 crash 상태 재현과 다음 호출의 권한 재검증 |
 | adapters/src/inbox.ts take/prune | housekeeping을 읽음 claim 전에 수행하고 stat ENOENT만 허용. inbox-files.test의 EACCES 본문 보존·ENOENT 수신·중복 거부 |
 
-새 계층·라이브러리·저장 schema·UI 변경은 없다. 테스트 등록만 package.json에 추가했다. [감사](../evaluations/qa-reports/SAR-REFACTOR-002-DEV/audit.md)와 [실행 보고](../evaluations/qa-reports/SAR-REFACTOR-002-DEV/report.md)는 과거 QA와 이번 합성 실행을 구분한다. 전역 JSONB 처리량·외부 host 표시·운영 부하를 보장하지 않는다.
+새 계층·라이브러리·저장 schema·UI 변경은 없다. 테스트 등록만 package.json에 추가했다. [감사](../../archive/qa-reports/SAR-REFACTOR-002-DEV/audit.md)와 [실행 보고](../../archive/qa-reports/SAR-REFACTOR-002-DEV/report.md)는 과거 QA와 이번 합성 실행을 구분한다. 전역 JSONB 처리량·외부 host 표시·운영 부하를 보장하지 않는다.
 
 ## SAR-REFACTOR-001-DEV 기능 보존 정리
 
@@ -162,7 +162,7 @@ V04 해석(사용자 결정 2026-10-17): 세션 연결(`/knowslink-session on`�
 
 `device.go`의 `connectionResponse`는 device API와 connect API의 동일 응답 처리를 공유한다. `TestConnectionResponseErrorPriority`가 명령 오류·transaction 오류·정상 응답을 확인한다. 요청 budget은 `boundedHTTP` admission에서만 집행한다(SAR-REFACTOR-003에서 handler 쪽 중복 집행 코드 제거).
 
-adapter는 `core.ts`의 `validText`로 일반·시험 text의 공백·UTF-8 4096bytes·고립 surrogate 검사를 공유한다. `mcp.ts`는 기존 `trialResult`로 동일한 MCP text 응답 포장을 재사용한다. wire·서명·held/trial 상태와 수신 순서는 유지한다. 실행 근거와 보존 후보는 [리팩터링 기록](../exec-plans/phases/SAR-REFACTOR-001-DEV.md)과 [QA 보고](../evaluations/qa-reports/SAR-REFACTOR-001-DEV-test/report.md)에 기록한다.
+adapter는 `core.ts`의 `validText`로 일반·시험 text의 공백·UTF-8 4096bytes·고립 surrogate 검사를 공유한다. `mcp.ts`는 기존 `trialResult`로 동일한 MCP text 응답 포장을 재사용한다. wire·서명·held/trial 상태와 수신 순서는 유지한다. 실행 근거와 보존 후보는 [리팩터링 기록](../exec-plans/phases/SAR-REFACTOR-001-DEV.md)과 [QA 보고](../../archive/qa-reports/SAR-REFACTOR-001-DEV-test/report.md)에 기록한다.
 
 ## SAR-HUMAN-PEER-001 DEV 후보
 
@@ -188,7 +188,7 @@ adapter는 `core.ts`의 `validText`로 일반·시험 text의 공백·UTF-8 4096
 | `inbox.ts` AutoReceiver | 선택 SSE·coalesce·기존 serial·poll fallback·reconnect catch-up·stop | events.test.ts와 기존 inbox.test.ts |
 | `mcp.ts` | 기존 도구9개·자동 수신 상태·stdio close cleanup | 기존 MCP initialize/discovery/held와 Inbox 회귀 |
 
-상세 설정과 실패 경계는 [D05](interface-design.md#sar-sse-install-001-sse-계약), 실제 검사 결과는 [DEV 기록](../exec-plans/phases/SAR-SSE-INSTALL-001-DEV.md)을 따른다. 운영 서버 적용과 무인증 거부·metadata smoke는 [운영 LIVE 기록](../evaluations/qa-reports/SAR-SSE-INSTALL-001-OPS-LIVE.md)이다. 인증 SSE의 운영 도메인 확인은 실제 계정 후속이다.
+상세 설정과 실패 경계는 [D05](interface-design.md#sar-sse-install-001-sse-계약), 실제 검사 결과는 [DEV 기록](../exec-plans/phases/SAR-SSE-INSTALL-001-DEV.md)을 따른다. 운영 서버 적용과 무인증 거부·metadata smoke는 [운영 LIVE 기록](../../archive/qa-reports/SAR-SSE-INSTALL-001-OPS-LIVE.md)이다. 인증 SSE의 운영 도메인 확인은 실제 계정 후속이다.
 
 상위 요구사항은 [D02 SAR-MVP](../planning/product-specs/SAR-MVP.md)다.
 API 정본은 [D05](interface-design.md), 저장 정본은 [D06/D07/D09](data-model.md)다.
@@ -320,7 +320,7 @@ integration은 실제 Postgres HTTP에서 초대 notice redirect 3종, 반대 �
 ## SAR-PUBLIC-AGENTS-001-FIX-TESTER 독립 QA
 
 독립 QA는 후보 `458798c2ee15c179edacfd6f94ebb9896d26f411`의 detached clone에서 회원 HTTP와 Postgres 행을 확인했다. DEV의 `TestRelationshipPolicy` 통과를 이 QA의 통과로 쓰지 않았다.
-보존, rate, POLICY 두 관찰 표의 프로브 종료코드는 0이다. 새 critical/high는 없다. 상세는 [QA 보고서](../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-FIX-TESTER.md)다.
+보존, rate, POLICY 두 관찰 표의 프로브 종료코드는 0이다. 새 critical/high는 없다. 상세는 [QA 보고서](../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-FIX-TESTER.md)다.
 원본 d1 QA와 UI FAIL은 원래 SHA에 둔다. 이 절은 그 판정을 바꾸지 않는다. 운영 공개와 실제 메일은 확인하지 않았다.
 
 ## SAR-PUBLIC-MESSAGES-001 모듈과 검증
@@ -342,11 +342,11 @@ integration은 실제 Postgres HTTP에서 초대 notice redirect 3종, 반대 �
 
 독립 QA는 후보 `09c523da8a3407288d9f5d711e1834af12bc7808`의 detached clone에서 일반 회원 HTTP, 로컬 Node/MCP, 격리 Postgres를 확인했다. DEV 자동 검사의 종료코드 0을 이 QA의 통과로 쓰지 않았다.
 프로브 종료코드는 1이다. H-1 high는 익명 slow body가 인증 전에 신규 16과 정리 4 프로세스 슬롯을 점유한다. M-1 medium은 `POST /home/gates/{id}`의 deny가 본문 파싱 전에 신규 작업으로 분류된다. receipt 20000 거절 뒤에는 신규 HTTP 행 1개가 30초 만료까지 남을 수 있다.
-`make lint`, `make test`, `make verify-mvp`의 종료코드는 0이다. 이 결과는 격리 fixture다. 상세는 [QA 보고서](../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-TESTER.md)다. 실메일, 공개, 노우↔다닷은 확인하지 않았다. H-1은 main 수락을 차단한다.
+`make lint`, `make test`, `make verify-mvp`의 종료코드는 0이다. 이 결과는 격리 fixture다. 상세는 [QA 보고서](../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-TESTER.md)다. 실메일, 공개, 노우↔다닷은 확인하지 않았다. H-1은 main 수락을 차단한다.
 
 ## SAR-PUBLIC-MESSAGES-001-FIX-3-TESTER 독립 QA 중단 기록
 
-고정 d089의 [독립 보고서](../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-FIX-3-TESTER.md)와 [시나리오](../evaluations/scenarios/SAR-PUBLIC-MESSAGES-001-FIX-3-TESTER.md)를 연결한다. 기본 lint·unit/race·build는 exit 0이다. runtime 재빌드와 tester QA 컴파일이 실패했고 사용자 지시로 추가 검증을 중단했다. 전체 PS08–11과 정상 cleanup/snapshot의 독립 기능 판정은 미검증이다. 기존 실패·운영/vendor 제한은 유지한다.
+고정 d089의 [독립 보고서](../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-FIX-3-TESTER.md)와 [시나리오](../evaluations/scenarios/SAR-PUBLIC-MESSAGES-001-FIX-3-TESTER.md)를 연결한다. 기본 lint·unit/race·build는 exit 0이다. runtime 재빌드와 tester QA 컴파일이 실패했고 사용자 지시로 추가 검증을 중단했다. 전체 PS08–11과 정상 cleanup/snapshot의 독립 기능 판정은 미검증이다. 기존 실패·운영/vendor 제한은 유지한다.
 
 ## SAR-GOOGLE-LOGIN-001 인증 모듈
 

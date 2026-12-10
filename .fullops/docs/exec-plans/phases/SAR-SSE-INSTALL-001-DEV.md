@@ -89,7 +89,7 @@ SEC-001은 합성 unit의 `whsec_` protocol prefix+32 zero byte key다. 실제 c
 
 ### Packet·이행
 
-partial packet의153개 nonoptional path/category를 [outcomes](../../evaluations/jev/SAR-SSE-INSTALL-001-DEV-packet-outcomes.json)에 기록했고 identity·완료 검사가 통과했다. 오래된 QA/handovers·다른 역할 후보는 제목/범위/hash와 현재 원천·변경을 대조해 no_change 사유를 남겼다. 과거 모든 원문을 무의미하게 재독하지 않았다. 필수 live auto-receive QA, current source·common 규약·inbox는 직접 읽었다. oversized/sensitive 파일은 실제 소스에서 확인했고 producer mismatch를 의미 분석 성공으로 표시하지 않았다. D08 SQL은 migration 변화가 없어 재생성하지 않는다.
+partial packet의153개 nonoptional path/category를 outcomes `../../evaluations/jev/SAR-SSE-INSTALL-001-DEV-packet-outcomes.json` (보관 안 됨)에 기록했고 identity·완료 검사가 통과했다. 오래된 QA/handovers·다른 역할 후보는 제목/범위/hash와 현재 원천·변경을 대조해 no_change 사유를 남겼다. 과거 모든 원문을 무의미하게 재독하지 않았다. 필수 live auto-receive QA, current source·common 규약·inbox는 직접 읽었다. oversized/sensitive 파일은 실제 소스에서 확인했고 producer mismatch를 의미 분석 성공으로 표시하지 않았다. D08 SQL은 migration 변화가 없어 재생성하지 않는다.
 
 최종 제품 source SHA와 archive 후 exact SHA는 실제 worker_done에 보고한다. 완료 inbox는 work.py finish로 원문과 완료 보고를 archive한 뒤 비운다. 기존 production ba3754d는 보존한다. 후보 수락 이후 실제 host별 설치/Google 명시 동의/새 관계 승인/왕복/Events 활성화가 남는다. remote 개인키·webhook secret은 새 설치의 private DB custody이며 backup 접근 제어가 필요하다. webhook은3회 재시도·cursor null이므로 신호 유실이 가능하고 본문은180초 TTL 안에서 receive해야 한다.
 

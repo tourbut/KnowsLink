@@ -9,7 +9,7 @@ summary: Codex 세션 수신 경로로 MCP 세션 결속과 소유자 elicitatio
 
 # SAR-CODEX-RECV-001-DEV — Codex 세션 수신 기술 계획
 
-사용자 결정 D027에 따라 C-01 Codex 세션 수신을 구현한다. 제품 기준은 [SAR-SESSION-PEER-001](../../design-docs/SAR-SESSION-PEER-001.md)의 SP-01–12·V02다. 기준 커밋은 main `9c397d98`이다(지시서 커밋 `c78f0da7`). 실측 결과는 [DEV QA 보고](../../evaluations/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)에 있다.
+사용자 결정 D027에 따라 C-01 Codex 세션 수신을 구현한다. 제품 기준은 [SAR-SESSION-PEER-001](../../design-docs/SAR-SESSION-PEER-001.md)의 SP-01–12·V02다. 기준 커밋은 main `9c397d98`이다(지시서 커밋 `c78f0da7`). 실측 결과는 [DEV QA 보고](../../../archive/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)에 있다.
 
 ## 확인한 근거
 

@@ -72,7 +72,7 @@ worker는 항목을 끝낼 때마다 이 목록에 체크한다. 대화가 요�
 증명 방법: 이 과제의 완료를 무엇으로 보이는지 명령과 기대 출력으로 적는다(테스트·명령·Jev 시나리오·확인할 흐름). 따로 정하지 않으면 `project.md`의 `작업 검증`을 쓴다. 상위 의도의 성공 기준을 맡으면 그 기준을 어떻게 보이는지 연결한다. 완료 보고의 검증 항목에 실제 출력 발췌를 코드 블록으로 붙인다. 합격을 판정하는 줄 위주로 최대 5줄이며, 완료 보고 절의 1~2줄 제한보다 우선한다. 전체 로그는 붙이지 않고 비밀값은 지운다.
 증거 문서: `tasks/<과제 키>/qa/report.md`처럼 `.fullops/` 아래에 새로 쓰는 `.md`는 `fullops doc stamp --path tasks/<과제 키>/qa/report.md --task <과제 키>`로 시작한다(파일이 없으면 만든다). front matter를 손으로 쓰지 않고 본문만 그 아래에 채운다(lint DOC-003).
 검증 실행: 검증만 맡는 하위 에이전트를 띄우지 않는다. 등록된 lint·빌드·시험 명령은 `fullops lint`가 실행하고 기록한다. 증명 방법의 명령은 worker가 직접 실행한다. 출력 해석이 필요한 실패는 worker가 읽고, 독립 판단은 리뷰 판정이 요구할 때 reviewer가 맡는다(근거: 단일 에이전트 루프 원칙, 고정 절차는 일반 코드에 둔다). standard 이상은 함께 다시 돌릴 인접 흐름 2개를 적는다.
-검사별 담당·대상·실행 시점·통과 조건을 적고 worker 완료와 제품 최종 수락을 구분한다. 하네스 제약도 적는다: `fullops lint --from <기준 SHA>`를 실행할 cwd, 검증 증거 파일 형식(`.fullops/` 아래 `.md`는 front matter 필수 — lint DOC-003, 원시 로그·캡처 텍스트는 `.txt`/`.log`), 재검토 리뷰의 base 조건(이전 리뷰 SHA의 후손), 원격·격리 검증 환경의 스크립트 경로, 로그·임시 산출물 위치(`.fullops/local/`, 판정 증거는 `tasks/<KEY>/qa/`). 반복 범위와 증거 재사용은 [공통 테스트 기준](../guide/rules/common/testing.md)의 `담당과 반복 범위`를 따른다. 검사·캡처·검수 역할은 테스트 레벨 범위 안에서 정한다. 캡처·영상은 필요한 판정 항목과 연결하고, 레벨이 요구하는 후속 QA·ART 검수가 있으면 담당과 인계 조건을 적는다.
+검사별 담당·대상·실행 시점·통과 조건을 적고 worker 완료와 제품 최종 수락을 구분한다. 하네스 제약도 적는다: `fullops lint --from <기준 SHA>`를 실행할 cwd, 검증 증거 파일 형식(`.fullops/` 아래 `.md`는 front matter 필수 — lint DOC-003, 원시 로그·캡처 텍스트는 `.txt`/`.log`), 재검토 리뷰의 base 조건(이전 리뷰 SHA의 후손), 원격·격리 검증 환경의 스크립트 경로, 로그·임시 산출물 위치(`.fullops/local/`, 판정 증거는 `tasks/<KEY>/qa/`). 반복 범위와 증거 재사용은 [공통 테스트 기준](../../guide/rules/common/testing.md)의 `담당과 반복 범위`를 따른다. 검사·캡처·검수 역할은 테스트 레벨 범위 안에서 정한다. 캡처·영상은 필요한 판정 항목과 연결하고, 레벨이 요구하는 후속 QA·ART 검수가 있으면 담당과 인계 조건을 적는다.
 worker는 이 조건을 모두 채울 때까지 중간 확인 없이 진행한다. 멈추고 묻는 경우는 `추가 승인이 필요한 행위`, 설명되지 않는 검증 실패, 제품 규칙 변경·범위 확대·공유 제품 기준의 불명확성이다. 되돌릴 수 있는 디자인·문구·배치 선택과 버그 수정 여부는 묻지 않고 추천안으로 정한다. 제품/기술 책임 분리 레포의 DEV는 기술 계획·구조/API·버그 분석/수정을 같은 작업에서 수행하고 실제 구현에 맞게 기술 문서를 갱신한다.
 
 ### UI 작업의 디자인 기준과 검증
@@ -105,7 +105,7 @@ D12 운영자설명서(`ops-guide.md`): front matter `updated`·`tasks`에 RSI-1
 
 ## 제약·협업·후속
 
-하위 작업은 [위임 기준](../guide/rules/delegation.md)의 병렬 방침을 따른다. 배정 여부와 이유, 하위 목적·파일 소유권·부모가 취합할 결과를 기록한다. 하위에도 현재 테스트 레벨과 승인 범위를 전달한다.
+하위 작업은 [위임 기준](../../guide/rules/delegation.md)의 병렬 방침을 따른다. 배정 여부와 이유, 하위 목적·파일 소유권·부모가 취합할 결과를 기록한다. 하위에도 현재 테스트 레벨과 승인 범위를 전달한다.
 
 충돌 주의: lead가 진행 중에 PLANS.md에 행을 더할 수 있다. 병합 충돌은 lead가 병합 때 푼다. RSI 규칙: 이 과제 하나만 바꾼다. 지침·규칙 문서 줄 순증 금지(`fullops rsi check RSI-18`), 시험·lint 설정 변경 금지.
 
@@ -118,5 +118,5 @@ D12 운영자설명서(`ops-guide.md`): front matter `updated`·`tasks`에 RSI-1
 lint DEP-001이 있으면 파일별 의존성 변경 여부·필요성·표준 라이브러리 대안을 적는다. 의존성 변경이 없으면 그 근거를 적는다.
 - 브랜치 `fullops/ops` / SHA acd76d0a(본 보고 커밋은 그 뒤) / 변경 이유: PLANS.md 2456→358줄, ops-guide.md 825→418줄로 줄여 SIZE-001 해소(지난 이력 절을 원문 그대로 `docs/exec-plans/archive/plans-history-2026-10-{1..6}.md`, `docs/operations/archive/ops-history-2026-10-to-12.md`로 이동).
 - 검토 필요: 없음. 검증: `fullops plan list` 58줄 이동 전후 diff 0, `fullops plan check` 종료 0, `fullops lint --from d01e879f` 통과(ERROR 0, WARNING 1 = SIZE-002 추가 3391줄, 이유는 내용 이동이고 보관 문서를 기간별로 나눴으며 삭제 없음). 못 한 것: 없음.
-- 스스로 정한 선택: `fullops plan list`가 표를 읽는 `## FullOps 0.9.12 업데이트` 절은 PLANS.md에 남겼다. 되돌리기는 `git revert`. 상세는 [qa/report.md](../tasks/RSI-18/qa/report.md). 남은 일: 없음(의존성 변경 없음, 코드·시험 변경 없음).
+- 스스로 정한 선택: `fullops plan list`가 표를 읽는 `## FullOps 0.9.12 업데이트` 절은 PLANS.md에 남겼다. 되돌리기는 `git revert`. 상세는 [qa/report.md](qa/report.md). 남은 일: 없음(의존성 변경 없음, 코드·시험 변경 없음).
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.

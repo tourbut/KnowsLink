@@ -41,7 +41,7 @@ summary: OPS REVIEW-2의 slow-body 슬롯 점유(H-1)·경로만 보는 정리 �
 
 ## 자동 검증 증거
 
-증거: [QA 증거](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-DEV-FIX/). `.exit`는 명령 반환값이다. 로그는 후행 공백만 제거했다.
+증거: [QA 증거](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-DEV-FIX/). `.exit`는 명령 반환값이다. 로그는 후행 공백만 제거했다.
 
 | 검사 | 대상 | 결과 |
 |---|---|---|

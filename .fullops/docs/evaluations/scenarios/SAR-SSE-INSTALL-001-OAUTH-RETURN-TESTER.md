@@ -9,7 +9,7 @@ summary: 합성 Google·등록 호스트·격리 Postgres에서 실제 Chromium�
 
 # SAR-SSE-INSTALL-001-OAUTH-RETURN-TESTER — Chromium 시나리오
 
-대상은 DEV 최종 SHA `eac603b6a41d2ce002e698600ac66b8fc67ad762`다. Jev 웹 조작 도구 대신 Chrome DevTools Protocol 드라이버를 쓴다. 이유: 합성 호스트 해석(`--host-resolver-rules`), callback 이동 보류(Fetch 가로채기), 응답 헤더·CSP 위반 수집이 필요하다. 판정은 Go 통합 테스트의 단정(assert)이다. 결과는 [QA 보고서](../qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-TESTER-test/report.md)에 있다.
+대상은 DEV 최종 SHA `eac603b6a41d2ce002e698600ac66b8fc67ad762`다. Jev 웹 조작 도구 대신 Chrome DevTools Protocol 드라이버를 쓴다. 이유: 합성 호스트 해석(`--host-resolver-rules`), callback 이동 보류(Fetch 가로채기), 응답 헤더·CSP 위반 수집이 필요하다. 판정은 Go 통합 테스트의 단정(assert)이다. 결과는 [QA 보고서](../../../archive/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-TESTER-test/report.md)에 있다.
 
 ## 공통 조건
 

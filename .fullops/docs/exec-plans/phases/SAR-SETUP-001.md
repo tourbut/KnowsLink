@@ -14,7 +14,7 @@ summary: "원천 검토와 역할별 탐색, 설계 범위 및 검증 근거를 
 - 기준 ref: `00b4cb34ae6e9f9fbc0b733ecaa3a2095fbc88eb`; 시작 HEAD: `0cc35f0b2c83f781f57a001bd64cd41d6e31bab4`.
 - 원천: `.fullops-squad/docs/planning/sources/silent-agent-relay/`, 외부 SHA `404ff834c0607055d63d2053bf7771d2f46ad3ae`.
 - 적용: `fullops-common-0.3.1`, project.md, document-writing.md, fullops-work, fullops-deliverables, fullops-orca의 설계 회신 절차. 범위 최소화는 Ponytail full 기준을 따른다.
-- 산출물: [D02](../../planning/product-specs/SAR-SETUP-001.md), [dev 지시서](../../../handovers/to_dev.md), [tester 지시서](../../../handovers/to_tester.md).
+- 산출물: [D02](../../planning/product-specs/SAR-SETUP-001.md), dev 지시서 `../../../handovers/to_dev.md` (보관 안 됨), tester 지시서 `../../../handovers/to_tester.md` (보관 안 됨).
 - 전체 MVP 대신 초기 개발 골격·설정·lint를 확정했다. dev가 잠기지 않은 버전·파일 배치·도구를 정한다.
 - 원천의 기술 선택은 그대로 유지했다. 첫 기능 MVP의 human-gate 포함 결정도 유지했다.
 - 이번 산출물은 D02다. D03은 dev가 작성하며 D01·D04–D13은 이번에 작성하지 않는다.

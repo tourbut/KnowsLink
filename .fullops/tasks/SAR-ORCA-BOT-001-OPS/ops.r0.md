@@ -26,13 +26,13 @@ parallel: on
 - 테스트 레벨 / 병렬 방침: lite / on
 - 승인된 범위: 사용자 결정 D063(2026-11-28, "셋 다 진행"). 이 순서로 한다: ① 운영 배포, ② 받는 쪽 adapter 갱신, ③ 쿠어 agent 운영 연결, grant 생성, Grok과 왕복 1회. origin push(main·역할 브랜치)도 승인됐다.
 - 추가 승인이 필요한 행위: DB 마이그레이션, 데이터 정리·backfill, 운영 부하 테스트, 홈서버 stack 삭제, `.env`·Tunnel·DNS·방화벽 변경. 생기면 멈추고 `ask`로 묻는다.
-- 상위 의도: [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md) — 운영 계정 왕복(성공 기준 S6의 운영판).
+- 상위 의도: [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md) — 운영 계정 왕복(성공 기준 S6의 운영판).
 
 ## 현재 상황과 확인 근거
 
 - 2차(2026-11-28): 1차는 운영 SSH가 auto mode에 막혀 서버를 건드리지 않고 멈췄다. 배포 스크립트는 `fullops/ops` `d25a5d08`에 있다. 이후 주인이 이 워크트리의 `.claude/settings.local.json`에 `ssh`·`scp` `shin@64.176.237.173` 허용 규칙을 넣었다(D064). 이 규칙은 Bash 도구 형식이므로 서버 명령은 Bash 도구로 실행한다.
 
-- 운영: Vultr `knowslink-relay-01`, 제품 `40aafe6f`(goose 4, Redis). 접속·경로·compose 호출은 [D12](../docs/operations/ops-guide.md)의 SAR-VULTR-MIGRATE-001·SAR-RELEASE-004-OPS 절을 따른다.
+- 운영: Vultr `knowslink-relay-01`, 제품 `40aafe6f`(goose 4, Redis). 접속·경로·compose 호출은 [D12](../../docs/operations/ops-guide.md)의 SAR-VULTR-MIGRATE-001·SAR-RELEASE-004-OPS 절을 따른다.
 - 배포 대상 `b4c76b64`(origin/main 조상)에는 SAR-ORCA-BOT-001-DEV(grant·Orca adapter)와 SAR-WIN-LINT-001-OPS가 들어 있다. `40aafe6f..b4c76b64` 사이에 `db/` 변경이 없다. 마이그레이션 없는 배포 경로를 쓰되 직접 다시 확인한다.
 - 리뷰 low 2(`.fullops/tasks/SAR-ORCA-BOT-001-DEV/reviews/73f3ac3eb3f9/report.md`): 이전 버전 adapter는 `kind`가 있는 envelope를 버린다. 받는 쪽 adapter(Grok 역할 agent와 Orca 역할 agent 양쪽)를 새 버전으로 갱신하기 전에 grant를 만들지 않는다.
 - 리뷰 low 1: Grok skill의 자리 표시(`<plugin.js>`·`<this agent folder>`·`<Orca agent>`)를 채우는 방법이 아직 없다. 운영 왕복에서 실제 값을 쓰고, 쓴 값을 보고에 적는다(SAR-ORCA-BOT-002-DEV 후속의 근거가 된다).
@@ -46,7 +46,7 @@ parallel: on
 ## 먼저 읽을 문서
 
 - `.fullops/guide/roles/ops.md`
-- [D12 운영자설명서](../docs/operations/ops-guide.md) 첫 세 절
+- [D12 운영자설명서](../../docs/operations/ops-guide.md) 첫 세 절
 - `adapters/README.md`의 Orca 절, `adapters/skills/knowslink/SKILL.md`
 - orca-helm `docs/orca-bots.md` 3.3절(도어벨): `C:\Users\shin\orca\workspaces\orca-helm\shrimpfish\docs\orca-bots.md`
 
@@ -105,5 +105,5 @@ parallel: on
 - 검증한 것: `verify.py local`·`public`, agent 2개·grant 3개·사용 수(운영 읽기), 도어벨 메일에 본문 없음, `receive`의 `kind`·`untrusted: true`, `--item 13`(수신기 로그).
 - 못 한 것: 프로세스 argv 캡처, Grok 화면 원문, 부하·재시작·만료 시험, rollback. `receive`는 쿠어가 실행해 전달한 출력이다.
 - 선택과 되돌리는 방법: 수신기를 `--keep-open` 터미널 `term_fa736957-2a41-4fe4-89b6-550d9ff0ca6a`에 남겼다(닫으면 멈춤, agent 해제는 웹 "내 에이전트"). Grok 안내 low 2를 고치기 전에 연결을 진행했다.
-- 산출물·로그: [검증 보고](../tasks/SAR-ORCA-BOT-001-OPS/qa/report.md), [D12](../docs/operations/ops-guide.md).
+- 산출물·로그: [검증 보고](qa/report.md), [D12](../../docs/operations/ops-guide.md).
 - 남은 일: answer 번호 안내(`SAR-ORCA-BOT-002-DEV`), grant 재인증 오류 안내(`SAR-ORCA-GRANT-UX-001-DEV`), grant 만료 2026-12-28T05:08Z.

@@ -69,7 +69,7 @@ coor가 고정 후보 SHA를 받은 뒤 별도 OPS 세션에서 보안·자원 �
 
 ## 증거 위치
 
-원본 실패와 최종 실행은 [QA 증거](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-DEV/)에 보존했다. .exit는 Python subprocess 또는 원래 exec 반환 종료코드다. 후행 공백만 제거했다. 직접 실행의 최종 lint/test/MVP/plugin은 모두 exit0다. 격리 Compose DB·container·network는 종료 후 회수했다.
+원본 실패와 최종 실행은 [QA 증거](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-DEV/)에 보존했다. .exit는 Python subprocess 또는 원래 exec 반환 종료코드다. 후행 공백만 제거했다. 직접 실행의 최종 lint/test/MVP/plugin은 모두 exit0다. 격리 Compose DB·container·network는 종료 후 회수했다.
 고정 코드 커밋은 증거 head.txt에 기록한다. 완료 metadata/archive 최종 HEAD의 FullOps 결과는 레포 밖 고정 파일과 같은 Run worker_done에 연결한다. SHA를 자기 커밋 본문에 순환 기록하지 않는다.
 
 ## 고정 후보 게이트와 규모

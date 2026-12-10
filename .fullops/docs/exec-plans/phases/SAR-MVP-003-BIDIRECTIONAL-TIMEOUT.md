@@ -11,7 +11,7 @@ summary: 기본 10초 응답 본문 timeout이 GC 뒤 동작하지 않는 원인
 
 ## 기준
 
-착수 HEAD는 `f19c49852b48089ccc3b1539221be32c542f7f93`다. 시작 시 작업 트리는 깨끗했다. 대상 제품 코드는 `cd60e7f87eb5ce137eca887980f232b3f67a18d0`다. `git diff cd60e7f HEAD -- . ':!.fullops-squad'`는 비어 있다. 따라서 착수 HEAD의 제품 코드는 대상과 같다. 근거 QA는 `fa16893870fcaf33e968065e88f2e250a845d09c`의 [독립 QA 보고](../../evaluations/qa-reports/SAR-MVP-003-BIDIRECTIONAL-TESTER.md)다. Node는 v22.22.2다.
+착수 HEAD는 `f19c49852b48089ccc3b1539221be32c542f7f93`다. 시작 시 작업 트리는 깨끗했다. 대상 제품 코드는 `cd60e7f87eb5ce137eca887980f232b3f67a18d0`다. `git diff cd60e7f HEAD -- . ':!.fullops-squad'`는 비어 있다. 따라서 착수 HEAD의 제품 코드는 대상과 같다. 근거 QA는 `fa16893870fcaf33e968065e88f2e250a845d09c`의 [독립 QA 보고](../../../archive/qa-reports/SAR-MVP-003-BIDIRECTIONAL-TESTER.md)다. Node는 v22.22.2다.
 
 fullops-common-0.3.2, FULLOPS.md, project.md, 문서 작성 규칙, ponytail full, diagnosing-bugs 절차를 적용했다. Jev find/documents-find/context의 keep을 확인했다. 충돌 후보는 원본 DEV 기록의 "10초 body 중단 성공" 주장이다. 이 기록은 아래 진단으로 정정한다.
 

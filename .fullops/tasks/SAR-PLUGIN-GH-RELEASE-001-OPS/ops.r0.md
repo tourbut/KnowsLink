@@ -108,4 +108,4 @@ fullops 하네스 문구(`[rsi] release`에서 "외부 공개 채널 게시"는 
 - `deploy-puller.sh` sha256: `181990ff39c5c249777d93b4d07b5a70234f24fe2ef11ecdac3e03acebbafa57`.
 - 남은 운영 배포: 병합 → 결정 카드 → `deploy-puller.sh check|deploy <main SHA>`. 운영 서버에 새 이미지 `python:3.12-slim`(digest 고정)이 들어감.
 - 남은 일: fullops의 `[rsi] release` "외부 공개 채널 게시" 문구 확인.
-- 상세: [report.md](../tasks/SAR-PLUGIN-GH-RELEASE-001-OPS/qa/report.md)
+- 상세: [report.md](qa/report.md)

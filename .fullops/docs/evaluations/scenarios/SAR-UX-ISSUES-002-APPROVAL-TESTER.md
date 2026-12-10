@@ -9,7 +9,7 @@ summary: "격리 approval fixture에서 U5 승인 요약, 승인·거절·중복
 
 # SAR-UX-ISSUES-002-APPROVAL-TESTER — 독립 QA 시나리오
 
-대상은 고정 SHA `9d13a05ba93c7c085034213590ce661305606010`(fullops/dev, 제품 `f43d05c`, fixture 수정 `ea94128`)다. 결과는 [QA 보고서](../qa-reports/SAR-UX-ISSUES-002-APPROVAL-TESTER-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 비가역 POST 순서 통제, 실제 키 입력(CDP `Input.dispatchKeyEvent`), 비모바일 viewport 측정이 필요하다.
+대상은 고정 SHA `9d13a05ba93c7c085034213590ce661305606010`(fullops/dev, 제품 `f43d05c`, fixture 수정 `ea94128`)다. 결과는 [QA 보고서](../../../archive/qa-reports/SAR-UX-ISSUES-002-APPROVAL-TESTER-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 비가역 POST 순서 통제, 실제 키 입력(CDP `Input.dispatchKeyEvent`), 비모바일 viewport 측정이 필요하다.
 
 ## 공통 조건
 

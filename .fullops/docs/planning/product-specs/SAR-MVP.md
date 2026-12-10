@@ -22,7 +22,7 @@ summary: frozen MVP 규칙과 일반 서비스 확장 정본 및 과거 파일�
 
 [SAR-SETUP-001 D02](SAR-SETUP-001.md)는 초기 구성과 lint의 이력이다. 초기 골격 수락을 전체 MVP 수락으로 소급하지 않는다. 합성 MVP·owner-only 운영과 실제 수동 CLI 왕복 이력은 보존한다. 일반 회원 서비스는 미완료다. 이 문서의 상태는 review다. 원천의 잠긴 결정과 이번 기획 정리는 별도 제품 승인 근거를 혼동하지 않는다.
 
-제품 기획 담당은 designer다. 기술 계획·구조/API·구현·관련 회귀·기술 문서 갱신은 dev가 같은 기능 과제에서 맡는다. 적용 기준은 `fullops-common-0.3.2`, [project.md](../../../project.md), [문서 규칙](../../agents/document-writing.md)이다. 준비 과제 기준 ref는 `0dd08ec994771836c15d9d22a6a83393a71d7987`이다.
+제품 기획 담당은 designer다. 기술 계획·구조/API·구현·관련 회귀·기술 문서 갱신은 dev가 같은 기능 과제에서 맡는다. 적용 기준은 `fullops-common-0.3.2`, [project.md](../../../guide/project.md), [문서 규칙](../../../guide/agents/document-writing.md)이다. 준비 과제 기준 ref는 `0dd08ec994771836c15d9d22a6a83393a71d7987`이다.
 
 ## 현재 일반 서비스 확장 정본
 
@@ -36,7 +36,7 @@ summary: frozen MVP 규칙과 일반 서비스 확장 정본 및 과거 파일�
 
 Go relay와 TypeScript pull-default 어댑터를 사용한다. human-gate UI는 Go `net/http` + `html/template`로 relay가 직접 서빙한다. 별도 TypeScript frontend는 두지 않는다. Postgres와 별도 SQL-only `cmd/migrate`, `pgx/v5` + `pgxpool`, goose, sqlc는 원천의 잠긴 선택이다. 기술 파일·함수·API·테이블 설계는 이 문서에서 정하지 않는다.
 
-제외 범위는 장기 채팅 저장, 병원·폐쇄망, 벤더 코어 수정, 공식 cross-agent inbound API 가정, `schedule.commit` 실행 가능화, amend, evidence 자동 fetch/preview, optional webhook, latent KV/token-id handoff, 결제·구독 구현이다. Workers/DO는 현재 MVP 호스팅이 아니다. 2026-10-03 사용자는 현재 서버 Docker·Cloudflare Tunnel의 첫 파일럿 배포를 승인했다. 공개 hostname은 `link.knowslog.com`이다. 승인 근거는 [공개 기준 결정 기록](../../exec-plans/phases/SAR-MVP-PUBLIC-POLICY-001.md)와 [OPS 지시서](../../../handovers/to_ops.md)다. 제품 공개 조건과 수락 SHA가 충족되면 같은 배포 승인을 다시 요청하지 않는다. 실제 외부 업무 발송·실데이터 연결은 이번 승인에 포함하지 않는다.
+제외 범위는 장기 채팅 저장, 병원·폐쇄망, 벤더 코어 수정, 공식 cross-agent inbound API 가정, `schedule.commit` 실행 가능화, amend, evidence 자동 fetch/preview, optional webhook, latent KV/token-id handoff, 결제·구독 구현이다. Workers/DO는 현재 MVP 호스팅이 아니다. 2026-10-03 사용자는 현재 서버 Docker·Cloudflare Tunnel의 첫 파일럿 배포를 승인했다. 공개 hostname은 `link.knowslog.com`이다. 승인 근거는 [공개 기준 결정 기록](../../exec-plans/phases/SAR-MVP-PUBLIC-POLICY-001.md)와 OPS 지시서 `../../../handovers/to_ops.md` (보관 안 됨)다. 제품 공개 조건과 수락 SHA가 충족되면 같은 배포 승인을 다시 요청하지 않는다. 실제 외부 업무 발송·실데이터 연결은 이번 승인에 포함하지 않는다.
 
 ## 사용자 흐름
 
@@ -94,7 +94,7 @@ approve는 해당 요청의 인간 게이트 통과만 뜻한다. 일정 공개 
 
 ## 검증 책임과 추적
 
-[백로그](../SAR-MVP-backlog.md)는 요구사항별 기능·담당·선행 조건을 연결한다. [DEV 지시서](../../../handovers/to_dev.md)는 사용자 구현 시작 승인으로 ready다. 실제 배정·진행 상태는 coor가 관리한다. [TESTER 준비 지시서](../../../handovers/to_tester.md)는 고정 구현 후보를 기다린다. 이전 준비 과제의 queued 상태를 현재 시작 금지로 해석하지 않는다.
+[백로그](../SAR-MVP-backlog.md)는 요구사항별 기능·담당·선행 조건을 연결한다. DEV 지시서 `../../../handovers/to_dev.md` (보관 안 됨)는 사용자 구현 시작 승인으로 ready다. 실제 배정·진행 상태는 coor가 관리한다. TESTER 준비 지시서 `../../../handovers/to_tester.md` (보관 안 됨)는 고정 구현 후보를 기다린다. 이전 준비 과제의 queued 상태를 현재 시작 금지로 해석하지 않는다.
 
 DEV는 같은 과제에서 기술 계획, 실제 기능 구현, 변경 동작 자동 검사·관련 회귀, 필요한 짧은 로컬 확인, D03과 필요한 D05–D10 갱신을 완료한다. tester는 DEV 완료 뒤 고정된 안정 통합 후보에서 독립 QA를 수행한다. designer는 같은 후보 UI를 직접 검수한다. 구현자와 다른 세션의 독립 fixed-SHA 코드 리뷰는 coor가 준비한다. 미해결 critical/high는 수락·병합을 차단한다.
 

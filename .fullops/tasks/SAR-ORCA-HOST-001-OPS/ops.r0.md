@@ -31,7 +31,7 @@ parallel: on
   4. 실패하면 직전 배포 `0899e5bd`로 되돌린다
   ops 브랜치 push(`fullops done`)도 승인됐다.
 - 추가 승인이 필요한 행위: DB 마이그레이션, 데이터 정리, 부하 테스트, `.env`·Tunnel·DNS·방화벽 변경, 홈서버 stack 삭제. 생기면 멈추고 `ask`로 묻는다.
-- 상위 의도: [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md)
+- 상위 의도: [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md)
 
 ## 현재 상황과 확인 근거
 
@@ -53,7 +53,7 @@ parallel: on
 ## 먼저 읽을 문서
 
 - `.fullops/guide/roles/ops.md`
-- [D12 운영자설명서](../docs/operations/ops-guide.md)의 SAR-ORCA-BOT-001-OPS 절
+- [D12 운영자설명서](../../docs/operations/ops-guide.md)의 SAR-ORCA-BOT-001-OPS 절
 - `.fullops/tasks/SAR-ORCA-BOT-001-OPS/qa/report.md`, `deploy-b4c76b64.sh`. 같은 절차를 대상 SHA만 바꿔 쓴다.
 
 ## 해야 할 일과 파일 소유권
@@ -110,5 +110,5 @@ push가 승인됐다. 그래서 `fullops done`을 실행하고, 그 출력 한 �
 - 검증한 것: 백업 SHA256 `2619ad7b…e90bec`, `verify.py local`·`public`, relay error 0줄, agent 2개 `revoked=false`·grant 3개, 웹 항목(container binary 문자열과 template 렌더 ko·en), 설치본 bundle이 `8272fb91` 빌드와 동일, watch 1개, HKCU Run.
 - 못 한 것: 로그인한 운영 웹 화면, rollback 실행, 재부팅 자동 시작, decision 실발송.
 - 선택과 되돌리는 방법: bundle이 같아 `orca install`을 실행하지 않았다. 운영 복귀는 `beta.sh deploy 0899e5bd29cc11ba4ee8e70419185c97ffa536d1`.
-- 산출물·로그: [검증 보고](../tasks/SAR-ORCA-HOST-001-OPS/qa/report.md), [D12](../docs/operations/ops-guide.md).
+- 산출물·로그: [검증 보고](qa/report.md), [D12](../../docs/operations/ops-guide.md).
 - 남은 일: 재부팅 자동 시작 확인(사람), grant 만료 2026-12-28T05:08Z.

@@ -11,13 +11,13 @@ summary: 수락한 회원 웹 UI·Grok wake 플러그인 95df83c를 기존 서�
 
 ## 범위와 기준
 
-배포 제품 SHA는 `95df83c22c1559453a7c73504aa248088a8e4ed0`, 준비 main은 `0045089f2a2c3efe3e210eedc0c5cd4868487e42`다. 지시서 attempt는 `f34e8cdec6d3408eacc74ae2b5170e08`이다. 규약은 `fullops-common-0.3.3`, `project.md`, 문서 작성 규칙이다. 테스트 레벨 lite, 하위 위임 standard다. 서버 작업은 순서 의존이 있어 하위 에이전트를 쓰지 않았다. 제품 코드·migration·compose·ingress는 바꾸지 않았다. 증거 정본은 [운영 LIVE 기록](../../evaluations/qa-reports/SAR-SERVICE-UI-001-OPS-LIVE.md)이다.
+배포 제품 SHA는 `95df83c22c1559453a7c73504aa248088a8e4ed0`, 준비 main은 `0045089f2a2c3efe3e210eedc0c5cd4868487e42`다. 지시서 attempt는 `f34e8cdec6d3408eacc74ae2b5170e08`이다. 규약은 `fullops-common-0.3.3`, `project.md`, 문서 작성 규칙이다. 테스트 레벨 lite, 하위 위임 standard다. 서버 작업은 순서 의존이 있어 하위 에이전트를 쓰지 않았다. 제품 코드·migration·compose·ingress는 바꾸지 않았다. 증거 정본은 [운영 LIVE 기록](../../../archive/qa-reports/SAR-SERVICE-UI-001-OPS-LIVE.md)이다.
 
 | 구분 | 근거 |
 |---|---|
-| 이전 운영 | `eac603b`, [OAuth 복귀 LIVE 기록](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS-LIVE.md) |
-| 독립 QA·리뷰 | [FIX-TESTER 리뷰](../../evaluations/qa-reports/SAR-SERVICE-UI-001-FIX-TESTER-review/report.md) |
-| 시각 수락 | [FIX-VISUAL](../../evaluations/qa-reports/SAR-SERVICE-UI-001-FIX-VISUAL/report.md) |
+| 이전 운영 | `eac603b`, [OAuth 복귀 LIVE 기록](../../../archive/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS-LIVE.md) |
+| 독립 QA·리뷰 | [FIX-TESTER 리뷰](../../../archive/qa-reports/SAR-SERVICE-UI-001-FIX-TESTER-review/report.md) |
+| 시각 수락 | [FIX-VISUAL](../../../archive/qa-reports/SAR-SERVICE-UI-001-FIX-VISUAL/report.md) |
 
 ## 지시서 전제와의 충돌 처리
 

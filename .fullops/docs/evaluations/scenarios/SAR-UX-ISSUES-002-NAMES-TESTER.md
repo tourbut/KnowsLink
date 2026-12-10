@@ -9,7 +9,7 @@ summary: "격리 names fixture에서 U2 이름 표시, 내 친구 코드, U4 친
 
 # SAR-UX-ISSUES-002-NAMES-TESTER — 독립 QA 시나리오
 
-대상은 고정 SHA `b2e683ae677c78cd7bdc47c75820bcb191b94838`(fullops/dev, 제품 `516bf62`)다. 결과는 [QA 보고서](../qa-reports/SAR-UX-ISSUES-002-NAMES-TESTER-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 비가역 POST 순서 통제, 실제 키 입력(CDP `Input.dispatchKeyEvent`), 비모바일 viewport 측정이 필요하다. 격리 fixture의 일반 조작은 이 시나리오의 허용 동작 안에서만 한다.
+대상은 고정 SHA `b2e683ae677c78cd7bdc47c75820bcb191b94838`(fullops/dev, 제품 `516bf62`)다. 결과는 [QA 보고서](../../../archive/qa-reports/SAR-UX-ISSUES-002-NAMES-TESTER-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 비가역 POST 순서 통제, 실제 키 입력(CDP `Input.dispatchKeyEvent`), 비모바일 viewport 측정이 필요하다. 격리 fixture의 일반 조작은 이 시나리오의 허용 동작 안에서만 한다.
 
 ## 공통 조건
 
@@ -43,7 +43,7 @@ summary: "격리 names fixture에서 U2 이름 표시, 내 친구 코드, U4 친
 
 ## 재확인 5fa3333 (DEV 수정 4건)
 
-대상 `5fa3333b5948fd36792662b202915bc6243cac14`(제품 `97a8899`), 같은 fixture(재기동 상태). 상태를 바꾸는 POST는 마지막 요청 비노출 회귀와 거절되는 이름 저장만 쓴다(designer와 fixture 공유). 결과는 [보고서](../qa-reports/SAR-UX-ISSUES-002-NAMES-TESTER-test/report.md)의 ‘재확인’ 절에 있다.
+대상 `5fa3333b5948fd36792662b202915bc6243cac14`(제품 `97a8899`), 같은 fixture(재기동 상태). 상태를 바꾸는 POST는 마지막 요청 비노출 회귀와 거절되는 이름 저장만 쓴다(designer와 fixture 공유). 결과는 [보고서](../../../archive/qa-reports/SAR-UX-ISSUES-002-NAMES-TESTER-test/report.md)의 ‘재확인’ 절에 있다.
 
 | covers | 독립 checks (파일) | 통과 조건 |
 |---|---|---|

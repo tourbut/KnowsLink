@@ -9,7 +9,7 @@ summary: "격리 relay fixture에서 실제 배포 클라이언트(plugin.js)와
 
 # SAR-CONNECT-SIMPLE-001-TESTER — 독립 QA 시나리오
 
-대상은 main `3f1da403086e4449a7b3df214c441cd1b5972db6`의 제품 코드다(검증 브랜치 `fullops/tester` `5c750943`, 제품 경로 diff 없음). 규칙은 [D02](../../planning/product-specs/SAR-CONNECT-SIMPLE-001.md), 화면은 [D04 절](../../design-docs/mockups/service-member-ui.md#연결-단순화와-내-에이전트-정리--sar-connect-simple-001)이다. 결과는 [QA 보고서](../qa-reports/SAR-CONNECT-SIMPLE-001-QA-test/report.md)에 있다. 테스트 레벨은 lite다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 비가역 생성의 순서 통제, 실제 클라이언트 프로세스, Windows 폴더 권한 측정, 상태 시계 이동이 필요하다.
+대상은 main `3f1da403086e4449a7b3df214c441cd1b5972db6`의 제품 코드다(검증 브랜치 `fullops/tester` `5c750943`, 제품 경로 diff 없음). 규칙은 [D02](../../planning/product-specs/SAR-CONNECT-SIMPLE-001.md), 화면은 [D04 절](../../design-docs/mockups/service-member-ui.md#연결-단순화와-내-에이전트-정리--sar-connect-simple-001)이다. 결과는 [QA 보고서](../../../archive/qa-reports/SAR-CONNECT-SIMPLE-001-QA-test/report.md)에 있다. 테스트 레벨은 lite다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 비가역 생성의 순서 통제, 실제 클라이언트 프로세스, Windows 폴더 권한 측정, 상태 시계 이동이 필요하다.
 
 ## 공통 조건
 
@@ -51,4 +51,4 @@ summary: "격리 relay fixture에서 실제 배포 클라이언트(plugin.js)와
 - Dots 원격 경로의 기본 이름과 이름 없는 agent 생성 여부: fixture에 원격 OAuth 클라이언트가 없다.
 - Claude Code·Codex 도구의 보낸·받은·상태 출력 이름(CS-AC-09 일부)과 실제 Grok Bot·Linux `install_bot_mcp.sh` 실행.
 - 실제 Google 화면의 계정 선택·실패 문구, 1440·390·320px·키보드(CS-AC-17): designer 시각 검수(ART).
-- 실연결 재검증(CS-AC-18): 운영 배포 뒤 [SAR-CONNECT-SIMPLE-001-LIVE 보고](../qa-reports/SAR-CONNECT-SIMPLE-001-LIVE-test/report.md)에서 따로 기록한다. 1단계 PASS와 섞지 않는다.
+- 실연결 재검증(CS-AC-18): 운영 배포 뒤 [SAR-CONNECT-SIMPLE-001-LIVE 보고](../../../archive/qa-reports/SAR-CONNECT-SIMPLE-001-LIVE-test/report.md)에서 따로 기록한다. 1단계 PASS와 섞지 않는다.

@@ -11,7 +11,7 @@ summary: 고정 후보의 rate 격리와 trial lease 회수 시나리오와 미�
 
 대상은 고정 후보 `eb2e34b93fe8d20fa1cd9166f73ff68d14bf17de`다. 실행 위치는 `/tmp/knowslink-identity-final-qa-eb2e34b`의 detached checkout이다. 제품 코드는 수정하지 않는다.
 Jev 웹 시나리오는 쓰지 않는다. 화면 문구는 바꾸지 않았고 시각 판정은 `cf0ab09`에 둔다. 판정은 Go 검사와 `make verify-mvp`의 종료코드다.
-결과는 [QA 보고서](../qa-reports/SAR-PUBLIC-IDENTITY-001-FIX-TESTER.md)와 `../qa-reports/SAR-PUBLIC-IDENTITY-001-FIX-TESTER-test/`에 있다.
+결과는 [QA 보고서](../../../archive/qa-reports/SAR-PUBLIC-IDENTITY-001-FIX-TESTER.md)와 `../qa-reports/SAR-PUBLIC-IDENTITY-001-FIX-TESTER-test/`에 있다.
 
 ## 공통 조건
 

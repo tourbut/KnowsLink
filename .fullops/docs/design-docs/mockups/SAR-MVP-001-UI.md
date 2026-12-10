@@ -49,13 +49,13 @@ render.hint는 이 합성 화면에 표시되지 않는다. hint가 typed body�
 
 | 항목 | 표시 | 결정 영역 | 시각 근거 |
 |---|---|---|---|
-| V-01 pending | 발신·대상, Intent, 만료, 정책, typed body | `Approve 승인`, `Deny 거절` 버튼 | [기존 pending](../../evaluations/qa-reports/SAR-MVP-001-TESTER-test/ui/v01-pending.png), [전체 pending](SAR-MVP-001-UI-v01-pending-full.png) |
-| V-02 approved | `상태: approved`, 같은 판단 자료 | `승인·거절 버튼 비활성: approved` | [approved](../../evaluations/qa-reports/SAR-MVP-001-TESTER-test/ui/v02-approved.png) |
-| V-02 denied | `상태: denied`, 같은 판단 자료 | `승인·거절 버튼 비활성: denied` | [denied](../../evaluations/qa-reports/SAR-MVP-001-TESTER-test/ui/v02-denied.png) |
-| V-03 expired | `상태: expired`, 과거 만료 시각 | `승인·거절 버튼 비활성: expired` | [expired](../../evaluations/qa-reports/SAR-MVP-001-TESTER-test/ui/v03-expired.png) |
-| V-03 revoked | `상태: revoked`, 빈 Intent, `원문 부재: 승인 불가` | `승인·거절 버튼 비활성: revoked` | [revoked](../../evaluations/qa-reports/SAR-MVP-001-TESTER-test/ui/v03-revoked.png) |
-| V-04 unavailable | `상태: unavailable`, 빈 Intent, `원문 부재: 승인 불가` | `승인·거절 버튼 비활성: unavailable` | [unavailable](../../evaluations/qa-reports/SAR-MVP-001-TESTER-test/ui/v04-unavailable.png) |
-| V-04 인증 실패 | 흰 화면에 `invalid_auth` | 요청 자료와 결정 버튼 없음 | [unauthorized](../../evaluations/qa-reports/SAR-MVP-001-TESTER-test/ui/v04-unauthorized.png) |
+| V-01 pending | 발신·대상, Intent, 만료, 정책, typed body | `Approve 승인`, `Deny 거절` 버튼 | [기존 pending](../../../archive/qa-reports/SAR-MVP-001-TESTER-test/ui/v01-pending.png), [전체 pending](SAR-MVP-001-UI-v01-pending-full.png) |
+| V-02 approved | `상태: approved`, 같은 판단 자료 | `승인·거절 버튼 비활성: approved` | [approved](../../../archive/qa-reports/SAR-MVP-001-TESTER-test/ui/v02-approved.png) |
+| V-02 denied | `상태: denied`, 같은 판단 자료 | `승인·거절 버튼 비활성: denied` | [denied](../../../archive/qa-reports/SAR-MVP-001-TESTER-test/ui/v02-denied.png) |
+| V-03 expired | `상태: expired`, 과거 만료 시각 | `승인·거절 버튼 비활성: expired` | [expired](../../../archive/qa-reports/SAR-MVP-001-TESTER-test/ui/v03-expired.png) |
+| V-03 revoked | `상태: revoked`, 빈 Intent, `원문 부재: 승인 불가` | `승인·거절 버튼 비활성: revoked` | [revoked](../../../archive/qa-reports/SAR-MVP-001-TESTER-test/ui/v03-revoked.png) |
+| V-04 unavailable | `상태: unavailable`, 빈 Intent, `원문 부재: 승인 불가` | `승인·거절 버튼 비활성: unavailable` | [unavailable](../../../archive/qa-reports/SAR-MVP-001-TESTER-test/ui/v04-unavailable.png) |
+| V-04 인증 실패 | 흰 화면에 `invalid_auth` | 요청 자료와 결정 버튼 없음 | [unauthorized](../../../archive/qa-reports/SAR-MVP-001-TESTER-test/ui/v04-unauthorized.png) |
 
 pending의 두 버튼은 POST form에 속한다. GET 승인 링크가 아니다.
 `Owner 작업 화면`은 탐색 링크다. 승인 결정 링크가 아니다.
@@ -65,7 +65,7 @@ POST 방식과 중복 결정 차단은 이미지와 별개로 기존 QA-08의 �
 
 ## 시각 수락과 한계
 
-[직접 시각 판정](../../evaluations/qa-reports/SAR-MVP-001-UI.md)의 V-01–04는 캡처된 합성 조건에서 PASS다.
+[직접 시각 판정](../../../archive/qa-reports/SAR-MVP-001-UI.md)의 V-01–04는 캡처된 합성 조건에서 PASS다.
 designer는 기존 PNG 7개와 보완 PNG 1개를 `view_image`로 직접 확인했다.
 기존 1280×900 pending은 아래 버튼 일부가 잘린다. 저장 HTML을 1280×1100으로 다시 렌더해 두 버튼을 확인했다.
 보완 PNG는 기존 HTML의 정지 렌더다. 현재 서버에서 새 요청을 실행한 독립 QA가 아니다.

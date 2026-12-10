@@ -45,7 +45,7 @@ summary: Sol 관측(같은 commit 시각 snapshot 역전·갱신 전 포화 거�
 
 ## 자동 검증 증거
 
-증거: [QA 증거](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-DEV-FIX-3/). `.exit`는 명령 반환값이다. 통합 시험은 자기 격리 Postgres 컨테이너 `kl-devfix3-pg`(같은 migration)와 verify-mvp의 고유 Compose project에서만 실행했다. 공유 서버 `knowslink-*`·Tunnel은 건드리지 않았다.
+증거: [QA 증거](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-DEV-FIX-3/). `.exit`는 명령 반환값이다. 통합 시험은 자기 격리 Postgres 컨테이너 `kl-devfix3-pg`(같은 migration)와 verify-mvp의 고유 Compose project에서만 실행했다. 공유 서버 `knowslink-*`·Tunnel은 건드리지 않았다.
 
 | 검사 | 대상 | 결과 |
 |---|---|---|

@@ -18,7 +18,7 @@ summary: Grok Bot 플러그인 고정 SHA의 독립 리뷰 범위와 재현 결�
 
 ## 수행과 근거
 
-- [리뷰 기록](../../evaluations/qa-reports/SAR-MVP-002-DEV-review/report.md)에 36개 파일의 reviewed 28·skipped 8 사유와 findings를 남겼다.
+- [리뷰 기록](../../../archive/qa-reports/SAR-MVP-002-DEV-review/report.md)에 36개 파일의 reviewed 28·skipped 8 사유와 findings를 남겼다.
 - 소스·테스트·패키징·문서를 읽고 relay `http.go`의 claim·gate-consume·authorize 검사와 대조했다.
 - 공식 Cursor plugin reference·plugins·Grok Bot connect 페이지를 다시 조회했다. manifest·`mcp.json`·marketplace·team marketplace가 일치한다. stdio MCP와 ZIP 업로드 지원은 공식 자료에서 확인되지 않으며 README도 주장하지 않는다.
 - ZIP 재현: 임시 사본에서 build와 `package_plugin.py --verify`가 exit 0이다. 8개 파일 구성이다. bundle은 경로 정규화 후 DEV ZIP과 바이트 동일하다. 나는 DEV의 `node_modules`를 symlink했으므로 내 ZIP SHA와 기록 SHA는 다르다.

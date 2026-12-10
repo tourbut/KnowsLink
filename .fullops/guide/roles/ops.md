@@ -15,7 +15,7 @@ summary: 운영 수락 경계와 독립 정적 리뷰의 원 증거 보존 및 U
 
 D12는 계획이며 실제 배포는 미실행이다. 사용자 중지 지시 이후 수락 SHA만으로 운영을 재개하지 않는다.
 기존 a6a10c7에는 업무 SQL·인증·gate UI가 있다. 초기 골격 관찰과 최신 제품 정본을 구분한다.
-상세 근거는 [실행 기록](../docs/exec-plans/phases/SAR-DEPLOY-001-OPS.md)에 보존한다. proxied DNS는 CNAME 질의만으로 실패 판정하지 않는다.
+상세 근거는 [실행 기록](../../docs/exec-plans/phases/SAR-DEPLOY-001-OPS.md)에 보존한다. proxied DNS는 CNAME 질의만으로 실패 판정하지 않는다.
 
 ## 2026-10-03 — 기록 마무리 재개
 
@@ -90,37 +90,37 @@ migration이 있는 과제는 beta.sh 대신 수동 순서(checkout→build→re
 
 ## 2026-10-13 — SAR-REFACTOR-001-OPS
 
-2747fe9를 무삭제bundle/build/relay중단/새0600백업/list/격리복원/up으로 적용했다. schema·HumanModel writer 변경0이며 기존회원/친구/키/Remote Inbox/Events·공유자원digest를 보존했다. [실행 근거](../docs/evaluations/qa-reports/SAR-REFACTOR-001-OPS/report.md).
+2747fe9를 무삭제bundle/build/relay중단/새0600백업/list/격리복원/up으로 적용했다. schema·HumanModel writer 변경0이며 기존회원/친구/키/Remote Inbox/Events·공유자원digest를 보존했다. [실행 근거](../../archive/qa-reports/SAR-REFACTOR-001-OPS/report.md).
 업로드shell 파일은 LF로 전달한다. CRLF heredoc 실패는relay중단 전에 멈췄고 실패자료를 보존했다. 새network none 복원컨테이너는정상종료 뒤보존했다.
 Grok은같은기존연결폴더·Command/watcher·webhook routine을유지하며로컬bundle을별도갱신한다. Dots는기존remoteapp을유지한다. Events저장보존과다음자동갱신/장시간수신은구분한다.
 
 ## 2026-10-14 — SAR-REFACTOR-002-OPS
 
-8a93e38 배포·새0600 백업·격리 전체data digest/guard·보존33개·public21개를 확인했다. [운영 보고](../docs/evaluations/qa-reports/SAR-REFACTOR-002-OPS/report.md).
+8a93e38 배포·새0600 백업·격리 전체data digest/guard·보존33개·public21개를 확인했다. [운영 보고](../../archive/qa-reports/SAR-REFACTOR-002-OPS/report.md).
 이전 image 주소는 전환 후 조회되지 않아 같은 직전2747 소스를 별도 rollback 태그로 재빌드했다. 다음 배포는 build 전에 고유 태그를 고정하고 가용성을 확인한다. 원 이미지 동일성/실제rollback과 구분한다.
 권한·Remote 전체 map은 같고 Rates만 달랐다. 요청 시각/window 정리 같은 volatile 상태와 영구 권한을 분리한다. Grok 로컬bundle은 서버 배포로 갱신되지 않는다.
 
 ## 2026-10-17 — SAR-RELEASE-001-OPS
 
-1dd6800을 무삭제 bundle·rollback 태그·새0600 백업·격리 복원·up으로 적용했다. [운영 보고](../docs/evaluations/qa-reports/SAR-RELEASE-001-OPS/report.md). 이번엔 build 전에 현재 이미지에 고유 태그를 붙여 inspect했다(직전 원 이미지 조회 실패 재발 방지).
+1dd6800을 무삭제 bundle·rollback 태그·새0600 백업·격리 복원·up으로 적용했다. [운영 보고](../../archive/qa-reports/SAR-RELEASE-001-OPS/report.md). 이번엔 build 전에 현재 이미지에 고유 태그를 붙여 inspect했다(직전 원 이미지 조회 실패 재발 방지).
 db/deploy diff가 0이어도 공개 Tunnel ingress `path` 정규식이 새 API를 막을 수 있다. 새 공개 경로는 loopback 401과 공개 401을 둘 다 확인한다. 공개 주소는 간격을 두고 호출한다. 2.5회/초 루프가 429를 2분 만들었다.
 live Tunnel 변경은 사용자 승인·원본 백업·`cloudflared ingress validate/rule`·재시작 순서로 한다(끊김 약2초). `ingress rule | grep -m1`은 SIGPIPE로 종료141이 된다. Cloudflare edge가 Web Analytics script를 주입하므로 공개 `<script` 검사는 origin(loopback)과 분리한다.
 
 ## 2026-10-20 — SAR-RELEASE-002-OPS
 
-7b4f9bc을 같은 무삭제 bundle·rollback 태그·새0600 백업·격리 복원·up으로 적용했다. [운영 보고](../docs/evaluations/qa-reports/SAR-RELEASE-002-OPS/report.md). `/lang/(ko|en)`은 repo·live ingress를 함께 바꾸고(승인) 후보가 repo 규칙과 문자열이 같은지 서버에서 대조한 뒤 적용했다.
+7b4f9bc을 같은 무삭제 bundle·rollback 태그·새0600 백업·격리 복원·up으로 적용했다. [운영 보고](../../archive/qa-reports/SAR-RELEASE-002-OPS/report.md). `/lang/(ko|en)`은 repo·live ingress를 함께 바꾸고(승인) 후보가 repo 규칙과 문자열이 같은지 서버에서 대조한 뒤 적용했다.
 새 relay는 기존 상태를 저장할 때 `omitempty`가 아닌 새 필드(`CodeTail:""`)를 기존 레코드에 쓴다. 이 직렬화 차이는 digest를 바꾼다. 전환 전후 digest를 따로 묶고 원인을 백업과 live의 필드 비교로 분리한다.
 재시작 관찰 루프(0.5초 간격 공개 호출)가 직전 교훈을 두고도 429를 다시 만들었다. 재시작은 서버 측 cloudflared 등록 로그로 보고 공개 확인은 1초 이상 간격·재시작 뒤 한 번씩만 한다.
 
 ## 2026-10-21 — SAR-RELEASE-003-OPS
 
-4787e85를 같은 무삭제 bundle·rollback 태그·새0600 백업·격리 복원·up으로 적용했다. [운영 보고](../docs/evaluations/qa-reports/SAR-RELEASE-003-OPS/report.md). 운영 env 정본에 `KNOWSLINK_CALENDAR_KEY`를 서버에서 만들어 추가했다(값 비출력, 이전 env 0600 보관, 길이만 확인).
+4787e85를 같은 무삭제 bundle·rollback 태그·새0600 백업·격리 복원·up으로 적용했다. [운영 보고](../../archive/qa-reports/SAR-RELEASE-003-OPS/report.md). 운영 env 정본에 `KNOWSLINK_CALENDAR_KEY`를 서버에서 만들어 추가했다(값 비출력, 이전 env 0600 보관, 길이만 확인).
 relay 기동 로그 줄에는 캘린더 상태가 없다. 키 준비 여부는 인증 없는 `POST /home/calendar/connect`가 503이 아닌 401인지로 본다(키가 없으면 503). 공개 호출은 1.5초 이상 간격으로 했고 429는 없었다.
 preservation 비교의 HEAD 기준은 build 단계가 checkout을 옮기므로 baseline만 이전 SHA이고 before부터 새 SHA다. 새 relay 직렬화 차이는 이번엔 없었다(`CodeTail`은 직전 배포에서 이미 기록됨).
 
 ## 2026-10-22 — SAR-PUBLISH-001-OPS
 
-7c6ef373을 같은 무삭제 bundle·rollback 태그·새0600 백업·격리 복원·up으로 적용하고 운영 env의 캘린더 키를 지웠다. 정책 페이지 `/privacy|/terms`를 live ingress에 더했다. [운영 보고](../docs/evaluations/qa-reports/SAR-PUBLISH-001-OPS-test/report.md).
+7c6ef373을 같은 무삭제 bundle·rollback 태그·새0600 백업·격리 복원·up으로 적용하고 운영 env의 캘린더 키를 지웠다. 정책 페이지 `/privacy|/terms`를 live ingress에 더했다. [운영 보고](../../archive/qa-reports/SAR-PUBLISH-001-OPS-test/report.md).
 정리 줄이 없으면 줄 부재가 아니라 상태 JSON(`Calendars` 키·연결 수)으로 판정한다. 이번에는 연결이 처음부터 0이었다. 백업 보존 문안(P-03)은 실제 자동 정리가 없어 문안과 다르다. 배포 전에 서버의 실제 정리 방식부터 확인한다.
 Git Bash가 `/home/...` 인자를 Windows 경로로 바꿔 sftp put이 ENOENT로 실패했다(`MSYS_NO_PATHCONV=1`). 셸 가드가 스크립트 안의 삭제 명령 문자열까지 막아 임시 파일 대신 변수와 `printf`로 `.env`를 다시 썼다. `git checkout <sha> --`는 워크트리 HEAD를 옮기므로 확인용에 쓰지 않는다.
 

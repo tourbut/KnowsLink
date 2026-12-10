@@ -13,7 +13,7 @@ summary: "철회 agent 24h 정리와 기록 상한, 거부 요청 rate 저장, c
 
 기준 ref는 `d1eef9bb90b9726149980320c42fb1fdbcaf584a`다. 준비 HEAD는 `b5df23b`다. d1과 main/origin `dc60fbf`가 준비 HEAD의 조상임을 확인했다. Task는 `task_356146f610c0`, Dispatch는 `ctx_3bec7b292d75`다. 적용 기준은 fullops-common-0.3.3·FULLOPS·project·document-writing·PS-04–07/PS-11/개인정보·UX-04–05·MVP C1/MVP-05다. 정본 인박스는 `handovers/to_dev.md`다.
 
-입력 발견은 [독립 리뷰](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-REVIEW-review/report.md)의 M1·L1·L3이다. 작업 중 coor가 같은 과제에 designer 직접 검수 F-UI-01–04를 추가했다. 원천은 designer 체크아웃의 `SAR-PUBLIC-AGENTS-001-UI.md`(기록 `f9c5eded`)이며 읽기만 했다. 원본 리뷰·QA·UI 기록과 PNG는 바꾸지 않았다.
+입력 발견은 [독립 리뷰](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-REVIEW-review/report.md)의 M1·L1·L3이다. 작업 중 coor가 같은 과제에 designer 직접 검수 F-UI-01–04를 추가했다. 원천은 designer 체크아웃의 `SAR-PUBLIC-AGENTS-001-UI.md`(기록 `f9c5eded`)이며 읽기만 했다. 원본 리뷰·QA·UI 기록과 PNG는 바꾸지 않았다.
 
 계획: 기존 singleton sweep·transaction·memberStyle·Go template을 재사용한다. 새 라이브러리·migration·wire 필드는 없다. 예상 규모는 Go 6파일과 테스트 2파일, 기술 문서 6–8개였다. 실제 제품 변경은 8파일 +425/−77줄이다(테스트 +267). Context7 조회는 새 라이브러리가 없어 해당 없음이다.
 
@@ -68,7 +68,7 @@ receipt·lease·claim·gate 의존: 메시지는 수락 24h 뒤 삭제된다. �
 
 ## 자동 검증 증거
 
-레포 루트에서 실행했다. 명령의 원래 종료코드를 저장했고 파이프로 가리지 않았다. 로그는 [QA 증거](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-DEV-FIX/)이며 대상 SHA는 `head.txt`다. 로그 후행 공백만 정규화했다.
+레포 루트에서 실행했다. 명령의 원래 종료코드를 저장했고 파이프로 가리지 않았다. 로그는 [QA 증거](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-DEV-FIX/)이며 대상 SHA는 `head.txt`다. 로그 후행 공백만 정규화했다.
 
 | 명령 | 결과·대상 |
 |---|---|

@@ -26,7 +26,7 @@ parallel: on
 - 테스트 레벨 / 병렬 방침: lite / on
 - 승인된 범위: 주인 제안(쿠어 전달 msg_c9d6eebb7698, 2026-11-28). Grok Bot 설치를 레포 clone과 `scripts/install_bot_mcp.sh` 없이 한 줄 명령으로 바꾼다. 되돌릴 수 있는 기술 결정은 추천안으로 정한다.
 - 추가 승인이 필요한 행위: 원격 push, 운영 배포(운영 `knowslink-state/install/`에 파일 올리기 포함), GitHub Release·CI secret 생성. 하지 않고 완료 보고의 `남은 일`에 적는다.
-- 상위 의도: 없음(단일 과제). 배경은 [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md)의 운영 왕복이 Grok Bot 설치에서 막힌 것이다.
+- 상위 의도: 없음(단일 과제). 배경은 [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md)의 운영 왕복이 Grok Bot 설치에서 막힌 것이다.
 
 ## 2차 지시 (2026-11-28, 주인 결정 D066) — 이 절이 아래 모든 절보다 우선한다
 
@@ -77,7 +77,7 @@ parallel: on
 - `adapters/README.md`의 `Grok Bot 앱 등록` 절, `scripts/install_bot_mcp.sh`, `scripts/package_plugin.py`
 - 루트 `README.md`의 Grok Bot 절과 Claude Code·Codex 한 줄 설치 절
 - 기존 installer가 운영 state의 `install/`에서 어떻게 서빙되는지(relay 코드, D12)
-- [SAR-AUTOSETUP-001 intent](../docs/planning/intents/SAR-AUTOSETUP-001.md) Q1 결정(한 줄·고정 버전·checksum)
+- [SAR-AUTOSETUP-001 intent](../../docs/planning/intents/SAR-AUTOSETUP-001.md) Q1 결정(한 줄·고정 버전·checksum)
 - `.fullops/guide/roles/dev.md`
 
 ## 해야 할 일과 파일 소유권

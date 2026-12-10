@@ -26,7 +26,7 @@ parallel: on
 - 테스트 레벨 / 병렬 방침: lite / on
 - 승인된 범위: 쿠어가 성철 님 요청을 전달했다(msg_e7c4b453e028, 2026-11-28). 되돌릴 수 있는 결정은 추천안으로 잠정 진행한다. 이 PC의 로컬 설치와 쿠어 수신기 교체도 범위에 든다.
 - 추가 승인이 필요한 행위: 원격 push, 운영 배포, 새 agent 생성(금지), grant 변경, 기존 agent 폴더 삭제. push와 배포는 하지 않고 완료 보고의 `남은 일`에 적는다.
-- 상위 의도: [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md). 범위 1의 "Orca 봇 채팅 안 MCP는 쓰지 않는다(orca-helm 6.4절)"는 이번 주인 요청으로 바뀐다. 의도 문서의 범위 1에 바뀐 내용을 한 줄 적는다.
+- 상위 의도: [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md). 범위 1의 "Orca 봇 채팅 안 MCP는 쓰지 않는다(orca-helm 6.4절)"는 이번 주인 요청으로 바뀐다. 의도 문서의 범위 1에 바뀐 내용을 한 줄 적는다.
 
 ## 현재 상황과 확인 근거
 
@@ -127,5 +127,5 @@ parallel: on
 - 검증: `orca.test.js`·`connect-simple`·`mcp` PASS, Go 안내·i18n 테스트 PASS, `make.py lint`·`fullops lint --from 0899e5bd` 통과(WARNING `orca.ts` 464줄 등). 이 PC: `%LOCALAPPDATA%\KnowsLink\orca` 설치, Run 값 확인, 새 watch PID 69852 relay polling, agent `agent_5513ec51367fed3748903d` 그대로, 쿠어 `knowslink` 도구가 설치본 명령. 쿠어 확인(msg_2371aed70d79): 같은 agent, autoReceive off, grant 3개 그대로. 재설치 뒤 watch PID 96412, 설치 명령 tools/list에 `knowslink_send`·`knowslink_receive`. `public_node_configured_unverified`는 status가 relay에 연결하지 않아 늘 나오는 정상 값.
 - 못 한 것: 쿠어가 새 도구를 쓰는 확인(쿠어 MCP PID 94184가 갱신 전 코드, 재확인 ask msg_79d66c7a193d 무응답), 서버 grant 3개 재조회(설치는 grant 경로를 부르지 않음), 재부팅 확인(사람 단계), macOS·Linux 자동 시작.
 - 스스로 정한 선택: coordinator 무응답(msg_5876c6c26f0e)이라 `tools add --bot 쿠어`를 직접 실행했고 이미 같은 명령으로 붙어 있었다(되돌리기 `orca bot tools rm knowslink --bot 쿠어`). 인박스의 "fullops done 대신 worker_done만"과 달리 preamble·hook 지시대로 `fullops done`을 실행했다(로컬 기록만, push 없음). 자동 시작 해제는 `orca autostart off`. coordinator 무응답(msg_43164e33cf77)이라 쿠어 MCP 프로세스는 강제 종료하지 않았다(실행 중인 run 보호).
-- 산출물: [QA 보고](../tasks/SAR-ORCA-HOST-001-DEV/qa/report.md).
+- 산출물: [QA 보고](qa/report.md).
 - 남은 일: 쿠어 knowslink 도구 재시작 뒤 tools/list·receive·decision 1건 send 확인. push 승인과 운영 배포(웹 항목, SHA 206f3d1f). 재부팅 뒤 watch 자동 시작 확인(사람). 공백 경로에서 `tools add` 인용 확인. `orca.ts` 크기 분할 검토.

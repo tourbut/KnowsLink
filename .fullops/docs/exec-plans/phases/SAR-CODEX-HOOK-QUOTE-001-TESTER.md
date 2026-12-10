@@ -24,7 +24,7 @@ summary: Codex hook 수정 고정 SHA d7d6d744의 독립 snapshot 리뷰와 지�
 
 - 미해결 critical/high 0건. low 1건: argv 목록으로 `cmd /C`를 호출하면 guard가 실행되지 않는다(DEV 문서화 한계).
 - 원 실패(기준 명령의 PowerShell parser error 1), 미수락 후보(argv 목록 0/0, pwsh 거부 1), 최종(0/2)을 구분해 재현했다.
-- 상세는 [리뷰 보고서](../../evaluations/qa-reports/SAR-CODEX-HOOK-QUOTE-001-REVIEW-review/report.md)와 그 폴더의 `evidence/`다.
+- 상세는 [리뷰 보고서](../../../archive/qa-reports/SAR-CODEX-HOOK-QUOTE-001-REVIEW-review/report.md)와 그 폴더의 `evidence/`다.
 
 ## 한계와 미검증
 

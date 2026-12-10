@@ -37,7 +37,7 @@ OPS 기록은 A/B/C 신원 방식과 agent/MCP 기술 선택을 designer 결정 
 
 ## 실행 가능한 인계와 PLANS 대기 제안
 
-DEV [현재 인박스](../../../handovers/to_dev.md)는 SAR-PUBLIC-IDENTITY-001-DEV ready다. PS-01–04·신원/세션 한도·UX-01–03과 실제 일반 이메일 한 개의 가입/로그아웃/재로그인을 완료한다. 기술 계획·구현·검사·D03과 필요한 기술/사용자 안내 문서를 같은 과제에서 갱신한다. TESTER [현재 인박스](../../../handovers/to_tester.md)는 SAR-PUBLIC-IDENTITY-001-TESTER waiting이며 DEV 고정 후보 뒤 독립 검사한다. coor가 최신 main 포함·실제 기준 SHA·새 dispatch 복귀 정보를 채운다.
+DEV 현재 인박스 `../../../handovers/to_dev.md` (보관 안 됨)는 SAR-PUBLIC-IDENTITY-001-DEV ready다. PS-01–04·신원/세션 한도·UX-01–03과 실제 일반 이메일 한 개의 가입/로그아웃/재로그인을 완료한다. 기술 계획·구현·검사·D03과 필요한 기술/사용자 안내 문서를 같은 과제에서 갱신한다. TESTER 현재 인박스 `../../../handovers/to_tester.md` (보관 안 됨)는 SAR-PUBLIC-IDENTITY-001-TESTER waiting이며 DEV 고정 후보 뒤 독립 검사한다. coor가 최신 main 포함·실제 기준 SHA·새 dispatch 복귀 정보를 채운다.
 
 OPS는 착수 체크아웃의 빈 인박스와 달리 coor에서 readiness가 진행 중이었다. `msg_71854ecb4417`의 점유 경고를 반영하여 `to_ops.md`를 수정하지 않았다. 이후 finish 완료 회신에서도 coor가 후속 정규 지시서를 작성하도록 대기 인계를 유지했다. 사용 중 인박스를 덮어쓰지 않았다. PLANS/board는 coor 소유이므로 [제품 백로그](../../planning/SAR-MVP-backlog.md)와 아래 제안을 전달한다.
 

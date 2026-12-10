@@ -15,10 +15,10 @@ summary: 수락된 OAuth 복귀 수정 eac603b를 기존 서버에 relay만 갱�
 
 | 구분 | 근거 |
 |---|---|
-| 이전 운영 | `121cde9`, [이전 LIVE 기록](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-OPS-LIVE.md) |
-| 독립 QA·리뷰 | [TESTER 리뷰](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-TESTER-review/report.md), [TESTER 테스트](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-TESTER-test/report.md) |
-| 시각 수락 | [VISUAL](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-VISUAL/report.md) |
-| 이번 운영 적용 | [운영 LIVE 기록](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS-LIVE.md) |
+| 이전 운영 | `121cde9`, [이전 LIVE 기록](../../../archive/qa-reports/SAR-SSE-INSTALL-001-OPS-LIVE.md) |
+| 독립 QA·리뷰 | [TESTER 리뷰](../../../archive/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-TESTER-review/report.md), [TESTER 테스트](../../../archive/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-TESTER-test/report.md) |
+| 시각 수락 | [VISUAL](../../../archive/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-VISUAL/report.md) |
+| 이번 운영 적용 | [운영 LIVE 기록](../../../archive/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS-LIVE.md) |
 
 ## 순서와 결과
 

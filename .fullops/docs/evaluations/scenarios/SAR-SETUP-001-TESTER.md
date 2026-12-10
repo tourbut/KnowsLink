@@ -10,7 +10,7 @@ summary: SAR-SETUP-001 초기 구성과 제품 lint의 독립 QA 시나리오와
 # SAR-SETUP-001-TESTER — 초기 구성과 제품 lint 독립 QA 시나리오
 
 대상은 dev 완료 SHA `0cc10b083771be9b3423833b222c57d426315333`이다. 제품에 화면이 없어 Jev 웹·Unity 조작 테스트를 쓰지 않는다. 모든 시나리오는 셸 명령과 종료코드로 판정한다.
-요구사항은 D02 `SAR-SETUP-001`이다. 결과는 [QA 보고서](../qa-reports/SAR-SETUP-001-TESTER.md)와 `../qa-reports/SAR-SETUP-001-TESTER-test/`에 있다.
+요구사항은 D02 `SAR-SETUP-001`이다. 결과는 [QA 보고서](../../../archive/qa-reports/SAR-SETUP-001-TESTER.md)와 `../qa-reports/SAR-SETUP-001-TESTER-test/`에 있다.
 
 ## 공통 조건
 

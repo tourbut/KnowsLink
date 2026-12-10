@@ -21,7 +21,7 @@ Purpose: review. 최종 제품 후보는 `254ff6a98b12b7e51f0835491300f7695425d2
 
 시각 수락은 FAIL이다. V-01 작성란의 기술 설명·반복 대상 문장, V-02 목록 이름 두 줄/desktop 작성 위치가 medium 수정 대상이다. V-03 반복 제목은 low다. 관찰 범위의 critical/high는 0건이다. 발견 즉시 coor에 전달했고 제품 코드는 수정하지 않았다.
 
-구체적 이미지·수락 조건·최종 surface와 not_run·도구/문서 검사·후속은 [검수 보고](../../evaluations/qa-reports/SAR-HUMAN-PEER-001-VISUAL/report.md)가 정본이다. D04에는 결과 연결만 추가했다. DEV가 수정한 뒤 coor가 새 고정 SHA의 영향 화면 검수·독립 QA·별도 리뷰·필수 검사와 통합을 조정한다.
+구체적 이미지·수락 조건·최종 surface와 not_run·도구/문서 검사·후속은 [검수 보고](../../../archive/qa-reports/SAR-HUMAN-PEER-001-VISUAL/report.md)가 정본이다. D04에는 결과 연결만 추가했다. DEV가 수정한 뒤 coor가 새 고정 SHA의 영향 화면 검수·독립 QA·별도 리뷰·필수 검사와 통합을 조정한다.
 
 ## 보존과 제외
 
@@ -35,4 +35,4 @@ sourcefe7a509의 실제14PNG를 모두 직접 열고 hash/크기 및 최종 제�
 
 실제 keyboard/200%·미제공 로그인/이름/pending/해제/gate는 not_run이다. coor msg_e68ff88264d1의 범위 지시에 따라 영향·후속을 명시했다. 착수 도구 로그의 Orca 세션 토큰 노출은 값 없이 msg_ac159db37045로 coor에 인계했다. 제품 코드·다른 역할·PLANS/board·원profile/DEVpage 설정·쿠키를 변경하지 않았다. 삭제·이동·운영은 없다.
 
-새 판정·원본/실제 증거·문서/게이트·보정 및 미실행의 정본은 [수정 후보 재검수 보고](../../evaluations/qa-reports/SAR-HUMAN-PEER-001-VISUAL/final-report.md)다. 자기 packet outcomes와 완료 전문을 남기고 work.py finish로 아카이브한다. main 수락/통합과 독립 QA/리뷰는 coor 후속이다.
+새 판정·원본/실제 증거·문서/게이트·보정 및 미실행의 정본은 [수정 후보 재검수 보고](../../../archive/qa-reports/SAR-HUMAN-PEER-001-VISUAL/final-report.md)다. 자기 packet outcomes와 완료 전문을 남기고 work.py finish로 아카이브한다. main 수락/통합과 독립 QA/리뷰는 coor 후속이다.
