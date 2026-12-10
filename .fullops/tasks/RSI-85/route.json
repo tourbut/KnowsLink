@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-85",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "의존성 잠금 작업은 RSI-83을 한 web. ops는 RSI-84, dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-85/request.md",
+  "request_sha256": "43ef682738c8b8ea6d4deffedbada8bb4485f0dbe173a0e7f16c50ac52202fb7",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796906036,
+  "history": []
+}
