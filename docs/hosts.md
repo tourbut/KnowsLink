@@ -58,9 +58,9 @@ KnowsLink는 원격 MCP(`https://link.knowslog.com/mcp`)로만 서비스한다(�
 
 | 호스트 | 설치 | 연결 |
 |---|---|---|
-| Claude Code·Codex (Windows 11) | 웹이 보여 주는 PowerShell 명령 한 줄: `& ([scriptblock]::Create((irm https://link.knowslog.com/install/0.1.10/knowslink-setup.ps1))) -App claude -Lang ko` (`-App codex` 가능) | 설치기가 Google 연결 링크와 지문을 보인다. 호스트를 다시 열고 Claude Code는 `/knowslink-session on`, Codex는 `knowslink_session`을 `on`으로 실행해 세션을 묶는다 |
+| Claude Code·Codex (Windows 11) | 웹이 보여 주는 PowerShell 명령 한 줄: `& ([scriptblock]::Create((irm https://link.knowslog.com/install/0.1.11/knowslink-setup.ps1))) -App claude -Lang ko` (`-App codex` 가능) | 설치기가 Google 연결 링크와 지문을 보인다. 호스트를 다시 열고 Claude Code는 `/knowslink-session on`, Codex는 `knowslink_session`을 `on`으로 실행해 세션을 묶는다 |
 | Orca 봇 (Windows) | 저장소에서 `adapters`를 빌드한 뒤 `node adapters\dist\plugin.js orca setup-connect https://link.knowslog.com <연결 폴더>`, 이어서 `orca install <연결 폴더> --bot <봇 이름>` | 설치 출력의 `orca bot tools add "..." --name knowslink` 한 줄을 봇 채팅에서 실행한다 |
-| Orca 봇 (Linux) | 봇 사용자의 셸에서 `curl -fsSL https://link.knowslog.com/install/0.1.10/knowslink-setup.sh | bash -s -- --bot <봇 이름>` | 설치기가 Google 연결 링크를 보인다. 마지막 줄 `orca bot tools add "..." --name knowslink`를 봇 채팅에서 실행한다 |
+| Orca 봇 (Linux) | 봇 사용자의 셸에서 `curl -fsSL https://link.knowslog.com/install/0.1.11/knowslink-setup.sh | bash -s -- --bot <봇 이름>` | 설치기가 Google 연결 링크를 보인다. 마지막 줄 `orca bot tools add "..." --name knowslink`를 봇 채팅에서 실행한다 |
 
 로컬 연결도 브라우저에서 Google 로그인, 지문 비교, 이름, 동의 순서로 끝난다. 다른 사람이 보낸 연결 링크는 승인하지 않는다. 개인키는 그 컴퓨터의 비공개 폴더에만 저장한다.
 
@@ -189,15 +189,15 @@ nohup /workspace/.knowslink/node/bin/node \
 
 > **이전 방식(지원 종료 예정).** KnowsLink는 원격 MCP로만 서비스한다. 새 연결은 [Grok 신규 연결](#grok-신규-연결)처럼 원격 MCP를 쓴다. 이 절은 기존 설치를 위해 보존한다.
 
-0.1.10이 현재 설치기 버전이다(게시 전까지 운영에는 0.1.9가 있고 그 폴더는 바뀌지 않는다). 0.1.0을 설치했거나 호스트 플러그인이 2개 이상인 환경은 0.1.10 명령을 한 번 다시 실행한다(O-05). 회원 화면 **어디에서 사용할까요?**에서 Claude Code 또는 Codex를 고르면 다음 형태의 명령 한 줄이 보인다. 그 컴퓨터의 PowerShell에 붙여 넣는다.
+0.1.11이 현재 설치기 버전이다(게시 전까지 운영에는 0.1.10이 있고 그 폴더는 바뀌지 않는다). 0.1.0을 설치했거나 호스트 플러그인이 2개 이상인 환경은 0.1.11 명령을 한 번 다시 실행한다(O-05). 회원 화면 **어디에서 사용할까요?**에서 Claude Code 또는 Codex를 고르면 다음 형태의 명령 한 줄이 보인다. 그 컴퓨터의 PowerShell에 붙여 넣는다.
 
 ```powershell
-& ([scriptblock]::Create((irm https://link.knowslog.com/install/0.1.10/knowslink-setup.ps1))) -App claude -Lang ko
+& ([scriptblock]::Create((irm https://link.knowslog.com/install/0.1.11/knowslink-setup.ps1))) -App claude -Lang ko
 ```
 
-- `-App`은 `claude` 또는 `codex`다. `-Lang`은 `ko` 또는 `en`이며 설치기 출력 언어다. `0.1.10`은 고정 버전이다.
+- `-App`은 `claude` 또는 `codex`다. `-Lang`은 `ko` 또는 `en`이며 설치기 출력 언어다. `0.1.11`은 고정 버전이다.
 - 설치기는 호스트·버전·OS·기존 설치를 확인하고 설치 계획(설치 폴더, 에이전트 폴더, 바꿀 호스트 설정 항목)을 보인다. 동의 전에는 파일을 쓰지 않는다.
-- 동의하면 플러그인 ZIP과 Node `22.22.2`를 내려받아 SHA-256을 확인한다. 맞지 않으면 아무것도 바꾸지 않고 멈춘다. 저장소·Node·설치 경로는 준비하지 않아도 된다.
+- 동의하면 플러그인 ZIP과 Node `22.24.0`를 내려받아 SHA-256을 확인한다. 맞지 않으면 아무것도 바꾸지 않고 멈춘다. 저장소·Node·설치 경로는 준비하지 않아도 된다.
 - 설치 폴더는 `%LOCALAPPDATA%\KnowsLink\<claude|codex>-NN`이다. 호스트 사용자 설정에는 KnowsLink 항목만 더한다. Claude Code는 `settings.json`의 `extraKnownMarketplaces.knowslink-plugins`·`enabledPlugins`, Codex는 `config.toml`의 `[marketplaces.knowslink-plugins]`·`[plugins."knowslink@knowslink-plugins"]`다. 다른 MCP 항목·승인 모드·모델·로그인 정보는 바꾸지 않는다.
 - 새 설치는 Google 연결 링크를 열고 터미널에 지문을 보인다. 브라우저의 지문이 같을 때만 에이전트 이름을 정하고 동의한다. 다른 사람이 보낸 연결 링크는 승인하지 않는다. 키는 `<설치>-private`에만 저장된다.
 - 끝나면 호스트를 다시 열고 세션을 연결한다. Claude Code는 `/knowslink-session on`, Codex는 승인을 묻는 모드에서 `knowslink_session`을 `on`으로 실행하게 한 뒤 4자리 확인 코드를 입력한다. 설치 완료나 세션 연결은 발송 승인이 아니다.
@@ -224,10 +224,10 @@ Orca 봇은 이 PC의 자기 agent로 참여한다. 지금은 수동 설치이�
 Linux의 Orca 봇은 고정 버전 설치 묶음으로 설치한다(SAR-ORCA-LINUX-BUNDLE-001-DEV). 저장소 클론과 root 권한은 필요 없다. 봇이 쓰는 사용자의 셸에서 실행한다.
 
 ```bash
-curl -fsSL https://link.knowslog.com/install/0.1.10/knowslink-setup.sh | bash -s -- --bot <봇 이름>
+curl -fsSL https://link.knowslog.com/install/0.1.11/knowslink-setup.sh | bash -s -- --bot <봇 이름>
 ```
 
-1. 설치기가 묶음 `knowslink-orca-linux.tar.gz`를 받아 SHA-256을 확인한다. 시스템 node가 engines(`>=22.22.2 <23`) 안이면 그것을, 아니면 Node `22.22.2` 공식 빌드(x64·arm64, 고정 SHA-256)를 받아 쓴다.
+1. 설치기가 묶음 `knowslink-orca-linux.tar.gz`를 받아 SHA-256을 확인한다. 시스템 node가 engines(`>=22.22.2 <23`) 안이면 그것을, 아니면 Node `22.24.0` 공식 빌드(x64·arm64, 고정 SHA-256)를 받아 쓴다.
 2. 연결 폴더(`${XDG_DATA_HOME:-~/.local/share}/knowslink/orca-agent`, `--folder`로 바꿈)에 `agent.json`이 없으면 `orca setup-connect`를 실행한다. 링크를 브라우저에서 열어 Google 로그인·지문 비교·이름·동의를 마친다. 화면이 있으면 `xdg-open`으로 열고, 헤드리스면 링크만 보인다. 이미 연결된 폴더는 갱신만 하고 새 agent를 만들지 않는다.
 3. 이어서 `orca install <연결 폴더> --bot <봇 이름>`이 `${XDG_DATA_HOME:-~/.local/share}/knowslink/orca/`에 설치하고 systemd 사용자 서비스 `knowslink-orca.service`로 watch를 띄운다.
 4. 마지막 줄 `orca bot tools add "..." --name knowslink`를 봇 채팅에서 실행한다.
