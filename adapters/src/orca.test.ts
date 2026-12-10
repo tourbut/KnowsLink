@@ -347,7 +347,7 @@ try {
   );
   assert.equal(
     toolsAdd(installedCommand("C:\\Program Files\\K")),
-    `orca bot tools add '"${join("C:\\Program Files\\K", NODE_BIN)}" "${join("C:\\Program Files\\K", "dist", "plugin.js")}"' --name knowslink`,
+    `orca bot tools add "'${join("C:\\Program Files\\K", NODE_BIN)}' '${join("C:\\Program Files\\K", "dist", "plugin.js")}'" --name knowslink`,
   );
   // 5b. node.exe replace (SAR-ORCA-INSTALL-ERR-001): the same node or an installed node within engines stays;
   // a failed copy restarts the stopped watch and names only a short code.
