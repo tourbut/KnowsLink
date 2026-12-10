@@ -193,7 +193,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | RSI-74 | 완료(ab043a2) | web |
 | RSI-75 | 완료(8a01be1) | web |
 | RSI-73 | 완료(e30963c) | ops |
-| RSI-69 | 대기: web은 RSI-75, ops는 0.1.9 재생성 뒤 RSI-73. README는 묶음 파일이라 0.1.9 게시 뒤 배정 선행: RSI-75 | web |
+| RSI-69 | 완료(ea5d459) | web |
 | RSI-70 | 대기: ops는 RSI-73, web은 RSI-69. orca-host.ts는 RSI-48·55·64를 한 ops 소관이라 RSI-73 뒤 ops 선행: RSI-73 | ops |
 | RSI-71 | 대기: web은 RSI-69, ops는 RSI-70. text.ts 수신 경로는 RSI-56을 한 web 소관이라 RSI-69 뒤 web 선행: RSI-69 | web |
 
@@ -397,3 +397,4 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-10 17:23 SAR-PLUGIN-RELEASE-019-OPS → ops | fix | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
 - 2026-12-10 17:22 RSI-75 → web | build | claude/claude-opus-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
 - 2026-12-10 18:09 RSI-73 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
+- 2026-12-10 18:15 RSI-69 → web | build | claude/claude-opus-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -

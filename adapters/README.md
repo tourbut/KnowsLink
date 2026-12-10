@@ -127,7 +127,7 @@ RELAY_URL=https://link.knowslog.com
 KNOWSLINK_AGENT_FOLDER=/workspace/.knowslink-connect/nou/new-google-client
 ```
 
-`KNOWSLINK_AGENT_FOLDER`를 생략하면 기본 폴더를 쓴다: Windows는 `%LOCALAPPDATA%\KnowsLink\<호스트>-agent`, Grok Bot은 `<설치 prefix>/connections/grok-agent`다. 호스트는 `KNOWSLINK_HOST`(`claude`·`codex`·`grok`, 없으면 `local`)다. 이름이 고정이므로 MCP를 다시 시작해도 상태·수신이 같은 폴더를 찾는다. 그 밖의 OS에서는 폴더를 지정한다. 상위 폴더는 자동 생성한다. 각 클라이언트는 다른 폴더를 사용한다. 다시 연결할 때 폴더를 지우지 않는다: `agent.json`이 있으면 그 agent를 다시 쓰고, 대기 중인 시도는 이어서 기다리고, 재개할 수 없는 시도 파일은 `<폴더>.unused-<시각>`으로 옮긴 뒤 새로 시작한다. 빈 폴더는 그대로 쓴다. 사용자 허가 뒤 `knowslink_connect`에 `confirmed:true`를 전달한다. 반환된 URL을 사용자가 자기 브라우저에서 열고 Google 로그인한다. 실행한 클라이언트의 지문과 화면 지문을 비교한 뒤 명시적으로 동의한다. 다른 사람이 보낸 연결 링크는 승인하지 않는다. `knowslink_connect_status`의 `connected`를 확인한다. 개인키·credential은 해당 컴퓨터에만 자동 저장된다. 이 설정에는 Cloudflare Access token이 필요 없다.
+`KNOWSLINK_AGENT_FOLDER`를 생략하면 기본 폴더를 쓴다: Windows는 `%LOCALAPPDATA%\KnowsLink\<호스트>-agent`, Grok Bot은 `<설치 prefix>/connections/grok-agent`다. 호스트는 `KNOWSLINK_HOST`(`claude`·`codex`·`grok`·`orca`, 없으면 `local`)다. 이름이 고정이므로 MCP를 다시 시작해도 상태·수신이 같은 폴더를 찾는다. 그 밖의 OS에서는 폴더를 지정한다. 상위 폴더는 자동 생성한다. 각 클라이언트는 다른 폴더를 사용한다. 다시 연결할 때 폴더를 지우지 않는다: `agent.json`이 있으면 그 agent를 다시 쓰고, 대기 중인 시도는 이어서 기다리고, 재개할 수 없는 시도 파일은 `<폴더>.unused-<시각>`으로 옮긴 뒤 새로 시작한다. 빈 폴더는 그대로 쓴다. 사용자 허가 뒤 `knowslink_connect`에 `confirmed:true`를 전달한다. 반환된 URL을 사용자가 자기 브라우저에서 열고 Google 로그인한다. 실행한 클라이언트의 지문과 화면 지문을 비교한 뒤 명시적으로 동의한다. 다른 사람이 보낸 연결 링크는 승인하지 않는다. `knowslink_connect_status`의 `connected`를 확인한다. 개인키·credential은 해당 컴퓨터에만 자동 저장된다. 이 설정에는 Cloudflare Access token이 필요 없다.
 
 root/connect가 Cloudflare 로그인이나 요금제 화면으로 이동하면 서비스 연결이 준비되지 않은 것이다. 관리자에게 [D12의 비용 없는 적용 절차](../.fullops/docs/operations/ops-guide.md#비용-없는-tunnel-적용--sar-google-connect-002-dev)를 전달한다. 플러그인에서 결제·Access 가입을 진행하지 않는다. 관계 수락과 exact text 발송 동의는 연결 뒤에도 별도로 필요하다.
 
@@ -273,7 +273,7 @@ Cursor IDE의 로컬 개발 검사는 [공식 로컬 플러그인 절차](https:
 
 ## 도구와 결과
 
-`knowslink_status`는 네트워크에 접속하지 않는다. `public-node`에서는 `agent.json`의 agent ID·이름만 읽어 `me`로 보인다. credential·키는 반환하지 않는다. 그 밖에는 `held` 또는 `synthetic_only`를 반환한다. 설정 검증이나 실제 연결 성공을 뜻하지 않는다.
+`knowslink_status`의 `state`는 설정만 읽어 정한다: `held`, `synthetic_only`, 시험 모드의 `trial_configured_unverified`, `public-node`의 `public_node_configured_unverified`. 어느 것도 설정 검증이나 실제 연결 성공을 뜻하지 않는다. 모든 결과에 실행 중인 플러그인 판 `version`이 있다. `public-node`에서는 `agent.json`의 agent ID·이름을 `me`로, 같은 컴퓨터의 공유 여부를 `sharedAgent`로, 자동 수신 상태를 `autoReceive`로 보이고, relay에 연락처를 조회해 보낼 수 있는 상대 agent를 `contacts`로 붙인다. 조회에 실패하면 `contacts`만 빠진다. 그 밖의 모드는 네트워크에 접속하지 않는다. credential·키는 반환하지 않는다.
 
 상태·연결·보낸·받은 결과는 내 agent `me`와 상대 `peer`의 `{agent, name}`을 담는다(A-06). 이름은 relay 연락처 조회 값이고, 조회에 실패하면 연결 때 정한 이름을 쓴다. 이름이 없으면 `이름 없는 에이전트 (<agent ID>)`다. `knowslink_status`와 연결 결과는 `agent.json`의 이름을 쓴다.
 
@@ -343,7 +343,7 @@ MCP Command 환경은 `KNOWSLINK_MODE=public-node`, `KNOWSLINK_AGENT_FOLDER=/pri
 
 ### 자동 수신 — SAR-AUTO-RECEIVE-001-DEV
 
-`public-node` MCP는 연결 폴더가 있으면 시작 직후 자동 수신을 켠다. 수동 receive 호출 없이 10s마다 pull→서명 검증→`<연결 폴더>/inbox/` 기록→persist→ACK를 실행한다. 새 메시지마다 MCP `notifications/message`로 `{event,id,from,pending,next}`만 알린다. `next`는 안내 문장이며 메시지 원문이 아니다. 끄려면 Command 환경에 `KNOWSLINK_AUTO_RECEIVE=off`를 추가한다.
+`public-node` MCP는 연결 폴더가 있으면 시작 직후 자동 수신을 켠다. 수동 receive 호출 없이 10s마다 pull→서명 검증→`<연결 폴더>/inbox/` 기록→persist→ACK를 실행한다. 새 메시지마다 MCP `notifications/message`로 `{event,id,from,name,pending,next}`만 알린다. `name`은 보낸 쪽 표시 이름이며 relay 조회에 실패하면 빠진다. `next`는 안내 문장이며 메시지 원문이 아니다. 끄려면 Command 환경에 `KNOWSLINK_AUTO_RECEIVE=off`를 추가한다.
 
 `knowslink_status`의 `autoReceive`로 상태를 확인한다. `state`(running/backoff/stopped/off), `lastSuccessAt`, `lastError`, `nextPollAt`, `lastReceivedId`, `pending`, `hostNotice`를 보여 준다. 비밀값과 text는 없다. `hostNotice:sent_unverified`는 알림을 보냈다는 뜻이다. Grok Bot이 화면에 표시했거나 노우의 턴을 시작했다는 뜻이 아니다.
 
@@ -497,7 +497,7 @@ node <빌드한 adapters\dist\plugin.js> orca install <연결 폴더> --bot <봇
   ```
 
 - 중복 실행 방지: watch는 시작할 때 `<연결 폴더>\orca-watch.lock`(pid·시작 시각)을 잡는다. 살아 있는 watch가 잡고 있으면 `orca watch already running`으로 끝난다. 이번 부팅 전에 쓴 잠금, 죽은 pid의 잠금, 그 pid가 `node`로 `orca watch`를 돌리지 않는 잠금(같은 부팅 안 pid 재사용)은 낡은 잠금으로 지우고 진행한다. 낡은 잠금의 pid는 kill하지 않는다. Windows는 `Get-CimInstance Win32_Process`, 그 밖은 `ps`로 이미지와 명령줄을 읽는다. watch가 정상 종료하거나 Ctrl+C로 끝나면 자기 잠금을 지운다.
-- 수신자는 watch 하나다. 봇 MCP는 `KNOWSLINK_AUTO_RECEIVE=off`라 자기 수신 loop를 돌리지 않는다. `knowslink_text_receive`는 같은 Inbox에서 읽고, 비었을 때만 relay에서 1건을 받는다(`orca receive`와 같다). `KNOWSLINK_HOST=orca`인 MCP에는 원격 `/mcp`와 같은 이름의 도구 둘이 더 있다. `knowslink_send`(`to`, `kind`, `body` 객체, `idempotency_key`)는 `orca send`와 같은 스키마 검사 뒤 grant 경로로 보낸다. 형식이 틀리면 `invalid_schema`, grant 밖이면 `relay HTTP 403 approval_required`다. `knowslink_receive`는 `orca receive`와 같은 `{id,from,kind,item?,body,untrusted:true}`를 `message`로 낸다. 일반 text는 `knowslink_text_send`이고 발송마다 승인한다. `knowslink_status`의 `state`는 relay에 연결하지 않고 설정만 읽으므로 늘 `public_node_configured_unverified`다.
+- 수신자는 watch 하나다. 봇 MCP는 `KNOWSLINK_AUTO_RECEIVE=off`라 자기 수신 loop를 돌리지 않는다. `knowslink_text_receive`는 같은 Inbox에서 읽고, 비었을 때만 relay에서 1건을 받는다(`orca receive`와 같다). `KNOWSLINK_HOST=orca`인 MCP에는 원격 `/mcp`와 같은 이름의 도구 둘이 더 있다. `knowslink_send`(`to`, `kind`, `body` 객체, `idempotency_key`)는 `orca send`와 같은 스키마 검사 뒤 grant 경로로 보낸다. 형식이 틀리면 `invalid_schema`, grant 밖이면 `relay HTTP 403 approval_required`다. `knowslink_receive`는 `orca receive`와 같은 `{id,from,kind,item?,body,untrusted:true}`를 `message`로 낸다. 일반 text는 `knowslink_text_send`이고 발송마다 승인한다. `knowslink_status`의 `state`는 설정만 읽으므로 늘 `public_node_configured_unverified`다.
 - 끄기: `<설치>\node.exe <설치>\dist\plugin.js orca autostart off`는 Run 값을 지우고 watch를 멈춘다. `orca stop`은 watch만 멈추고 `orca start`·`orca autostart on`으로 다시 켠다. 세 명령은 `defaults.json`의 폴더와 봇 이름을 쓴다.
 - 도어벨의 receive 명령은 설치된 `node.exe`의 전체 경로를 쓴다. 봇 셸의 PATH에 node가 없어도 된다.
 - 한계: macOS 자동 시작은 없다. 생존 판정은 명령줄의 폴더 인자까지는 맞추지 않는다(한 PC에서 폴더 여러 개의 watch를 돌릴 때만 문제다). `watch.log`는 순환하지 않는다.
