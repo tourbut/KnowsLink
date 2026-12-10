@@ -30,6 +30,7 @@ const files = [
   "readme-next",
   "docs-status-events",
   "private-recheck",
+  "development-test-targets",
 ];
 const limit = Math.min(
   Number(process.env.TEST_JOBS) || 4,
