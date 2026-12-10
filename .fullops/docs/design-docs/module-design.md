@@ -2,9 +2,9 @@
 id: D10
 title: 프로그램설계서
 status: review
-updated: 2026-11-28
+updated: 2026-12-10
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-002-BOT-CATALOG-DEV, SAR-MVP-002-BOT-CATALOG-DEV-FIX, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-IDENTITY-001-DEV-TRIAL-DIAG, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-AGENTS-001-FIX-TESTER, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-TESTER, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-PUBLIC-MESSAGES-001-FIX-3-TESTER, SAR-GOOGLE-LOGIN-001-DEV, SAR-GOOGLE-CONNECT-001-DEV, SAR-GOOGLE-CONNECT-002-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-GROK-WEBHOOK-001-DEV, SAR-SERVICE-UI-001-DEV, SAR-FRONTEND-POLISH-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-SESSION-PEER-001-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-SCHEDULE-001-LOWS-DEV, SAR-SCHEDULE-001-VISUAL-FIX, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001, SAR-CONNECT-SIMPLE-001-DEV, SAR-CONNECT-SIMPLE-001-FIX-DEV, SAR-CONNECT-SIMPLE-001-UI-FIX-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-ORCA-HOST-001-DEV]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-002-BOT-CATALOG-DEV, SAR-MVP-002-BOT-CATALOG-DEV-FIX, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-IDENTITY-001-DEV-TRIAL-DIAG, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-AGENTS-001-FIX-TESTER, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-TESTER, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-PUBLIC-MESSAGES-001-FIX-3-TESTER, SAR-GOOGLE-LOGIN-001-DEV, SAR-GOOGLE-CONNECT-001-DEV, SAR-GOOGLE-CONNECT-002-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-GROK-WEBHOOK-001-DEV, SAR-SERVICE-UI-001-DEV, SAR-FRONTEND-POLISH-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-SESSION-PEER-001-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-SCHEDULE-001-LOWS-DEV, SAR-SCHEDULE-001-VISUAL-FIX, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001, SAR-CONNECT-SIMPLE-001-DEV, SAR-CONNECT-SIMPLE-001-FIX-DEV, SAR-CONNECT-SIMPLE-001-UI-FIX-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-ORCA-HOST-001-DEV, RSI-47]
 upstream: [D02]
 summary: 실제 프로그램 책임과 요구사항 및 검증을 연결한다
 ---
@@ -429,3 +429,20 @@ D018로 아래 '캘린더 연동 모듈' 절의 `calendar.go`와 그 검사 파�
 - 검사: `calendar_test.go`(반올림·봉인·범위·결과 shape·lease sweep), `calendar_provider_test.go`(합성 Google: code/refresh/revoke/freebusy, 비밀 필드 포함 응답, 철회·장애 토글), `calendar_integration_test.go`(SC-01~08 실제 Postgres), `calendar_browser_fixture_test.go`(태그 `integration && calendarfixture`, tester/designer 격리 fixture).
 - SAR-SCHEDULE-001-LOWS-DEV 보정: `sealToken/openToken`은 member ID를 GCM additional data로 묶어 다른 회원 행으로 옮긴 `Sealed`가 열리지 않는다. `Service.revoke(member, sealed)`는 봉인을 연 뒤 `revokeToken`을 부르고, `revokeToken`은 상태 코드와 관계없이 응답 body를 닫는다. callback은 저장하지 않는 refresh token(scope 부족·다른 계정·만료 등)을 revoke한다. 단, 회원 자신의 연결된 계정 token은 같은 grant라 revoke하지 않는다. `owner-revoke`는 소유자 비활성화 전에 회원을 찾아 `disconnectCalendar` 후 lock 밖에서 revoke한다(`revokedOwner`의 비공개 필드는 응답에 나가지 않는다). `ingest`의 `done` disclosure 대조는 idempotency 분기 뒤라 같은 key·같은 내용 재전송은 기존 receipt를 받는다. 검사: `TestSealedTokenRoundTripAndTamper`, `TestRevokeClosesBodyOnEveryStatus`, `TestCalendarConnection`(다른 계정 revoke), `TestCalendarApprovalRunsOneLookup`(done 재전송), `TestCalendarRevocationAndFailureClasses/owner_revoke_disconnects_and_revokes`.
 - SAR-SCHEDULE-001-VISUAL-FIX 보정: `disconnectCalendar`는 agent가 consume하지 않은 `schedule.query` gate(pending, 조회 중, 조회 완료)를 모두 `denied`로 바꾸고 `Lookup`을 `failed`, disclosure를 nil로 만든다. 요청자는 대기 요청과 같은 `denied`를 받고 해제 사실은 따로 받지 않는다. consume된 gate는 이미 결과를 넘겼으므로 `approved`로 남는다. gate 화면은 캘린더가 연결되지 않은 `schedule.query`에서 범위 두 줄 대신 ‘이 요청은 승인할 수 없습니다…’ 한 줄을 보이고 `schedule.commit`의 U5 문구는 그대로다. 설정의 reconnect 상태도 connected와 같은 `human-calendar-disconnect` 위험 details를 쓴다. 공용 `summary`는 자식 요소가 없을 때 `flex-wrap:nowrap`·`align-items:baseline`이라 표시 기호와 문구가 같은 줄에서 시작한다. 검사: `TestCalendarRevocationAndFailureClasses/disconnect_drops_undelivered_result`·`disconnect_keeps_consumed_result`, `TestCalendarUnconnectedAndCommitStub`, `TestHumanAccountCalendarStates`.
+
+## 플러그인 MCP 서버 모듈 구성 — RSI-47
+
+`adapters/src/mcp.ts`를 도구 묶음별 모듈로 나눴다(각 500줄 이하, 도구 이름·스키마·문구·등록 순서 무변경). 위 절들이 `mcp.ts`로 적은 기호는 아래 파일에 있다. `bundle:plugin` 진입점은 그대로 `mcp.ts`다.
+
+| 모듈 | 책임 |
+|---|---|
+| `mcp.ts` | stdin 종료 정리, `build()`가 아래 `register*`를 원래 순서로 호출(이벤트 핸들러 → 연결 → 시험 → text → orca → session), `plugin.js` CLI 모드 분기와 `serveStdio` 기동 |
+| `mcp-shared.ts` | 프로세스 상태 `state`(`server`·`busy`·`login`·`auto`·`autoError`·`session`), `synthetic`·`codexHost`, `trialResult`·`status`·`result`·`denied`·`named`·`localAgent`·`publicFailure` |
+| `mcp-events.ts` | MCP Events 확장(`events/list`·`events/stream`, `registerEventHandlers`), 도착 신호 스트림(`stopSignals`), `announce` |
+| `mcp-approval.ts` | 소유자 확인 코드 승인 `ownerAccepts`, `approving`, `InputNeeded`, requestState 코덱 |
+| `mcp-receive.ts` | `codexSession()`(D-CR-01), `startAuto()`, `knowslink_session` 등록 |
+| `mcp-connect.ts` | `knowslink_connect`·`knowslink_connect_status`·`knowslink_status`, 연결 실패 `NEXT`, `sharedAgent` |
+| `mcp-trial.ts` | `knowslink_pull_once`·`knowslink_test_send`·`knowslink_test_receive` |
+| `mcp-text.ts` | `knowslink_text_send`·`knowslink_text_receive`·`knowslink_text_receipt` |
+
+검증: 분리 전후 `tools/list` 직렬화가 바이트 단위로 같다([RSI-47 QA](../../tasks/RSI-47/qa/report.md)).
