@@ -35,7 +35,7 @@ test:
 	$(MAKE) -j6 --output-sync=target test-go test-adapters test-shell-guard test-autosetup test-plugin-puller test-orca-plugin
 
 test-orca-plugin:
-	@if command -v orca >/dev/null 2>&1; then orca plugin test orca-plugin --json; else echo 'skip test-orca-plugin: orca CLI not on PATH'; fi
+	@if [ -n "$$ORCA_APP_VERSION" ] && command -v orca >/dev/null 2>&1; then orca plugin test orca-plugin --json; else echo 'skip test-orca-plugin: orca CLI not on PATH'; fi
 
 test-plugin-puller:
 	python3 deploy/knowslink/test_pull_plugin.py
