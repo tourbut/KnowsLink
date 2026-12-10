@@ -77,3 +77,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-48/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / 코드 `9a7caebe`.
+- 변경 이유: 공백 경로 줄이 PowerShell 5.1에서 쪼개지고, `'`·`&` 경로는 Orca가 잘못 나누거나 거부했다.
+- 검토 필요: **병합 전 D115 승인.** `orca.test.ts` 단언 1개를 바꿔 `rsi check` 위반 1건이 남는다(전후 문자열은 보고서).
+- 검증: adapters 시험 15파일 통과, lint ERROR 0, 4개 셸 + Orca 1.4.301 분리 함수 실측. 실제 `tools add`·Linux 실기기·Node 22는 미실행.
+- 스스로 정한 선택: `'`·`$` 경로는 바깥 작은따옴표 유지(PowerShell 7·sh 기준). `quote`·`toolsAdd`를 되돌리면 이전 형식이다. `run-tests.mjs`에 새 시험을 더하고 `adapters/README.md` 설명 1문장을 고쳤다.
+- 산출물: [검증 보고](../tasks/RSI-48/qa/report.md).
+- 남은 일: D115 승인(거절 시 형식 유지안 재작업). 플러그인 릴리스는 lead 판단.

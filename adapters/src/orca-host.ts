@@ -217,11 +217,16 @@ export function orcaDefaults(folder: string, bot: string, relay: string) {
     KNOWSLINK_AUTO_RECEIVE: "off",
   };
 }
-// shortcut: a path with spaces is quoted, and Orca's tools-add parsing of quoted paths is unchecked; check it if a profile path has spaces.
-const quote = (p: string) => (/\s/.test(p) ? `"${p}"` : p);
-// The one line for the bot chat: a command already holding double quotes goes in single quotes (PowerShell and sh literal).
-export const toolsAdd = (mcp: string) =>
-  `orca bot tools add ${mcp.includes('"') ? `'${mcp}'` : `"${mcp}"`} --name knowslink`;
+// Orca 1.4.301 splits the command at unquoted spaces; ' and " both quote and a backslash is literal on win32.
+const quote = (p: string) => (/[\s'&$]/.test(p) ? `"${p}"` : p);
+// The one line for the bot chat. Single quotes inside double quotes survive Windows PowerShell 5.1, which drops
+// embedded double quotes. A path with ' or $ needs the reverse form: right in PowerShell 7 (win32) and sh only.
+export const toolsAdd = (mcp: string, platform = process.platform) => {
+  const word = /['$]/.test(mcp)
+    ? `'${mcp.replaceAll("'", platform === "win32" ? "''" : "'\\''")}'`
+    : `"${mcp.replaceAll('"', "'")}"`;
+  return `orca bot tools add ${word} --name knowslink`;
+};
 export const installedCommand = (dir: string, ...args: string[]) =>
   [join(dir, NODE_BIN), join(dir, "dist", "plugin.js"), ...args]
     .map(quote)

@@ -490,7 +490,7 @@ node <빌드한 adapters\dist\plugin.js> orca install <연결 폴더> --bot <봇
 - 재설치는 설치본 node로 실행한다: `& "$env:LOCALAPPDATA\KnowsLink\orca\node.exe" <빌드한 plugin.js> orca install <연결 폴더> --bot <봇 이름>`. 설치본 node 자체를 바꿀 때만 봇을 끄고 새 node로 실행한다.
 - `defaults.json`에는 `KNOWSLINK_MODE=public-node`, `RELAY_URL`(연결 폴더의 `agent.json` 값), `KNOWSLINK_HOST=orca`, `KNOWSLINK_AGENT_FOLDER`, `KNOWSLINK_ORCA_BOT`, `KNOWSLINK_AUTO_RECEIVE=off`만 있다. 키·credential은 연결 폴더에만 있다. 설정한 환경 변수가 이긴다.
 - 자동 시작은 관리자 권한이 필요 없는 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`의 `KnowsLinkOrcaWatch` 값이다. 값은 `<설치>\node.exe <설치>\dist\plugin.js orca start`다. 로그온 때 콘솔 창이 잠깐 보였다가 닫히고 watch는 창 없이 돈다. 출력은 `<설치>\watch.log`(ID·kind·크기·대기 수)다.
-- 설치는 이 폴더의 기존 watch를 멈추고 파일을 바꾼 뒤 watch를 다시 시작한다. 같은 agent ID로 다른 폴더(옛 설치 폴더)에서 도는 watch도 멈춘다. 그 폴더의 `agent.json` agent가 같을 때만이며 다른 agent의 watch는 건드리지 않는다. 출력 `oldWatches.stopped`는 멈춘 폴더, `oldWatches.running`은 살아 있는 잠금이 없어 멈추지 못한 폴더다(주인이 그 pid를 직접 멈춘다). 출력 한 줄의 `agent`로 기존 agent ID를 확인한다. `toolsAdd`가 봇 채팅에서 실행할 한 줄이다. 설치 경로에 공백이 있으면 경로마다 큰따옴표가 붙고 명령 전체는 작은따옴표로 감싼다(PowerShell·sh에서 그대로 실행된다).
+- 설치는 이 폴더의 기존 watch를 멈추고 파일을 바꾼 뒤 watch를 다시 시작한다. 같은 agent ID로 다른 폴더(옛 설치 폴더)에서 도는 watch도 멈춘다. 그 폴더의 `agent.json` agent가 같을 때만이며 다른 agent의 watch는 건드리지 않는다. 출력 `oldWatches.stopped`는 멈춘 폴더, `oldWatches.running`은 살아 있는 잠금이 없어 멈추지 못한 폴더다(주인이 그 pid를 직접 멈춘다). 출력 한 줄의 `agent`로 기존 agent ID를 확인한다. `toolsAdd`가 봇 채팅에서 실행할 한 줄이다. 설치 경로에 공백이 있으면 경로마다 작은따옴표가 붙고 명령 전체는 큰따옴표로 감싼다(PowerShell 5.1·7, sh, cmd에서 그대로 실행된다). 경로에 `'`·`$`가 있으면 반대로 감싸며 PowerShell 7(Linux는 sh)에서만 맞다.
 
   ```text
   orca bot tools add "<설치>\node.exe <설치>\dist\plugin.js" --name knowslink
