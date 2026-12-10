@@ -11,7 +11,7 @@ summary: inbox.test 백오프 단언의 기준 시각을 status.lastErrorAt으�
 
 ## 변경
 
-- `adapters/src/inbox.test.ts` 264행: 기준 시각 `Date.now()` → `Date.parse(status.lastErrorAt)`, 앞에 `assert(status.lastErrorAt)` 한 줄 추가. 임계 10000과 다른 단언은 그대로다.
+- `adapters/src/inbox.test.ts` 264행: 기준 시각 `Date.now()` → `Date.parse(status.lastErrorAt)`(Prettier가 3줄로 감쌌다). 임계 10000과 다른 단언은 그대로다. 존재 단언은 넣지 않았다: `lastErrorAt`이 없으면 `Date.parse(undefined)`가 NaN이라 비교가 거짓이 되어 같은 단언이 실패한다.
 
 ## 단언이 결정적인 근거
 
@@ -22,3 +22,5 @@ summary: inbox.test 백오프 단언의 기준 시각을 status.lastErrorAt으�
 - `npm test`(adapters): all 27 test files passed, `dist/inbox.test.js` PASS(64s).
 - `dist/inbox.test.js` 20개 동시 실행: 20/20 통과(종료 코드 0, PASS 줄 20개).
 - `fullops lint --from 476489eb`, `fullops rsi check RSI-89`: 아래 절.
+- 재실행(Prettier 정리 뒤 동일 논리) 20개 동시: 16/20 통과. 실패 4건은 모두 264행이 아닌 다른 지점이다: `inbox.test.ts:476` `wait(... "uncertain")` 타임아웃(wake gateway `reset` 경로, `wait`는 300회 폴링). 264행 단언 실패는 두 번의 40회 실행에서 0건이다.
+- 별도 플레이크(`uncertain` 대기)는 이 과제 범위(264행만) 밖이라 고치지 않았다. 후속 RSI 후보로 남긴다.
