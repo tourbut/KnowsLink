@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-78",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "adapters 연결·상태 경로는 RSI-66·69를 한 web. ops는 0.1.10 릴리스 준비, dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-78/request.md",
+  "request_sha256": "c1bd6db02c00219553c5e18770a35970040b5c7eb653f3b033a3d1ff0c747d1c",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796899237,
+  "history": []
+}

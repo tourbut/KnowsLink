@@ -1,0 +1,1 @@
+RSI-78: Windows knowslink_status 한 번의 ACL 검사 3회를 줄여 inbox.test 부하 실패 없애기(보안 경계 유지)
