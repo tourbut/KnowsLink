@@ -8,7 +8,7 @@
   "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-abc23527",
   "snapshot_head": "51b1bcd0cb6e1d1e2b9a384647a81b03c9a85ff0",
   "read_only": true,
-  "conclusion": null,
+  "conclusion": "accept",
   "files": [
     {
       "path": ".fullops/tasks/RSI-70/ops.r0.md",
@@ -25,14 +25,14 @@
     {
       "path": "adapters/src/orca-host.ts",
       "status": "M",
-      "review_status": null,
-      "reason": ""
+      "review_status": "reviewed",
+      "reason": "빠진 블록이 orca-watch.ts로 그대로 옮겨졌고 re-export가 기존 공개 이름을 모두 덮는다. 남은 import는 모두 쓰인다."
     },
     {
       "path": "adapters/src/orca-watch.ts",
       "status": "A",
-      "review_status": null,
-      "reason": ""
+      "review_status": "reviewed",
+      "reason": "원본 블록과 diff 비교: quiet에 export가 붙은 것 외 동일. orca-host.ts를 import하지 않아 순환 없음."
     }
   ],
   "findings": []
