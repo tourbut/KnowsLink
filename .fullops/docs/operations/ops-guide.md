@@ -421,3 +421,8 @@ D106 뒤 운영 `2e52e6bb`에서 Events(relay `events/stream` 내부 스트림·
 
 ## 플러그인 가져오기(plugin-puller) 첫 운영 배포 — SAR-PLUGIN-GH-RELEASE-001-OPS
 D113(성철 님 승인) 뒤 2026-12-10 00:16 UTC에 lead가 `deploy-puller.sh`(sha256 `181990ff…fa57`)로 `check`·`deploy 70ebb989`를 실행했다. 별도 worktree `/home/shin/deploy/knowslink-puller`(`70ebb989`)에서 `knowslink-plugin-puller-1`만 띄웠고(새 이미지 `python:3.12-slim` 고정 digest, 네트워크 `knowslink_puller`), relay 체크아웃(`84c86945`)·relay·mcp·DB·Redis·tunnel·`.env`는 그대로다. 첫 주기 `pulled=[] rejected=[] errors=0`, 기존 판 0.1.0~0.1.4 파일 불변. 이후 게시는 [plugin-release.md](plugin-release.md) 5절(GitHub 릴리스), 롤백은 `bash deploy-puller.sh rollback`(컨테이너만 제거). 근거: [qa 보고](../../tasks/SAR-PLUGIN-GH-RELEASE-001-OPS/qa/report.md).
+## 플러그인 0.1.5 GitHub 릴리스 게시 — SAR-PLUGIN-RELEASE-015-OPS
+
+- 판 0.1.5(RSI-47 MCP 모듈 분리·RSI-48 bot tools add 인용 수정). 태그 `plugin-v0.1.5` → main `30fa4508`.
+- GitHub 릴리스(자산 6개)를 만들고 plugin-puller가 10분 안에 가져가 `install/0.1.5/`에 공개했다. 공개 5파일 해시 일치(`PUBLIC-OK`). 서버 접속·운영 배포 없음.
+- 보고: [SAR-PLUGIN-RELEASE-015-OPS](../../tasks/SAR-PLUGIN-RELEASE-015-OPS/qa/report.md)
