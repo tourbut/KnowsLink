@@ -1,0 +1,1 @@
+RSI-81: make fmt(툴체인 gofmt -w) 추가와 lint-go 실패 안내

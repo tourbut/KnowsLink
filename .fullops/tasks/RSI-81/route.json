@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-81",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "Makefile·lint는 RSI-79를 한 ops 소관. web은 비어 있으나 Makefile 연속 작업이라 ops",
+  "request_file": ".fullops/tasks/RSI-81/request.md",
+  "request_sha256": "1fb4d1d163eae96310667198786112a334a21208d7efdd541a78b1ecfcc4f143",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796904286,
+  "history": []
+}
