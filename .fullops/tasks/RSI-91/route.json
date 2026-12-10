@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-91",
+  "class": "direct",
+  "role": "tester",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "Makefile test 묶음에 시험 목표 추가(RSI-90과 같은 자리), tester 담당",
+  "request_file": ".fullops/tasks/RSI-91/request.md",
+  "request_sha256": "7501d3c23d7545257ab301edb52f3c40bd7693ac8c7f4ac9681e5ffb68b5d7ad",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796910605,
+  "history": []
+}
