@@ -70,3 +70,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/SAR-PLUGIN-RELEASE-0111-OPS/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops`, `BUILT=f7d7957426030dc858a00f5cbd0135d76c0290b3`, 해시 기록 `99bf93bfdc8b753ceb90faaf78c3c68e04ebfc26`.
+- 변경 이유: 0.1.11 릴리스 준비(버전 올림, 해시 기록, 설치기 Node 22.24.0 표기).
+- 검토 필요: `docs/hosts.md` 89·117행은 지시와 달리 `22.22.2`로 두었다(98행이 고정한 `c6dfc39a`의 설치 스크립트가 22.22.2를 받는다).
+- 검증: REPRODUCIBLE, `--verify` exit=0 5줄·PASS 3줄, validate 통과(경고), lint ERROR 0. 못 한 것은 설치기 실제 실행과 5.2 이후.
+- 스스로 정한 선택과 되돌리는 방법: 위 2줄 유지. 바꾸려면 98행의 고정 SHA를 올린 뒤 89·117행을 함께 고친다. `docs/hosts.md:192`의 운영 판은 0.1.10으로 고쳤다.
+- 산출물·로그: [보고](../tasks/SAR-PLUGIN-RELEASE-0111-OPS/qa/report.md), `.fullops/local/plugin-release/0.1.11-r1/`.
+- 남은 일: lead의 병합 뒤 5.2·5.3·6절.
