@@ -22,6 +22,7 @@ const files = [
   "orca-watch-proc",
   "failure-reasons",
   "relay-failure",
+  "hosts-reasons",
 ];
 const limit = Math.min(
   Number(process.env.TEST_JOBS) || 4,

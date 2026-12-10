@@ -54,6 +54,7 @@ const TEXT: Record<"ko" | "en", Record<Reason, string>> = {
       "The service can't add new agents right now. Your existing agents still work. Try again later.",
   },
 };
+export const REASONS = Object.keys(TEXT.ko) as Reason[];
 export const lang = (): "ko" | "en" =>
   process.env.KNOWSLINK_LANG === "en" ? "en" : "ko";
 
