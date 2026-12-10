@@ -5,7 +5,9 @@ install:
 	go mod download
 	npm ci --prefix adapters
 
-lint: lint-go lint-adapters lint-config
+# The groups only read the tree (config also writes __pycache__ and temp dirs); -j runs them together and a failed group fails the target.
+lint:
+	$(MAKE) -j3 --output-sync=target lint-go lint-adapters lint-config
 
 lint-go:
 	@set -eu; files="$$( $$(go env GOROOT)/bin/gofmt -l cmd internal)"; \

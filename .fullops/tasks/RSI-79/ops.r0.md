@@ -70,3 +70,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-79/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / 77c4043c26437ee90e7bf04e42b688e072daf856(코드). 보고 갱신 커밋이 뒤에 붙는다.
+- 변경 이유: `make lint` 세 그룹을 `-j3`로 함께 돌려 평균 28.0초에서 14.7초로 줄였다(48%).
+- 검토 필요: Makefile(CI) 변경이므로 쿠어 승인 뒤 병합한다.
+- 검증한 것과 못 한 것: Windows에서 시간, 출력 비교, gofmt·prettier 위반 시 rc=2, lint ERROR 0, rsi check 위반 0건을 확인했다. Linux에서는 실행하지 않았다.
+- 선택과 되돌리는 방법: 삭제 금지 규칙 때문에 위반 파일을 새로 만들지 않고 추적 파일에 덧붙였다 되돌렸다. 변경은 커밋 revert로 되돌린다.
+- 산출물·로그: [검증 보고](../tasks/RSI-79/qa/report.md), `D:/workspace/KnowsLink/.devtools/rsi79/`.
+- 남은 일: 쿠어 승인과 병합.
