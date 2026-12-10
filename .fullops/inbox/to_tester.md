@@ -72,6 +72,12 @@ parallel: on
 
 ## 완료 보고
 
-브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
-항목당 1~2줄로 쓰고 상세는 `tasks/RSI-97/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
+- 브랜치 / SHA: `fullops/tester` / `80004aa32f94`
+- 변경 이유: `make test` 설명이 묶음 변경마다 어긋남. 목표 이름 9개를 적고 대조 시험 추가.
+- 검토 필요: lint 1회차 `test-adapters` 실패(원인 시험 미특정, 재실행 통과).
+- 검증: `make.py test` exit 0, 가짜 목표 시 exit 2, lint ERROR 0, rsi check 위반 0건. 못 한 것: Linux·macOS.
+- 스스로 정한 선택: `-j9` 대신 `-j` 값 생략, adapter 병렬 수 `4개씩`은 기본값으로 유지. 되돌리기: 커밋 revert.
+- 산출물: [qa/report.md](../tasks/RSI-97/qa/report.md)
+- 남은 일: 없음(목록 누락 빈틈은 RSI-98).
+
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
