@@ -63,6 +63,13 @@ parallel: on
 
 ## 완료 보고
 
-브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
+- 브랜치 / SHA: `fullops/tester` / `143f22a0`.
+- 변경 이유: Orca 터미널 밖 Linux의 `orca`는 GNOME 화면 낭독기일 수 있어 `ORCA_APP_VERSION`이 있을 때만 시험을 돌린다.
+- 검토 필요: 시험 구성 변경이라 lead 결정 카드와 사람 승인 뒤 병합.
+- 검증한 것과 못 한 것: Orca 터미널 10/10, 변수 비우면 건너뜀 exit 0, lint ERROR 0, rsi check 위반 0건. Linux와 `make test` 전체는 미실행.
+- 스스로 정한 선택과 되돌리는 방법: 건너뜀 문구는 지시대로 유지. 되돌리기는 `git revert 143f22a0`.
+- 산출물·로그 링크: [검증 보고](../tasks/RSI-90/qa/report.md).
+- 남은 일: 없음(병합은 lead).
+
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-90/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
