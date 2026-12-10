@@ -76,5 +76,13 @@ parallel: on
 ## 완료 보고
 
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
+- 브랜치 / SHA: `fullops/ops` / b7c98237
+- 변경 이유: relay 5xx·예상 밖 응답·파싱 오류가 인터넷 연결 확인으로 안내됐다. `server_unavailable`·`unexpected` 사유를 더했다.
+- 검토 필요: 로컬 상태 파일 파싱 오류도 `unexpected` 문구가 된다.
+- 검증한 것과 못 한 것: `npm run check`·`npm test` 16개 파일, `fullops lint` ERROR 0, `fullops rsi check` 위반 0. 실제 relay 5xx에서 호스트 화면은 미확인.
+- 스스로 정한 선택과 되돌리는 방법: 새 ko·en 문구와 `NEXT` 안내는 직접 정했다. 알 수 없는 오류는 `unreachable` 유지. 되돌리려면 b7c98237 revert.
+- 산출물·로그 링크: `tasks/RSI-53/qa/report.md`
+- 남은 일: 없음. 플러그인 릴리스는 병합 뒤 lead.
+
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-53/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
