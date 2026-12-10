@@ -73,3 +73,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-70/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / 코드 `b1877d46`.
+- 변경 이유: `orca-host.ts`(538줄)를 watch 감지(`orca-watch.ts`, 213줄)와 수명 관리(`orca-host.ts`, 351줄)로 나눴다. 동작·문구·exit code는 바꾸지 않았다.
+- 검토 필요: 없음. 코드 차이는 줄 이동과 import·re-export다.
+- 검증: `npm run check`, `npm test`(25개 파일, 2회차), 패키지 `--verify`, `fullops lint`, `fullops rsi check` 통과. 1회차에 `inbox.test.js` 시각 단언 1건이 간헐 실패했다. Linux 실기와 실제 `orca install`은 실행하지 않았다.
+- 스스로 정한 선택: `execAsync`·`quiet`를 `orca-watch.ts`로 옮겼다. 되돌리려면 `b1877d46`을 revert한다.
+- 산출물·로그: [검증 보고](../tasks/RSI-70/qa/report.md).
+- 남은 일: 없음.
