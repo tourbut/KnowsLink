@@ -25,6 +25,7 @@ const files = [
   "relay-failure",
   "hosts-reasons",
   "plugin-version",
+  "status-version",
   "readme-next",
 ];
 const limit = Math.min(

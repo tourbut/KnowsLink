@@ -64,7 +64,7 @@ const shared = () =>
       ? "Every Grok Bot on this computer that uses the default settings shares this agent."
       : "이 컴퓨터에서 기본 설정을 쓰는 Grok Bot은 모두 이 에이전트를 함께 씁니다."
     : undefined;
-export function registerConnectTools(s: McpServer) {
+export function registerConnectTools(s: McpServer, version: string) {
   s.registerTool(
     "knowslink_connect",
     {
@@ -157,19 +157,22 @@ export function registerConnectTools(s: McpServer) {
     "knowslink_status",
     {
       description:
-        "Report KnowsLink connector readiness, this agent's ID and display name, automatic receive state (last success/error, pending local messages, host notice) and contacts: the paired agents (name and ID) a send may name. Never returns credentials; contacts is omitted when the relay lookup fails. host notice sent_unverified does not mean the host started a turn.",
+        "Report KnowsLink connector readiness, this agent's ID and display name, automatic receive state (last success/error, pending local messages, host notice), contacts: the paired agents (name and ID) a send may name, and version: the running plugin version. Never returns credentials; contacts is omitted when the relay lookup fails. host notice sent_unverified does not mean the host started a turn.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     async () => {
       if (process.env.KNOWSLINK_MODE !== "public-node")
-        return result(
-          trialMode()
-            ? "trial_configured_unverified"
-            : synthetic
-              ? "synthetic_only"
-              : "held",
-        );
+        return trialResult({
+          ...status(
+            trialMode()
+              ? "trial_configured_unverified"
+              : synthetic
+                ? "synthetic_only"
+                : "held",
+          ),
+          version,
+        });
       const base = status("public_node_configured_unverified");
       const autoReceive = state.auto
         ? {
@@ -188,6 +191,7 @@ export function registerConnectTools(s: McpServer) {
         .catch(() => undefined);
       return trialResult({
         ...base,
+        version,
         ...(me ? { me, sharedAgent: shared() } : {}),
         autoReceive,
         ...(contacts ? { contacts } : {}),
