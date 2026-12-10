@@ -1,0 +1,1 @@
+RSI-72: knowslink-setup.ps1이 Invoke-Setup 동안 콘솔 출력 인코딩을 UTF-8로 두고 끝에서 되돌려 한글 경로 JSON을 읽게 한다

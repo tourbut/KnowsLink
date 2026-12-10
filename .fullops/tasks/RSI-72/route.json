@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-72",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "scripts/autosetup 설치기와 그 시험은 ops 담당(SAR-AUTOSETUP-001-OPS). dev 인박스는 보류 과제 점유, web은 RSI-66 진행 중",
+  "request_file": ".fullops/tasks/RSI-72/request.md",
+  "request_sha256": "07c57a8ea43853190e369b40cf1e5c51c283c939d2437668a84dcee2b851f0e5",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796888977,
+  "history": []
+}
