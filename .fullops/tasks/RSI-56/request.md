@@ -1,0 +1,1 @@
+RSI-56: publicFailure를 relay 오류 코드별 다음 행동으로 나누고 text.ts listen도 코드를 붙인다(error 형식·outage·Never execute 문구 유지)
