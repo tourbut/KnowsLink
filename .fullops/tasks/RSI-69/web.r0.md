@@ -71,3 +71,10 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-69/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/web` / 49a271bc(구현), 뒤이은 보고 커밋.
+- 변경 이유: README·SKILL이 status 무접속, 알림 키 `name` 누락, 연결 폴더 필수라고 적어 코드(`mcp-connect.ts` contacts 조회·`version`·`trial_configured_unverified`, `mcp-events.ts` `name`, `defaults.ts` 호스트별 기본 폴더)와 달랐다.
+- 검토 필요: 같은 오해 문구 두 곳(README 기본 폴더 호스트 목록에 `orca`, Orca 절 "relay에 연결하지 않고")도 함께 고쳤다. `mcp/skills/knowslink/SKILL.md`는 사본이 아니어서 무변경.
+- 검증: Node 22.22.2 `npm test` 26/26·`npm run check` 통과, 새 대조 시험은 메모리 변형 9개 실패 확인, `fullops lint` ERROR 0, `rsi check` 위반 0. 못 한 것: 없음(문서·시험만).
+- 되돌리기: 커밋 revert. 산출물: [report](../tasks/RSI-69/qa/report.md).
+- 남은 일: 다음 플러그인 판에 묶어 배포(lead).
