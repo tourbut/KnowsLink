@@ -78,3 +78,13 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-45/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+## 완료 보고 (ops, RSI-45)
+
+- 브랜치 / SHA: `fullops/ops` / `352cfc013d8b` (검사 통과 head).
+- 변경 이유: 보관 폴더로 옮겨 간 문서를 가리키던 상대 링크 정정. 경로 정정 353, `(보관 안 됨)` 41, 문서 138개.
+- 검토 필요: 남긴 링크 4개를 lead가 고칠지. `SIZE-002` 경고(515줄)는 링크 치환뿐이라 나누지 않았다.
+- 검증: 깨진 링크 399→5, 링크 외 변경 0(338줄), lint ERROR 0, `rsi check` 위반 0. 앵커 대상 제목은 확인하지 않았다.
+- 선택과 되돌리기: `handovers/to_dev.md`·`to_ops.md`는 inbox로 연결하지 않았다(`done`이 지우는 파일). 전체는 `RSI-45:` 커밋 revert.
+- 로그: [검증 보고](../tasks/RSI-45/qa/report.md).
+- 남은 일: `guide/roles/designer.md:37,45`, `guide/roles/dev.md:44,74` 4개. 고치면 `rsi check`가 기존 `coor`·과제 키를 누출로 잡는다.
