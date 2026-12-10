@@ -20,6 +20,7 @@ const files = [
   "orca-bin",
   "orca-tools-add",
   "orca-watch-proc",
+  "orca-watch-folder",
   "failure-reasons",
   "relay-failure",
   "hosts-reasons",
