@@ -198,7 +198,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | RSI-71 | 완료(e6c3a2a) | web |
 | RSI-79 | 완료(23309f7) | ops |
 | RSI-85 | 완료(b5c8217) | web |
-| RSI-91 | 대기: 같은 Makefile test 묶음이라 RSI-90 뒤 tester 선행: RSI-90 | tester |
+| RSI-91 | 완료(2a40959) | tester |
 | RSI-92 | 대기: 같은 Makefile test 묶음이라 RSI-90·91 뒤 tester 선행: RSI-91 | tester |
 | RSI-94 | 대기: 같은 Makefile test 묶음이라 RSI-91·92 뒤 tester 선행: RSI-92 | tester |
 
@@ -420,3 +420,4 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-10 22:06 RSI-89 → web | build | claude/claude-opus-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
 - 2026-12-10 22:21 RSI-90 → tester | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
 - 2026-12-10 22:44 RSI-90 → tester | fix | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
+- 2026-12-10 22:50 RSI-91 → tester | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
