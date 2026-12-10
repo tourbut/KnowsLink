@@ -35,4 +35,4 @@ summary: Orca 플러그인이 대기 집합이 줄 때 새 도착으로 세지 �
 
 ## 검토 필요
 
-- 기존 시험 함수 본문은 고치지 않았다. 다만 공용 도우미 `relay()`에 marks 헤더를 담는 배열 `marks` 수집을 더했다. 추가만 했고 기존 시험의 단언은 그대로다.
+- 기존 시험 함수 본문은 고치지 않았다. 기존 시험 파일도 바꾸지 않았다. 새 시험은 `internal/relay/text_events_marks_test.go`, `orca-plugin/src/worker.marks.test.ts` 새 파일에 있다(worker 쪽은 loopback 서버를 자체로 둔다).
