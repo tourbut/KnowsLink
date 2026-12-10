@@ -21,3 +21,7 @@ summary: text.ts에서 이벤트 수신(listen·SSE)을 새 모듈로 떼어 내
 - `cd adapters; npm run check` exit 0, `npm test` "all 26 test files passed"(시스템 Node 24에서도 같음).
 - `python scripts/package_plugin.py --verify` exit 0: `extracted standalone MCP test exit=0` 5줄, `preparation/private-folder boundaries PASS` 3줄. `dist/plugin.js` 묶음에 `readArrivalStream`이 들어 있다(esbuild 단일 파일).
 - `git diff --stat`에 시험 파일 없음.
+
+## lint 재실행 메모
+
+- 0684ed91 첫 lint에서 `dist/inbox.test.js` 한 번 실패: `assert(Date.parse(status.nextPollAt) - Date.now() > 10000)`(inbox.test.ts:264, HTTP 500 backoff 시각). poll 경로라 SSE와 무관하고, 같은 커밋 재실행은 통과(ERROR 0). 부하 때 타이밍 flake로 본다.
