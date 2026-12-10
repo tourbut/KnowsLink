@@ -26,7 +26,7 @@ parallel: on
 - 테스트 레벨 / 병렬 방침: lite / on
 - 승인된 범위: 주인이 승인한 순서 ④의 나머지다(answer 번호 문제). 리뷰 low 수정도 함께 한다. 되돌릴 수 있는 결정은 추천안으로 정한다. 검사를 통과한 병합은 lead가 바로 push하므로 `fullops done`을 실행해도 된다.
 - 추가 승인이 필요한 행위: 운영 배포, 메시지 형식(`orca.*.v1`)의 비호환 변경, DB 마이그레이션. 형식을 바꿔야 하면 v1과 호환되는 방법을 추천안으로 내고 `ask`로 묻는다.
-- 상위 의도: [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md)
+- 상위 의도: [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md)
 
 ## 현재 상황과 확인 근거
 

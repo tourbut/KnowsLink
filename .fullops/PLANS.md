@@ -37,7 +37,7 @@ summary: 기존 제품 계획 보존과 Google 연결 구현의 독립 검토 �
 - **요청:** 사용자가 "운영서버에 적용해"라고 지시했다. 결정 D056(기록 키는 `SAR-RELEASE-003-OPS`로 잘못 적혔고, 이 과제를 뜻한다)이다.
 - **범위:** main `40aafe6f`를 Vultr `knowslink-relay-01`에 D12 수동 절차로 적용한다. SAR-REFACTOR-003, SAR-DB-WAIT-001 migration 3, SAR-MSG-EPHEMERAL-001 migration 4와 Redis가 함께 들어간다. 이행 직후 새 백업을 만들고, Redis 크기를 실측한다(리뷰 medium 2).
 - **배정:** ops, `claude` `claude-opus-5-5` `high`, fresh 세션. dispatch는 `ctx_faeb043e4f1e`이고, 완료 뒤 release했다.
-- **결과(2026-11-14):** 운영은 `40aafe6f`, goose 4, Redis 휘발성 설정이다. 쓰기 중단은 15:39:19Z~15:39:47Z(약 28초)다. 이행 전·후 dump가 있다(`message_state_rows` 1→0). 공개 smoke와 `verify.py local/public`이 통과했다. Redis `used_memory`는 1.43 MiB이고, 이행 직전 메시지 기록은 0건이었다. 상세는 [보고](docs/evaluations/qa-reports/SAR-RELEASE-004-OPS-test/report.md)와 D12에 있다.
+- **결과(2026-11-14):** 운영은 `40aafe6f`, goose 4, Redis 휘발성 설정이다. 쓰기 중단은 15:39:19Z~15:39:47Z(약 28초)다. 이행 전·후 dump가 있다(`message_state_rows` 1→0). 공개 smoke와 `verify.py local/public`이 통과했다. Redis `used_memory`는 1.43 MiB이고, 이행 직전 메시지 기록은 0건이었다. 상세는 [보고](archive/qa-reports/SAR-RELEASE-004-OPS-test/report.md)와 D12에 있다.
 - **도구 문제:** 1차 시도는 git 밖으로 복사한 `beta.sh`의 `SRC` 계산 실패로 백업 전에 멈췄고, 원래 relay를 다시 띄웠다(DB 변경 없음). `ssh 'bash -s'` heredoc을 `docker compose exec`가 stdin으로 먹는 문제도 있었다. 둘 다 운영 절차 보완 후보다.
 - **통합:** 문서만 바뀌었다(`review.py need` false). main을 fast-forward해 `270d9426`을 push했고, 역할 워크트리를 동기화했다.
 - **남은 일:**
@@ -55,7 +55,7 @@ summary: 기존 제품 계획 보존과 Google 연결 구현의 독립 검토 �
   - D051: Redis는 디스크 저장 없는 휘발성이고, 문구는 "영구 저장하지 않음"이다.
   - D052: 전환 때 기존 DB 메시지를 삭제한다.
 - **분류:** route는 product→designer였다. 제품 규칙을 사용자가 직접 확정했으므로 근거를 남기고 dev로 재지정했다.
-- **배정:** `claude` `claude-opus-5-5` `high`, fresh 세션. 사용자 지정 tuple이다. 기준은 `17acfa5e`이고, 지시서는 [to_dev.md](handovers/to_dev.md)다.
+- **배정:** `claude` `claude-opus-5-5` `high`, fresh 세션. 사용자 지정 tuple이다. 기준은 `17acfa5e`이고, 지시서는 `handovers/to_dev.md` (보관 안 됨)다.
 - **승인 필요:** 운영 이행(Redis 기동, migration, 기존 메시지 삭제), main 병합·push, 이전 백업 처리.
 - **배정 기록:** run `run_365476c60b4b`, task `task_1f18e7fe1a80`, dispatch `ctx_c40fd22b793d`, terminal `term_3177ccba-d8ce-426a-b9c5-46a5686911e8`. 이전 dev 세션은 종료돼 fresh로 띄웠다. 패킷은 dev HEAD 기준으로 다시 만들어 미커밋으로 두었다.
 - **dev 완료:** `9a5a07bd`(코드 `6fe42d32`). `review.py need`는 required/ask(코드 51개 파일, 796줄)였고, 사용자가 D053 "독립 리뷰 진행"을 골랐다.
@@ -81,7 +81,7 @@ summary: 기존 제품 계획 보존과 Google 연결 구현의 독립 검토 �
 ## relay DB 대기 축소 — SAR-DB-WAIT-001 (2026-11-07~)
 
 - **요청:** 사용자가 DB 대기를 최대한 줄일 방향을 요청했고, coor 제안에 "권장대로 진행해"라고 답했다.
-- **범위:** dev가 개선 1(타임아웃), 개선 2(연결 수)를 구현한다. 개선 3(`json`+lz4)은 실제 `transaction()` 재측정이 통과하면 진행한다. 지시서는 [to_dev.md](handovers/to_dev.md)다.
+- **범위:** dev가 개선 1(타임아웃), 개선 2(연결 수)를 구현한다. 개선 3(`json`+lz4)은 실제 `transaction()` 재측정이 통과하면 진행한다. 지시서는 `handovers/to_dev.md` (보관 안 됨)다.
 - **배정:** `claude` `claude-opus-5-5` `high`, fresh 세션. 여러 모듈과 migration을 다뤄 고른 후보다. 기준은 `ebba73c5`이고 dev는 main으로 fast-forward했다(미추적 파일 보존).
 - **확정한 사용자 결정(개선 4·5 착수 때 적용, 이번 미구현):**
   - `/`, `/privacy`, `/terms`의 세션 시각은 수 분에 한 번만 갱신한다.
@@ -89,7 +89,7 @@ summary: 기존 제품 계획 보존과 Google 연결 구현의 독립 검토 �
 - **대기:** 개선 4(입장·해제 분리), 개선 5(잠금 없는 읽기), 개선 6(정규화)은 사용자 재개 지시를 기다린다.
 - **승인 필요:** 운영 이행은 별도 승인이 필요하다.
 - **측정 근거:** `D:/workspace/KnowsLink/.devtools/db-wait/`와 `.devtools/rust-eval/results/`(gitignore)다.
-- **dev 결과(2026-11-07):** 개선 1·2·3 구현 완료(코드 `bcd79203`). 판정은 사용자 결정 D046대로 2회로 통과했다. 독립 리뷰, main 병합, 운영 이행은 대기다. [보고](docs/evaluations/qa-reports/SAR-DB-WAIT-001-DEV-test/report.md).
+- **dev 결과(2026-11-07):** 개선 1·2·3 구현 완료(코드 `bcd79203`). 판정은 사용자 결정 D046대로 2회로 통과했다. 독립 리뷰, main 병합, 운영 이행은 대기다. [보고](archive/qa-reports/SAR-DB-WAIT-001-DEV-test/report.md).
 - **배정 기록:** run `run_64d85025b0a3`, task `task_c38013526dc4`, dispatch `ctx_ba3482281773`. worker는 종료됐고 터미널은 해제됐다.
 - **사용자 결정:**
   - D046 "2회 결과로 판정". 전제였던 "3회차 5셀만 완료"는 dev의 오보였고 실제로는 27셀이 끝났다. 세 회차 모두 결론이 같다(p50 0.37~0.42배, 처리량 1.81~1.91배).
@@ -106,7 +106,7 @@ summary: 기존 제품 계획 보존과 Google 연결 구현의 독립 검토 �
 - **구현:** 영역 7곳을 격리 worktree에서 반영한 뒤 병합했다. 이어서 죽은 handler rate 코드를 제거했다(`51b3eb52`).
 - **리뷰:** `3140acde`의 독립 리뷰에서 low 1건이 확인되어 `97195a76`에서 고쳤다. 그 변경분을 다시 리뷰해 `e4ba2edc`에서 마저 정리했다. critical·high·medium은 0건이다.
 - **결과:** 120개 파일, 1,107줄 추가, 2,023줄 삭제다.
-- **기록:** [실행 계획](docs/exec-plans/phases/SAR-REFACTOR-003.md), [QA 보고](docs/evaluations/qa-reports/SAR-REFACTOR-003/report.md).
+- **기록:** [실행 계획](docs/exec-plans/phases/SAR-REFACTOR-003.md), [QA 보고](archive/qa-reports/SAR-REFACTOR-003/report.md).
 - **검증:** Linux 컨테이너에서 `29ce3d47`·`3140acde`·`97195a76`의 `make lint`·`make test`·race integration이 모두 0이다. FullOps lint는 ERROR 0이다. make 실행 불가 2건은 Windows 사유이고 Linux 결과로 대체했다. 최종 SHA 결과는 QA 보고에 있다.
 - **사용자 판단 대기(미반영):**
   - F017: 친구 요청 반복에 대한 회원당 상한
@@ -365,3 +365,4 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-10 07:33 SAR-SHELL-GUARD-HOTFIX-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_79f56205e217 | 재배정 0 | -
 - 2026-12-10 07:40 SAR-PLUGIN-RELEASE-DOC-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_79f56205e217 | 재배정 0 | -
 - 2026-12-10 08:56 SAR-PLUGIN-GH-RELEASE-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_3073d004fcf0 | 재배정 0 | -
+- 2026-12-10 12:13 RSI-45 → ops | claude/claude-sonnet-5-5/high | fresh | run run_d2237f18546e | 재배정 0 | -

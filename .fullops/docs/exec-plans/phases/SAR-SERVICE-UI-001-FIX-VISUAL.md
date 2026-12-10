@@ -19,7 +19,7 @@ DEV가 고친 V-01(글자 링크 21px, D04 9절 44px 미달)을 고정 후보 `2
 2. 후보를 `git archive`로 scratchpad에 풀고 `TestMemberUIFixtures`로 합성 HTML 29개를 새로 만들었다.
 3. `measure.py`로 29개 화면 × 3개 폭의 모든 상호작용 요소를 측정하고 대표 PNG를 저장했다.
 4. PNG를 열어 연결 취소 버튼 옆 링크·오류 화면·확인 코드·원격 동의·홈의 시각 부작용을 확인했다.
-5. [재측정 보고](../../evaluations/qa-reports/SAR-SERVICE-UI-001-FIX-VISUAL/report.md)를 쓰고 원 보고서·D04 14절에 후속 기록을 덧붙였다.
+5. [재측정 보고](../../../archive/qa-reports/SAR-SERVICE-UI-001-FIX-VISUAL/report.md)를 쓰고 원 보고서·D04 14절에 후속 기록을 덧붙였다.
 
 ## 결정
 

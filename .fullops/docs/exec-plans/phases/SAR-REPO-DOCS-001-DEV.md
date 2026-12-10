@@ -26,7 +26,7 @@ summary: README 설치·업데이트와 루트 docs 작성·검증·재개 근�
 
 ## 결과와 후속
 
-검증 결과와 한계는 [QA 보고서](../../evaluations/qa-reports/SAR-REPO-DOCS-001-DEV/report.md)에 기록한다. coor가 작성자와 다른 실제 세션에서 고정 SHA 문서 리뷰·main 통합/push를 수행한다. 미해결 critical/high 차단을 유지한다.
+검증 결과와 한계는 [QA 보고서](../../../archive/qa-reports/SAR-REPO-DOCS-001-DEV/report.md)에 기록한다. coor가 작성자와 다른 실제 세션에서 고정 SHA 문서 리뷰·main 통합/push를 수행한다. 미해결 critical/high 차단을 유지한다.
 
 ## 재개와 완료
 

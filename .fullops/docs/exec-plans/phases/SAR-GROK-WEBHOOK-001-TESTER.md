@@ -25,7 +25,7 @@ summary: webhook routine wake 고정 후보 b86f397의 독립 snapshot 리뷰와
 
 - 미해결 critical/high 0건. low 1건(F1: `EAI_AGAIN`·`ENETUNREACH`가 uncertain으로 분류되어 해당 ID의 깨우기가 24h 사라질 수 있음).
 - lint 종료코드 0, ERROR 0, WARNING 1(DEP-001, test script 1줄), 실행 불가 0. `make lint`·`make test` passed.
-- 상세는 [리뷰 보고서](../../evaluations/qa-reports/SAR-GROK-WEBHOOK-001-TESTER-REVIEW-review/report.md)와 [QA 증거](../../evaluations/qa-reports/SAR-GROK-WEBHOOK-001-TESTER-test/report.md)다.
+- 상세는 [리뷰 보고서](../../../archive/qa-reports/SAR-GROK-WEBHOOK-001-TESTER-REVIEW-review/report.md)와 [QA 증거](../../../archive/qa-reports/SAR-GROK-WEBHOOK-001-TESTER-test/report.md)다.
 - 패킷 task key `SAR-GROK-WEBHOOK-001-TESTER`의 packet은 리뷰 대상 SHA 뒤에 만들어졌다. 그래서 `review.py check`는 `--task-key` 없이 실행했다. `jev_packet.check(completion)`은 `work.py finish` 뒤 별도로 확인한다.
 
 ## 한계와 후속

@@ -21,7 +21,7 @@ attempt `9a48a4180041493b93ddce9b5d1bf6f2`, 착수 HEAD `dc5ec35b2c0fa297ba91387
 
 두 CSS 변경은 단일 공유 문자열에 집중되어 선택형 하위 구현 위임은 사용하지 않는다. 독립 리뷰와 직접 시각 수락은 coor의 별도 세션 계약을 유지한다. 기존 4795 fixture와 모든 임시 자료를 보존한다.
 
-재개 구현 source는 `f2b8cb622dc397034423582978e77560e0355771`이다. 관련 Go 검사와 해당 SHA의 실제 Linux make lint/test는 종료0이다. Chrome 1440/390/320에서 38개 검사로 CTA 대비 7.958059850759797:1, 예시 경계 24px, 44px 이상 높이, 일반 링크와 overflow, focus-visible solid3px/offset2px를 확인했다. [재개 QA](../../evaluations/qa-reports/SAR-LANDING-GUIDE-001-DEV-test/css-resume/report.md)에 원 실패·환경·캡처·재현·보존 책임을 기록했다. 첫 FullOps lint는 미커밋 문서 때문에 exit2였고 제품 PASS로 쓰지 않는다. 최종 clean SHA gate는 기록 커밋 뒤 실행하여 외부 final-lint.json과 worker_done으로 연결한다.
+재개 구현 source는 `f2b8cb622dc397034423582978e77560e0355771`이다. 관련 Go 검사와 해당 SHA의 실제 Linux make lint/test는 종료0이다. Chrome 1440/390/320에서 38개 검사로 CTA 대비 7.958059850759797:1, 예시 경계 24px, 44px 이상 높이, 일반 링크와 overflow, focus-visible solid3px/offset2px를 확인했다. [재개 QA](../../../archive/qa-reports/SAR-LANDING-GUIDE-001-DEV-test/css-resume/report.md)에 원 실패·환경·캡처·재현·보존 책임을 기록했다. 첫 FullOps lint는 미커밋 문서 때문에 exit2였고 제품 PASS로 쓰지 않는다. 최종 clean SHA gate는 기록 커밋 뒤 실행하여 외부 final-lint.json과 worker_done으로 연결한다.
 
 기록2cc87e3의 제품 gate는 종료0이나 FullOps는 기존 리뷰 영수증의 DOC-003으로 종료1이었다. coor `msg_ed3a7dcf3e7d` 허가에 따라 author-final-handoff.md의 front matter만 공식 stamp로 추가했다. 원 본문은 보존했다. 제품 입력 동일성은 확인했지만 FullOps1.4.4 lint에는 다른 SHA 영수증 재사용 옵션이 없으므로 최종 SHA에서 정본 gate를 다시 실행한다. work.py finish가 보존한 완료 전문은 그대로 두고 이 후속 사유·원 실패를 QA에 추가했다.
 
@@ -56,7 +56,7 @@ coor 답변 msg_d75b88015752는 원 차단 call_a0b84ac8954c41208d0df30778fa2355
 
 ## 후속
 
-구현 고정 SHA는 `4795d619513fde4fbcd4a55b94ec91b056ebbaf0`이다. 실제 Linux make lint/test/build와 DB race 관련 회귀는 종료0이다. D05의 유효 세션 공개 GET 계약도 현재200으로 갱신하고 기존303 기록은 보존했다. 최종 문서·QA 커밋 SHA와 최종 lint 영수증은 worker_done으로 전달한다. [상세 QA](../../evaluations/qa-reports/SAR-LANDING-GUIDE-001-DEV-test/report.md)에 캡처·실패·fixture·유지 책임을 기록했다.
+구현 고정 SHA는 `4795d619513fde4fbcd4a55b94ec91b056ebbaf0`이다. 실제 Linux make lint/test/build와 DB race 관련 회귀는 종료0이다. D05의 유효 세션 공개 GET 계약도 현재200으로 갱신하고 기존303 기록은 보존했다. 최종 문서·QA 커밋 SHA와 최종 lint 영수증은 worker_done으로 전달한다. [상세 QA](../../../archive/qa-reports/SAR-LANDING-GUIDE-001-DEV-test/report.md)에 캡처·실패·fixture·유지 책임을 기록했다.
 
 브라우저 layout16/states9/audit11 검사는 통과했다. native 입력 명령 성공과 실제 입력 전달이 달랐다. document.hasFocus=false로 키보드가 전달되지 않아 coor msg_526751460434 지시대로 unavailable/not_run을 유지한다. CSS200% 검사와 native200% 미실행도 구분한다. 이 두 미검증은 후속 독립 QA에서 해결 전 수락하지 않는다.
 

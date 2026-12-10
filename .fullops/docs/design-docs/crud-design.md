@@ -125,7 +125,7 @@ agent 자격은 owner·관계 수락·gate 승인 권한을 만들지 않는다.
 
 동작·실패·경합·재시작 근거는 [실행 기록](../exec-plans/phases/SAR-PUBLIC-MESSAGES-001-DEV.md)에 연결한다. 운영 자료 삭제는 수행하지 않았다.
 
-독립 QA `09c523da8a3407288d9f5d711e1834af12bc7808`는 위 표의 ACK, 경로 deny, unpair, 로그아웃이 신규 DB 슬롯 포화 중에도 동작함을 확인했다. `POST /home/gates/{id}` form deny는 그 정리 예산에 들어가지 않고 신규 슬롯이 가득하면 429다. 상세는 [QA 보고서](../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-TESTER.md)다.
+독립 QA `09c523da8a3407288d9f5d711e1834af12bc7808`는 위 표의 ACK, 경로 deny, unpair, 로그아웃이 신규 DB 슬롯 포화 중에도 동작함을 확인했다. `POST /home/gates/{id}` form deny는 그 정리 예산에 들어가지 않고 신규 슬롯이 가득하면 429다. 상세는 [QA 보고서](../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-TESTER.md)다.
 
 ## Google 연결 CRUD — SAR-GOOGLE-CONNECT-001-DEV
 

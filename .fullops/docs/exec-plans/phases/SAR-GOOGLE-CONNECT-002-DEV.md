@@ -32,7 +32,7 @@ coor msg_3319725732d2는 dashboard API GET으로 현재 앱 두 개와 trial 앱
 
 상위 폴더 자동 생성은 coor msg_abfa2dc567cd의 설치 직후 경계 요청을 반영했다. Node Context7 조회도 monthly quota 초과였고 [Node22 fs.promises.mkdir](https://nodejs.org/docs/latest-v22.x/api/fs.html#fspromisesmkdirpath-options)의 recursive/기존 경로 동작을 확인했다. 대상은 고정 Node22.22.2이며 최종 키 디렉터리의 privateDirectory exclusive 생성과 ACL은 그대로다. 기존 mcp.ts의9개 도구·public-node guard·승인 입력을 재사용해 SDK 변경은 없었다.
 
-제품 후보 b9e7717의 운영 서버 별도 clean clone에서 make install/lint/test가 모두0이다. 격리 Postgres17 migration·GoogleDeviceHTTP/GoogleHTTP/EmailIdentity race 통합, 실제 cloudflared2026.9.1의 member8/deny7 경로, 임시 Bot installer가 모두0이다. Windows Node22.22.2 login과 MCP stdio도0이다. 서버 전후 공유 컨테이너 이름/ID는 동일했다. 세부 명령·로그는 [QA 보고](../../evaluations/qa-reports/SAR-GOOGLE-CONNECT-002-DEV/report.md)를 따른다.
+제품 후보 b9e7717의 운영 서버 별도 clean clone에서 make install/lint/test가 모두0이다. 격리 Postgres17 migration·GoogleDeviceHTTP/GoogleHTTP/EmailIdentity race 통합, 실제 cloudflared2026.9.1의 member8/deny7 경로, 임시 Bot installer가 모두0이다. Windows Node22.22.2 login과 MCP stdio도0이다. 서버 전후 공유 컨테이너 이름/ID는 동일했다. 세부 명령·로그는 [QA 보고](../../../archive/qa-reports/SAR-GOOGLE-CONNECT-002-DEV/report.md)를 따른다.
 
 packet은90파일93개 비선택쌍 모두 completed/no_change로 기록했다. partial·route 미결합·oversized3문서와 beta.sh unknown은 수동 검색/원천 확인으로 보완했다. 추가 후보 login/private-files/device_test/manifest/skill/packager/installer/Makefile과 앞 독립 리뷰를 확인했다. 원천 추적은 packet-manual-read.json에 남긴다. 다른 인박스·PLANS는 소유권에 따라 수정하지 않았다.
 

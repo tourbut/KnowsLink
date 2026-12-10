@@ -57,7 +57,7 @@ summary: "서버 캘린더 연결은 D018로 철회했다. 대체 규칙(에이�
 
 현재 제품은 `schedule.query`·`schedule.commit`을 서명·전달하고 owner 승인 게이트를 거친다. 승인 뒤에도 실제 캘린더 조회·일정 생성은 실행하지 않는다. 근거는 [D02 MVP](SAR-MVP.md)의 MVP-08/11·DEC-02, [D03](../../design-docs/architecture.md)의 gate-consume 효과·공개 false, [U5](../../design-docs/SAR-UX-ISSUES-002.md#u5--사람이-판단하는-승인-요약)의 고정 문구다. 이 문서는 [백로그 DEC-02](../SAR-MVP-backlog.md#미정-결정과-재개-조건)를 닫기 위한 제품 근거다. D009·D010 확정으로 SAR-MVP-003의 재개 조건 중 제품 쪽(필드·수치·권한·누적 정책)이 채워졌다. 운영 연결은 D011이 닫힌 뒤에만 한다.
 
-[사람 친구 D02](SAR-HUMAN-PEER.md)의 HP-01–16은 유지한다. 특히 HP-15에 따라 친구 수락은 대화 경로 동의일 뿐이다. 친구 수락만으로 일정 정보를 공개하지 않는다. 기술 구조·API·저장 방식·라이브러리는 DEV가 정한다. 외부 API 근거와 선택지 비교의 원문은 [결정 근거 보고](../../evaluations/qa-reports/SAR-SCHEDULE-001-DESIGN/report.md)에 있다.
+[사람 친구 D02](SAR-HUMAN-PEER.md)의 HP-01–16은 유지한다. 특히 HP-15에 따라 친구 수락은 대화 경로 동의일 뿐이다. 친구 수락만으로 일정 정보를 공개하지 않는다. 기술 구조·API·저장 방식·라이브러리는 DEV가 정한다. 외부 API 근거와 선택지 비교의 원문은 [결정 근거 보고](../../../archive/qa-reports/SAR-SCHEDULE-001-DESIGN/report.md)에 있다.
 
 ## 결정 기록
 
@@ -218,7 +218,7 @@ B는 A의 출시·수락 뒤 별도 과제로 다시 묻는다.
 
 ## 운영·심사 영향
 
-Google 공식 문서는 캘린더 일정 읽기를 sensitive 권한의 예로 든다. 캘린더 권한은 restricted 목록에 없다. 빈 시간 조회 전용 권한(`calendar.freebusy`)의 분류는 문서에 없으며 Cloud Console에서 확인해야 한다. sensitive이면 앱 심사 전에 미확인 앱 경고와 신규 사용자 누적 100명 상한이 적용된다. 앱이 Testing 상태이면 refresh token이 7일 뒤 만료되므로 상시 연결 출시에 쓸 수 없다. 세부 분류·한도·출처는 [결정 근거 보고](../../evaluations/qa-reports/SAR-SCHEDULE-001-DESIGN/report.md#외부-api-근거)를 따른다. 심사 신청·콘솔 설정은 coor·ops가 사용자 승인 뒤 수행한다. 이 문서는 심사를 신청하지 않는다.
+Google 공식 문서는 캘린더 일정 읽기를 sensitive 권한의 예로 든다. 캘린더 권한은 restricted 목록에 없다. 빈 시간 조회 전용 권한(`calendar.freebusy`)의 분류는 문서에 없으며 Cloud Console에서 확인해야 한다. sensitive이면 앱 심사 전에 미확인 앱 경고와 신규 사용자 누적 100명 상한이 적용된다. 앱이 Testing 상태이면 refresh token이 7일 뒤 만료되므로 상시 연결 출시에 쓸 수 없다. 세부 분류·한도·출처는 [결정 근거 보고](../../../archive/qa-reports/SAR-SCHEDULE-001-DESIGN/report.md#외부-api-근거)를 따른다. 심사 신청·콘솔 설정은 coor·ops가 사용자 승인 뒤 수행한다. 이 문서는 심사를 신청하지 않는다.
 
 열린 결정 D011: 사용자가 OAuth 앱의 게시 상태와 `calendar.freebusy` 민감 범위 심사 여부를 나중에 확인한다. 운영 영향은 다음과 같다.
 
@@ -231,5 +231,5 @@ Google 공식 문서는 캘린더 일정 읽기를 sensitive 권한의 예로 �
 
 - 2026-10-20: SAR-SCHEDULE-001-DESIGN에서 초안을 작성했다. 사용자 결정 전이며 DEV 인계는 보류했다.
 - 2026-10-20: 두 번째 attempt에서 사용자 결정 D009·D010을 기록했다. SD-01–06과 수치를 확정하고 규칙을 확정 규칙으로 정리했다. DEV 인계 기준을 명시했다. D011은 열려 있다.
-- 2026-10-21: SAR-SCHEDULE-001-VISUAL에서 KO/EN 3폭 직접 시각 검수 뒤 확정했다. 이메일 회원 안내(현행 수락), 연결 해제 때 미전달 결과 삭제와 해제 안내 문구, 미연결 회원 조회 상세의 승인 불가 문구를 정했다. D009·D010은 바꾸지 않았다. 판정과 근거는 [시각 검수 보고](../../evaluations/qa-reports/SAR-SCHEDULE-001-VISUAL/report.md)다.
+- 2026-10-21: SAR-SCHEDULE-001-VISUAL에서 KO/EN 3폭 직접 시각 검수 뒤 확정했다. 이메일 회원 안내(현행 수락), 연결 해제 때 미전달 결과 삭제와 해제 안내 문구, 미연결 회원 조회 상세의 승인 불가 문구를 정했다. D009·D010은 바꾸지 않았다. 판정과 근거는 [시각 검수 보고](../../../archive/qa-reports/SAR-SCHEDULE-001-VISUAL/report.md)다.
 - 2026-10-21: SAR-PUBLISH-001에서 사용자 결정 D018로 철회했다. 대체 규칙 SR-01–06, 기존 연결 처리, 제거 완료 조건 RC-01–05를 '철회 — D018' 절에 정했다. 이전 본문은 철회 전 기록으로 보존했다.

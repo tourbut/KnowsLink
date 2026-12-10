@@ -18,7 +18,7 @@ DEV가 OAuth consent 승인 뒤 303 대신 반환 화면을 보여 주도록 고
 1. 지시서와 packet을 읽고 `visual-inputs.json`의 5장과 SHA256을 대조했다. 일치.
 2. 5장을 이미지 도구로 직접 열었다. 반환 desktop·mobile, 만료 desktop, CSRF mobile, 계정 binding mobile.
 3. 화면 문구를 고정 SHA의 `remoteReturn`·`refusal` 정의와 대조했다. 기준 `c399a5e`에는 반환 화면이 없다.
-4. 관찰별 PASS와 한계를 [QA 보고](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-VISUAL/report.md)에 기록했다.
+4. 관찰별 PASS와 한계를 [QA 보고](../../../archive/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-VISUAL/report.md)에 기록했다.
 5. 제품 바이트가 고정 SHA와 같음을 `git diff`로 확인하고 원 제품 검증을 재사용했다.
 6. 등록 lint와 `work.py finish`로 지시서·보고를 보존했다.
 

@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-47",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "본래 dev 범위이나 dev 인박스는 주인 판단으로 멈춘 보류 과제가 점유하고 ops는 RSI-45 진행 중. 동작 무변경 TS 모듈 나누기이고 adapters/src만 바꿔 web 범위(web/·/web/api)와 파일이 겹치지 않는다",
+  "request_file": ".fullops/tasks/RSI-47/request.md",
+  "request_sha256": "889052aac82e97275898190900084e86088735f434a0d9f72523538dc285f1b0",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "web": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796872336,
+  "history": []
+}

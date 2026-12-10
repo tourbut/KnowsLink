@@ -1,0 +1,1 @@
+KnowsLink 플러그인 게시를 GitHub 릴리스로 바꾸고 운영 relay 서버가 그 릴리스에서 install/<판>/ 묶음을 해시 검증 뒤 가져가게 한다(주기 확인 또는 릴리스 이벤트). RSI 승인 모드에서 태그·GitHub 릴리스 생성까지 에이전트가 자동으로 하도록 plugin-release.md 0절·5절을 고친다. relay 서버 쪽 변경의 첫 운영 배포는 사람 승인.

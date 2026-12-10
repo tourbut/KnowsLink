@@ -28,7 +28,7 @@ summary: tester의 독립 QA 수행 순서와 정리·남은 일
 
 ## 결과
 
-D02의 SETUP-01–04, LINT-01–03, DOC-01, SCOPE-01이 모두 통과했다. 결함은 없다. 상세는 [QA 보고서](../evaluations/qa-reports/SAR-SETUP-001-TESTER.md)다. 로그는 `../evaluations/qa-reports/SAR-SETUP-001-TESTER-test/`다.
+D02의 SETUP-01–04, LINT-01–03, DOC-01, SCOPE-01이 모두 통과했다. 결함은 없다. 상세는 [QA 보고서](../../../archive/qa-reports/SAR-SETUP-001-TESTER.md)다. 로그는 `../evaluations/qa-reports/SAR-SETUP-001-TESTER-test/`다.
 
 ## 정리와 복구
 

@@ -26,7 +26,7 @@ coordinator 상태 메시지 `msg_47cb347d1391`은 원본 QA를 끝내고 F1 공
 
 ## 결과
 
-fixture QA-P01–P05는 통과다. 상세는 [QA 보고서](../../evaluations/qa-reports/SAR-PUBLIC-IDENTITY-001-TESTER.md)다.
+fixture QA-P01–P05는 통과다. 상세는 [QA 보고서](../../../archive/qa-reports/SAR-PUBLIC-IDENTITY-001-TESTER.md)다.
 F1 medium은 재현됐다. source A의 거부 170회 뒤 `http:new` 길이는 200이고 source B의 버킷은 0인데 B의 첫 요청은 429다. 포화 뒤 기존 `/home`은 429이고 logout은 303이다.
 일반 서비스 수락은 BLOCKED다. QA-P06과 QA-P07 사람 확인은 미실행이다.
 

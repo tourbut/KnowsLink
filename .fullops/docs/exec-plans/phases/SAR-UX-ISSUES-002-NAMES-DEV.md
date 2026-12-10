@@ -27,4 +27,4 @@ summary: SAR-UX-ISSUES-002 2단위(U2/U4+해당 U7)의 기술 계획·결정·�
 - legacy 화면 제목을 ‘기존 연결’로 바꿔 ‘내 에이전트’와 title이 겹치지 않게 했다.
 - 하위 에이전트: 구현은 같은 템플릿 파일을 공유해 파일 소유를 나눌 수 없어 직접 했다. 읽기 전용 리뷰 하나를 배정했고 low 4건을 `516bf62`에서 고쳤다.
 
-검증과 fixture는 [DEV 보고](../../evaluations/qa-reports/SAR-UX-ISSUES-002-NAMES-DEV-test/report.md)를 따른다.
+검증과 fixture는 [DEV 보고](../../../archive/qa-reports/SAR-UX-ISSUES-002-NAMES-DEV-test/report.md)를 따른다.

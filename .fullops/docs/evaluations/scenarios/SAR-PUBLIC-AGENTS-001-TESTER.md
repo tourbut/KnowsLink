@@ -11,7 +11,7 @@ summary: 고정 후보의 연결·키·관계·한도 시나리오와 미실행 
 
 대상은 고정 후보 `d1eef9bb90b9726149980320c42fb1fdbcaf584a`다. 실행 위치는 `/tmp/knowslink-agents-qa-d1eef9b`의 detached checkout이다. 제품 코드는 수정하지 않는다.
 Jev 웹 시나리오는 쓰지 않는다. 화면 캡처와 시각 판정은 designer 범위다. 판정은 격리 Postgres 프로브, `make lint`, `make test`, `make verify-mvp`의 종료코드다.
-결과는 [QA 보고서](../qa-reports/SAR-PUBLIC-AGENTS-001-TESTER.md)와 `../qa-reports/SAR-PUBLIC-AGENTS-001-TESTER-test/`에 있다.
+결과는 [QA 보고서](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-TESTER.md)와 `../qa-reports/SAR-PUBLIC-AGENTS-001-TESTER-test/`에 있다.
 
 ## 공통 조건
 

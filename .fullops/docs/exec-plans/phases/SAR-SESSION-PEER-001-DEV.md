@@ -40,7 +40,7 @@ summary: Claude Code 플러그인 모드와 세션 결속 watcher로 SP-01–12�
 
 ## 실행 증거와 한계
 
-[DEV QA 보고](../../evaluations/qa-reports/SAR-SESSION-PEER-001-DEV-test/report.md)에 메시지 ID·시각·세션 구분값·toast 캡처·로그를 보존했다. 상세 한계는 보고서에 있다.
+[DEV QA 보고](../../../archive/qa-reports/SAR-SESSION-PEER-001-DEV-test/report.md)에 메시지 ID·시각·세션 구분값·toast 캡처·로그를 보존했다. 상세 한계는 보고서에 있다.
 
 - 한 번의 모드 소스 교체가 열린 세션을 hot reload해 자식 watcher가 끝났다. 제품 설치(플러그인 폴더 고정)에서는 일어나지 않지만 문서에 재 `on` 절차를 적었다.
 - 첫 발송 시도에서 모델이 `peer_agent_id`를 써 빈 peer 대화상자가 떴다. 인자 누락 deny를 추가해 재현되지 않았다.

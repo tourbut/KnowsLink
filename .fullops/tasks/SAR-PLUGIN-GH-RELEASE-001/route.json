@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-PLUGIN-GH-RELEASE-001",
+  "class": "unresolved",
+  "role": null,
+  "deliverables": [
+    "D10",
+    "D12",
+    "D03"
+  ],
+  "origin": "user",
+  "decided_by": "jev",
+  "reason": "",
+  "request_file": ".fullops/tasks/SAR-PLUGIN-GH-RELEASE-001/request.md",
+  "request_sha256": "b2a39072cf6ec1ef8cdea67da68ec8e0cc152bcb6aa5060dd308937d89e5a8f8",
+  "probabilities": {
+    "role": 0.79,
+    "scope": 0.74
+  },
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796860528,
+  "history": []
+}

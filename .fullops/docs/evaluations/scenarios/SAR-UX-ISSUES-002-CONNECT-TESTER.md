@@ -9,7 +9,7 @@ summary: "격리 connect fixture에서 U8 호스트 선택지·재개 행, U7 �
 
 # SAR-UX-ISSUES-002-CONNECT-TESTER — 독립 QA 시나리오
 
-대상은 DEV `8d8bad4cd75a37546ba0f803e3c0c8290ddb6a87`(fullops/dev, 제품 `37febf9`)다. 결과는 [QA 보고서](../qa-reports/SAR-UX-ISSUES-002-CONNECT-TESTER-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 비가역 생성의 순서 통제, 실제 키 입력(CDP `Input.dispatchKeyEvent`), 비모바일 viewport 측정이 필요하다. 테스트 레벨은 lite다.
+대상은 DEV `8d8bad4cd75a37546ba0f803e3c0c8290ddb6a87`(fullops/dev, 제품 `37febf9`)다. 결과는 [QA 보고서](../../../archive/qa-reports/SAR-UX-ISSUES-002-CONNECT-TESTER-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 비가역 생성의 순서 통제, 실제 키 입력(CDP `Input.dispatchKeyEvent`), 비모바일 viewport 측정이 필요하다. 테스트 레벨은 lite다.
 
 ## 공통 조건
 
@@ -58,7 +58,7 @@ summary: "격리 connect fixture에서 U8 호스트 선택지·재개 행, U7 �
 
 ## 현행 규칙 기대 갱신 (SAR-CONNECT-SIMPLE-001-LIVE, 2026-10-27)
 
-SAR-AUTOSETUP-001과 SAR-CONNECT-SIMPLE-001이 아래 네 기대를 바꿨다. 위 표의 옛 기대는 당시 DEV SHA의 근거로 두고, 현행 main(`3d67c5d8`)을 다시 돌릴 때는 아래 기대를 쓴다. 근거는 [SAR-CONNECT-SIMPLE-001-QA 보고](../qa-reports/SAR-CONNECT-SIMPLE-001-QA-test/report.md)의 '이전 시나리오 회귀'다. 제품 코드와 옛 `checks.py`·`mutate.py`는 바꾸지 않았다. 재실행하면 아래 네 항목은 옛 기대 때문에 FAIL로 나오며 제품 결함이 아니다.
+SAR-AUTOSETUP-001과 SAR-CONNECT-SIMPLE-001이 아래 네 기대를 바꿨다. 위 표의 옛 기대는 당시 DEV SHA의 근거로 두고, 현행 main(`3d67c5d8`)을 다시 돌릴 때는 아래 기대를 쓴다. 근거는 [SAR-CONNECT-SIMPLE-001-QA 보고](../../../archive/qa-reports/SAR-CONNECT-SIMPLE-001-QA-test/report.md)의 '이전 시나리오 회귀'다. 제품 코드와 옛 `checks.py`·`mutate.py`는 바꾸지 않았다. 재실행하면 아래 네 항목은 옛 기대 때문에 FAIL로 나오며 제품 결함이 아니다.
 
 | 옛 check (파일) | 옛 기대 | 현행 기대 | 바뀐 이유 |
 |---|---|---|---|

@@ -9,7 +9,7 @@ summary: main 17a360b2의 서버 캘린더 제거(D018)·시작 시 일회 정�
 
 # SAR-PUBLISH-001-TESTER — 독립 QA 시나리오
 
-결과는 [QA 보고서](../qa-reports/SAR-PUBLISH-001-TESTER-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 정리 전 상태를 만들고 실행 횟수를 세야 하므로 fixture API 호출 순서를 고정해야 한다. 테스트 레벨 lite. 제품 코드는 고치지 않는다. 운영 서버·실계정·실메일은 쓰지 않는다.
+결과는 [QA 보고서](../../../archive/qa-reports/SAR-PUBLISH-001-TESTER-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 정리 전 상태를 만들고 실행 횟수를 세야 하므로 fixture API 호출 순서를 고정해야 한다. 테스트 레벨 lite. 제품 코드는 고치지 않는다. 운영 서버·실계정·실메일은 쓰지 않는다.
 
 ## 실행
 

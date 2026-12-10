@@ -3,13 +3,13 @@ title: <과제 키> — <목표>
 status: draft
 updated: 2026-12-10
 owner: coor
-tasks: [FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.8.3, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.7.1, FULLOPS-UPDATE-2.9.1]
+tasks: [FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.8.3, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.7.1, FULLOPS-UPDATE-2.9.1, FULLOPS-UPDATE-2.9.5]
 summary: 역할 인박스의 범위·검증·고정 SHA·attempt·탐색 패킷 양식
 ---
 
 # <과제 키> — <목표>
 
-현재 과제는 이 역할 인박스에서 관리한다. 같은 과제의 후속은 본문에 반영하고 다른 과제는 PLANS.md에 대기시킨다. 완료하면 완료 보고 전문을 채우고 `fullops done`으로 지시서·결과를 로그에 보존한다.
+현재 과제는 이 역할 인박스에서 관리한다. 같은 과제의 후속은 본문에 반영하고 다른 과제는 PLANS.md에 대기시킨다. 완료하면 완료 보고 전문을 채워 커밋한 뒤 `fullops done`으로 지시서·결과를 로그에 보존한다.
 
 - 작성일:
 - From / To:

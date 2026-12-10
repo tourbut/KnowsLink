@@ -12,13 +12,13 @@ summary: 베타 배포의 현재 상태와 인수 항목 및 남은 일을 기�
 
 ## 현재 운영 상태 (2026-11-14, SAR-RELEASE-004-OPS)
 
-실제 운영 제품은 `40aafe6ff396db2681a9423c3b344732934756e0`다(Vultr `knowslink-relay-01`, goose 4, 메시지는 디스크 저장 없는 Redis에만 있음. 사용자 지시 D056). 직전 `c6dfc39a`(goose 2)에서 15:39:19Z~15:39:47Z(2026-11-14 00:39 KST)에 약 28초 쓰기를 멈추고 migration 3·4를 적용했다. 증거는 [운영 보고](../evaluations/qa-reports/SAR-RELEASE-004-OPS-test/report.md), 절차·결과는 [D12 적용 결과](ops-guide.md#sar-release-004-ops-운영-적용-결과-2026-11-14)다.
+실제 운영 제품은 `40aafe6ff396db2681a9423c3b344732934756e0`다(Vultr `knowslink-relay-01`, goose 4, 메시지는 디스크 저장 없는 Redis에만 있음. 사용자 지시 D056). 직전 `c6dfc39a`(goose 2)에서 15:39:19Z~15:39:47Z(2026-11-14 00:39 KST)에 약 28초 쓰기를 멈추고 migration 3·4를 적용했다. 증거는 [운영 보고](../../archive/qa-reports/SAR-RELEASE-004-OPS-test/report.md), 절차·결과는 [D12 적용 결과](ops-guide.md#sar-release-004-ops-운영-적용-결과-2026-11-14)다.
 
 인수 항목: (1) 이행 전 dump `backups/c6dfc39a-20261113T153921Z.dump`(`message_state_rows=1`, 메시지·멱등은 빈 값)와 이행 직후 dump `backups/40aafe6f-20261113T154024Z.dump`(`message_state_rows=0`)가 있다. 둘 다 0600이고 restore-verify를 통과했다. (2) Redis는 `save` 빈 값·`appendonly no`·`noeviction`·128 MiB, 포트 미게시다. Redis 재시작은 메시지 기록을 지우고 그동안 relay는 `unavailable`이다. (3) 이전 SHA로 코드만 되돌릴 수 없다(구 코드는 `data` 컬럼이 없어 멈춤). 기본은 전진 수정이고, 이행 전 dump 복원은 사용자 승인 대상이다. rollback 태그 `knowslink-rollback:c6dfc39a-relay-release004-20261113`은 기록용이다. (4) 실계정 로그인·메시지 왕복은 실행하지 않았다(tester 후속). (5) 이 PC의 SSH host key 지문은 Mac 쪽 값과 아직 대조하지 않았다.
 
 ## 현재 운영 상태 (2026-10-28, SAR-AUTOSETUP-001-OPS)
 
-실제 운영 제품은 `c6dfc39ac4f6dabddc5864ad611437b84ded383e`다(자동 설정 0.1.1 공개·설치기 O-04 수정·화면 명령 0.1.1·repo `compose.ops.yaml` install 마운트. 사용자 결정 D044). 직전 `bf67dfcb`에서 22:19:00~22:19:18 KST(13:19:00Z~13:19:18Z)에 약18초 중단하고 전환했다. relay healthy·restart0·migrate0이며 새 schema/migration은 없다. 증거는 [운영 보고](../evaluations/qa-reports/SAR-AUTOSETUP-001-OPS-test/report.md), 절차·명령은 [D12 적용 결과](ops-guide.md#sar-autosetup-001-ops-운영-적용-결과-2026-10-28)다. 아래 이전 날짜의 현재 상태는 당시 관측이다.
+실제 운영 제품은 `c6dfc39ac4f6dabddc5864ad611437b84ded383e`다(자동 설정 0.1.1 공개·설치기 O-04 수정·화면 명령 0.1.1·repo `compose.ops.yaml` install 마운트. 사용자 결정 D044). 직전 `bf67dfcb`에서 22:19:00~22:19:18 KST(13:19:00Z~13:19:18Z)에 약18초 중단하고 전환했다. relay healthy·restart0·migrate0이며 새 schema/migration은 없다. 증거는 [운영 보고](../../archive/qa-reports/SAR-AUTOSETUP-001-OPS-test/report.md), 절차·명령은 [D12 적용 결과](ops-guide.md#sar-autosetup-001-ops-운영-적용-결과-2026-10-28)다. 아래 이전 날짜의 현재 상태는 당시 관측이다.
 
 인수 항목: (1) 새 private 백업 `backups/bf67dfcb-pre-autosetup011-20261028T131905Z.dump`(0600·12571bytes)는 격리 복원 digest가 frozen DB와 같다. 이전 relay 이미지는 `knowslink-rollback:bf67dfcb-autosetup011-20261028`로 보존했다. (2) `https://link.knowslog.com/install/0.1.1/`의 `knowslink-setup.ps1`·`knowslink-claude-plugin.zip`·`knowslink-codex-plugin.zip`이 비로그인 200이고 SHA-256이 산출물과 같다. `/install/0.1.0/`도 그대로 200이다(삭제하지 않는다). 설치 폴더는 서버 `knowslink-state/install/<버전>/`이며 새 버전은 새 폴더로 올린다. 회원 화면의 `use=claude` 명령은 0.1.1을 가리킨다. (3) **서버 로컬 override 대체 완료**: `knowslink-state/compose.install.yaml`은 `compose.install.yaml.retired`로 개명 보관했다(삭제 안 함). install env·`:ro` 마운트는 repo `compose.ops.yaml`에서 오므로 compose 호출은 `compose.yaml`+`compose.ops.yaml` 두 파일이면 된다(D12 현행 규칙). `bf67dfcb` 이하로 되돌릴 때만 `.retired`를 되살려 세 번째 `-f`로 얹는다. 운영 `.env`·Tunnel 설정은 바꾸지 않았다. (4) live agent 32개·owner 24개(경고 1000·거절 2000)이며 첫 기동·5분 뒤 error/panic·용량 경고 0이다. 회원·agent·친구·연결 digest는 전후 같다. (5) rollback: `bf67dfcb` 이미지로 코드만 되돌린다(D12 순서). 되돌리면 화면 명령이 0.1.0으로 돌아가고 `/install/0.1.1/` 폴더는 그대로 둔다. (6) 0.1.0을 설치한 사용자와 플러그인이 여러 개인 환경은 0.1.1 명령을 한 번 실행해야 한다(O-05). 옛 0.1.0 명령은 다단 환경에서 계속 실패한다. (7) 호스트 사용자 서비스 `cloudflared-orca`(Orca 터널)가 13:21:38Z에 이 과제와 무관하게 재시작됐다(다른 곳에서 그 config 수정). KnowsLink 컨테이너는 영향이 없다. (8) 실계정 로그인·발송, 회원 화면 렌더링, 설치기 실세션 QA(AC-07·S5, tester 과제), 실제 rollback은 실행하지 않았다.
 
@@ -26,7 +26,7 @@ summary: 베타 배포의 현재 상태와 인수 항목 및 남은 일을 기�
 
 ## 현재 운영 상태 (2026-10-27, SAR-CONNECT-SIMPLE-001-OPS)
 
-실제 운영 제품은 `bf67dfcbb4f7164149901d847edc0aa0e5783dc7`다(연결 단순화·agent 한도 제거·자동 설정 0.1.0 공개. 사용자 결정 D042·D043). 직전 `4fdd149b`에서 22:27:25~22:27:43 KST(13:27:25Z~13:27:43Z)에 약18초 중단하고 전환했다. relay healthy·restart0·migrate0이며 새 schema/migration은 없다. 증거는 [운영 보고](../evaluations/qa-reports/SAR-CONNECT-SIMPLE-001-OPS-test/report.md), 절차·명령은 [D12 적용 결과](ops-guide.md#sar-connect-simple-001-ops-운영-적용-결과-2026-10-27)다. 아래 이전 날짜의 현재 상태는 당시 관측이다.
+실제 운영 제품은 `bf67dfcbb4f7164149901d847edc0aa0e5783dc7`다(연결 단순화·agent 한도 제거·자동 설정 0.1.0 공개. 사용자 결정 D042·D043). 직전 `4fdd149b`에서 22:27:25~22:27:43 KST(13:27:25Z~13:27:43Z)에 약18초 중단하고 전환했다. relay healthy·restart0·migrate0이며 새 schema/migration은 없다. 증거는 [운영 보고](../../archive/qa-reports/SAR-CONNECT-SIMPLE-001-OPS-test/report.md), 절차·명령은 [D12 적용 결과](ops-guide.md#sar-connect-simple-001-ops-운영-적용-결과-2026-10-27)다. 아래 이전 날짜의 현재 상태는 당시 관측이다.
 
 인수 항목: (1) 새 private 백업 `backups/4fdd149b-pre-connect001-20261027T132730Z.dump`(0600·11464bytes)는 격리 복원 digest가 frozen DB와 같다. 이전 relay 이미지는 `knowslink-rollback:4fdd149b-connect001-20261027`로 보존했다. (2) `https://link.knowslog.com/install/0.1.0/`의 `knowslink-setup.ps1`(`text/plain; charset=utf-8`)·`knowslink-claude-plugin.zip`·`knowslink-codex-plugin.zip`이 비로그인 200이고 다른 이름·버전은 404다. 설치 폴더는 서버 `knowslink-state/install/0.1.0/`이며 새 버전은 새 폴더로 올린다. (3) 공개 Tunnel 규칙에 `/install/<semver>/knowslink-*.(ps1|zip)` 한 대안만 더했다. live config 원본은 서버 `connect001-ops-20261027/config.yml.pre-connect001`이다. (4) **서버 로컬 compose override** `knowslink-state/compose.install.yaml`(repo 밖)이 relay에 `KNOWSLINK_INSTALL_DIR=/install`과 install 폴더 읽기 전용 마운트를 준다. relay를 다시 만드는 모든 compose 호출에 `-f`로 얹는다(D12 명령). 운영 `.env`는 바꾸지 않았다. 후속(dev): 두 줄을 `compose.ops.yaml`로 옮겨 repo가 추적하게 한다. (5) agent 한도 제거 뒤 live agent는 30개(경고 1000·거절 2000)이며 첫 기동에 용량 경고가 없다. 회원·agent·친구 digest는 전후 같다. (6) rollback: `4fdd149b` 이미지로 코드만 되돌린다(D12 순서). 이전 relay는 새 클라이언트의 `host`를 거절하고 `/install`은 404다. (7) 실계정 로그인·발송, 실세션 연결 시험(CS-AC-18)과 자동 설정 실세션 QA, 실제 rollback은 실행하지 않았다(tester 과제).
 
@@ -36,7 +36,7 @@ summary: 베타 배포의 현재 상태와 인수 항목 및 남은 일을 기�
 
 실제 운영 제품은 `4fdd149b27d3ff251a73128120dce9f8bb136620`다(2026-10-22 SAR-PUBLISH-001-P03-DEPLOY, 개인정보처리방침 백업 14일 문장. 이전 `7c6ef373`, rollback 태그 `knowslink-rollback:7c6ef373-p03-20261022`). 아래는 `7c6ef373` 배포 기록이다. 07:45:53 KST(22:45:53Z)에 relay healthy를 확인했다. 이전 `4787e85`에서 약17초 중단했고 새 schema/migration은 없다(사용자 결정 D020). D018 서버 캘린더 연결 제거와 D017 정책 페이지(`/privacy`, `/terms`)가 운영에 반영됐다. 아래 이전 날짜의 현재 상태는 당시 관측이다.
 
-저장된 캘린더 연결·토큰은 처음부터 0이었다(첫 기동 `calendar cleanup` 줄 없음, 상태 JSON에 `Calendars` 없음). 운영 env에서 `KNOWSLINK_CALENDAR_KEY`를 지웠고(값 비기록, 이전 env 0600 보관) relay를 다시 띄웠다. 재기동 로그에도 정리 줄이 없다. 새 private 백업 `backups/4787e85-pre-publish001-20261021T224540Z.dump`는 0600·11178bytes다. network-none 복원의 전체 data digest·goose2·guard1·HumanModel1·downgrade 거부를 확인했다. 이전 relay 이미지는 `knowslink-rollback:4787e85-publish001-20261022` 태그로 보존했다. 증거는 [운영 보고](../evaluations/qa-reports/SAR-PUBLISH-001-OPS-test/report.md)다.
+저장된 캘린더 연결·토큰은 처음부터 0이었다(첫 기동 `calendar cleanup` 줄 없음, 상태 JSON에 `Calendars` 없음). 운영 env에서 `KNOWSLINK_CALENDAR_KEY`를 지웠고(값 비기록, 이전 env 0600 보관) relay를 다시 띄웠다. 재기동 로그에도 정리 줄이 없다. 새 private 백업 `backups/4787e85-pre-publish001-20261021T224540Z.dump`는 0600·11178bytes다. network-none 복원의 전체 data digest·goose2·guard1·HumanModel1·downgrade 거부를 확인했다. 이전 relay 이미지는 `knowslink-rollback:4787e85-publish001-20261022` 태그로 보존했다. 증거는 [운영 보고](../../archive/qa-reports/SAR-PUBLISH-001-OPS-test/report.md)다.
 
 인수 항목: (1) 공개 Tunnel 규칙에 `/privacy|/terms`를 추가했다. live config 원본 백업은 서버 `publish001-ops-20261022/config.yml.pre-publish001`이다. 두 경로는 비로그인 200이고 이웃 경로(`/privacy/`, `/privacy/x`, `/terms/` 등)는 404다. (2) 서버 checkout은 `7c6ef373`이다. (3) Cloud Console은 coor와 사용자가 한다: OAuth 동의 화면의 `calendar.freebusy` scope 제거, Google Calendar API 비활성화, 브랜딩 홈페이지 `https://link.knowslog.com/`·개인정보처리방침 `https://link.knowslog.com/privacy`·서비스 약관 `https://link.knowslog.com/terms` 등록, 앱 게시. 정책 문안은 법률 검토(P-05) 전 초안이다. (4) P-03 백업 보존: 문안은 ‘정기 교체·삭제’지만 실제 자동 정리가 없고 백업 20개가 2026-10-03부터 쌓여 있다. 문안 또는 운영 절차를 맞출 결정이 필요하다. P-04: 운영 SMTP 꺼짐을 확인해 이메일 업체 행은 생략을 유지한다. (5) rollback: `4787e85` 이미지로 되돌릴 수 있다. 연결이 0이어서 잃는 캘린더 연결은 없다. 되돌리면 캘린더 키가 운영 env에 없어 서버 캘린더 연결 기능은 다시 켜지 않는다(D018). (6) 실계정 로그인·발송, 브라우저 렌더링, 실제 rollback은 실행하지 않았다.
 
@@ -56,27 +56,27 @@ Google Calendar 빈 시간 조회 연동의 DEV 후보다. 이 절의 코드는 
 
 ## DEV 후보 인계 (2026-10-20, SAR-UX-ISSUES-002-LOWS-DEV)
 
-잔여 UI 단위의 low 5건 정리다. 운영에는 아직 반영되지 않았다. DB migration·공개 API·의존성 변경은 없다. 상태 JSON의 `Friend`에 생략 가능 필드 `HeldFrom`·`HeldTail`이 추가된다. 없는 기존 보류 행은 이전처럼 받은 쪽 기록으로 보인다. 수신 한도 보류 행은 받은 사람에게 이전 방향·끝 4자 그대로 보인다(F-R1). 받은 사람이 보류 행에 차단을 보내도 요청자에게는 기한까지 대기로 보인다(F-R2). 기존 2행 데이터에서 대리 행이 대기 중이면 재요청은 무동작이다(F-R3). 영어 오류 문장의 ‘한국어’, 한국어판의 ‘English’에 `lang` 속성이 붙는다(O-LG-05). 내부 표식 `X-KnowsLink-Lang-Saved`·`X-KnowsLink-Lang-Unsaved`는 render하지 않는 응답(303 등)에도 나가지 않는다. 되돌리기 시 이전 코드는 새 필드를 무시해 F-R1 이전 표시로 돌아간다. 배포 시 기존 relay 교체 절차만 적용한다. 근거는 [DEV 보고](../evaluations/qa-reports/SAR-UX-ISSUES-002-LOWS-DEV-test/report.md)다.
+잔여 UI 단위의 low 5건 정리다. 운영에는 아직 반영되지 않았다. DB migration·공개 API·의존성 변경은 없다. 상태 JSON의 `Friend`에 생략 가능 필드 `HeldFrom`·`HeldTail`이 추가된다. 없는 기존 보류 행은 이전처럼 받은 쪽 기록으로 보인다. 수신 한도 보류 행은 받은 사람에게 이전 방향·끝 4자 그대로 보인다(F-R1). 받은 사람이 보류 행에 차단을 보내도 요청자에게는 기한까지 대기로 보인다(F-R2). 기존 2행 데이터에서 대리 행이 대기 중이면 재요청은 무동작이다(F-R3). 영어 오류 문장의 ‘한국어’, 한국어판의 ‘English’에 `lang` 속성이 붙는다(O-LG-05). 내부 표식 `X-KnowsLink-Lang-Saved`·`X-KnowsLink-Lang-Unsaved`는 render하지 않는 응답(303 등)에도 나가지 않는다. 되돌리기 시 이전 코드는 새 필드를 무시해 F-R1 이전 표시로 돌아간다. 배포 시 기존 relay 교체 절차만 적용한다. 근거는 [DEV 보고](../../archive/qa-reports/SAR-UX-ISSUES-002-LOWS-DEV-test/report.md)다.
 
 ## DEV 후보 인계 (2026-10-20, SAR-UX-ISSUES-002-LANG-DEV)
 
-설정 화면과 한국어·English 언어 저장(U3), 헤더 ‘내 계정’→‘설정’(U7), 지정 웹 화면 전체의 영어판 DEV 후보다. 운영에는 아직 반영되지 않았다. DB migration·공개 API·의존성 변경은 없다. 상태 JSON에 생략 가능 필드 `Member.Locale`이 추가되며 기존 회원은 비어 있어 한국어다. 비로그인 선호 쿠키 `__Host-kl_lang` 하나가 추가된다(기존 쿠키와 같은 보안 속성, 365일). HTML 응답에 `Content-Language` 헤더가 붙는다. 되돌리기 시 저장된 `Locale`은 무시되고 쿠키는 읽히지 않는다. 배포 시 기존 relay 교체 절차만 적용한다. 남은 일은 tester 독립 QA(격리 fixture `TestLanguageBrowserFixture`, 태그 `integration,langfixture`, manifest `LANG_FIXTURE_MANIFEST`)·designer 두 언어 시각 검수·고정 SHA 리뷰·main 통합이다. 실제 키보드·200%·스크린리더·다른 브라우저는 미실행이다. 근거는 [DEV 보고](../evaluations/qa-reports/SAR-UX-ISSUES-002-LANG-DEV-test/report.md)다.
+설정 화면과 한국어·English 언어 저장(U3), 헤더 ‘내 계정’→‘설정’(U7), 지정 웹 화면 전체의 영어판 DEV 후보다. 운영에는 아직 반영되지 않았다. DB migration·공개 API·의존성 변경은 없다. 상태 JSON에 생략 가능 필드 `Member.Locale`이 추가되며 기존 회원은 비어 있어 한국어다. 비로그인 선호 쿠키 `__Host-kl_lang` 하나가 추가된다(기존 쿠키와 같은 보안 속성, 365일). HTML 응답에 `Content-Language` 헤더가 붙는다. 되돌리기 시 저장된 `Locale`은 무시되고 쿠키는 읽히지 않는다. 배포 시 기존 relay 교체 절차만 적용한다. 남은 일은 tester 독립 QA(격리 fixture `TestLanguageBrowserFixture`, 태그 `integration,langfixture`, manifest `LANG_FIXTURE_MANIFEST`)·designer 두 언어 시각 검수·고정 SHA 리뷰·main 통합이다. 실제 키보드·200%·스크린리더·다른 브라우저는 미실행이다. 근거는 [DEV 보고](../../archive/qa-reports/SAR-UX-ISSUES-002-LANG-DEV-test/report.md)다.
 
 두 번째 attempt(리뷰 F1–F3·designer V-LANG-01~03·tester D-LG-01·O-LG-03 수정): admission 429/503 거부 화면이 브라우저 쿠키 언어를 따른다. 저장값이 있는 회원은 공개·동의 화면에서 언어 링크 대신 ‘설정에서 변경’ 링크를 본다. 영어 화면의 한국어 README 링크에 ‘(in Korean)’과 `hreflang="ko"`가 붙는다. 운영 영향은 없다. 새 쿠키·헤더·필드·의존성은 없다. 응답 내부 표식 `X-KnowsLink-Lang-Saved`는 HTML render에서 지워지며, render하지 않는 회원 응답(redirect·JSON)에는 값 `1`로 남을 수 있다. 회원 자신의 저장 여부만 뜻하므로 노출 영향은 없다.
 
 ## DEV 후보 인계 (2026-10-20, SAR-UX-ISSUES-002-CONNECT-DEV)
 
-회원 연결 경로 선택·상태 재개(U8), 나머지 U7 복귀·단계 표시, 보낸 친구 요청의 입력 코드 끝 4자(O-NM-03)와 이전 단위 low 3건의 DEV 후보다. 운영에는 아직 반영되지 않았다. DB migration·공개 API·Tunnel 규칙 변경은 없다. 상태 JSON의 `Friend.CodeTail` 필드가 추가되며 기존 기록은 빈 값(‘이전 요청’)으로 읽힌다. 에이전트 생성 재전송 기록은 기존 `Idempotency` 맵을 쓴다. 배포 시 기존 relay 교체 절차만 적용한다. 남은 일은 tester 독립 QA(격리 fixture `TestConnectBrowserFixture`)·designer 시각 검수·고정 SHA 리뷰·main 통합이다. 실제 호스트 설치·지원 완료 표시는 범위 밖이다. 근거는 [DEV 보고](../evaluations/qa-reports/SAR-UX-ISSUES-002-CONNECT-DEV-test/report.md)다.
+회원 연결 경로 선택·상태 재개(U8), 나머지 U7 복귀·단계 표시, 보낸 친구 요청의 입력 코드 끝 4자(O-NM-03)와 이전 단위 low 3건의 DEV 후보다. 운영에는 아직 반영되지 않았다. DB migration·공개 API·Tunnel 규칙 변경은 없다. 상태 JSON의 `Friend.CodeTail` 필드가 추가되며 기존 기록은 빈 값(‘이전 요청’)으로 읽힌다. 에이전트 생성 재전송 기록은 기존 `Idempotency` 맵을 쓴다. 배포 시 기존 relay 교체 절차만 적용한다. 남은 일은 tester 독립 QA(격리 fixture `TestConnectBrowserFixture`)·designer 시각 검수·고정 SHA 리뷰·main 통합이다. 실제 호스트 설치·지원 완료 표시는 범위 밖이다. 근거는 [DEV 보고](../../archive/qa-reports/SAR-UX-ISSUES-002-CONNECT-DEV-test/report.md)다.
 
 2차 수정(같은 날, `d6369a4`): 끝난 친구 요청을 같은 코드로 다시 보내면 요청자 행 하나를 재사용하고, 차단·수신 한도 상대에게는 그 행을 보이지 않는다. 상태 JSON에 생략 가능 필드 `Friend.Held`가 추가된다(없으면 양쪽 표시). 이전 대리 행은 지우지 않는다. 되돌리기 시 이전 코드는 수신 한도 보류 행을 받은 사람에게 보인다. 승인 뒤 만료된 device 연결 화면은 카드와 같은 ‘확인 필요’를 보인다. migration·공개 API 변경은 없다. 남은 일은 tester 재확인(fixture 재기동 필요)과 coor 수정분 확인·main 통합이다.
 
 ## DEV 후보 인계 (2026-10-19, SAR-UX-ISSUES-002-APPROVAL-DEV)
 
-검증된 승인 요약(U5)과 승인 화면 위치·복귀(U7 해당 부분), 익명 조회 429 정리(O-NM-04), 친구 거절 안내 배치(O-NM-08)의 DEV 후보다. 운영에는 아직 반영되지 않았다. 새 schema·migration·공개 API·Tunnel 규칙은 없으므로 배포 시 기존 relay 교체 절차만 적용한다. 서버의 gate 결정 재검사는 바뀌지 않았다. 남은 일은 tester 독립 QA(격리 fixture `TestApprovalBrowserFixture`, coor 기동)·designer 시각 검수·고정 SHA 리뷰·main 통합이다. 근거는 [DEV 보고](../evaluations/qa-reports/SAR-UX-ISSUES-002-APPROVAL-DEV-test/report.md)다.
+검증된 승인 요약(U5)과 승인 화면 위치·복귀(U7 해당 부분), 익명 조회 429 정리(O-NM-04), 친구 거절 안내 배치(O-NM-08)의 DEV 후보다. 운영에는 아직 반영되지 않았다. 새 schema·migration·공개 API·Tunnel 규칙은 없으므로 배포 시 기존 relay 교체 절차만 적용한다. 서버의 gate 결정 재검사는 바뀌지 않았다. 남은 일은 tester 독립 QA(격리 fixture `TestApprovalBrowserFixture`, coor 기동)·designer 시각 검수·고정 SHA 리뷰·main 통합이다. 근거는 [DEV 보고](../../archive/qa-reports/SAR-UX-ISSUES-002-APPROVAL-DEV-test/report.md)다.
 
 ## DEV 후보 인계 (2026-10-19, SAR-UX-ISSUES-002-NAMES-DEV)
 
-이름 중심 표시·친구 코드 공유·친구 요청 오류 복구의 DEV 후보다. 운영에는 아직 반영되지 않았다. 새 schema·migration·공개 경로·Tunnel 규칙은 없으므로 배포 시 기존 relay 교체 절차만 적용한다. 수락 전 남은 일은 tester 독립 QA·designer 시각 검수·고정 SHA 리뷰·main 통합이다. designer 조건부 수락의 수정 4건(새 대화 radio·내 에이전트 링크 분리·이름 금지 문자 문구와 입력 복구·거절 안내)을 같은 후보에 더했다. 근거는 [DEV 보고](../evaluations/qa-reports/SAR-UX-ISSUES-002-NAMES-DEV-test/report.md)다.
+이름 중심 표시·친구 코드 공유·친구 요청 오류 복구의 DEV 후보다. 운영에는 아직 반영되지 않았다. 새 schema·migration·공개 경로·Tunnel 규칙은 없으므로 배포 시 기존 relay 교체 절차만 적용한다. 수락 전 남은 일은 tester 독립 QA·designer 시각 검수·고정 SHA 리뷰·main 통합이다. designer 조건부 수락의 수정 4건(새 대화 radio·내 에이전트 링크 분리·이름 금지 문자 문구와 입력 복구·거절 안내)을 같은 후보에 더했다. 근거는 [DEV 보고](../../archive/qa-reports/SAR-UX-ISSUES-002-NAMES-DEV-test/report.md)다.
 
 ## 현재 운영 상태 (2026-10-21, SAR-RELEASE-003-OPS)
 
@@ -86,7 +86,7 @@ Google Calendar 빈 시간 조회 연동의 DEV 후보다. 이 절의 코드는 
 
 새 private 백업 `backups/7b4f9bc-pre-release003-20261021T044846Z.dump`는 0600·11280bytes다. network-none 복원의 전체 data digest·goose2·guard1·HumanModel1·downgrade 거부를 확인했다. 기존 회원·키/철회·친구·Remote 설치·Events·Inbox, 기존18개 백업, 공유 컨테이너는 보존됐다. 이전 relay 이미지는 `knowslink-rollback:7b4f9bc-release003-20261021` 태그로 보존했다.
 
-인수 항목: (1) 사용자가 Cloud Console Data Access에 `calendar.freebusy` scope를 등록해야 캘린더 동의가 동작한다(Cloud Console 변경은 하지 않았다). (2) OAuth 앱은 Testing이라 refresh token이 7일 뒤 만료해 연결이 주마다 끊긴다(E6, D011 답). (3) 서버 checkout은 `4787e85`이며 live 공개 ingress `path` 규칙은 repo와 같다. (4) 실계정 로그인·캘린더 연결·조회 왕복(SC-09)은 실행하지 않았다. coor가 사용자와 1경로를 진행한다. 자세한 근거는 [운영 보고](../evaluations/qa-reports/SAR-RELEASE-003-OPS/report.md)다.
+인수 항목: (1) 사용자가 Cloud Console Data Access에 `calendar.freebusy` scope를 등록해야 캘린더 동의가 동작한다(Cloud Console 변경은 하지 않았다). (2) OAuth 앱은 Testing이라 refresh token이 7일 뒤 만료해 연결이 주마다 끊긴다(E6, D011 답). (3) 서버 checkout은 `4787e85`이며 live 공개 ingress `path` 규칙은 repo와 같다. (4) 실계정 로그인·캘린더 연결·조회 왕복(SC-09)은 실행하지 않았다. coor가 사용자와 1경로를 진행한다. 자세한 근거는 [운영 보고](../../archive/qa-reports/SAR-RELEASE-003-OPS/report.md)다.
 
 비현행(D018): 위 인수 항목 (1)·(2)·(4)와 캘린더 키 교체 절차는 D018로 취소됐다. 현행 인수 항목은 맨 위 SAR-PUBLISH-001-OPS 현재 운영 상태다.
 
@@ -96,7 +96,7 @@ Google Calendar 빈 시간 조회 연동의 DEV 후보다. 이 절의 코드는 
 
 새 private 백업 `backups/1dd6800-pre-release002-20261020T135049Z.dump`는 0600·11271bytes다. network-none 복원의 전체 data digest·goose2·guard1·HumanModel1·downgrade 거부를 확인했다. 기존 회원·키/철회·Remote 설치·Events·Inbox0, 기존17개 백업, 공유 컨테이너는 보존됐다. 기존 친구 1건은 새 relay 저장 때 `CodeTail:""`이 추가된 직렬화 차이만 있다. Rates의 변경은 요청/시간 경계로 분리했다. 이전 relay 이미지는 `knowslink-rollback:1dd6800-release002-20261020` 태그로 보존했다.
 
-인수 항목: (1) 공개 Tunnel 규칙에 `/lang/(ko|en)`을 추가했다. live config 원본 백업은 서버 `release002-ops-20261020/config.yml.pre-release002`다. (2) 서버 checkout은 `7b4f9bc`다. (3) 공개 주소를 빠르게 반복 호출하면 429가 1~2분 지속된다. 재시작 관찰은 서버 측 로그로 한다. (4) 이전 코드로 되돌리면 `Member.Locale`·`CodeTail` 등 새 필드는 무시되고 `Held` 보류 행은 받은 사람에게 보일 수 있다. (5) 실계정 송수신·로그인 상태의 언어 저장·실제 rollback은 아직 시험하지 않았다. 자세한 근거는 [운영 보고](../evaluations/qa-reports/SAR-RELEASE-002-OPS/report.md)다.
+인수 항목: (1) 공개 Tunnel 규칙에 `/lang/(ko|en)`을 추가했다. live config 원본 백업은 서버 `release002-ops-20261020/config.yml.pre-release002`다. (2) 서버 checkout은 `7b4f9bc`다. (3) 공개 주소를 빠르게 반복 호출하면 429가 1~2분 지속된다. 재시작 관찰은 서버 측 로그로 한다. (4) 이전 코드로 되돌리면 `Member.Locale`·`CodeTail` 등 새 필드는 무시되고 `Held` 보류 행은 받은 사람에게 보일 수 있다. (5) 실계정 송수신·로그인 상태의 언어 저장·실제 rollback은 아직 시험하지 않았다. 자세한 근거는 [운영 보고](../../archive/qa-reports/SAR-RELEASE-002-OPS/report.md)다.
 
 ## 현재 운영 상태 (2026-10-17, SAR-RELEASE-001-OPS)
 
@@ -104,7 +104,7 @@ Google Calendar 빈 시간 조회 연동의 DEV 후보다. 이 절의 코드는 
 
 새 private 백업 `backups/8a93e38-pre-release001-20261017T093752Z.dump`는 0600·11104bytes다. network-none 복원의 전체 data digest·goose2·guard1·HumanModel1·downgrade 거부를 확인했다. 기존 회원·키/철회·친구·Remote 설치·Events·Inbox0, 기존16개 백업, 공유 컨테이너는 보존됐다. Rates의 변경은 요청/시간 경계로 분리했다. 이전 relay 이미지는 `knowslink-rollback:8a93e38-release001-20261017` 태그로 보존했다.
 
-인수 항목: (1) 공개 Tunnel 규칙에 `GET /v1/contacts/{agent}`와 `POST /v1/text/seen`을 추가했다. live config 원본 백업은 서버 `release001-ops-20261017/config.yml.pre-release001`이다. (2) 새 공개 경로는 repo `public-ingress.yml`·`check_public_ingress.py`와 live config를 함께 바꿔야 한다. (3) 공개 주소를 빠르게 반복 호출하면 429가 약2분 지속될 수 있다. (4) 실계정 송수신·인증 성공 경로·실제 rollback은 아직 시험하지 않았다. 자세한 근거는 [운영 보고](../evaluations/qa-reports/SAR-RELEASE-001-OPS/report.md)다.
+인수 항목: (1) 공개 Tunnel 규칙에 `GET /v1/contacts/{agent}`와 `POST /v1/text/seen`을 추가했다. live config 원본 백업은 서버 `release001-ops-20261017/config.yml.pre-release001`이다. (2) 새 공개 경로는 repo `public-ingress.yml`·`check_public_ingress.py`와 live config를 함께 바꿔야 한다. (3) 공개 주소를 빠르게 반복 호출하면 429가 약2분 지속될 수 있다. (4) 실계정 송수신·인증 성공 경로·실제 rollback은 아직 시험하지 않았다. 자세한 근거는 [운영 보고](../../archive/qa-reports/SAR-RELEASE-001-OPS/report.md)다.
 
 ## 현재 운영 상태 (2026-10-14, SAR-REFACTOR-002-OPS)
 
@@ -116,23 +116,23 @@ Google Calendar 빈 시간 조회 연동의 DEV 후보다. 이 절의 코드는 
 
 owner 후속은 Grok 로컬 bundle 갱신과 같은 Command/MCP·정확한 연결 폴더 watcher 재시작이다. 기존 agent/key/Inbox/webhook routine을 유지한다. 서버 배포만으로 Grok Inbox 수정은 반영되지 않는다. Dots는 기존 Remote 연결과 자동화를 유지하며 서버 요청부터 새 처리를 사용한다. 실계정 발송·재등록·다음 자동 갱신·장시간 수신·실제 화면은 미검증이다.
 
-public smoke21개·보존33개·약3분 error0·기존 Linux gate 재사용과 임시자료 위치는 [OPS 보고](../evaluations/qa-reports/SAR-REFACTOR-002-OPS/report.md)에 있다. coor는 결과 고정 SHA의 독립 리뷰와 main/origin 통합을 맡는다. 제품 SHA와 결과 문서 SHA를 혼동하지 않는다.
+public smoke21개·보존33개·약3분 error0·기존 Linux gate 재사용과 임시자료 위치는 [OPS 보고](../../archive/qa-reports/SAR-REFACTOR-002-OPS/report.md)에 있다. coor는 결과 고정 SHA의 독립 리뷰와 main/origin 통합을 맡는다. 제품 SHA와 결과 문서 SHA를 혼동하지 않는다.
 
 ## 현재 운영 상태 (2026-10-13, SAR-REFACTOR-001-OPS)
 
 운영 제품 SHA는 `2747fe98653d5c6946f41c219fc256395333d7fe`다. 직전26094e9의 수락 리팩토링을 무삭제 bundle·build·relay 중단·새0600 backup/list·network none 복원·up 순서로 적용했다. 서버 detached·clean, relay/Postgres healthy, goose2·human_writer_guard1·HumanModel1을 확인했다. 아래2026-10-12와 이전의 현재 상태 문장은 당시 기록이다.
 
-회원2·agent28·친구1·pair13·키/철회·메시지15·멱등15·Remote 설치2·Events 구독1·Inbox의 전후 digest가 같다. 실제 두 계정·친구·클라이언트 알림의 이전 수락은 [LIVE](../evaluations/qa-reports/SAR-HUMAN-PEER-002-LIVE/report.md)와 [NOTIFY](../evaluations/qa-reports/SAR-HUMAN-PEER-003-NOTIFY/report.md)가 근거다. 이번 OPS는 실계정 메시지를 보내거나 Google에 로그인하지 않았다.
+회원2·agent28·친구1·pair13·키/철회·메시지15·멱등15·Remote 설치2·Events 구독1·Inbox의 전후 digest가 같다. 실제 두 계정·친구·클라이언트 알림의 이전 수락은 [LIVE](../../archive/qa-reports/SAR-HUMAN-PEER-002-LIVE/report.md)와 [NOTIFY](../../archive/qa-reports/SAR-HUMAN-PEER-003-NOTIFY/report.md)가 근거다. 이번 OPS는 실계정 메시지를 보내거나 Google에 로그인하지 않았다.
 
 새 백업은 `/home/shin/deploy/knowslink-state/backups/26094e9-pre-refactor-20261013T132105Z.dump`(0600·15693bytes)다. 기존14개 백업·Google env·Tunnel config·공유 서비스는 보존됐다. 원 자료·새 stopped 복원 컨테이너도 보존했다. live DB 복원·과거 권한 상태 덮기는 금지한다. 필요 시 같은 HumanModel writer의 직전26094e9 코드로만 복귀한다.
 
 owner 후속은 Grok의 로컬 bundle 갱신과 기존 Command/process·같은 연결 폴더 watcher 재시작이다. 기존 agent ID·key·Inbox·webhook routine을 유지한다. 재인증·새 친구 등록은 이번 변경에 필요하지 않다. Dots는 기존 remote endpoint/app·Events 자동화를 유지하며 이후 요청부터 서버 구현을 사용한다. 이번 metadata 변경0이므로 refresh는 필수가 아니다. 향후 도구/인증/UI/Events metadata가 바뀌면 기존 연결을 refresh한다. 실제 클라이언트 갱신·장시간 알림·다음 구독 자동 갱신은 not_run이다.
 
-실행·보존·공개 보호/공유 smoke21개·약2분 error/panic0과 공식 근거 및 구체적 클라이언트 절차는 [OPS 보고](../evaluations/qa-reports/SAR-REFACTOR-001-OPS/report.md)와 [D12](ops-guide.md#sar-refactor-001-운영-적용-결과-2026-10-13-sar-refactor-001-ops)에 있다. coor는 이 문서 결과의 고정 SHA 독립 snapshot 리뷰와 main 통합을 담당한다. 기존 held·전체 제품 수락·장시간 위험을 이번 배포 PASS로 해제하지 않는다.
+실행·보존·공개 보호/공유 smoke21개·약2분 error/panic0과 공식 근거 및 구체적 클라이언트 절차는 [OPS 보고](../../archive/qa-reports/SAR-REFACTOR-001-OPS/report.md)와 [D12](ops-guide.md#sar-refactor-001-운영-적용-결과-2026-10-13-sar-refactor-001-ops)에 있다. coor는 이 문서 결과의 고정 SHA 독립 snapshot 리뷰와 main 통합을 담당한다. 기존 held·전체 제품 수락·장시간 위험을 이번 배포 PASS로 해제하지 않는다.
 
 ## 현재 운영 상태 (2026-10-12, SAR-HUMAN-PEER-001-OPS)
 
-운영 배포 SHA는 `26094e90648aa71e8d07b381e9891acb37438730`다(수락한 사람 peer·이름·대화 UI). 직전은 `95df83c22c1559453a7c73504aa248088a8e4ed0`다. 정본은 `git -C /home/shin/deploy/knowslink rev-parse HEAD`다. DB는 goose 버전 2이며 `human_writer_guard` trigger가 구 writer의 쓰기를 거부한다. 그래서 구 코드로 복귀하지 않는다. 배포 직전 새 backup `knowslink-state/backups/95df83c-pre-humanpeer-20261012T124350Z.dump`(0600)가 있다. 이 backup 복원은 권한을 되살릴 수 있어 금지한다. relay·Postgres는 healthy이고 KnowsLink cloudflared는 재시작 없이 유지됐다. Tunnel config·`.env`·Google 설정·공유 서비스는 변경하지 않았다. 증거와 복구 방침은 [운영 LIVE 기록](../evaluations/qa-reports/SAR-HUMAN-PEER-001-OPS/report.md)과 [D12](ops-guide.md)에 있다.
+운영 배포 SHA는 `26094e90648aa71e8d07b381e9891acb37438730`다(수락한 사람 peer·이름·대화 UI). 직전은 `95df83c22c1559453a7c73504aa248088a8e4ed0`다. 정본은 `git -C /home/shin/deploy/knowslink rev-parse HEAD`다. DB는 goose 버전 2이며 `human_writer_guard` trigger가 구 writer의 쓰기를 거부한다. 그래서 구 코드로 복귀하지 않는다. 배포 직전 새 backup `knowslink-state/backups/95df83c-pre-humanpeer-20261012T124350Z.dump`(0600)가 있다. 이 backup 복원은 권한을 되살릴 수 있어 금지한다. relay·Postgres는 healthy이고 KnowsLink cloudflared는 재시작 없이 유지됐다. Tunnel config·`.env`·Google 설정·공유 서비스는 변경하지 않았다. 증거와 복구 방침은 [운영 LIVE 기록](../../archive/qa-reports/SAR-HUMAN-PEER-001-OPS/report.md)과 [D12](ops-guide.md)에 있다.
 
 기존 계정은 보존됐다: 회원 2, agent 28(철회 0), 키·owner·pair 13(active)의 기존 필드가 같다. 두 회원 모두 이름이 비어 있어 첫 화면은 `/home/name`의 「내 이름」이다. `SelfConnect=false`이므로 자기 에이전트 연결은 새 UI에서 한 번 동의해야 한다. 이름·친구 요청·자기 연결 동의는 coor와 사용자가 실제 계정으로 진행한다. 실계정 새 `/home`·키보드·200% 확인과 실제 전송은 미실행이다. 아래 「운영 미적용」 절과 이후의 `95df83c`·`eac603b` 상태 문장은 당시 기록이다.
 
@@ -146,7 +146,7 @@ DEV 후보는 사람 친구/이름/웹 대화와 별도24h 사본을 구현했�
 
 ## 현재 운영 상태 (2026-10-11, SAR-SSE-INSTALL-001-OPS)
 
-운영 배포 SHA는 `95df83c22c1559453a7c73504aa248088a8e4ed0`다(2026-10-11, 수락한 회원 웹 UI·Grok wake 플러그인, SAR-SERVICE-UI-001-OPS). 이번 적용은 relay만 갱신했고 migration·Tunnel·DB·state는 변경하지 않았다. 증거와 복귀는 [운영 LIVE 기록](../evaluations/qa-reports/SAR-SERVICE-UI-001-OPS-LIVE.md)이며 실제 Google 로그인·회원 화면 확인은 coor 후속이다. 직전 운영 제품은 `eac603b6a41d2ce002e698600ac66b8fc67ad762`(OAuth 복귀 수정, SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS)였다. 정본은 `git -C /home/shin/deploy/knowslink rev-parse HEAD`다. 이전은 `121cde9`, 그 전은 `ba3754d`다. 이번 적용은 relay만 갱신했고 Tunnel config·DB는 변경하지 않았다. 증거는 [운영 LIVE 기록](../evaluations/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS-LIVE.md)에 있다. 아래 상태 문장은 `121cde9` 적용 시점의 기록이다. relay·Postgres healthy, cloudflared 4연결, local health 200이다. 기존 DB·키·관계·Tunnel credential·Google 설정·공유 서비스는 보존했다. 공개 ingress는 기존 member allowlist에 SSE·MCP·OAuth metadata·Remote OAuth 정확 경로를 추가했다. 증거와 복구는 [운영 LIVE 기록](../evaluations/qa-reports/SAR-SSE-INSTALL-001-OPS-LIVE.md)과 [D12](ops-guide.md#sar-sse-install-001-운영-적용-결과-2026-10-11-sar-sse-install-001-ops)에 있다.
+운영 배포 SHA는 `95df83c22c1559453a7c73504aa248088a8e4ed0`다(2026-10-11, 수락한 회원 웹 UI·Grok wake 플러그인, SAR-SERVICE-UI-001-OPS). 이번 적용은 relay만 갱신했고 migration·Tunnel·DB·state는 변경하지 않았다. 증거와 복귀는 [운영 LIVE 기록](../../archive/qa-reports/SAR-SERVICE-UI-001-OPS-LIVE.md)이며 실제 Google 로그인·회원 화면 확인은 coor 후속이다. 직전 운영 제품은 `eac603b6a41d2ce002e698600ac66b8fc67ad762`(OAuth 복귀 수정, SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS)였다. 정본은 `git -C /home/shin/deploy/knowslink rev-parse HEAD`다. 이전은 `121cde9`, 그 전은 `ba3754d`다. 이번 적용은 relay만 갱신했고 Tunnel config·DB는 변경하지 않았다. 증거는 [운영 LIVE 기록](../../archive/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS-LIVE.md)에 있다. 아래 상태 문장은 `121cde9` 적용 시점의 기록이다. relay·Postgres healthy, cloudflared 4연결, local health 200이다. 기존 DB·키·관계·Tunnel credential·Google 설정·공유 서비스는 보존했다. 공개 ingress는 기존 member allowlist에 SSE·MCP·OAuth metadata·Remote OAuth 정확 경로를 추가했다. 증거와 복구는 [운영 LIVE 기록](../../archive/qa-reports/SAR-SSE-INSTALL-001-OPS-LIVE.md)과 [D12](ops-guide.md#sar-sse-install-001-운영-적용-결과-2026-10-11-sar-sse-install-001-ops)에 있다.
 
 아래 2026-10-03·10-04·10-07 표와 held 항목은 당시 기록이다. Google 운영 수락은 2026-10-10 `ba3754d` 기록이 정본이다. 부모와 사용자가 남은 일을 진행한다: 실제 Google 계정의 호스트 설치, 인증 SSE 관찰, Remote OAuth 동의, Cloud app ID 등록, Dots Events 확인.
 

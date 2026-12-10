@@ -11,13 +11,13 @@ summary: 수락한 사람 peer·UI 26094e9를 backup·격리 복원·migration 0
 
 ## 범위와 기준
 
-배포 제품 SHA는 `26094e90648aa71e8d07b381e9891acb37438730`이다. 준비·기록 main은 `3425267`이며 제품 파일은 같다. 지시서 attempt는 `f7ff48dfbefc43d2ab71fae18ad90c57`이다. 규약은 `fullops-common-0.3.3`, `project.md`, 문서 작성 규칙, AGENTS의 Windows 파일 작업 안전이다. 테스트 레벨 lite, 하위 위임 standard다. 서버 작업은 순서 의존이 있어 하위 에이전트를 쓰지 않았다. 제품 코드·정책·migration·compose·ingress는 바꾸지 않았다. 증거 정본은 [운영 LIVE 기록](../../evaluations/qa-reports/SAR-HUMAN-PEER-001-OPS/report.md)이다.
+배포 제품 SHA는 `26094e90648aa71e8d07b381e9891acb37438730`이다. 준비·기록 main은 `3425267`이며 제품 파일은 같다. 지시서 attempt는 `f7ff48dfbefc43d2ab71fae18ad90c57`이다. 규약은 `fullops-common-0.3.3`, `project.md`, 문서 작성 규칙, AGENTS의 Windows 파일 작업 안전이다. 테스트 레벨 lite, 하위 위임 standard다. 서버 작업은 순서 의존이 있어 하위 에이전트를 쓰지 않았다. 제품 코드·정책·migration·compose·ingress는 바꾸지 않았다. 증거 정본은 [운영 LIVE 기록](../../../archive/qa-reports/SAR-HUMAN-PEER-001-OPS/report.md)이다.
 
 | 구분 | 근거 |
 |---|---|
-| 이전 운영 | `95df83c`, [SERVICE-UI LIVE 기록](../../evaluations/qa-reports/SAR-SERVICE-UI-001-OPS-LIVE.md) |
-| 독립 QA·리뷰 | [TESTER 리뷰](../../evaluations/qa-reports/SAR-HUMAN-PEER-001-TESTER-review/report.md), [UI delta 리뷰](../../evaluations/qa-reports/SAR-HUMAN-PEER-001-UI-DELTA-review/report.md) |
-| 시각 수락 | [VISUAL 최종 보고](../../evaluations/qa-reports/SAR-HUMAN-PEER-001-VISUAL/final-report.md) |
+| 이전 운영 | `95df83c`, [SERVICE-UI LIVE 기록](../../../archive/qa-reports/SAR-SERVICE-UI-001-OPS-LIVE.md) |
+| 독립 QA·리뷰 | [TESTER 리뷰](../../../archive/qa-reports/SAR-HUMAN-PEER-001-TESTER-review/report.md), [UI delta 리뷰](../../../archive/qa-reports/SAR-HUMAN-PEER-001-UI-DELTA-review/report.md) |
+| 시각 수락 | [VISUAL 최종 보고](../../../archive/qa-reports/SAR-HUMAN-PEER-001-VISUAL/final-report.md) |
 | 기술 인계 | [D07](../../design-docs/database-design.md#sar-human-peer-001-dev-후보), [DEV 기록](SAR-HUMAN-PEER-001-DEV.md) |
 
 ## 지시서 전제와의 충돌 처리

@@ -30,7 +30,7 @@ parallel: on
   - DB 마이그레이션
   - 기존 보안 규칙의 완화. 주인 웹 세션, 5분 재인증, 지문 확인, 다른 주인 agent 접근 금지를 말한다.
   - agent 병합 기능
-- 상위 의도: [SAR-AGENT-REATTACH-001](../docs/planning/intents/SAR-AGENT-REATTACH-001.md)
+- 상위 의도: [SAR-AGENT-REATTACH-001](../../docs/planning/intents/SAR-AGENT-REATTACH-001.md)
 
 ## 현재 상황과 확인 근거
 

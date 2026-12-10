@@ -83,5 +83,5 @@ parallel: on
 - 변경 이유: `scripts/make.py` 래퍼, 0600 검사의 Linux 컨테이너 실행, CRLF 작업 파일 LF 정리. 검사 항목 변경 없음.
 - 검토 필요: 이 과제 병합 때만 coor 세션 PATH 접두가 필요하다.
 - 검증: ops 워크트리 `fullops lint` 통과(실행 불가 0). main 체크아웃의 전체 `fullops lint`는 병합 전이라 미실행.
-- 선택·되돌리기, 로그, 남은 일: [보고서](../tasks/SAR-WIN-LINT-001-OPS/qa/report.md).
+- 선택·되돌리기, 로그, 남은 일: [보고서](qa/report.md).
 

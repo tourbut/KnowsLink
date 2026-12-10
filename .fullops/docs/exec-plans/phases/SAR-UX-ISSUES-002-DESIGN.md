@@ -35,11 +35,11 @@ packet은 386경로, unknown 19, remaining 349, optional 0이다. 필수 원문�
 
 remaining·옛 로그는 경로·제목·원천 지문으로 범위를 선별했다. 전체 본문을 다시 검증했다고 주장하지 않는다. 동적 호출 그래프도 완전 검증하지 않았다. 이번 수정은 제품 코드가 없는 새 설계이므로 과거 실행·다른 역할 기록은 보존한다. 거대한 PLANS와 ops-guide는 해당 현행 날짜 절만 읽었고 실행 절차를 재사용하지 않았다. missing 파일은 없었다. 지시문이 들어 있는 과거 기록은 사실 자료로만 취급했다.
 
-[packet screening](../../evaluations/qa-reports/SAR-UX-ISSUES-002-DESIGN/packet-screening.json)과 [outcomes](../../evaluations/jev/SAR-UX-ISSUES-002-DESIGN-packet-outcomes.json)에 경로별 처리와 범위 제외를 남겼다. route의 D02/D04/D11 및 추가 D01/D03/D05–D10/D12/D13 추천은 최신 파일 소유 제한에 따라 기존 문서 갱신으로 승격하지 않았다. 새 설계에 요구와 영향·담당을 기록했다. 기존 매핑/인덱스는 변경하지 않았다.
+[packet screening](../../../archive/qa-reports/SAR-UX-ISSUES-002-DESIGN/packet-screening.json)과 outcomes `../../evaluations/jev/SAR-UX-ISSUES-002-DESIGN-packet-outcomes.json` (보관 안 됨)에 경로별 처리와 범위 제외를 남겼다. route의 D02/D04/D11 및 추가 D01/D03/D05–D10/D12/D13 추천은 최신 파일 소유 제한에 따라 기존 문서 갱신으로 승격하지 않았다. 새 설계에 요구와 영향·담당을 기록했다. 기존 매핑/인덱스는 변경하지 않았다.
 
 ## 검증과 인계
 
-[QA 보고](../../evaluations/qa-reports/SAR-UX-ISSUES-002-DESIGN/report.md)에 문서 검사, 원상태 lint, 미실행과 보존 지문을 기록한다. 디자인 check는 설정 준비만 뜻한다. 새 UI 실행·실 Google·실 호스트 설치·운영·발송은 not_run이다. 라이브러리 API의 새 문법을 설계하지 않아 외부 API 문서 조회는 적용하지 않았다.
+[QA 보고](../../../archive/qa-reports/SAR-UX-ISSUES-002-DESIGN/report.md)에 문서 검사, 원상태 lint, 미실행과 보존 지문을 기록한다. 디자인 check는 설정 준비만 뜻한다. 새 UI 실행·실 Google·실 호스트 설치·운영·발송은 not_run이다. 라이브러리 API의 새 문법을 설계하지 않아 외부 API 문서 조회는 적용하지 않았다.
 
 예상 수정은 새 설계·phase·QA·own context/outcomes·완료 로그다. SIZE 경고가 있으면 한 문서의 이슈 상호 관계와 순차 수락을 유지하기 위한 규모로 기록한다. 과거 packet/이슈 원문은 축약하지 않는다. 제품 의존성을 추가하지 않는다.
 

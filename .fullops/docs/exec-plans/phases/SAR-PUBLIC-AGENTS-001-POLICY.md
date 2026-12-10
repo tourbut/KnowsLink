@@ -13,13 +13,13 @@ summary: L2 재초대와 기록 보호의 교체·목록 정리 제품 답 및 D
 
 designer는 원본 AGENTS 보안 리뷰 L2의 모호한 제품 기준을 결정했다. 제품 규칙 결정은 완료했다. 구현 준수·독립 QA·직접 시각 수락·일반 서비스 공개 수락은 후속이다.
 
-기준 ref는 `d1651784c4338efeb0d6141467d563c6b354e4a5`다. 기록 시작 HEAD는 `53aab5d7acf518ca02aad118e07bd1167ab8af8b`다. 원본 제품 관측 대상은 `d1eef9bb90b9726149980320c42fb1fdbcaf584a`다. 적용 기준은 `fullops-common-0.3.3`·FULLOPS·project·document-writing·designer context다. 예외는 없다. Jev 후보·분류는 [기존 context](../../evaluations/jev/SAR-PUBLIC-AGENTS-001-POLICY-context.json)를 재사용했다. D09/D10 추천은 DEV 소유여서 수정하지 않았다.
+기준 ref는 `d1651784c4338efeb0d6141467d563c6b354e4a5`다. 기록 시작 HEAD는 `53aab5d7acf518ca02aad118e07bd1167ab8af8b`다. 원본 제품 관측 대상은 `d1eef9bb90b9726149980320c42fb1fdbcaf584a`다. 적용 기준은 `fullops-common-0.3.3`·FULLOPS·project·document-writing·designer context다. 예외는 없다. Jev 후보·분류는 기존 context `../../evaluations/jev/SAR-PUBLIC-AGENTS-001-POLICY-context.json` (보관 안 됨)를 재사용했다. D09/D10 추천은 DEV 소유여서 수정하지 않았다.
 
 제품 답은 다음과 같다. 유효한 pending 또는 active의 반복 초대는 새 초대를 만들지 않는다. 거절·만료·양측 중 어느 쪽 철회 뒤에는 새로운 수동 초대를 허용한다. 새 수신 owner가 명시적으로 수락하기 전에는 메시지를 거부한다. 이전 종료 세대의 권한은 복구하지 않는다. 새 수락은 이전과 구별되는 관계 세대를 사용한다. 자동 재초대·자동 복구는 금지한다. 기존 제품 수치와 현재 권한 경계는 유지한다.
 
 ## 원문과 근거
 
-- [원본 리뷰 L2](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-REVIEW-review/report.md#l2--low-제품-판단-필요-거절만료-뒤-같은-대상에게-즉시-재초대할-수-있다)는 B 거절 뒤 A의 새 pending·Generation 증가·B 차단 수단 부재를 관측했다. PS의 “반복 초대는 새 초대를 만들지 않는다”의 범위가 불명확했다.
+- [원본 리뷰 L2](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-REVIEW-review/report.md#l2--low-제품-판단-필요-거절만료-뒤-같은-대상에게-즉시-재초대할-수-있다)는 B 거절 뒤 A의 새 pending·Generation 증가·B 차단 수단 부재를 관측했다. PS의 “반복 초대는 새 초대를 만들지 않는다”의 범위가 불명확했다.
 - [일반 서비스 D02](../../planning/product-specs/SAR-PUBLIC-SERVICE.md)의 PS-07은 수신 owner 결정·양측 철회·재수락의 새 세대를 요구한다. PS-11은 송신 pending·rate·전체 자원 제한과 안전 정리 분리를 요구한다. 거절을 영구 차단으로 정한 기존 요구는 없다.
 - [frozen 원천](../../planning/sources/silent-agent-relay/protocol.md)의 Security 절은 현재 key/pair/owner 재검사와 unpair 후 새 관계 세대를 요구한다. C5의 `Auto reinvite = current active pair only`는 현재 active 반복에 한정한다. 최신 일반 서비스 D02가 종료 뒤 수동 재초대의 제품 해석을 정한다. frozen의 보안 경계·wire·보존 조건은 대체하지 않는다.
 - [원본 UI 관측](../../design-docs/mockups/SAR-PUBLIC-AGENTS-001-UI.md)은 UX04–05 FAIL/보류다. F-UI-01 모바일 지문 overflow와 F-UI-02 오류 뒤 복귀 부재는 미해결 medium이다. low F-UI-03/04·blank PNG·metadata 검사 원실패·보정 근거·최종 통과 기록도 보존한다.
@@ -91,11 +91,11 @@ DEV는 기술값·API·정리/포화 구현과 자동 검사를 맡는다. TESTE
 - `deliverables.py --repo . --strict`: exit 0. 검사 13·미작성 0·문제 0·경고 0이다.
 - 정책 동작·실제 브라우저·실제 이메일·운영 검증은 미실행이다. 문서 변경 과제이며 DEV 구현과 고정 후보의 독립 검증이 선행해야 한다. 기존 관측을 새 PASS로 바꾸지 않는다.
 
-- 깨끗한 기록 HEAD `1de5de129697d138b9c5fb59432c30e8b99bfb4d`에서 `lint.py --repo . --from d1651784c4338efeb0d6141467d563c6b354e4a5 --out <레포 밖 JSON>`은 exit 0이다. ERROR 0·WARNING 1·실행 불가 0이며 등록 product-lint(`make lint`)·product-test(`make test`) 모두 exit 0이다. 원본 JSON은 [record-lint.json](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-POLICY/record-lint.json)에 보존했다.
+- 깨끗한 기록 HEAD `1de5de129697d138b9c5fb59432c30e8b99bfb4d`에서 `lint.py --repo . --from d1651784c4338efeb0d6141467d563c6b354e4a5 --out <레포 밖 JSON>`은 exit 0이다. ERROR 0·WARNING 1·실행 불가 0이며 등록 product-lint(`make lint`)·product-test(`make test`) 모두 exit 0이다. 원본 JSON은 [record-lint.json](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-POLICY/record-lint.json)에 보존했다.
 - WARNING은 SIZE-001의 기존 누적 PLANS 842줄(기준 ref 819줄, 상한 500줄)이다. 이번 designer는 자기 결과만 추가했다. 기존 통합·실패 기록을 임의 삭제하거나 타 역할 소유 문서를 분할하지 않는다. 경고는 coor의 별도 정리 판단 대상으로 유지한다. SIZE-002·DEP-001은 없다. 제품 코드·의존성 변경은 0이다.
 - 기록 시작 HEAD 대비 문서 파일만 바뀌었다. 제품 기본값 표의 값 열은 전후 동일하다. 원본 리뷰·UI 보고서 byte 동일과 UI 증거 폴더 diff 0을 확인했다. 새 원천 문서의 로컬 링크도 존재한다. 이 정적 대조는 exit 0이다.
 - 완료 전문은 `work.py finish --repo . --role designer --key SAR-PUBLIC-AGENTS-001-POLICY`로 보존한다. finish 뒤 빈 인박스와 로그 전문 일치를 확인하고 커밋한다. 최종 깨끗한 HEAD의 동일 lint 재검사 결과와 고정 SHA는 worker_done에 기록한다. 새 정책 동작이 검증됐다는 뜻은 아니다.
-- `work.py finish`는 exit 0이다. [완료 로그](../../../handovers/logs/2026-10-06_to_designer.md)에 지시서·제품 답·완료 보고 전문을 보존했다. 보존 전 인박스 전문과 로그 추가분의 일치 및 빈 인박스를 확인했다(exit 0).
+- `work.py finish`는 exit 0이다. [완료 로그](../../../archive/handovers/2026-10-06_to_designer.md)에 지시서·제품 답·완료 보고 전문을 보존했다. 보존 전 인박스 전문과 로그 추가분의 일치 및 빈 인박스를 확인했다(exit 0).
 
 ### 추가 지시의 완료 보존 방식
 
@@ -103,7 +103,7 @@ DEV는 기술값·API·정리/포화 구현과 자동 검사를 맡는다. TESTE
 
 추가 지시 `msg_750122334b74`와 DEV-FIX fixed `4a1b80aec8fa6a06144d51f3a5609927a2644928`를 연결했다. 읽은 DEV 기록은 해당 고정 SHA와 byte 동일하다. 새 제품 조건의 구현 준수·독립 QA·직접 UI PASS는 선언하지 않는다. 추가 완료 전문도 날짜별 같은 designer 로그에 별도 항목으로 보존한다.
 
-추가 기록 HEAD `a111972011a0e1ece18b2bbcf499eb40f0e8ec75`의 FullOps lint는 지시서 기준 d165178에서 exit 0, ERROR 0·WARNING 1·실행 불가 0이다. 등록 product-lint·product-test도 각각 exit 0이다. [추가 기록 원본 JSON](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-POLICY/supplement-record-lint.json)에 보존했다. WARNING은 기존 PLANS 844줄(기준 ref 819줄, 상한 500줄)이다. 기존 기록을 임의 삭제하지 않았다. 초기 완료 직전 3aa073b의 검사도 [추가 지시 전 결과](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-POLICY/pre-handoff-final-lint.json)에 보존했다.
+추가 기록 HEAD `a111972011a0e1ece18b2bbcf499eb40f0e8ec75`의 FullOps lint는 지시서 기준 d165178에서 exit 0, ERROR 0·WARNING 1·실행 불가 0이다. 등록 product-lint·product-test도 각각 exit 0이다. [추가 기록 원본 JSON](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-POLICY/supplement-record-lint.json)에 보존했다. WARNING은 기존 PLANS 844줄(기준 ref 819줄, 상한 500줄)이다. 기존 기록을 임의 삭제하지 않았다. 초기 완료 직전 3aa073b의 검사도 [추가 지시 전 결과](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-POLICY/pre-handoff-final-lint.json)에 보존했다.
 
 추가 strict는 exit 0(13개·문제 0·경고 0)이다. 공백·원본 리뷰/UI·첫 아카이브 byte 동일·로컬 링크 존재 확인도 exit 0이다. 정책 동작·교체의 독립 QA·실제 화면·OPS 실제 자원/복원 검증은 미실행이며 고정 수정 후보의 후속이다. 같은 Dispatch의 전체 최종 SHA와 검사 결과는 worker_done으로 고정한다.
 

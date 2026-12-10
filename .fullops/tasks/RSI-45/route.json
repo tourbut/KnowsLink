@@ -1,0 +1,53 @@
+{
+  "v": 1,
+  "key": "RSI-45",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "dev 인박스는 주인 판단으로 멈춘 보류 과제(SAR-ORCA-LINUX-WATCH-RECV-001-DEV)가 점유. 문서 링크 정리는 RSI-18(문서 이동)과 같은 ops 문서 정비라 ops가 맡는다",
+  "request_file": ".fullops/tasks/RSI-45/request.md",
+  "request_sha256": "0bb999f0c4834726323ced9a9fdffc7281502313270b758137f6abcb3992e9cf",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796872336,
+  "history": [
+    {
+      "v": 1,
+      "key": "RSI-45",
+      "class": "direct",
+      "role": "dev",
+      "deliverables": [],
+      "origin": "user",
+      "decided_by": "jev",
+      "reason": "",
+      "request_file": ".fullops/tasks/RSI-45/request.md",
+      "request_sha256": "fbd775ddc5fc986e477903b6c86d275f8d48d35c69f03f6830086bb42b486e5b",
+      "probabilities": {
+        "role": 0.67,
+        "scope": 0.99
+      },
+      "thresholds": {
+        "deliverable": 0.5,
+        "role": 0.6,
+        "scope": 0.8
+      },
+      "tuples": {},
+      "created_at": 1796872311,
+      "history": []
+    }
+  ]
+}

@@ -16,7 +16,7 @@ summary: 독립 리뷰 F1 rate 격리와 F4 예시 설정 수정 및 F2 판단�
 - Task `task_8c3fd6fcc56b`, Dispatch `ctx_6407d8fcefa7`, coordinator `term_1db428fe-3b8f-43e5-89bd-3cadbd6720e9`, Run `run_8ca8bc058ab7`.
 - 적용 규칙: `fullops-common-0.3.2`, FULLOPS.md, project.md, orca-agents.md, document-writing.md, coding-style/testing/security. Ponytail full. 예외 없음.
 - 제품 기준: D02 [일반 이메일 서비스](../../planning/product-specs/SAR-PUBLIC-SERVICE.md) PS-01–04·PS-11 운영 기본값, frozen C1–C5. 제품 수치는 바꾸지 않았다.
-- 원천: [독립 리뷰](../../evaluations/qa-reports/SAR-PUBLIC-IDENTITY-001-REVIEW-review/report.md) F1–F4, [원본 실행 기록](SAR-PUBLIC-IDENTITY-001-DEV.md).
+- 원천: [독립 리뷰](../../../archive/qa-reports/SAR-PUBLIC-IDENTITY-001-REVIEW-review/report.md) F1–F4, [원본 실행 기록](SAR-PUBLIC-IDENTITY-001-DEV.md).
 
 ## F1 medium — principal rate 격리 (수정)
 
