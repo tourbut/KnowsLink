@@ -1,0 +1,1 @@
+RSI-60: .claude-plugin/plugin.json 버전을 기준으로 다른 플러그인 매니페스트·manifest.json·mcp.ts 서버 정보·README·hosts.md 설치 명령의 버전이 같은지 보는 새 시험
