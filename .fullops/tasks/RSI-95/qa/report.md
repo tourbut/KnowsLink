@@ -1,10 +1,10 @@
 ---
 title: RSI-95 검증 보고
 status: draft
-updated: 2026-12-10
+updated: 2026-12-11
 owner: ops
 tasks: [RSI-95]
-summary: lint product-test에 required와 제품 경로 paths를 넣어 Makefile·의존성·SQL·설치기·대조 문서 변경에서도 시험이 돌게 하기
+summary: lint product-test에 제품 경로 paths를 넣어(required는 2회차에 제거) Makefile·의존성·SQL·설치기·대조 문서 변경에서도 시험이 돌게 하기
 ---
 
 # RSI-95 검증 보고
@@ -60,3 +60,26 @@ docs/README.md 단독 -> [skipped] product-test (건너뜀: 바뀐 파일이 명
 
 실제 `make test`는 이번에 돌지 않았다(제품 파일 변경 없음). 병합은 SAR-MCP-TEST-FLAKE-001이 main에 들어간 뒤 lead가 한다.
 복제본 `D:/workspace/KnowsLink/.devtools/rsi-95/repo-r1`은 남겼다.
+
+## 2회차 — `required` 제거 (fullops 2.9.22)
+`product-test`에서 `"required": true` 한 줄만 지웠다. `paths` 15개는 그대로. 커밋 `fd82f8ce`. 되돌리기: 이 커밋 revert.
+
+이유: 2.9.22부터 `paths`가 맞으면 코드 확장자 밖 파일만 바뀌어도 실행된다. `required`는 `LINT-002` 경고만 더했다.
+
+복제본(`D:/workspace/KnowsLink/.devtools/rsi-95/repo-r2`, 스크립트 `probe_r2.py`)에서 명령만 stub으로 바꿔 단독 변경을 `lint --from <기준>`으로 확인했다. 전부 ERROR 0 / WARNING 0.
+
+| 단독 변경 파일 | product-test |
+|---|---|
+| `Makefile` | passed |
+| `adapters/package-lock.json` (lint `exclude` 대상) | passed |
+| `db/queries/relay.sql` | passed |
+| `scripts/autosetup/knowslink-setup.ps1` | passed |
+| `docs/hosts.md` | passed |
+| `.fullops/PLANS.md` | skipped (`paths` 불일치) |
+| `Makefile`, stub 121초 | passed, `LINT-002` 없음 |
+
+본 브랜치 `lint --from origin/main`(HEAD `fd82f8ce`), product-test는 건너뜀(코드 파일 변경 없음), `LINT-002` 없음. `LINT-001`은 lint 설정이 병합 뒤 적용된다는 알림이다.
+```
+통과: head fd82f8ce2d5a / ERROR 0 / WARNING 1 / 실행 불가 0
+```
+실제 `make test`는 돌리지 않았다(제품 파일 변경 없음).
