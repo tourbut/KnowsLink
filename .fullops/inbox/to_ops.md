@@ -72,3 +72,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-81/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / 205602b2.
+- 변경 이유: PATH gofmt와 툴체인 gofmt의 정렬 차이로 lint가 반복 실패.
+- 검토 필요: Makefile(CI) 변경이라 결정 카드와 쿠어 승인 뒤 병합.
+- 검증: PATH gofmt 위반 → 안내 출력 → `make fmt` → `lint-go` 통과. lint ERROR 0, rsi check 위반 0건. Linux·macOS 실행은 못 함.
+- 선택과 되돌리기: 안내는 영어 `Fix:` 한 줄. `git revert 205602b2`.
+- 산출물: [QA 보고](../tasks/RSI-81/qa/report.md).
+- 남은 일: 승인·병합.
