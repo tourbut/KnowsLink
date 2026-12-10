@@ -53,3 +53,12 @@ summary: make test 전체 실행에서만 나는 adapters mcp.test 간헐 실패
 ## 되돌리기
 
 이 과제 커밋을 revert한다(시험 코드만 바뀜).
+
+## lint
+
+```
+[passed] product-lint: python3 scripts/make.py lint (19.6초)
+[passed] product-test: python3 scripts/make.py test (57.3초)
+WARNING SIZE-001 codex-session/connect-simple/inbox.test.ts 각 +1줄(import), 기존 상한 초과
+통과: head b63218aa1540 / ERROR 0 / WARNING 3 / 실행 불가 0
+```
