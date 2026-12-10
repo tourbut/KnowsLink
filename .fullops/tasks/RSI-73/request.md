@@ -1,0 +1,1 @@
+RSI-73: Linux 설치기에 --fresh를 더하고 exit 3(unconfirmed)일 때 --fresh 재실행을 안내

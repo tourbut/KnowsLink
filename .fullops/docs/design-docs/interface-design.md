@@ -265,7 +265,7 @@ GET `/`는 익명과 유효 세션 모두 서비스 안내 HTML을 200으로 반
 
 ## SAR-SSE-INSTALL-001 SSE 계약
 
-`GET /v1/text/events`는 헤더 `Authorization: Bearer <현재 agent credential>`만 사용한다. query 인자·다른 agent 선택은 허용하지 않는다. 현재 Google 회원/owner·agent/key가 유효해야200 `text/event-stream`이다. 잘못된/철회 자격은401, 비활성 회원은403, 연결 한도는409, 기존 rate 제한은429, DB/LISTEN 장애는503이다. stream 확정 후 권한/DB 오류는 연결을 닫는다. 비밀값을 URL이나 오류에 반환하지 않는다. 요청 헤더 `X-Knowslink-Arrival: queue`를 보낸 클라이언트(Orca 플러그인 knowslink-notify)만 arrival 프레임이 `data: {"queue":"<대기 집합 ID들의 sha256 앞 8바이트 hex>"}`이다. 새 스트림이 남은 대기열을 다시 알릴 때 같은 값이라 새 도착과 구분된다. 헤더가 없으면 지금처럼 `data: {}`다(배포된 adapter는 이 형식만 받는다).
+`GET /v1/text/events`는 헤더 `Authorization: Bearer <현재 agent credential>`만 사용한다. query 인자·다른 agent 선택은 허용하지 않는다. 현재 Google 회원/owner·agent/key가 유효해야200 `text/event-stream`이다. 잘못된/철회 자격은401, 비활성 회원은403, 연결 한도는409, 기존 rate 제한은429, DB/LISTEN 장애는503이다. stream 확정 후 권한/DB 오류는 연결을 닫는다. 비밀값을 URL이나 오류에 반환하지 않는다. 요청 헤더 `X-Knowslink-Arrival: queue`를 보낸 클라이언트(Orca 플러그인 knowslink-notify)만 arrival 프레임이 `data: {"queue":"<대기 집합 ID들의 sha256 앞 8바이트 hex>"}`이다. 새 스트림이 남은 대기열을 다시 알릴 때 같은 값이라 새 도착과 구분된다. 헤더가 없으면 지금처럼 `data: {}`다(배포된 adapter는 이 형식만 받는다). `X-Knowslink-Arrival: queue`와 함께 `X-Knowslink-Arrival-Marks: 1`도 보내면 같은 프레임에 SSE 필드 줄 `queued: <대기 ID마다 sha256 앞 4바이트 hex, 정렬, 쉼표 구분>`이 더해진다. 대기 집합이 줄어든 변화와 새 도착을 구분하는 데 쓴다. data 줄은 바뀌지 않는다. 대기가 256건을 넘으면 이 줄은 빠진다.
 
 최초 `event: ready\ndata: {}\n\n`, 유효 queued text가 있으면 `event: arrival\ndata: {}\n\n`을 보낸다. heartbeat는 `: heartbeat\n\n`이다. 신호는 원문·메시지ID·발신자·credential을 포함하지 않는다. Last-Event-ID/replay 보장은 없다. 연결마다 현재 pending을 확인하며 본문은 기존 `/v1/text/pull`·keys·persist·ack API를 재사용한다. 키/관계/세대/TTL과 서명을 본문 수신 때 다시 확인한다.
 

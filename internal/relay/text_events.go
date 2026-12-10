@@ -113,12 +113,41 @@ func arrivalFrame(pending string, queue bool) string {
 	return fmt.Sprintf("event: arrival\ndata: {\"queue\":\"%x\"}\n\n", sum[:8])
 }
 
+// arrivalMarksHeader opts a queue client into a queued: line as well. A separate header, because a relay before it
+// compares arrivalQueueHeader to "queue" exactly, and frames for clients without it stay byte for byte as they were.
+const arrivalMarksHeader = "X-Knowslink-Arrival-Marks"
+
+// arrivalMarks bounds the queued: line so a frame stays inside the plugin's 4096-byte stream buffer.
+const arrivalMarks = 256
+
+// markedArrivalFrame adds each queued ID's own short hash, sorted, so a client can tell a shrinking set from a new
+// arrival, which one digest cannot. It is a separate SSE field, which spec clients ignore, so the data line stays
+// exactly what released plugins parse. Past arrivalMarks the line is left out and the client keeps the digest rule.
+func markedArrivalFrame(pending string) string {
+	frame := arrivalFrame(pending, true)
+	ids := strings.Split(pending, ",")
+	if len(ids) > arrivalMarks {
+		return frame
+	}
+	marks := make([]string, len(ids))
+	for i, id := range ids {
+		sum := sha256.Sum256([]byte(id))
+		marks[i] = fmt.Sprintf("%x", sum[:4])
+	}
+	sort.Strings(marks)
+	return strings.TrimSuffix(frame, "\n") + "queued: " + strings.Join(marks, ",") + "\n\n"
+}
+
 func (s *Service) textEvents(w http.ResponseWriter, r *http.Request) {
 	if r.URL.RawQuery != "" || r.Header.Get("Authorization") == "" {
 		respond(w, nil, fault("invalid_auth"))
 		return
 	}
 	queue := r.Header.Get(arrivalQueueHeader) == "queue"
+	frame := func(pending string) string { return arrivalFrame(pending, queue) }
+	if queue && r.Header.Get(arrivalMarksHeader) == "1" {
+		frame = markedArrivalFrame
+	}
 	id, agent := randomToken(), ""
 	// Spend the existing rate/HTTP budget only during admission, then release it before streaming.
 	s.boundedHTTP(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -188,7 +217,7 @@ func (s *Service) textEvents(w http.ResponseWriter, r *http.Request) {
 			first = false
 		}
 		if pending != "" && pending != last {
-			if write(arrivalFrame(pending, queue)) != nil {
+			if write(frame(pending)) != nil {
 				return
 			}
 		}

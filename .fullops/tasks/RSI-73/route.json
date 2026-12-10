@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-73",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "설치기(scripts/autosetup)는 RSI-72를 한 ops 소관. dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-73/request.md",
+  "request_sha256": "931d9cef5dbee2309f95acdc9e05fe4983bf2b1a7acf552f7ca61dc9321d43ab",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796893751,
+  "history": []
+}
