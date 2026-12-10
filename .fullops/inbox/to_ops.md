@@ -34,9 +34,9 @@ parallel: on
 
 ## 해야 할 일
 
-- [ ] 현재 main에서 `OUT=.fullops/local/plugin-release/0.1.9-r2`. r1은 지우지 않는다.
-- [ ] 3절 시험(+ `python scripts/autosetup/test_console_encoding.py`), 4절 `--verify`·REPRODUCIBLE·설치기 고정값·`claude plugin validate`.
-- [ ] 5.1: `SHA256SUMS`를 r2로 다시 만들고 `adapters/releases/0.1.9.sha256`을 그 값으로 바꿔 커밋한다. `BUILT`는 r2를 만든 기준 커밋으로 보고에 적는다.
+- [x] 현재 main에서 `OUT=.fullops/local/plugin-release/0.1.9-r2`. r1은 지우지 않는다.
+- [x] 3절 시험(+ `python scripts/autosetup/test_console_encoding.py`), 4절 `--verify`·REPRODUCIBLE·설치기 고정값·`claude plugin validate`.
+- [x] 5.1: `SHA256SUMS`를 r2로 다시 만들고 `adapters/releases/0.1.9.sha256`을 그 값으로 바꿔 커밋한다. `BUILT`는 r2를 만든 기준 커밋으로 보고에 적는다.
 
 ## 완료 기준과 검증
 
@@ -60,3 +60,10 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/SAR-PLUGIN-RELEASE-019-OPS/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / `BUILT` `605c20e1`, 해시 기록 `93026fee`.
+- 변경 이유: RSI-74가 먼저 병합돼 0.1.9 묶음을 현재 `main`에서 다시 만듦. 검토 필요: 없음(멈출 조건 해당 없음).
+- 검증: 시험 25파일·설치기 시험 2종·`--verify`·REPRODUCIBLE·`plugin validate` 통과. 게시·공개 확인은 안 함.
+- 선택: 없음.
+- 산출물·로그: [보고 r2 절](../tasks/SAR-PLUGIN-RELEASE-019-OPS/qa/report.md), `.fullops/local/plugin-release/0.1.9-r2`.
+- 남은 일(lead): 병합·push, r2로 5.2, 5.3, 6절. r1 묶음은 쓰지 않는다.
