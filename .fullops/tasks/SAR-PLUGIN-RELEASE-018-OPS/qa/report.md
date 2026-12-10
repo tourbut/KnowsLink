@@ -58,3 +58,9 @@ fbf874a7cef8d0865dd82428ea4ec0e9ab81954035bc60a869a44666b3fa67b3  knowslink-code
 ## 남은 일(lead)
 
 병합·push 뒤 5.2(태그·`gh release create`, 자산은 `$OUT/a/0.1.8/knowslink-*`와 `$OUT/SHA256SUMS`), 5.3(`PUBLIC-OK`), 6절 기록(RSI-63·RSI-64 `fullops rsi release`). `$OUT`은 지우지 않는다.
+
+## 게시 결과 (lead, 5.2~5.3)
+
+- 태그 `plugin-v0.1.8` → `f2da7aa21850565f3c4828f8fddbc36a03e02660`(main). 게시 전 `RECORD-OK`, `BUILT..SHA` 묶음 대상 diff 없음, 게시 파일 5개 해시가 `SHA256SUMS`와 같음.
+- GitHub 릴리스 https://github.com/tourbut/KnowsLink/releases/tag/plugin-v0.1.8 : `isDraft=false`, 자산 6개.
+- 서버 가져오기: 공개 `install/0.1.8/knowslink-setup.sh` 200까지 10회(1분 간격) 대기, 공개 5파일 sha256 일치 → `PUBLIC-OK`. 서버 접속 없음.

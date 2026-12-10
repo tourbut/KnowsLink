@@ -436,3 +436,8 @@ D113(성철 님 승인) 뒤 2026-12-10 00:16 UTC에 lead가 `deploy-puller.sh`(s
 - 판 0.1.7(RSI-57 hosts.md 연결 실패 사유 표·대조 시험, RSI-58 Mac/Linux orca CLI를 ~/.local/bin에서도 찾기). 태그 `plugin-v0.1.7` → main `4b7da3bf`.
 - GitHub 릴리스(자산 6개) 뒤 plugin-puller가 3분 안에 `install/0.1.7/`에 공개, 공개 5파일 해시 일치(`PUBLIC-OK`). 서버 접속·운영 배포 없음.
 - 보고: [SAR-PLUGIN-RELEASE-017-OPS](../../tasks/SAR-PLUGIN-RELEASE-017-OPS/qa/report.md)
+## 플러그인 0.1.8 GitHub 릴리스 게시 — SAR-PLUGIN-RELEASE-018-OPS
+
+- 판 0.1.8(RSI-63 README 송신 실패 안내를 도구 next와 맞춤, RSI-64 watch 잠금 pid가 다른 폴더 watch면 살아 있다고 보지 않음). 태그 `plugin-v0.1.8` → main `f2da7aa2`.
+- GitHub 릴리스(자산 6개) 뒤 plugin-puller가 10분 안에 `install/0.1.8/`에 공개, 공개 5파일 해시 일치(`PUBLIC-OK`). 서버 접속·운영 배포 없음.
+- 보고: [SAR-PLUGIN-RELEASE-018-OPS](../../tasks/SAR-PLUGIN-RELEASE-018-OPS/qa/report.md)
