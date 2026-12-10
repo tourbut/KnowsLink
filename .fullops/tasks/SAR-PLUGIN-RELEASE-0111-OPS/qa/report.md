@@ -73,3 +73,12 @@ engines 하한·빌드 호스트 줄은 그대로다. `docs/hosts.md:192`의 "�
 ## 새 절차 첫 사용 소견
 
 막힌 단계는 없었다. 시험은 `fullops lint`에서 한 번만 돌았다.
+
+## 게시 결과 (lead, 5.2~5.3)
+
+- 태그 `plugin-v0.1.11` → `bf72a6fdaf980f7e9b08f8e869676737cc863da8`(main). 게시 전 `RECORD-OK`, `BUILT`(`f7d79574`)..SHA 묶음 대상 diff 없음, 게시 파일 5개 해시가 `SHA256SUMS`와 같음(`BYTES-OK`), 태그 비어 있음(`TAG-FREE`).
+- 노트(`--notes-file`): RSI-78(Windows 사설 파일 권한 검사 묶음·캐시), RSI-88(설치기 Node 22.24.0), RSI-83·RSI-86(개발 의존성 경고 정리, 묶음 동작 무변경)과 `설치 안내: docs/hosts.md`.
+- GitHub 릴리스 https://github.com/tourbut/KnowsLink/releases/tag/plugin-v0.1.11 : `isDraft=false`, 자산 6개, 13:43:06Z.
+- 서버 가져오기: puller 확인 주기 120초(같은 날 61cc2185로 600초에서 줄임) 뒤 공개 `install/0.1.11/knowslink-setup.sh` 200이 13:44:28Z, 게시부터 공개까지 1.4분. 공개 5파일 sha256 일치 → `PUBLIC-OK`. 서버 접속 없음.
+- 해시: claude-plugin.zip `4db89d96…`, codex-plugin.zip `de7bf847…`, orca-linux.tar.gz `0574770d…`, setup.ps1 `f3db67cb…`, setup.sh `c0be9b1e…`.
+- 크기: claude-plugin.zip 333319, codex-plugin.zip 324051, orca-linux.tar.gz 285745, setup.ps1 35610, setup.sh 5645.

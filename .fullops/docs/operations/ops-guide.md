@@ -454,3 +454,5 @@ D113(성철 님 승인) 뒤 2026-12-10 00:16 UTC에 lead가 `deploy-puller.sh`(s
 - 판 0.1.10(RSI-73 Linux 설치기 `--fresh`, RSI-69 README·SKILL 문구를 코드와 맞춤, RSI-70 `orca-watch.ts`·RSI-71 `text-events.ts` 분할). 태그 `plugin-v0.1.10` → main `338a1633`.
 - GitHub 릴리스(자산 6개) 뒤 plugin-puller가 7분 안에 `install/0.1.10/`에 공개, 공개 5파일 해시 일치(`PUBLIC-OK`). 서버 접속·운영 배포 없음.
 - 보고: [SAR-PLUGIN-RELEASE-0110-OPS](../../tasks/SAR-PLUGIN-RELEASE-0110-OPS/qa/report.md)
+- 2026-12-10 plugin 0.1.11 게시: 태그 `plugin-v0.1.11`(`bf72a6fd`), RSI-78·RSI-88·RSI-83·RSI-86. GitHub 릴리스(자산 6개) 뒤 plugin-puller(주기 120초)가 1.4분 안에 `install/0.1.11/`에 공개, 공개 5파일 해시 일치(`PUBLIC-OK`). 서버 접속·운영 배포 없음.
+- 보고: [SAR-PLUGIN-RELEASE-0111-OPS](../../tasks/SAR-PLUGIN-RELEASE-0111-OPS/qa/report.md)
