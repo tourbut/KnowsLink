@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-89",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "adapters inbox 시험은 RSI-74·78을 한 web",
+  "request_file": ".fullops/tasks/RSI-89/request.md",
+  "request_sha256": "ef69ea4621f87982a939dc0082fb7272e1e2a420cd9762c28fc8f5b593efe29a",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796907946,
+  "history": []
+}
