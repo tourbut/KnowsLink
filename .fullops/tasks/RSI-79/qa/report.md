@@ -1,6 +1,6 @@
 ---
 title: RSI-79 검증 보고
-status: draft
+status: review
 updated: 2026-12-10
 owner: ops
 tasks: [RSI-79]
@@ -45,7 +45,8 @@ Windows 11 같은 기계에서 `python3 scripts/make.py lint`를 실행했다. �
 
 ## 게이트
 
-`fullops lint`와 `fullops rsi check` 결과는 아래에 적는다.
+- `fullops lint --from 338a1633f0f6a95f6ca3f59a670e647edbf3ac53` (head 77c4043c): ERROR 0, WARNING 0, product-lint 25.7초(`go vet`에 새 tags 캐시가 없던 실행이 아니라 바로 이어서 돈 값이다).
+- `fullops rsi check RSI-79` (4996b747..77c4043c): 위반 0건.
 
 ## 되돌리는 방법
 
