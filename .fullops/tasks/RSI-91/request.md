@@ -1,0 +1,1 @@
+web·mcp 자체 시험을 make test에 묶기
