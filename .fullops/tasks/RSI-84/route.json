@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-84",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "Go 툴체인·Dockerfile 빌드 이미지는 ops 운영 소관. web은 RSI-83, dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-84/request.md",
+  "request_sha256": "820183c692f0564444066629da31ad5d294f32317072bd39aa5889366a1cce39",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796905821,
+  "history": []
+}
