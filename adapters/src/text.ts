@@ -13,7 +13,7 @@ import {
   uuid7,
   validText,
 } from "./core.js";
-import { privatePath } from "./private-files.js";
+import { privatePaths } from "./private-files.js";
 import { readArrivalStream } from "./text-events.js";
 import { AutoReceiver, Inbox, safeError } from "./inbox.js";
 import { GrokWake } from "./grok-wake.js";
@@ -299,9 +299,11 @@ export class TextTransport extends Adapter {
   }
 }
 export async function memberTransport(folder: string): Promise<TextTransport> {
-  for (const name of ["", "agent.json", "private.pem"]) {
-    await privatePath(join(folder, name), name === "");
-  }
+  await privatePaths([
+    [folder, true],
+    [join(folder, "agent.json"), false],
+    [join(folder, "private.pem"), false],
+  ]);
   const c: {
     relay: string;
     agent: string;

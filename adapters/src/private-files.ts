@@ -16,7 +16,8 @@ export class PrivateFolderError extends Error {
   }
 }
 const execute = promisify(execFile);
-async function windowsACL(path: string, create: boolean): Promise<void> {
+// One PowerShell process checks every path in order (RSI-78); on failure it prints the index of the path that failed.
+async function windowsACL(paths: string[], create: boolean): Promise<void> {
   await execute(
     "powershell.exe",
     [
@@ -24,8 +25,11 @@ async function windowsACL(path: string, create: boolean): Promise<void> {
       "-NonInteractive",
       "-Command",
       `$ErrorActionPreference = 'Stop'
-      $path = $env:KNOWSLINK_PRIVATE_PATH
       $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+      $paths = $env:KNOWSLINK_PRIVATE_PATHS.Split([char]10)
+      for ($i = 0; $i -lt $paths.Count; $i++) {
+      $path = $paths[$i]
+      try {
       ${
         create
           ? `$acl = New-Object System.Security.AccessControl.DirectorySecurity
@@ -41,27 +45,74 @@ async function windowsACL(path: string, create: boolean): Promise<void> {
       if ($acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value -ne $sid.Value) { throw 'private owner required' }
       foreach ($rule in $acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier])) {
         if ($rule.AccessControlType -eq 'Allow' -and $rule.IdentityReference.Value -notin @($sid.Value, 'S-1-5-18', 'S-1-5-32-544')) { throw 'private ACL required' }
+      }
+      } catch { [Console]::Out.Write($i); exit 1 }
       }`,
     ],
-    { env: { ...process.env, KNOWSLINK_PRIVATE_PATH: path }, timeout: 10000 },
-  ).catch(() => {
-    throw new PrivateFolderError(path);
+    {
+      env: { ...process.env, KNOWSLINK_PRIVATE_PATHS: paths.join("\n") },
+      timeout: 10000,
+    },
+  ).catch((e: { stdout?: unknown }) => {
+    const failed = paths[Number(e.stdout)] ?? paths[0];
+    throw new PrivateFolderError(failed!);
   });
+}
+
+// Paths that passed the Windows ACL check in this process, keyed by file identity, size and times. An ACL or owner change, also one inherited from the parent, moves ctime, so a changed path is checked again (RSI-78).
+const passedACL = new Map<string, string>();
+
+// Checks [path, directory] pairs in order and fails as checking them one by one would: on the first failing path, with the same error.
+export async function privatePaths(
+  entries: [path: string, directory: boolean][],
+): Promise<void> {
+  const pending: [path: string, key: string][] = [];
+  let failure: unknown;
+  try {
+    for (const [path, directory] of entries) {
+      const st = await lstat(path, { bigint: true });
+      if (
+        st.isSymbolicLink() ||
+        (directory ? !st.isDirectory() : !st.isFile() || st.size > 8192n)
+      )
+        throw new PrivateFolderError(path);
+      if (process.platform === "win32") {
+        // Read before the check: a change made during or after it gets a later ctime and misses this key.
+        const key = [
+          directory,
+          st.dev,
+          st.ino,
+          st.size,
+          st.mtimeNs,
+          st.ctimeNs,
+          st.birthtimeNs,
+        ].join(":");
+        if (passedACL.get(path) !== key) pending.push([path, key]);
+      } else if (
+        (Number(st.mode) & 0o077) !== 0 ||
+        Number(st.uid) !== process.getuid?.()
+      )
+        throw new PrivateFolderError(path);
+    }
+  } catch (e) {
+    failure = e;
+  }
+  if (pending.length > 0) {
+    await windowsACL(
+      pending.map(([path]) => path),
+      false,
+    );
+    if (passedACL.size > 256) passedACL.clear();
+    for (const [path, key] of pending) passedACL.set(path, key);
+  }
+  if (failure) throw failure;
 }
 
 export async function privatePath(
   path: string,
   directory = false,
 ): Promise<void> {
-  const st = await lstat(path);
-  if (
-    st.isSymbolicLink() ||
-    (directory ? !st.isDirectory() : !st.isFile() || st.size > 8192)
-  )
-    throw new PrivateFolderError(path);
-  if (process.platform === "win32") await windowsACL(path, false);
-  else if ((st.mode & 0o077) !== 0 || st.uid !== process.getuid?.())
-    throw new PrivateFolderError(path);
+  await privatePaths([[path, directory]]);
 }
 
 export async function privateDirectory(path: string): Promise<void> {
@@ -80,6 +131,6 @@ export async function privateDirectory(path: string): Promise<void> {
         throw new PrivateFolderError(path);
       });
   }
-  if (process.platform === "win32") await windowsACL(path, true);
+  if (process.platform === "win32") await windowsACL([path], true);
   await privatePath(path, true);
 }
