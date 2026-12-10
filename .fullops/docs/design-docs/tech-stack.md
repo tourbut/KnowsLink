@@ -38,7 +38,7 @@ summary: 고정 버전과 실제 SQL 및 JCS API 근거를 기록한다
 
 | 항목 | 구현 버전과 고정 방식 |
 |---|---|
-| Go | `go.mod`의 1.27.1, Docker build 이미지 1.27.1-alpine와 digest |
+| Go | `go.mod`의 1.27.5, Docker build 이미지 1.27.5-alpine와 digest |
 | pgx | `github.com/jackc/pgx/v5` 5.10.0, relay는 pgxpool, migrate는 stdlib driver |
 | goose | `github.com/pressly/goose/v3` 3.28.0, Provider API, SQL-only |
 | Node·npm | Node 22.22.2 (`.nvmrc`), npm 10.9.7, package engines |
@@ -74,7 +74,7 @@ Context7 `resolve-library-id` 후 `query-docs`로 확인했다. 비공개 코드
 - `/pressly/goose`: NewProvider·DialectPostgres·Up. Context7은 버전 없는 main 근거를 반환했다. 실제 3.28.0의 `provider.go`, `provider_options.go`, `provider_errors.go`를 로컬 module cache에서 대조했다. [3.28.0 공식 소스](https://github.com/pressly/goose/blob/v3.28.0/provider.go)와 `WithDisableGlobalRegistry(true)`의 실제 설치 API를 확인했다.
 - `/typescript-eslint/typescript-eslint`: recommended flat config 배열. 버전별 Context7 근거가 없어 설치한 8.71.0의 peer 범위와 ESLint 10의 실제 lint 실행을 대조했다. [공식 flat config 문서](https://eslint.org/docs/latest/use/configure/configuration-files)도 확인했다.
 - `/websites/sqlc_dev_en`: config version 2·Postgres·pgx/v5와 schema·query 필요 조건을 확인했다. [공식 configuration](https://docs.sqlc.dev/en/latest/reference/config.html)을 따른다. 이번 CLI는 v1.30.0이며 WithTx·:execrows·FOR UPDATE와 clock_timestamp timestamptz cast를 실제 생성·DB에서 검증한다.
-- [Go 공식 배포 목록](https://go.dev/dl/?mode=json)에서 1.27.1을 확인했다. 실제 도구 체인과 Docker build 버전이 일치한다.
+- [Go 공식 배포 목록](https://go.dev/dl/?mode=json)에서 2026-12-10에 1.27.5를 확인했다. 실제 도구 체인과 Docker build 버전이 일치한다.
 - [Compose profile 공식 문서](https://docs.docker.com/compose/how-tos/profiles/)에 따라 cloudflared를 선택 profile로 둔다. 실제 Compose config와 runtime을 별도로 검사한다.
 
 Context7의 main 근거를 고정 버전 문서라고 해석하지 않는다. 필요한 API는 설치한 실제 버전의 컴파일·실행으로 대조한다.
