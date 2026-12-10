@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-98",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "adapters 시험 러너(run-tests.mjs) 변경, ops 비어 있음",
+  "request_file": ".fullops/tasks/RSI-98/request.md",
+  "request_sha256": "9fae4106a2d69312af64045204112850f13839cceaee8513518145087fc77df4",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796913127,
+  "history": []
+}

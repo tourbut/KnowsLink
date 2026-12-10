@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-97",
+  "class": "direct",
+  "role": "tester",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "docs·대조 시험, RSI-94 뒤 tester",
+  "request_file": ".fullops/tasks/RSI-97/request.md",
+  "request_sha256": "86f6a77f32e257fc2a195c4ec5a94eb30d0912eddadaa92c4c911ec26e59e9fe",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "tester": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796913590,
+  "history": []
+}
