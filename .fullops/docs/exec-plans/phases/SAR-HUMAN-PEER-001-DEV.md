@@ -46,7 +46,7 @@ D03/D05–D11·README·adapter README/설치 skill·project를 갱신했다. 실
 
 첫 구현 commit은 `4eaefa6e0a5cf623f0d8d8080d918086f86030ec`, 다음 통합은 `f567abff18b8f6ce77fc79e6601ba7163ae7f9ff`, 회귀 보완은 `7f83fd6f3ae9945e292a86212c0ab566ea282b7a`다. 최종40SHA와 같은 HEAD의 등록 검사 결과는 worker_done과 외부 final-lint.json에 고정한다. 자기 참조를 위해 문서 속 SHA를 과거 실행 SHA로 바꾸지 않는다.
 
-실제 런타임·실행기 버전·고유 clone/DB·SMTP·loopback·공개 API fixture·PNG hash/크기·명령 exit와 보존 경로는 [runtime 보고서](../../evaluations/qa-reports/SAR-HUMAN-PEER-001-DEV-test/runtime/report.md)에 있다. Go1.27.1/Node22.22.2/Postgres17.11과 실제 SMTP sink(.invalid)만 사용했다. 키는 client private folder에 생성했고 로그인 세션/코드/키/원문을 로그로 전달하지 않았다.
+실제 런타임·실행기 버전·고유 clone/DB·SMTP·loopback·공개 API fixture·PNG hash/크기·명령 exit와 보존 경로는 [runtime 보고서](../../../archive/qa-reports/SAR-HUMAN-PEER-001-DEV-test/runtime/report.md)에 있다. Go1.27.1/Node22.22.2/Postgres17.11과 실제 SMTP sink(.invalid)만 사용했다. 키는 client private folder에 생성했고 로그인 세션/코드/키/원문을 로그로 전달하지 않았다.
 
 - 전체 cmd/internal unit, tagged integration/browser 컴파일, human 이름/친구/대화/철회/gate/remote 경계, adapter owner wire self-check, D08 source/hash/trigger self-check는 통과했다.
 - `4eaefa6`의 TestHumanPostgres는 실제 A/B/C 로그인·명명·connect proof·친구·양방향6건(3회 왕복)·signed 발송·CSRF/C 거부·해제·이력·DB downgrade 차단을 통과했다. 최신 fixture는 A2/B2/C1과 실제 자기 발송/ACK, connection-private temp SQL legacy JSON 변환 검사를 추가했다. 이 temp fixture는 실제 public schema/guard를 재사용하며 다른 시험 singleton을 바꾸지 않는다.
@@ -57,7 +57,7 @@ D03/D05–D11·README·adapter README/설치 skill·project를 갱신했다. 실
 
 ## 탐색·협업·보존과 후속
 
-packet의63개 비선택 path/category와 unknown18/remaining25 수동 검토를 [outcomes](../../evaluations/jev/SAR-HUMAN-PEER-001-DEV-packet-outcomes.json)에 기록했다. authority/current/Pair 및 모든 전송·gate·SSE·remote 호출자를 rg로 확인했다. LSP/동적 전체 그래프나 운영 DB 전체 분석을 완료했다고 주장하지 않는다.
+packet의63개 비선택 path/category와 unknown18/remaining25 수동 검토를 outcomes `../../evaluations/jev/SAR-HUMAN-PEER-001-DEV-packet-outcomes.json` (보관 안 됨)에 기록했다. authority/current/Pair 및 모든 전송·gate·SSE·remote 호출자를 rg로 확인했다. LSP/동적 전체 그래프나 운영 DB 전체 분석을 완료했다고 주장하지 않는다.
 
 하위2개만 사용했다. UI worker는 template/CSS·기존 integration fixture를, runtime worker는 자기 외부 helper/합성 환경/증거만 소유했다. 부모가 backend/adapter/SQL와 통합·실패 수정·최종 게이트를 담당했다. 하위 자체 검토를 독립 리뷰로 표시하지 않는다. nested Run 이후 parent Run check의 consumer_fenced는 coordinator가 실제 Dispatch 무교체를 확인했고 child Run mailbox check로 복구했다. task/dispatch 권한을 우회하거나 임의 재배정하지 않았다.
 
@@ -81,4 +81,4 @@ V02의 원인은 뒤에 선언된 .agent-line display:block이 .name-preview의 
 
 영향은 human_pages.go/member_pages.go와 DEV human_pages_test.go뿐이다. 모든 POST/action/hidden target/attempt/오류 회복/보존/동의 경계는 유지한다. 선택 확인은 기존 전체 라벨을 유지한다. template escaping·동명/다른 이름 대상·읽기 전용/재시도·빈 선택·gate 회귀 focused Go test는 exit0이다. tester/designer 파일·fixture, 제품 handler·권한·DB·adapter는 수정하지 않았다. SQL 전체 회귀는 정확한254ff6a의 native0 증거를 source delta 동일성 근거로 재사용한다. 새 캡처/등록 검사와 최종 source delta는 아래 완료 절에 연결한다.
 
-수정 자기 검증 결과: 실제 fe7a509 합성 auth/API/DB 두 메시지의1440×900에서 textarea top618/send bottom833이며3폭 캡처 넘침0/작은제어0이다. 복구 후 isolated profile695dbff1의9상태/14PNG 및8상태 geometry는 [V01/V02 보고](../../evaluations/qa-reports/SAR-HUMAN-PEER-001-DEV-test/runtime/v01-v02-report.md)에 연결한다. 실제 키보드/200%는 blocked_engine_focus/not_run으로 유지한다. 첫 default profile 설치와 isolated복구, CLI eval 문자열 반환의 helper 실패/교정도 보존했다. 최종 기록 SHA의 make lint/test·FullOps는 외부 v01-v02-final-lint.json과 worker_done으로 고정한다.
+수정 자기 검증 결과: 실제 fe7a509 합성 auth/API/DB 두 메시지의1440×900에서 textarea top618/send bottom833이며3폭 캡처 넘침0/작은제어0이다. 복구 후 isolated profile695dbff1의9상태/14PNG 및8상태 geometry는 [V01/V02 보고](../../../archive/qa-reports/SAR-HUMAN-PEER-001-DEV-test/runtime/v01-v02-report.md)에 연결한다. 실제 키보드/200%는 blocked_engine_focus/not_run으로 유지한다. 첫 default profile 설치와 isolated복구, CLI eval 문자열 반환의 helper 실패/교정도 보존했다. 최종 기록 SHA의 make lint/test·FullOps는 외부 v01-v02-final-lint.json과 worker_done으로 고정한다.

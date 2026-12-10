@@ -20,7 +20,7 @@ fullops-common-0.3.2, FULLOPS.md, project.md, 문서 규칙을 적용했다. ful
 - [D01](../../planning/business-plan.md)에 제품 가치·대상 사용자·freemium 방향과 미정 결정을 정리했다.
 - [새 MVP D02](../../planning/product-specs/SAR-MVP.md)에 MVP-01–16, C1–C5, frozen wire, 고정 수치, 사용자 흐름과 UI 수락 조건을 연결했다. 기존 setup D02는 수정하지 않는다.
 - [기능 백로그](../../planning/SAR-MVP-backlog.md)에 SAR-MVP-001–007을 정리했다. 첫 기능 001은 등록·수락·안전 전달·human-gate의 로컬 합성 흐름이다. ingest/queue-only로 줄이지 않는다.
-- [DEV](../../../handovers/to_dev.md)와 [TESTER](../../../handovers/to_tester.md)를 queued로 준비했다. DEV는 같은 과제에서 기술 계획·구현·관련 회귀·기술 문서 갱신을 한다. TESTER는 DEV 완료 뒤 고정 통합 후보를 기다린다. 이번에는 배정하지 않는다.
+- DEV `../../../handovers/to_dev.md` (보관 안 됨)와 TESTER `../../../handovers/to_tester.md` (보관 안 됨)를 queued로 준비했다. DEV는 같은 과제에서 기술 계획·구현·관련 회귀·기술 문서 갱신을 한다. TESTER는 DEV 완료 뒤 고정 통합 후보를 기다린다. 이번에는 배정하지 않는다.
 - 현재 없는 실제 업무 SQL·UI·실제 제품 어댑터·운영 Tunnel을 완료로 표시하지 않는다. 초기 골격 완료와 MVP 기능 완료를 구분한다.
 
 공개 A2A v0.3.0 개념 검토 완료·wire 비호환·wire 필드 미수입·owner 승인 대체 금지를 반영했다. 최신 A2A delta를 재검토하지 않았다. wire와 원천 원문은 보존한다.
@@ -37,7 +37,7 @@ designer는 원천 추적·요구사항/백로그/QA 연결·로컬 링크·fron
 
 실행 로그는 레포 밖 `/tmp/SAR-PREP-002-validation/`에 보존한다. 필요한 요약은 이 기록과 완료 아카이브에 쓴다. 레포 안에 검증용 제품 코드나 QA 러너를 만들지 않는다. 제품 build/test/runtime QA·영상·캡처는 제품 코드·UI가 없는 이번 준비에서 미적용이다. 등록 product-lint는 지시서가 요구한 FullOps lint 실행 결과로 확인한다.
 
-기존 setup 증거는 원래 대상 `0cc10b083771be9b3423833b222c57d426315333`, 최종 통합 후보 `9c96232e6230e00319c33ff77637c80923e2438b`의 초기 골격 근거다. [최종 통합 리뷰](../../evaluations/qa-reports/SAR-SETUP-001-INTEGRATION-SOURCE-review/report.md)와 기존 PLANS의 main 수락 기록을 확인했다. 새 MVP 동작 QA로 바꾸어 보고하지 않는다.
+기존 setup 증거는 원래 대상 `0cc10b083771be9b3423833b222c57d426315333`, 최종 통합 후보 `9c96232e6230e00319c33ff77637c80923e2438b`의 초기 골격 근거다. [최종 통합 리뷰](../../../archive/qa-reports/SAR-SETUP-001-INTEGRATION-SOURCE-review/report.md)와 기존 PLANS의 main 수락 기록을 확인했다. 새 MVP 동작 QA로 바꾸어 보고하지 않는다.
 
 ## 후속 담당과 수락 경계
 
@@ -67,7 +67,7 @@ designer는 DEC-01–03의 제품 정책을 담당한다. dev는 DEC-04의 인�
 
 ## 아카이브와 최종 인계 준비
 
-work.py finish는 SAR-PREP-002 지시서와 완료 보고를 기존 날짜별 [designer 완료 아카이브](../../../handovers/logs/2026-10-03_to_designer.md)에 한 번 추가했다. designer 인박스는 비웠다. 기존 완료 기록은 보존했다. DEV/TESTER는 queued를 유지한다.
+work.py finish는 SAR-PREP-002 지시서와 완료 보고를 기존 날짜별 [designer 완료 아카이브](../../../archive/handovers/2026-10-03_to_designer.md)에 한 번 추가했다. designer 인박스는 비웠다. 기존 완료 기록은 보존했다. DEV/TESTER는 queued를 유지한다.
 
 아카이브 이후 문서 8개와 로컬 링크 53개를 검사해 오류 0, 종료코드 0을 확인했다. 완료 로그의 단일 추가·빈 designer 인박스·queued DEV/TESTER도 확인했다. [검사 결과](../logs/SAR-PREP-002/document-final-before-commit.txt)를 보존한다. strict·공백·원천·제품 보존 명령의 각 종료코드 0을 별도 실행 로그에 기록했다. 이 검사는 최종 커밋 전 문서 상태의 결과다.
 

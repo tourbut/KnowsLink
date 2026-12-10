@@ -40,14 +40,14 @@ summary: singleton Postgres 상태와 epoch CAS 및 처리량 한계를 정의�
 migration `00003_relay_state_json.sql`은 `data`(jsonb)를 `state`(json, lz4)로 바꾸고 숫자 컬럼 `human_model`을 추가한다. 행 lock·epoch CAS·DB clock은 그대로다.
 guard는 JSON을 파싱하지 않고 `human_model`만 비교한다. `SaveRelay`가 State와 같은 값을 같은 문장에 쓴다. 컬럼 이름 변경으로 구 쿼리는 SQL 오류로 실패한다. Down은 실패 고정이다. 구조는 [D08](../generated/db-schema.md)이 정본이다.
 CHECK는 `json_typeof(state) = 'object'`다. `json`은 `\u0000`을 저장하므로 저장 직전 `encodedNUL`이 기존 `unavailable` 동작을 유지한다.
-`jsonb`를 쓰지 않아 Postgres 안의 파싱이 사라진다. 대신 행 크기가 약 7% 늘고(메시지 1,000건 42,286에서 45,204 byte) Go의 복사·파싱은 그대로다. 숫자·조건은 [측정 보고](../evaluations/qa-reports/SAR-DB-WAIT-001-DEV-test/report.md)를 따른다.
+`jsonb`를 쓰지 않아 Postgres 안의 파싱이 사라진다. 대신 행 크기가 약 7% 늘고(메시지 1,000건 42,286에서 45,204 byte) Go의 복사·파싱은 그대로다. 숫자·조건은 [측정 보고](../../archive/qa-reports/SAR-DB-WAIT-001-DEV-test/report.md)를 따른다.
 대기 상한 값은 [시스템 설계](../../../docs/system-design.md#db-동시성저장보관)를 따른다. 이행과 복귀 경계는 [D12](../operations/ops-guide.md#sar-db-wait-001-저장-형식-이행-2026-11-14-운영-적용)를 따른다.
 
 ## SAR-REFACTOR-002 처리 비용 확인
 
 SQL schema·JSON 저장 필드·migration·writer guard·epoch CAS는 변경하지 않는다. 24시간 보관 이력의 만료 분기는 기존 transport/claim 제거와 delivered receipt·사본 보존을 수행한다. 이 분기의 결과가 현재 권한과 무관하므로 만료 메시지의 회원 map 재탐색만 생략한다. 미만료 메시지의 철회 검사는 유지한다.
 
-[재현 벤치와 격리 DB 결과](../evaluations/qa-reports/SAR-REFACTOR-002-DEV/report.md)는 100명/200 agent·100/1000/10000개의 합성 보관 이력을 사용한다. 이 값은 운영 최대 부하나 공개 처리량 수락이 아니다. 전체 JSONB 재직렬화와 전역 row lock의 한계는 남는다. D06 필드와 D08 실제 테이블 정의의 재생성은 필요하지 않다.
+[재현 벤치와 격리 DB 결과](../../archive/qa-reports/SAR-REFACTOR-002-DEV/report.md)는 100명/200 agent·100/1000/10000개의 합성 보관 이력을 사용한다. 이 값은 운영 최대 부하나 공개 처리량 수락이 아니다. 전체 JSONB 재직렬화와 전역 row lock의 한계는 남는다. D06 필드와 D08 실제 테이블 정의의 재생성은 필요하지 않다.
 
 ## SAR-HUMAN-PEER-001 DEV 후보
 

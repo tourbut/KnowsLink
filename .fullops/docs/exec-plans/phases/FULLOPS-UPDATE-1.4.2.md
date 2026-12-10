@@ -42,8 +42,8 @@ README·docs 결과는 다른 실제 세션에서 고정 SHA snapshot으로 리�
 
 ## 완료 기록
 
-운영 적용 SHA d14a0cf076a3d82acf2015b723d891426dec1e5e는 별도 검토 세션01a135dd-d161-7c61-a4ca-69a62e2ed97d가6파일을 수락했다. reviewed6/skipped0·C/H0·review check EXIT0이다. [독립 보고](../../evaluations/qa-reports/FULLOPS-UPDATE-1.4.2-review/report.md)에 실제 양쪽 설치 receipt/hash와 설정 보존·검사 한계를 기록했다. strict13/문제0/경고0·공백 EXIT0이며 frontend configuration_ready/problems0이다. lint는 ERROR0/WARNING1/unavailable2이며 Windows make 부재를 reason에 남겼다. exact cd4dae8 Linux gate를 재사용하며 새 제품 PASS로 바꾸지 않았다.
+운영 적용 SHA d14a0cf076a3d82acf2015b723d891426dec1e5e는 별도 검토 세션01a135dd-d161-7c61-a4ca-69a62e2ed97d가6파일을 수락했다. reviewed6/skipped0·C/H0·review check EXIT0이다. [독립 보고](../../../archive/qa-reports/FULLOPS-UPDATE-1.4.2-review/report.md)에 실제 양쪽 설치 receipt/hash와 설정 보존·검사 한계를 기록했다. strict13/문제0/경고0·공백 EXIT0이며 frontend configuration_ready/problems0이다. lint는 ERROR0/WARNING1/unavailable2이며 Windows make 부재를 reason에 남겼다. exact cd4dae8 Linux gate를 재사용하며 새 제품 PASS로 바꾸지 않았다.
 
-README·docs 고정 ea80e98510af0e640557f0ea2b757c06e27a5779도 작성자와 다른 실제 세션의 리뷰19 reviewed/2 skipped·C/H0·check PASS다. 로컬링크73·기존 inbound12·소스20 오류0, 원 지시 archive와 packet192쌍·audit210경로를 확인했다. [문서 리뷰](../../evaluations/qa-reports/SAR-REPO-DOCS-001-REVIEW-review/report.md)를 보존했다.
+README·docs 고정 ea80e98510af0e640557f0ea2b757c06e27a5779도 작성자와 다른 실제 세션의 리뷰19 reviewed/2 skipped·C/H0·check PASS다. 로컬링크73·기존 inbound12·소스20 오류0, 원 지시 archive와 packet192쌍·audit210경로를 확인했다. [문서 리뷰](../../../archive/qa-reports/SAR-REPO-DOCS-001-REVIEW-review/report.md)를 보존했다.
 
 실제 main/origin main ef0d1fcbffe25b03b0dd2d7c81c470eee0b1c4f0 일반 push·fetch 일치와 두 결과 SHA의 조상 관계를 확인했다. integration pending0, DEV 완료 delivery ACK0이다. dev release는 user_takeover로 retained이며 사용자 세션을 보존했다. ops/designer 동기화 예약은 PLANS의 현재 역할 처리 기록을 따른다. 이후 커밋은 이 완료 기록과 현황판 상태만 반영한다.

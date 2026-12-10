@@ -24,7 +24,7 @@ summary: Grok 설치 QA 보고
 
 ## Grok OAuth 호환 문서 대조
 
-근거와 판정은 [adapters/README.md](../../../adapters/README.md#remote-https-oauth-호환-2026-11-28-문서-대조)에 있다. 공식 문서상 막는 점은 없지만 미확정이다. Grok Bot 문서는 OAuth 세부를 적지 않는다. Cursor MCP 문서를 간접 근거로 써서 loopback redirect 등록을 허용했다.
+근거와 판정은 [adapters/README.md](../../../../adapters/README.md#remote-https-oauth-호환-2026-11-28-문서-대조)에 있다. 공식 문서상 막는 점은 없지만 미확정이다. Grok Bot 문서는 OAuth 세부를 적지 않는다. Cursor MCP 문서를 간접 근거로 써서 loopback redirect 등록을 허용했다.
 
 ## 못 한 것
 

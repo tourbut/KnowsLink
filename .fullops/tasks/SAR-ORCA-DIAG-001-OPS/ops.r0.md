@@ -26,7 +26,7 @@ parallel: on
 - 테스트 레벨 / 병렬 방침: lite / on
 - 승인된 범위: 운영 읽기 전용 진단. 대상은 relay 로그, Redis와 Postgres 읽기, 이 PC 설치본 로그 읽기다. ops 브랜치 push(`fullops done`)는 지난 과제와 같은 기준으로 승인된 것으로 본다.
 - 추가 승인이 필요한 행위: 운영 데이터 쓰기와 삭제, 배포, 재시작, `.env`·Tunnel 변경, 메시지 재전송. 고칠 것이 보이면 고치지 말고 원인과 추천을 보고한다.
-- 상위 의도: [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md)
+- 상위 의도: [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md)
 
 ## 현재 상황과 확인 근거
 

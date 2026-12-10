@@ -22,7 +22,7 @@ DEV가 구현한 회원 웹(고정 후보 `c7828b227b5715f7bdf02bff46bf9cf102a75
 3. `capture.py`로 29개 화면 × 3개 폭을 열어 DOM을 측정하고 PNG 149개(포커스 4개 포함)와 manifest를 저장했다.
 4. `keyboard.py`로 Tab·Enter·Space 입력과 렌더 색 대비를 측정했다.
 5. 홈·연결 관리·기기 승인·receipt·오류·로그인·확인 코드·gate·원격 동의 PNG를 직접 열어 판정했다.
-6. [시각 수락 보고](../../evaluations/qa-reports/SAR-SERVICE-UI-001-VISUAL/report.md)에 발견 12건과 D04 대조를 기록했다. D04에 수락 상태 한 절(14)을 추가했다.
+6. [시각 수락 보고](../../../archive/qa-reports/SAR-SERVICE-UI-001-VISUAL/report.md)에 발견 12건과 D04 대조를 기록했다. D04에 수락 상태 한 절(14)을 추가했다.
 
 ## 결정
 

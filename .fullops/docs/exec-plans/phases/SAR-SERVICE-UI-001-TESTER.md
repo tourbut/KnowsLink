@@ -29,7 +29,7 @@ summary: 회원 웹 고정 후보 c7828b2의 독립 snapshot 리뷰와 lite 기�
 
 - 미해결 critical/high 0건. low 3건: F-1 OAuth 동의 화면 `main` 랜드마크 없음, F-2 `<code aria-labelledby>`, F-3 960px 미만 섹션 이동이 확인 필요 띠 위.
 - `make lint` 0, `make test` 0, `lint.py` ERROR 0·WARNING 4·실행 불가 0. 폭 측정 87건 overflow 0·44px 미만 0. 키보드·위험 구역 확인.
-- D04 필수 R-01–09: R-03이 부분(F-3), 나머지는 충족. 상세는 [QA 증거](../../evaluations/qa-reports/SAR-SERVICE-UI-001-TESTER-test/report.md)와 [리뷰 보고서](../../evaluations/qa-reports/SAR-SERVICE-UI-001-TESTER-review/report.md).
+- D04 필수 R-01–09: R-03이 부분(F-3), 나머지는 충족. 상세는 [QA 증거](../../../archive/qa-reports/SAR-SERVICE-UI-001-TESTER-test/report.md)와 [리뷰 보고서](../../../archive/qa-reports/SAR-SERVICE-UI-001-TESTER-review/report.md).
 
 ## 한계와 후속
 

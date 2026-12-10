@@ -25,7 +25,7 @@ QA 원래 증거 커밋 `c59537b6fa0c7e008c4c6bdba0a251dd821d4ee8`와 정책 커
 pending의 기존 900px 캡처는 버튼 일부가 잘려 같은 저장 HTML의 1100px 렌더를 한 번 보완했다.
 Chrome 프로세스 종료코드 0을 직접 확인했고 보완 PNG도 `view_image`로 확인했다.
 기존 증거는 수정하지 않았다. 시간 변화 검수나 새로운 동작 QA가 아니므로 영상과 전체 QA 반복은 하지 않았다.
-[D04](../../design-docs/mockups/SAR-MVP-001-UI.md)와 [시각 판정](../../evaluations/qa-reports/SAR-MVP-001-UI.md)에 경로와 원래 SHA를 기록했다.
+[D04](../../design-docs/mockups/SAR-MVP-001-UI.md)와 [시각 판정](../../../archive/qa-reports/SAR-MVP-001-UI.md)에 경로와 원래 SHA를 기록했다.
 캡처된 합성 V-01–04는 PASS다. 미해결 critical/high 시각 결함은 발견하지 않았다.
 401 `invalid_auth`는 인증 실패 차단의 증거다. 인증된 owner의 권한 저장소 장애 화면으로 오인하지 않는다.
 중복 승인·GET 비결정·CSRF·현재 권한의 서버 동작은 기존 QA-08과 원래 held를 구분해 재사용한다.

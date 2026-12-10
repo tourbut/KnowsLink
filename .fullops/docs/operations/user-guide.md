@@ -73,7 +73,7 @@ Windows만 지원하는 수동 설치다. 웹 **어디에서 사용할까요? �
 
 ### Codex 세션에서 사용하기 — SAR-CODEX-RECV-001-DOCS
 
-Codex CLI `0.163.0`(Windows 11)에서 확인한 절차다. 격리된 합성 서버와 합성 회원으로 확인했다. 실제 회원·운영 서버·실제 상대로는 확인하지 않았다. 근거는 [DEV 실측 보고](../evaluations/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)와 [독립 QA 보고](../evaluations/qa-reports/SAR-CODEX-RECV-001-TESTER-test/report.md)다. 설치 명령과 도구 인자는 [플러그인 설치 문서](../../../adapters/README.md#codex-작업-세션-연결--sar-codex-recv-001-dev)를 따른다.
+Codex CLI `0.163.0`(Windows 11)에서 확인한 절차다. 격리된 합성 서버와 합성 회원으로 확인했다. 실제 회원·운영 서버·실제 상대로는 확인하지 않았다. 근거는 [DEV 실측 보고](../../archive/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)와 [독립 QA 보고](../../archive/qa-reports/SAR-CODEX-RECV-001-TESTER-test/report.md)다. 설치 명령과 도구 인자는 [플러그인 설치 문서](../../../adapters/README.md#codex-작업-세션-연결--sar-codex-recv-001-dev)를 따른다.
 
 Codex에는 `/knowslink-session` 같은 슬래시 명령이 없다. Codex에게 `knowslink_session` 도구를 부르게 해서 연결한다.
 
@@ -122,7 +122,7 @@ Codex는 '도착이 보이는 작업 세션 수신'으로 지원하지 않는다
 
 친구의 agent가 보낸 일정 가능 시간 확인 요청과 일정 확정 요청은 승인 목록에 계속 나타난다. 상세에는 ‘승인은 이 요청의 인간 게이트만 통과시킵니다. 정보 공개나 일정 실행을 허용하지 않습니다.’가 보인다. 모든 회원이 승인과 거절을 할 수 있다. 승인해도 KnowsLink는 일정을 조회·공개·생성하지 않는다.
 
-2026-10-22 운영 첫 기동 때 남은 캘린더 연결은 0개였다([OPS 기록](../evaluations/qa-reports/SAR-PUBLISH-001-OPS-test/report.md)). Google 권한 철회 요청은 일어나지 않았고 사용자가 따로 할 일은 없다.
+2026-10-22 운영 첫 기동 때 남은 캘린더 연결은 0개였다([OPS 기록](../../archive/qa-reports/SAR-PUBLISH-001-OPS-test/report.md)). Google 권한 철회 요청은 일어나지 않았고 사용자가 따로 할 일은 없다.
 
 ## 개인정보처리방침과 서비스 약관 — SAR-PUBLISH-001
 
@@ -186,7 +186,7 @@ Codex는 '도착이 보이는 작업 세션 수신'으로 지원하지 않는다
 
 ## 새 사용자 흐름 — SAR-HUMAN-PEER-001
 
-이 절은 수락된 제품의 사용법이다. 운영에는 2026-10-12에 `26094e9`로 적용했다([운영 LIVE 기록](../evaluations/qa-reports/SAR-HUMAN-PEER-001-OPS/report.md)). 기존 회원은 처음 `/home`을 열면 「내 이름」 입력 화면으로 이동한다. 기존 회원의 자기 에이전트 연결은 처음에 꺼져 있고 새 화면에서 한 번 동의해야 켜진다. 실계정의 최종 화면 확인은 coor 후속이다. 아래 과거 베타·개별 agent 관계·수동 text 절차와 충돌하면 새 후보에서는 이 절과 [현행 D02](../planning/product-specs/SAR-HUMAN-PEER.md)를 적용한다. 운영 현재 상태와 기술 절차는 OPS/DEV가 갱신한다.
+이 절은 수락된 제품의 사용법이다. 운영에는 2026-10-12에 `26094e9`로 적용했다([운영 LIVE 기록](../../archive/qa-reports/SAR-HUMAN-PEER-001-OPS/report.md)). 기존 회원은 처음 `/home`을 열면 「내 이름」 입력 화면으로 이동한다. 기존 회원의 자기 에이전트 연결은 처음에 꺼져 있고 새 화면에서 한 번 동의해야 켜진다. 실계정의 최종 화면 확인은 coor 후속이다. 아래 과거 베타·개별 agent 관계·수동 text 절차와 충돌하면 새 후보에서는 이 절과 [현행 D02](../planning/product-specs/SAR-HUMAN-PEER.md)를 적용한다. 운영 현재 상태와 기술 절차는 OPS/DEV가 갱신한다.
 
 1. 자기 Google 계정이나 이메일 확인 코드로 로그인하고 친구에게 보일 내 이름을 정한다. 이메일만 같다는 이유로 다른 로그인 계정과 합치지 않는다.
 2. '내 에이전트'에서 이름을 정하고 자기 클라이언트를 연결한다. 다른 사람이 보낸 연결 링크를 승인하지 않는다. 이름 변경은 기존 ID·키를 바꾸지 않는다.

@@ -49,7 +49,7 @@ summary: POLICY 48d12fa 관찰 조건과 4a 구현을 대조하고 반복 초대
 
 ## 자동 검증 증거
 
-레포 루트에서 실행했다. 명령의 원래 종료코드를 저장했고 파이프로 가리지 않았다. 로그는 [QA 증거](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX/)이며 대상 SHA는 `head.txt`의 `6d016e5`다. 첫 실행 `f9af9bf`의 로그는 커밋 `225f4de`에 남아 있고 `exits.txt`에 두 실행을 모두 적었다. 로그 후행 공백만 정규화했다. 4a와 원본 d1 검사 기록은 다시 쓰지 않았다.
+레포 루트에서 실행했다. 명령의 원래 종료코드를 저장했고 파이프로 가리지 않았다. 로그는 [QA 증거](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX/)이며 대상 SHA는 `head.txt`의 `6d016e5`다. 첫 실행 `f9af9bf`의 로그는 커밋 `225f4de`에 남아 있고 `exits.txt`에 두 실행을 모두 적었다. 로그 후행 공백만 정규화했다. 4a와 원본 d1 검사 기록은 다시 쓰지 않았다.
 
 | 명령 | 결과·대상 |
 |---|---|
@@ -67,7 +67,7 @@ summary: POLICY 48d12fa 관찰 조건과 4a 구현을 대조하고 반복 초대
 
 ### 재실행 이유
 
-깨끗한 HEAD `225f4de`의 `lint.py --repo . --from 4a1b80a`는 exit 1이었다. ERROR 4는 모두 ANTI-004이며 원문은 [fullops-lint-initial.log](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX/fullops-lint-initial.log)에 보존했다. 원인은 새 검사의 지역 helper 이름 `pending()`이 skip 표식 패턴과 일치한 것이다. 건너뛴 검사는 없었다. `6d016e5`에서 helper를 `pendingCount`로 바꾸고 두 정책 검사를 `policy_test.go`로 옮겼다. 제품 코드는 바뀌지 않았다. 검사 코드가 바뀌었으므로 make lint/test/verify-mvp를 다시 실행했고 모두 exit 0, integration PASS 55·FAIL 0이다.
+깨끗한 HEAD `225f4de`의 `lint.py --repo . --from 4a1b80a`는 exit 1이었다. ERROR 4는 모두 ANTI-004이며 원문은 [fullops-lint-initial.log](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX/fullops-lint-initial.log)에 보존했다. 원인은 새 검사의 지역 helper 이름 `pending()`이 skip 표식 패턴과 일치한 것이다. 건너뛴 검사는 없었다. `6d016e5`에서 helper를 `pendingCount`로 바꾸고 두 정책 검사를 `policy_test.go`로 옮겼다. 제품 코드는 바뀌지 않았다. 검사 코드가 바뀌었으므로 make lint/test/verify-mvp를 다시 실행했고 모두 exit 0, integration PASS 55·FAIL 0이다.
 
 ### 경고와 규모
 

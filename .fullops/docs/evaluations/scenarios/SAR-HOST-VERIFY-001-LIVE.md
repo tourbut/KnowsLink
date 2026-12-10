@@ -9,7 +9,7 @@ summary: "운영 link.knowslog.com(제품 7b4f9bc)에서 두 호스트의 깨끗
 
 # SAR-HOST-VERIFY-001-LIVE — 실계정 호스트 검증 시나리오
 
-대상은 운영 `https://link.knowslog.com`의 제품 `7b4f9bcf11bb7ab13207d8e635060a6e90e7f8c2`다. 기록 기준은 main `e9bbdea`다. 결과는 [QA 보고서](../qa-reports/SAR-HOST-VERIFY-001-LIVE/report.md)와 같은 폴더의 `evidence.json`에 남긴다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 실계정 로그인·친구 요청·발송이 비가역이고 단계마다 사용자 승인이 필요하다.
+대상은 운영 `https://link.knowslog.com`의 제품 `7b4f9bcf11bb7ab13207d8e635060a6e90e7f8c2`다. 기록 기준은 main `e9bbdea`다. 결과는 [QA 보고서](../../../archive/qa-reports/SAR-HOST-VERIFY-001-LIVE/report.md)와 같은 폴더의 `evidence.json`에 남긴다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 실계정 로그인·친구 요청·발송이 비가역이고 단계마다 사용자 승인이 필요하다.
 
 ## 공통 조건
 

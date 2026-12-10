@@ -26,7 +26,7 @@ parallel: on
 - 테스트 레벨 / 병렬 방침: lite / on
 - 승인된 범위: 원인 재현과 수정. 쿠어가 성철 님 요청으로 전달했다(msg_6dcd9ead1432). 이 PC의 Orca 설치본과 로컬 Inbox·대기열 상태는 읽기만 한다. 수정 뒤 설치본 갱신(install 재실행)은 해도 된다.
 - 추가 승인이 필요한 행위: 원격 push, 운영 배포, 운영 데이터 쓰기, 새 agent 생성, grant 변경. 운영 서버 읽기가 필요하면 `ask`로 묻는다. lead가 ops에 맡긴다.
-- 상위 의도: [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md)
+- 상위 의도: [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md)
 
 ## 현재 상황과 확인 근거
 

@@ -13,7 +13,7 @@ summary: 조건부 리뷰 F-01~F-08에 따라 앱 등록 안내의 원인 단정
 
 - 착수 HEAD와 lint 기준: `76443df275fb75b23d198bfde260a39096eecb28`. 기준 제품 `8e46c5a846e6d190e484e48be40b3dc368001a2b`, 리뷰 `96d9673e1a6dd80db1e5d9c5166efb64aafa0346`을 포함한다.
 - 적용 규칙: `fullops-common-0.3.2`, `.fullops-squad/project.md`, FULLOPS.md, 문서 작성 규칙, ponytail full. 예외 없음.
-- 원천: [조건부 리뷰](../../evaluations/qa-reports/SAR-MVP-002-BOT-CATALOG-DEV-review/report.md)와 result.json, [이슈1 원본](../../evaluations/jev/SAR-MVP-002-BOT-CATALOG-DEV-issue-1.json), Jev `SAR-MVP-002-BOT-CATALOG-DEV-FIX-*` keep 문서. Jev context의 충돌 후보는 [이전 실행 기록](SAR-MVP-002-BOT-CATALOG-DEV.md)이다. 그 원인 단정은 리뷰의 관측·미확정 구분으로 이 문서에서 정정한다. 이전 기록의 전문은 보존한다.
+- 원천: [조건부 리뷰](../../../archive/qa-reports/SAR-MVP-002-BOT-CATALOG-DEV-review/report.md)와 result.json, 이슈1 원본 `../../evaluations/jev/SAR-MVP-002-BOT-CATALOG-DEV-issue-1.json` (보관 안 됨), Jev `SAR-MVP-002-BOT-CATALOG-DEV-FIX-*` keep 문서. Jev context의 충돌 후보는 [이전 실행 기록](SAR-MVP-002-BOT-CATALOG-DEV.md)이다. 그 원인 단정은 리뷰의 관측·미확정 구분으로 이 문서에서 정정한다. 이전 기록의 전문은 보존한다.
 - 공식 근거: 2026-10-04에 `https://docs.x.ai/grok-bot/{team-bots,computer-and-apps,settings-and-notifications}.md`를 다시 받았다. 아래 인용은 그 원문이다.
 
 ## 관측 사실과 미확정 판단의 정정

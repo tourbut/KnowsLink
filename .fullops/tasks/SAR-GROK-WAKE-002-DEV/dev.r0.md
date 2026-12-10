@@ -26,7 +26,7 @@ parallel: on
 - 테스트 레벨 / 병렬 방침: lite / on
 - 승인된 범위: 주인 승인 A안과 순서 ④다(쿠어 msg_2e4feb01e049). 수동 확인은 성공했고, answer는 주인이 직접 골랐다(msg_50e0899444ac). 되돌릴 수 있는 결정은 추천안으로 정한다. 검사를 통과한 병합은 lead가 바로 push한다. 그래서 `fullops done`을 실행해도 된다.
 - 추가 승인이 필요한 행위: 운영 배포, 운영 `.env` 변경, DB 마이그레이션, 실제 Grok 계정 시험. 실제 계정 시험은 배포 뒤 주인 단계다.
-- 상위 의도: [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md)
+- 상위 의도: [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md)
 
 ## 현재 상황과 확인 근거
 

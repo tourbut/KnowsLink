@@ -19,7 +19,7 @@ summary: 사람 친구와 대화의 제품 결정·전면 디자인·탐색과 D
 
 ## 사용자 근거와 책임
 
-사용자는 자기 실제 이메일 아래 에이전트 등록과 이름 지정, 사람끼리 친구 수락, 친구의 하위 에이전트 목록과 대화 송수신을 요청했다. 후속 원문은 “UI/UX도 한번 다시한번 디자인스킬써서 전면개편해보고”다. 전체 원문은 [designer 역할 로그](../../../handovers/logs/2026-10-12_to_designer.md)에 완료 때 보존한다.
+사용자는 자기 실제 이메일 아래 에이전트 등록과 이름 지정, 사람끼리 친구 수락, 친구의 하위 에이전트 목록과 대화 송수신을 요청했다. 후속 원문은 “UI/UX도 한번 다시한번 디자인스킬써서 전면개편해보고”다. 전체 원문은 [designer 역할 로그](../../../archive/handovers/2026-10-12_to_designer.md)에 완료 때 보존한다.
 
 이 요청은 Contacts=agents·agent별 첫 수락·composer 금지를 대체하는 명시적 제품 근거다. 기술 구조·API·DB·이행 절차는 DEV가 결정한다. 승인되지 않은 운영 배포나 실계정 외부 발송은 이번 범위에 넣지 않는다.
 
@@ -54,7 +54,7 @@ summary: 사람 친구와 대화의 제품 결정·전면 디자인·탐색과 D
 
 ## 디자인과 실제 관찰
 
-기존 polish after의 `png/home-1440-s1of7.png`와 `png/home-390-s1of10.png`를 직접 열었다. 출처는 [manifest](../../evaluations/qa-reports/SAR-FRONTEND-POLISH-001-DEV-test/after/manifest.json)다. 합성 template 렌더의 화면이며 현재 운영 계정·새 구조 동작 증거가 아니다. 첫 화면은 ID·키·명령과 관리 카드가 차지한다. 이 관찰이 대화·친구·내 에이전트로 정보 구조를 바꾼 이유다.
+기존 polish after의 `png/home-1440-s1of7.png`와 `png/home-390-s1of10.png`를 직접 열었다. 출처는 [manifest](../../../archive/qa-reports/SAR-FRONTEND-POLISH-001-DEV-test/after/manifest.json)다. 합성 template 렌더의 화면이며 현재 운영 계정·새 구조 동작 증거가 아니다. 첫 화면은 ID·키·명령과 관리 카드가 차지한다. 이 관찰이 대화·친구·내 에이전트로 정보 구조를 바꾼 이유다.
 
 D04에는 두 차례 계획·자기 비평·수정, 여섯 색 토큰·글꼴·간격·형태, 1440 desktop 및 390/320 mobile 와이어프레임, 빈 상태·오류·승인·해제·보존 안내와 접근성을 기록했다. 특징은 사람 이름 아래 agent 이름이 이어지는 목록이다. 새 대화에서만 발신/수신을 선택하고 이후 헤더와 작성란에 고정한다. 기술 정보는 연결/계정 상세로 옮긴다. 장식 카드 묶음·그라디언트·알약 버튼·상시 보안 설명·가짜 대화는 제외한다.
 
@@ -62,13 +62,13 @@ D04에는 두 차례 계획·자기 비평·수정, 여섯 색 토큰·글꼴·�
 
 ## 탐색 원문·partial 처리
 
-[designer packet](../../evaluations/jev/SAR-HUMAN-PEER-001-packet.json)의 원문을 읽었다. instruction excerpt의 partial은 역할 인박스 전체 읽기로 보완했다. 필수 path/category와 remaining_context_paths를 일반 검색·원문/관련 절 확인으로 판정한다. 낮은 점수·unknown은 파일이나 기능의 부재 근거가 아니다.
+designer packet `../../evaluations/jev/SAR-HUMAN-PEER-001-packet.json` (보관 안 됨)의 원문을 읽었다. instruction excerpt의 partial은 역할 인박스 전체 읽기로 보완했다. 필수 path/category와 remaining_context_paths를 일반 검색·원문/관련 절 확인으로 판정한다. 낮은 점수·unknown은 파일이나 기능의 부재 근거가 아니다.
 
 `member_agents.go`의 ownAgents/memberAction, `member_pages.go`의 memberStyle/memberPages, `identity.go`의 signIn/session, `test_messages.go`의 시험 allowlist/handler, `public_text.go`의 signed text ingest를 확인했다. 사람 이름·친구·웹 composer는 현재 모델에 없다. `public_text.go`의 관련 답장은 부모 기한 내 한 번이며 새 연속 대화 규칙과 호환 검토가 필요하다. `test_messages.go`는 일반 회원 구현을 대신하지 않는다. 존재하지 않는 `member_messages.go`의 과거 오지정은 다시 쓰지 않는다.
 
 패킷의 stale find/documents-find/context producer는 권위 있는 완전 탐색으로 취급하지 않는다. 원문 지시·현재 코드·수동 문서 검색으로 보완하고 새 DEV/tester의 find/context/packet을 역할별 키로 작성한다. source SHA와 instruction/attempt는 dispatch 직전 coor가 실제 준비 SHA로 갱신해야 한다. 이 설계 후보를 제품 구현 SHA로 표시하지 않는다.
 
-PLANS·ops-guide·옛 역할 로그는 크기 때문에 의미 탐색에서 제외됐을 수 있다. PLANS의 현재 과제와 작업 순서, D12/D13의 현행 운영·복귀 경계, 해당 로그의 과제 제목과 보존 사실을 직접 확인한다. 과거 검증 원문은 수정하지 않는다. 동적 호출 그래프·운영 데이터 전체 분석은 수행하지 않았으며 DEV의 공유 인가 호출자/legacy fixture 검증으로 인계한다. 모든 비선택 path/category 결과는 [outcomes](../../evaluations/jev/SAR-HUMAN-PEER-001-packet-outcomes.json)에 기록한다.
+PLANS·ops-guide·옛 역할 로그는 크기 때문에 의미 탐색에서 제외됐을 수 있다. PLANS의 현재 과제와 작업 순서, D12/D13의 현행 운영·복귀 경계, 해당 로그의 과제 제목과 보존 사실을 직접 확인한다. 과거 검증 원문은 수정하지 않는다. 동적 호출 그래프·운영 데이터 전체 분석은 수행하지 않았으며 DEV의 공유 인가 호출자/legacy fixture 검증으로 인계한다. 모든 비선택 path/category 결과는 outcomes `../../evaluations/jev/SAR-HUMAN-PEER-001-packet-outcomes.json` (보관 안 됨)에 기록한다.
 
 ## 산출물 영향과 다음 담당
 
@@ -86,7 +86,7 @@ PLANS·ops-guide·옛 역할 로그는 크기 때문에 의미 탐색에서 제�
 
 원 지시의 'D07 사용자 안내'는 실제 인덱스와 달랐다. D07은 데이터베이스설계서이며 사용자설명서는 D11이다. D07을 사용자 안내로 잘못 stamp하지 않는다. PLANS/board의 현재 상태는 coor가 갱신한다.
 
-현재 후속 지시서는 [DEV](../../../handovers/to_dev.md)와 [tester](../../../handovers/to_tester.md)다. DEV는 설계 통합 전 대기이고 tester는 고정 DEV SHA 전 대기다. 새 역할 dispatch는 이 Task/dispatch ID를 재사용하지 않는다. DEV는 짧은 기술 계획부터 전체 구현·필수 회귀·기술 문서를 같은 과제에서 끝낸다. tester는 독립 A/B/C·legacy fixture와 실제 loopback UI/API/DB를 확인한다. 실제 이메일·실계정·외부 상대 발송·운영 이행은 별도 실행으로 남긴다.
+현재 후속 지시서는 DEV `../../../handovers/to_dev.md` (보관 안 됨)와 tester `../../../handovers/to_tester.md` (보관 안 됨)다. DEV는 설계 통합 전 대기이고 tester는 고정 DEV SHA 전 대기다. 새 역할 dispatch는 이 Task/dispatch ID를 재사용하지 않는다. DEV는 짧은 기술 계획부터 전체 구현·필수 회귀·기술 문서를 같은 과제에서 끝낸다. tester는 독립 A/B/C·legacy fixture와 실제 loopback UI/API/DB를 확인한다. 실제 이메일·실계정·외부 상대 발송·운영 이행은 별도 실행으로 남긴다.
 
 ## 검증 결과와 미실행
 
@@ -98,7 +98,7 @@ PLANS·ops-guide·옛 역할 로그는 크기 때문에 의미 탐색에서 제�
 
 - `deliverables.py --repo . --strict`: exit 0, 13종 검사·문제 0·경고 0. D01/D02/D04/D11과 관련 원천·phase/context의 메타데이터는 stamp로 기록했다. 처음 메타데이터가 없던 원천은 owner/summary를 명시해 보완했다.
 - `git diff --check`: 초안 와이어프레임의 trailing whitespace 한 줄을 발견해 수정했다. 수정 후 exit 0이다.
-- 토큰 대비: [design-check.json](../../evaluations/jev/SAR-HUMAN-PEER-001-design-check.json)의 7개 조합이 4.5:1 본문·3:1 입력/포커스 기준을 통과했다. 실제 화면 픽셀 검사는 아니다.
+- 토큰 대비: design-check.json `../../evaluations/jev/SAR-HUMAN-PEER-001-design-check.json` (보관 안 됨)의 7개 조합이 4.5:1 본문·3:1 입력/포커스 기준을 통과했다. 실제 화면 픽셀 검사는 아니다.
 - 로컬 링크 존재: 변경 Markdown과 후속 인박스에서 169개를 확인했고 누락 0건이다. fragment·원격 링크의 의미 검증은 포함하지 않는다.
 - 역사 보존: 기준 f20b33a의 product.md·decisions.md 원본문이 새 안내/메타데이터 아래 그대로 포함됨을 assert했다. D04의 이전 1절 이후 본문도 그대로다. 새 안내를 포함한 전체 파일의 바이트 동일성은 주장하지 않는다.
 - designer completion packet 검사: exit 0. 52개 비선택 path/category 결과와 미확인 15건의 수동 검토를 outcomes에 기록했다. 원 패킷의 producer mismatch·큰 문서·remaining 11개를 미검토로 숨기지 않았다.
@@ -107,7 +107,7 @@ PLANS·ops-guide·옛 역할 로그는 크기 때문에 의미 탐색에서 제�
 
 DEV와 tester의 code/documents find 및 context는 역할별 키로 실행해 원본 JSON을 보존했다. DEV route는 implementation/dev와 Codex gpt-6.1-sol high로 고정했다. tester route의 Grok 4.7 high는 추천이며 실제 새 dispatch의 실행 tuple은 coor가 확정한다. 각 route는 현재 역할 인박스에 bind했다. 처음 packet-decisions의 action 값이 스키마에 맞지 않아 exit 1이었다. 허용 값 `change`로 고쳐 재생성했고 두 packet 명령은 exit 0이었다.
 
-준비 패킷 HEAD는 `5d5d26cd02e98a6a0978ca681a7565a6b6e5a29d`다. [DEV packet](../../evaluations/jev/SAR-HUMAN-PEER-001-DEV-packet.json)은 후보 65·partial true·unknown 17·remaining 32다. [tester packet](../../evaluations/jev/SAR-HUMAN-PEER-001-TESTER-packet.json)은 후보 203·partial true·unknown 17·remaining 166이다. tester direct_edit/document_update는 0이며 제품 코드 수정 권한은 없다. 큰 과거 문서·로그와 동적 호출은 추천 목록이지 자동 실행 명령이 아니다. HP/D04와 명시한 핵심 코드/권한 검증이 우선이다.
+준비 패킷 HEAD는 `5d5d26cd02e98a6a0978ca681a7565a6b6e5a29d`다. DEV packet `../../evaluations/jev/SAR-HUMAN-PEER-001-DEV-packet.json` (보관 안 됨)은 후보 65·partial true·unknown 17·remaining 32다. tester packet `../../evaluations/jev/SAR-HUMAN-PEER-001-TESTER-packet.json` (보관 안 됨)은 후보 203·partial true·unknown 17·remaining 166이다. tester direct_edit/document_update는 0이며 제품 코드 수정 권한은 없다. 큰 과거 문서·로그와 동적 호출은 추천 목록이지 자동 실행 명령이 아니다. HP/D04와 명시한 핵심 코드/권한 검증이 우선이다.
 
 동시 작성한 후속 인박스는 다른 packet의 참조 원천에도 포함돼 source hash가 바뀌었다. 준비 packet의 `check`는 exit 1, `packet source changed; regenerate packet before worker start`였다. 이 결과를 PASS로 표시하지 않는다. 두 인박스는 이미 waiting-design-integration / waiting-dev-sha이며 실행을 시작하지 않았다. 최종 문서 리뷰·main 통합과 역할 인박스 확정 뒤 coor가 DEV의 실제 준비 HEAD에서 find/context/route/packet을 갱신한다. tester는 고정 DEV 구현 SHA에서 갱신한다. 그때 비선택 path/category·partial 잔여의 수동 검토를 각 worker가 자기 outcomes에 기록해야 한다. 이번 designer의 outcomes로 미래 구현/QA 완료를 대신하지 않는다.
 

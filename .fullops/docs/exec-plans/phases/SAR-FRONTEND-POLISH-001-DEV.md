@@ -28,7 +28,7 @@ summary: 회원 웹 기존 화면을 합성 fixture로 검토하고 남은 low �
 
 ## 결함 목록과 판단
 
-출발점은 [SAR-SERVICE-UI-001-VISUAL](../../evaluations/qa-reports/SAR-SERVICE-UI-001-VISUAL/report.md)의 남은 low V-02–V-12, [FIX-VISUAL](../../evaluations/qa-reports/SAR-SERVICE-UI-001-FIX-VISUAL/report.md)의 N-01, 이번 최초 검사(before)다.
+출발점은 [SAR-SERVICE-UI-001-VISUAL](../../../archive/qa-reports/SAR-SERVICE-UI-001-VISUAL/report.md)의 남은 low V-02–V-12, [FIX-VISUAL](../../../archive/qa-reports/SAR-SERVICE-UI-001-FIX-VISUAL/report.md)의 N-01, 이번 최초 검사(before)다.
 
 | ID | 판단 | 처리 |
 |---|---|---|
@@ -62,7 +62,7 @@ CSRF·owner·5분 재확인·CSP·서버 상태와 API·문구 의미는 바꾸�
 
 ## 검증
 
-증거는 [QA 보고서](../../evaluations/qa-reports/SAR-FRONTEND-POLISH-001-DEV-test/report.md)에 있다.
+증거는 [QA 보고서](../../../archive/qa-reports/SAR-FRONTEND-POLISH-001-DEV-test/report.md)에 있다.
 
 | 검사 | 대상 | 종료코드·결과 |
 |---|---|---|

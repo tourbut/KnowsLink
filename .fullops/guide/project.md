@@ -24,7 +24,7 @@ summary: 프로젝트 정본과 실제 lint·테스트 및 UI 검사 한계
 
 ## 사람 친구 후보의 재개 조건
 
-새 제품은 HP-01–16과 현행 D04를 적용한다. 기술 변경은 [DEV 기록](docs/exec-plans/phases/SAR-HUMAN-PEER-001-DEV.md)과 D03/D05–D11을 읽는다. DB 이행·코드 rollback·과거 backup 복원은 [D07](docs/design-docs/database-design.md)의 writer 차단/권한 복구 절차를 먼저 적용한다. 과거 pair/원문 보존 문서는 해당 당시 기록이며 새 전체 권한이나 운영 수락의 근거로 사용하지 않는다.
+새 제품은 HP-01–16과 현행 D04를 적용한다. 기술 변경은 [DEV 기록](../docs/exec-plans/phases/SAR-HUMAN-PEER-001-DEV.md)과 D03/D05–D11을 읽는다. DB 이행·코드 rollback·과거 backup 복원은 [D07](../docs/design-docs/database-design.md)의 writer 차단/권한 복구 절차를 먼저 적용한다. 과거 pair/원문 보존 문서는 해당 당시 기록이며 새 전체 권한이나 운영 수락의 근거로 사용하지 않는다.
 
 ## 기술 기준
 
@@ -53,7 +53,7 @@ summary: 프로젝트 정본과 실제 lint·테스트 및 UI 검사 한계
 - D08 테이블 정의 생성: `make schema`.
 - Claude Code 모드 검사: `claude plugin validate adapters`, `claude plugin test adapters`(hooks/register.test.ts 행만 판정; src 검사 파일은 로드 실패로 표시됨). Windows Node 22는 기본 체크아웃 `.devtools/node-v22.22.2-win-x64`를 PATH 앞에 둔다.
 - Grok plugin 패키지·실제 CLI 설치 검사: `make verify-grok-plugin` (임시 HOME의 `grok plugin install`·`grok mcp doctor`, 사용자 `~/.grok` 미변경). CLI 검사이며 앱 카탈로그 증거가 아니다.
-- Grok Bot 앱 Command server 준비: Bot 컴퓨터에서 `sh scripts/install_bot_mcp.sh` (`KNOWSLINK_PREFIX` 기본 `/workspace/.knowslink`). 앱 등록은 owner가 [README](../adapters/README.md#grok-bot-앱-등록)대로 실행한다.
+- Grok Bot 앱 Command server 준비: Bot 컴퓨터에서 `sh scripts/install_bot_mcp.sh` (`KNOWSLINK_PREFIX` 기본 `/workspace/.knowslink`). 앱 등록은 owner가 [README](../../adapters/README.md#grok-bot-앱-등록)대로 실행한다.
 - 운영 배포·실제 Tunnel 연결: 후보 수락 뒤 OPS 담당.
 
 ## 작업 검증
@@ -82,7 +82,7 @@ summary: 프로젝트 정본과 실제 lint·테스트 및 UI 검사 한계
 기존 프로젝트 규칙은 없으므로 공통 규칙을 기본값으로 적용한다. 이후 기술 정본이 생기면 연결하며 보안·권한·리뷰 수락 기준은 낮추지 않는다.
 변경한 동작과 실패·경계 조건을 검증한다. DEV 자동 검증과 독립 기능 QA를 구분한다. 업무 API·Go owner UI·실제 singleton SQL·sqlc 생성이 후보에 포함된다. 일반 이메일 코드 신원·세션·신원 한도는 SAR-PUBLIC-IDENTITY-001 후보다. SAR-PUBLIC-AGENTS-001은 회원 agent 연결·키별 credential·관계·해당 한도의 DEV 후보다. SAR-PUBLIC-MESSAGES-001은 일반 text/관련 답장·receipt·gate·공통 메시지/HTTP/claim 상한의 DEV 후보다. 독립 수락·운영 측정·DEC-02 공개 정책·벤더 연결은 후속이다.
 작업 지시서에는 적용 문서와 기준 SHA를 남기고 worker와 검토자가 같은 버전을 읽도록 한다.
-작업 파일 위치 예외(2026-10-24 사용자 요청으로 1.8.6 이전에 만든 경로): 공통 규칙의 `.fullops/local/` 대신 기본 체크아웃의 `/.devtools/`(루트 `.gitignore`)를 쓴다. 경로는 `D:/workspace/KnowsLink/.devtools`이고 모든 워크트리가 공유한다. 용도는 Windows용 Node22·w64devkit·ssh와 과제별 로그·bundle이다. 과제 로그는 과제 통합 뒤 사용자 확인을 받아 정리한다. 상세는 [AGENTS.md](../AGENTS.md)의 `작업 파일 위치` 절을 따른다.
+작업 파일 위치 예외(2026-10-24 사용자 요청으로 1.8.6 이전에 만든 경로): 공통 규칙의 `.fullops/local/` 대신 기본 체크아웃의 `/.devtools/`(루트 `.gitignore`)를 쓴다. 경로는 `D:/workspace/KnowsLink/.devtools`이고 모든 워크트리가 공유한다. 용도는 Windows용 Node22·w64devkit·ssh와 과제별 로그·bundle이다. 과제 로그는 과제 통합 뒤 사용자 확인을 받아 정리한다. 상세는 [AGENTS.md](../../AGENTS.md)의 `작업 파일 위치` 절을 따른다.
 
 ## 검증 담당과 후속 인계
 

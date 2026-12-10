@@ -17,11 +17,11 @@ summary: 수락 제품 121cde9를 기존 Linux 서버에 bundle로 최소 적용
 
 | 구분 | 근거 |
 |---|---|
-| Google 운영 수락(2026-10-10) | `ba3754d`, [LIVE 기록](../../evaluations/qa-reports/SAR-GOOGLE-CONNECT-002-LIVE.md) |
-| SSE·Remote 독립 리뷰·tester | `febd128`, [REVIEW](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-REVIEW-review/report.md), [TESTER](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-TESTER-test/report.md) |
-| 동의 화면 시각 | [VISUAL](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-VISUAL/report.md) |
+| Google 운영 수락(2026-10-10) | `ba3754d`, [LIVE 기록](../../../archive/qa-reports/SAR-GOOGLE-CONNECT-002-LIVE.md) |
+| SSE·Remote 독립 리뷰·tester | `febd128`, [REVIEW](../../../archive/qa-reports/SAR-SSE-INSTALL-001-REVIEW-review/report.md), [TESTER](../../../archive/qa-reports/SAR-SSE-INSTALL-001-TESTER-test/report.md) |
+| 동의 화면 시각 | [VISUAL](../../../archive/qa-reports/SAR-SSE-INSTALL-001-VISUAL/report.md) |
 | main 수락 | `121cde9` (origin/main 반영) |
-| 운영 이행 | 이 과제. [운영 LIVE 기록](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-OPS-LIVE.md) |
+| 운영 이행 | 이 과제. [운영 LIVE 기록](../../../archive/qa-reports/SAR-SSE-INSTALL-001-OPS-LIVE.md) |
 
 ## 순서와 결과
 

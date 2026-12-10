@@ -13,7 +13,7 @@ summary: 작업 세션의 명시 연결·외부 데이터 수신·별도 답장 
 
 사용자는 작업 중인 Claude Code 또는 Codex 세션에서 친구의 작업 세션으로 메시지를 보내고 답장을 받는다. 사람 친구 아래 이름 있는 에이전트가 연결되는 [HP-01–16](../planning/product-specs/SAR-HUMAN-PEER.md)을 유지한다. 첫 실증은 Claude↔Claude다. Claude→Codex, Codex→Claude, Codex↔Codex는 각 방향의 수신 근거를 따로 확보한다.
 
-이 문서는 제품 결정과 후속 수락 조건이다. 세션 연결·수신·답장을 구현하거나 실행한 결과가 아니다. 기준은 `7f341230a26abc4afa97850687e624f2a583715c`와 제공된 같은 과제의 미커밋 인박스·탐색 스냅샷이다. [검증 보고](../evaluations/qa-reports/SAR-SESSION-PEER-001-DESIGN/report.md)에 원본과 한계를 보존한다. 2026-10-17 Codex 구독 종료로 작성 모델을 claude-opus-5-5 high로 바꿔 같은 초안을 이어 완성했다. 우리 개발 모델 전환은 제품 대상 클라이언트(Claude Code·Codex 세션 수신) 범위를 바꾸지 않는다.
+이 문서는 제품 결정과 후속 수락 조건이다. 세션 연결·수신·답장을 구현하거나 실행한 결과가 아니다. 기준은 `7f341230a26abc4afa97850687e624f2a583715c`와 제공된 같은 과제의 미커밋 인박스·탐색 스냅샷이다. [검증 보고](../../archive/qa-reports/SAR-SESSION-PEER-001-DESIGN/report.md)에 원본과 한계를 보존한다. 2026-10-17 Codex 구독 종료로 작성 모델을 claude-opus-5-5 high로 바꿔 같은 초안을 이어 완성했다. 우리 개발 모델 전환은 제품 대상 클라이언트(Claude Code·Codex 세션 수신) 범위를 바꾸지 않는다.
 
 친구 관계·회원 소유권·에이전트 등록·개별 키·기존 서명 송수신을 재사용한다. 새로운 친구 체계, 임의 프로세스 탐색, 자격 복사, 업무 실행, 승인 전달은 추가하지 않는다. 기술 구조·API·프로토콜·저장 위치·파일 선택은 DEV가 결정한다. 안전한 기존 세션 경로가 입증되지 않으면 해당 경로를 확인 필요로 남긴다.
 
@@ -76,7 +76,7 @@ summary: 작업 세션의 명시 연결·외부 데이터 수신·별도 답장 
 | 새 세션 실행 | 새 프로세스·thread 또는 별도 작업 세션에서 메시지를 처리한다. | 기존 세션 수신이 아님. 자동 대체 금지이며 별도 제품 범위 결정 필요 |
 | 확인 필요 | 공식 기능은 있으나 설치·인증·대상 결속 또는 실제 수신이 미검증이다. | 지원 완료 표시 금지 |
 
-2026-10-15에 공식 페이지를 직접 조회했다. Context7의 Claude Code·Codex resolve는 월간 한도 초과였다. 웹 도구는 인증 만료 401이어서 공식 URL을 읽기 전용 HTTP로 조회했다. 이 실패와 설치 CLI 출력은 [근거 기록](../evaluations/qa-reports/SAR-SESSION-PEER-001-DESIGN/sources.json)에 보존한다.
+2026-10-15에 공식 페이지를 직접 조회했다. Context7의 Claude Code·Codex resolve는 월간 한도 초과였다. 웹 도구는 인증 만료 401이어서 공식 URL을 읽기 전용 HTTP로 조회했다. 이 실패와 설치 CLI 출력은 [근거 기록](../../archive/qa-reports/SAR-SESSION-PEER-001-DESIGN/sources.json)에 보존한다.
 
 | 대상 | 확인한 근거 | 제품 판정과 DEV 확인 조건 |
 |---|---|---|

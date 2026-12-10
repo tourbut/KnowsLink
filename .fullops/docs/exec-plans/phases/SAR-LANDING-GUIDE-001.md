@@ -47,16 +47,16 @@ D02/D04/D11만 갱신했다. D10은 프로그램 책임·기술 계획이므로 
 
 - 지시 fingerprint: `f6b9d61c2e2fb0faefa1851b8e55afc12f02a8f93a357dd1e2f9156606f0486c`.
 - 최종 착수 packet fingerprint: `5ea3d41dc336e3c31e8b15f90ccb2ecbb717726008de536eebd7eeda5ada2664`.
-- 원본 history: [기준 원본](../../evaluations/jev/history/SAR-LANDING-GUIDE-001-packet-32691c08d32341a6a2ef3965ce58d264.json), [중간 재생성](../../evaluations/jev/history/SAR-LANDING-GUIDE-001-packet-db5a05183a314f0d820e731e12b50fa1.json).
-- [현재 packet](../../evaluations/jev/SAR-LANDING-GUIDE-001-packet.json)은51경로·partial true·unknown19다. 과거 producer의 HEAD/지시 연결 미확인은 새 의미 검색 PASS로 바꾸지 않았다.
-- [원천 감사](../../evaluations/qa-reports/SAR-LANDING-GUIDE-001-test/source-audit.json)는 원본/현재 후보·잔여·큰 파일86경로의 hash·제목·관련 발췌를 보존한다. 전체 역사 문서 재감사는 아니다. 기존 최소 로그인과 Sol 충돌은 위 최신 요청으로 해소했다. 큰 member.go는 start/auth 구간, PLANS·OPS·과거 logs는 해당 사실/제목을 확인했다.
-- [outcomes](../../evaluations/jev/SAR-LANDING-GUIDE-001-packet-outcomes.json)는 모든 비선택 path/category의 처리와 이유를 연결한다. 추천 document_update는 수정 의무로 해석하지 않았다.
+- 원본 history: 기준 원본 `../../evaluations/jev/history/SAR-LANDING-GUIDE-001-packet-32691c08d32341a6a2ef3965ce58d264.json` (보관 안 됨), 중간 재생성 `../../evaluations/jev/history/SAR-LANDING-GUIDE-001-packet-db5a05183a314f0d820e731e12b50fa1.json` (보관 안 됨).
+- 현재 packet `../../evaluations/jev/SAR-LANDING-GUIDE-001-packet.json` (보관 안 됨)은51경로·partial true·unknown19다. 과거 producer의 HEAD/지시 연결 미확인은 새 의미 검색 PASS로 바꾸지 않았다.
+- [원천 감사](../../../archive/qa-reports/SAR-LANDING-GUIDE-001-test/source-audit.json)는 원본/현재 후보·잔여·큰 파일86경로의 hash·제목·관련 발췌를 보존한다. 전체 역사 문서 재감사는 아니다. 기존 최소 로그인과 Sol 충돌은 위 최신 요청으로 해소했다. 큰 member.go는 start/auth 구간, PLANS·OPS·과거 logs는 해당 사실/제목을 확인했다.
+- outcomes `../../evaluations/jev/SAR-LANDING-GUIDE-001-packet-outcomes.json` (보관 안 됨)는 모든 비선택 path/category의 처리와 이유를 연결한다. 추천 document_update는 수정 의무로 해석하지 않았다.
 
 ## 검증과 인계
 
-검사 명령·원 종료코드·제품 입력 동일성과 미실행은 [설계 QA](../../evaluations/qa-reports/SAR-LANDING-GUIDE-001-test/report.md)에 기록한다. 설계의 링크·front matter·문구·추적성 검사는 실제 UI 동작·접근성·시각 수락이 아니다.
+검사 명령·원 종료코드·제품 입력 동일성과 미실행은 [설계 QA](../../../archive/qa-reports/SAR-LANDING-GUIDE-001-test/report.md)에 기록한다. 설계의 링크·front matter·문구·추적성 검사는 실제 UI 동작·접근성·시각 수락이 아니다.
 
-공식 work.py new로 비어 있던 [DEV 인박스](../../../handovers/to_dev.md)와 [tester 인박스](../../../handovers/to_tester.md)를 만들었다. 각각 SAR-LANDING-GUIDE-001-DEV/TESTER이고 queued다. 설계 독립 리뷰/main 통합 뒤 DEV를 배정하며 tester는 구현 SHA와 fixture가 준비된 뒤 배정한다. 현재 인박스 base는 준비93271bf이며 coor가 실제 배정 시 최신 통합 후보·각 역할 packet을 연결한다. 오래된 designer task/dispatch는 사용하지 않는다.
+공식 work.py new로 비어 있던 DEV 인박스 `../../../handovers/to_dev.md` (보관 안 됨)와 tester 인박스 `../../../handovers/to_tester.md` (보관 안 됨)를 만들었다. 각각 SAR-LANDING-GUIDE-001-DEV/TESTER이고 queued다. 설계 독립 리뷰/main 통합 뒤 DEV를 배정하며 tester는 구현 SHA와 fixture가 준비된 뒤 배정한다. 현재 인박스 base는 준비93271bf이며 coor가 실제 배정 시 최신 통합 후보·각 역할 packet을 연결한다. 오래된 designer task/dispatch는 사용하지 않는다.
 
 DEV는 기술 계획·구현·필수 make lint/test·고정 SHA·격리 서버/fixture를 맡는다. tester는 실제 합성 동작과 인증 경계, designer는 실제 캡처 시각 검수, 별도 세션은 fixed SHA 코드/문서 리뷰를 맡는다. 모두 Astra high를 유지한다. 미해결 critical/high는 수락을 차단한다. coor가 PLANS/board와 실제 main/origin 통합을 관리한다.
 

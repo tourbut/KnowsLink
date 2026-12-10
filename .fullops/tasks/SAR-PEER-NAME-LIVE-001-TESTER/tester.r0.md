@@ -36,7 +36,7 @@ parallel: on
 
 ## 현재 상황과 확인 근거
 
-- 앞 시험 [SAR-MCP-EVENT-LIVE-001-TESTER](../tasks/SAR-MCP-EVENT-LIVE-001-TESTER/qa/report.md)에서 확인한 것:
+- 앞 시험 [SAR-MCP-EVENT-LIVE-001-TESTER](../SAR-MCP-EVENT-LIVE-001-TESTER/qa/report.md)에서 확인한 것:
   - 0.1.2에서 로컬·원격 Events 도착 이벤트, 본문, 보낸 쪽 이름이 정상이었다.
   - 이름 발송만 403이었다(D-LV-01). PEER-NAME-EVENTS-FIX-001·FIX-002로 고쳐 0.1.3에 넣었다.
 - 그때의 시험 agent는 모두 철회됐다. 남은 폴더 `events-test-a/-b/-b2`는 지우지 않는다.

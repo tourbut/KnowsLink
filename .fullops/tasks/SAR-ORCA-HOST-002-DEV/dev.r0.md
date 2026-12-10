@@ -26,7 +26,7 @@ parallel: on
 - 테스트 레벨 / 병렬 방침: lite / on
 - 승인된 범위: SAR-ORCA-HOST-001-DEV 리뷰의 후속 수정(D068 리뷰 accept, medium 1·low 2)과 이 PC 설치본 갱신(install 재실행).
 - 추가 승인이 필요한 행위: 원격 push, 운영 배포, 새 agent 생성, grant 변경, agent 폴더 삭제. 하지 않는다.
-- 상위 의도: [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md)
+- 상위 의도: [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md)
 
 ## 현재 상황과 확인 근거
 

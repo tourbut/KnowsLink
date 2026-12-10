@@ -22,7 +22,7 @@ dev 주 담당자는 제품 범위 판단을 사용자/기획 담당과 확인�
 
 현재 레포 루트의 `.fullops/fullops.json`이 있을 때만 이 규약을 적용한다.
 규약은 한국어로 관리하고 식별자·코드베이스의 기존 언어 규칙은 유지한다.
-문서를 작성하거나 수정하기 전에 [문서 작성 규칙](docs/agents/document-writing.md)을 읽는다.
+문서를 작성하거나 수정하기 전에 [문서 작성 규칙](agents/document-writing.md)을 읽는다.
 작성자는 front matter와 한국어 STE 작성 원칙을 적용한다. 검토자는 같은 규칙으로 문서를 확인한다.
 
 | 작업 | 먼저 읽을 문서 (`.fullops/` 기준) |
@@ -104,4 +104,4 @@ UI 작업은 fullops-frontend와 docs/agents/frontend.json의 기존 디자인 �
 명시적 업데이트마다 `fullops install`로 의존 플러그인·스킬을 갱신하고 `fullops install --check`와 `fullops doctor`로 현재 호스트를 확인한다. 과거 검사 통과를 이번 갱신으로 대체하지 않는다.
 선택형 프런트 도구는 frontend.json의 tools에 등록한 것만 로컬 설치한다. 현재 tools는 비어 있다. 기존 디자인 정본을(모델은 2026-10-17 Claude로 전환) 유지하며 설정 준비·인증·브라우저 QA를 구분한다.
 1.4.2의 lint 경로 정규화와 Jev 입력·Enter·허용 동작 보완은 새 패키지 실행기로 적용한다. 위험·confidence·입력 예산을 낮추지 않는다. Windows의 실제 검사 cwd는 `.`이며 macOS 별칭 설정은 없다.
-업데이트 세션에서는 운영 갱신과 완료된 결과의 검토·통합만 수행한다. 새 제품 worker는 새 coordinator 세션에서 시작한다. [업데이트 기록](docs/exec-plans/phases/FULLOPS-UPDATE-1.4.2.md)에 적용·검증·동기화 예약을 남긴다.
+업데이트 세션에서는 운영 갱신과 완료된 결과의 검토·통합만 수행한다. 새 제품 worker는 새 coordinator 세션에서 시작한다. [업데이트 기록](../docs/exec-plans/phases/FULLOPS-UPDATE-1.4.2.md)에 적용·검증·동기화 예약을 남긴다.

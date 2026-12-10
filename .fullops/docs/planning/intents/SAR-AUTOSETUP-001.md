@@ -15,7 +15,7 @@ summary: Claude Code·Codex 자동 설정 묶음의 배경·문제·성공 기�
 
 - 2026-10-22 사용자 결정 D027로 C-01 Codex 세션 수신 다음 과제가 C-03 클라이언트 자동 설정이다. C-03의 대상은 Claude Code와 C-01 뒤의 Codex다. 키 복사·자격 공유·소유자 동의 없는 연결을 금지한다([SAR-COMPETE-001 C-03](../product-specs/SAR-COMPETE-001.md#후보-표)).
 - 이슈 #9의 주요 비교점은 경쟁 서비스의 10종 넘는 클라이언트 자동 설정이다. KnowsLink는 클라이언트 수로 경쟁하지 않는다(NG-05). 검증한 두 호스트의 설치 마찰을 줄인다.
-- C-01 Codex 세션 수신은 main에 병합됐다. 근거는 [Codex DEV 보고](../../evaluations/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)와 [D11 Codex 절](../../operations/user-guide.md#codex-세션에서-사용하기--sar-codex-recv-001-docs)이다.
+- C-01 Codex 세션 수신은 main에 병합됐다. 근거는 [Codex DEV 보고](../../../archive/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)와 [D11 Codex 절](../../operations/user-guide.md#codex-세션에서-사용하기--sar-codex-recv-001-docs)이다.
 - 현재 설치는 사용자가 [adapters 설치 문서](../../../../adapters/README.md#호스트별-설치--sar-sse-install-001)의 명령을 단계별로 직접 실행한다. 회원 화면 '어디에서 사용할까요?'는 Codex를 '지원 확인이 필요한 호스트'로 두고 설치 명령을 보이지 않는다([U8](../../design-docs/SAR-UX-ISSUES-002.md#어디에서-사용할까요-선택지)).
 
 ## 문제
