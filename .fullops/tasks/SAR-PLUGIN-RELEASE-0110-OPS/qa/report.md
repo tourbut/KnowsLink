@@ -1,6 +1,6 @@
 ---
 title: SAR-PLUGIN-RELEASE-0110-OPS 검증 보고
-status: draft
+status: review
 updated: 2026-12-10
 owner: ops
 tasks: [SAR-PLUGIN-RELEASE-0110-OPS]
