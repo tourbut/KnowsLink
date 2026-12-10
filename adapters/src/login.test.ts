@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beginLogin, finishLogin } from "./login.js";
 import { memberTransport } from "./text.js";
+import { listenLocal } from "./test-listen.js";
 
 const root = await mkdtemp(join(tmpdir(), "kl-login-"));
 const devices = new Map<string, Record<string, string>>();
@@ -77,7 +78,7 @@ const server = createServer(async (req, res) => {
     );
 });
 try {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenLocal(server);
   const address = server.address();
   assert(address && typeof address === "object");
   const base = `http://127.0.0.1:${address.port}`;

@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { complete, prepare } from "./connect.js";
 import { relayBase } from "./core.js";
 import { privatePath } from "./private-files.js";
+import { listenLocal } from "./test-listen.js";
 
 async function assertPrivate(path: string, mode: number) {
   if (process.platform === "win32") await privatePath(path, mode === 0o700);
@@ -98,7 +99,7 @@ const server = createServer(async (req, res) => {
   }
 });
 try {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenLocal(server);
   const address = server.address();
   assert(address && typeof address === "object");
   const folder = join(root, "client");

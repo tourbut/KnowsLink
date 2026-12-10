@@ -16,6 +16,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { Adapter, uuid7 } from "./core.js";
 import { privateDirectory } from "./private-files.js";
 import { textSigningBytes, type TextEnvelope } from "./text.js";
+import { listenLocal } from "./test-listen.js";
 
 const peer = generateKeyPairSync("ed25519");
 const mine = generateKeyPairSync("ed25519");
@@ -131,7 +132,7 @@ const relay = createServer(async (req, res) => {
   }
   res.end(JSON.stringify({ state: "ok" }));
 });
-await new Promise<void>((r) => relay.listen(0, "127.0.0.1", r));
+await listenLocal(relay);
 const address = relay.address();
 assert(address && typeof address === "object");
 const base = `http://127.0.0.1:${address.port}`;
@@ -276,7 +277,7 @@ try {
   assert.equal(s.stderr(), "");
   await s.client.close();
   const closed = createServer();
-  await new Promise<void>((r) => closed.listen(0, "127.0.0.1", r));
+  await listenLocal(closed);
   const deadPort = (closed.address() as { port: number }).port;
   await new Promise((r) => closed.close(r));
   await assert.rejects(
@@ -376,7 +377,7 @@ try {
     res.statusCode = gwMode === "401" ? 401 : 200;
     res.end(JSON.stringify({ echo: token })); // A response body must never surface.
   });
-  await new Promise<void>((r) => gateway.listen(0, "127.0.0.1", r));
+  await listenLocal(gateway);
   const gwPort = String((gateway.address() as { port: number }).port);
   await new Promise((r) => gateway.close(r)); // Start refused.
   const agentId = "0198c2a4-1b2c-7d3e-8f40-123456789abc";
