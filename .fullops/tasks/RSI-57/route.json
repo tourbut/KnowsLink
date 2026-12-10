@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-57",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "dev 인박스는 주인 판단으로 멈춘 보류 과제가 점유. 연결 실패 사유(RSI-53)를 만든 ops가 문서 짝을 맞춘다",
+  "request_file": ".fullops/tasks/RSI-57/request.md",
+  "request_sha256": "27f5702984523b4dfaaa32ad95882c0abf0fb2795c713262fdab63055641ea5a",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796881270,
+  "history": []
+}

@@ -1,0 +1,1 @@
+RSI-58: orcaBin이 Unix에서 PATH에 없을 때 ~/.local/bin 등 알려진 사용자 설치 위치에서 orca를 찾는다

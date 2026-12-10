@@ -153,6 +153,8 @@ POSIX 폴더는 0700, 파일은 0600을 사용한다. Windows 로컬 연결은 �
 | `unconfirmed` | 동의했지만 키 저장을 확인하지 못했다 | 다시 연결한다. 먼저 이 시도를 확인한다. 웹 '내 에이전트'에서 결과의 agent를 확인한 뒤 새 agent를 원할 때만 `fresh:true`를 쓴다. |
 | `private_folder` | 비공개 폴더 권한을 설정·확인하지 못했다(경로 표시) | `KNOWSLINK_AGENT_FOLDER`를 지워 기본 위치로 다시 연결한다. |
 | `unreachable` | 서버에 연결할 수 없다 | 인터넷 연결을 확인하고 다시 연결한다. |
+| `server_unavailable` | 서버에 일시적인 문제가 있다 | 잠시 뒤 다시 연결한다. |
+| `unexpected` | 서버가 예상하지 못한 응답을 보냈다(HTTP 상태 표시) | 다시 연결해도 같으면 알린다. |
 | `rate_limited`·`agent_rate` | 요청 또는 새 agent가 많다 | `retry_at` 뒤 다시 연결한다. 기존 agent는 그대로 쓴다. |
 | `service_capacity` | 서비스 용량 때문에 새 agent를 만들 수 없다 | 나중에 다시 연결한다. 기존 agent는 그대로 쓴다. |
 
