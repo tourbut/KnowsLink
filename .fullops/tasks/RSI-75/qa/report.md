@@ -30,7 +30,7 @@ summary: Orca 플러그인이 대기 집합이 줄 때 새 도착으로 세지 �
 ## 검증
 
 - `go test ./internal/relay/... -count=1`: ok. 새 시험 `TestMarkedArrivalFrame`(정렬된 mark 줄과 기존 queue 데이터가 함께 있음, ID 원문 없음, 257건이면 digest 프레임으로 돌아감) 포함. DB가 필요한 통합 시험은 이 환경에서 건너뛰었을 수 있다.
-- `orca plugin test . --json`(orca-plugin): 10/10 통과. 새 최상위 시험 `with marks only an unseen message counts…`: 마지막 줄 marks 헤더 `1` 전송, {a,b} 뒤 {b} 세지 않음, 같은 목록 반복 세지 않음, {b} 뒤 {b,c} 셈, 줄 없는 프레임은 옛 규칙.
+- `orca plugin test . --json`(orca-plugin): 10/10 통과. 새 최상위 시험 `with marks only an unseen message counts…`: marks 헤더 `1` 전송, {a,b} 뒤 {b} 세지 않음, 같은 목록 반복 세지 않음, {b} 뒤 {b,c} 셈, 줄 없는 프레임은 옛 규칙.
 - 못 한 것: 실제 Postgres 통합 시험에서 marks 헤더 경로, 실제 Orca에서의 수동 확인.
 
 ## 검토 필요

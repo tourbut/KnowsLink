@@ -69,4 +69,11 @@ parallel: on
 
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-75/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
+
+- 브랜치 / SHA: `fullops/web` / 0ffa67af(구현), 뒤이은 보고 커밋.
+- 변경 이유: digest 하나로는 대기 집합 축소와 새 도착을 구분할 수 없어, opt-in 헤더 `X-Knowslink-Arrival-Marks: 1`에 대기 ID별 sha256 앞 4바이트 mark를 정렬해 SSE 필드 줄 `queued:`로 싣고 worker는 새 mark가 있을 때만 센다.
+- 검토 필요: data JSON 필드 대신 별도 SSE 줄과 별도 헤더를 썼다(배포된 플러그인 0.2.1의 엄격 regex와 기존 시험 길이 단언 보존). 시험 도우미 `relay()`에 헤더 수집 배열만 더했다.
+- 검증: `go test ./internal/relay/...` ok, `orca plugin test` 10/10, `fullops lint` ERROR 0. 못 한 것: Postgres 통합 경로·실제 Orca 수동 확인.
+- 되돌리기: 커밋 revert. 산출물: [report](../tasks/RSI-75/qa/report.md).
+- 남은 일: relay 운영 배포(병합 뒤 사람 승인), 플러그인 릴리스.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
