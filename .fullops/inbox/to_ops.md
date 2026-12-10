@@ -38,11 +38,11 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 1절 준비: `OUT=.fullops/local/plugin-release/0.1.8-r1`(있으면 -r2), node v22.22.2, 깨끗한 작업 트리, 두 `git diff --stat` 확인.
-- [ ] 2절: 태그·릴리스·공개 경로 충돌 확인(읽기만), 0.1.7 → 0.1.8 일괄 변경, `docs/hosts.md` 괄호 판 수정(공개 판은 0.1.7). 3·4절 통과 뒤 커밋.
-- [ ] 3절 시험, 4절 `--verify`·재현성(REPRODUCIBLE)·설치기 고정값·`claude plugin validate`.
-- [ ] 5.1: `SHA256SUMS`, `adapters/releases/0.1.8.sha256` 커밋. `BUILT` SHA를 보고에 적는다.
-- [ ] 멈출 조건(0절 표)에 걸리면 그 자리에서 멈추고 출력 그대로 `ask`로 보고한다.
+- [x] 1절 준비: `OUT=.fullops/local/plugin-release/0.1.8-r1`(있으면 -r2), node v22.22.2, 깨끗한 작업 트리, 두 `git diff --stat` 확인.
+- [x] 2절: 태그·릴리스·공개 경로 충돌 확인(읽기만), 0.1.7 → 0.1.8 일괄 변경, `docs/hosts.md` 괄호 판 수정(공개 판은 0.1.7). 3·4절 통과 뒤 커밋.
+- [x] 3절 시험, 4절 `--verify`·재현성(REPRODUCIBLE)·설치기 고정값·`claude plugin validate`.
+- [x] 5.1: `SHA256SUMS`, `adapters/releases/0.1.8.sha256` 커밋. `BUILT` SHA를 보고에 적는다.
+- [x] 멈출 조건(0절 표)에 걸리면 그 자리에서 멈추고 출력 그대로 `ask`로 보고한다.
 
 ## 완료 기준과 검증
 
@@ -77,3 +77,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/SAR-PLUGIN-RELEASE-018-OPS/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / `ae55bef3`(`BUILT` `83dae1a1`).
+- 변경 이유: 플러그인 0.1.8 릴리스 준비(RSI-63·RSI-64 포함), 게시 전까지.
+- 검토 필요: lead 병합·push 뒤 게시(5.2~6절).
+- 검증한 것과 못 한 것: 시험·`--verify`·REPRODUCIBLE·plugin validate 통과(경고 있음). 실제 PC 설치와 공개 확인은 하지 않음.
+- 스스로 정한 선택과 되돌리는 방법: 없음. 게시 전 되돌리기는 두 커밋 `git revert`.
+- 산출물·로그 링크: [보고](../tasks/SAR-PLUGIN-RELEASE-018-OPS/qa/report.md), `.fullops/local/plugin-release/0.1.8-r1`.
+- 남은 일: 태그·GitHub 릴리스·공개 확인·6절 기록.
