@@ -190,7 +190,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-PLUGIN-GH-RELEASE-001-OPS | 완료(c67582b) | ops |
 | RSI-48 | 완료(dc81fd0) | ops |
 | RSI-55 | 완료(539b551) | ops |
-| RSI-74 | 대기: ops는 RSI-72, web은 RSI-66 진행 중. 먼저 비는 역할에 배정 선행: RSI-66 | web |
+| RSI-74 | 완료(ab043a2) | web |
 | RSI-75 | 대기: web은 RSI-74, ops는 0.1.9 릴리스 준비 중. 먼저 비는 역할에 배정 선행: RSI-74 | web |
 | RSI-73 | 대기: ops는 0.1.9 릴리스 준비 중. 끝나면 ops에 배정 선행: SAR-PLUGIN-RELEASE-019-OPS | ops |
 
@@ -389,3 +389,4 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-10 16:42 RSI-68 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
 - 2026-12-10 16:41 RSI-66 → web | build | claude/claude-opus-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
 - 2026-12-10 16:50 RSI-72 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
+- 2026-12-10 17:05 RSI-74 → web | build | claude/claude-opus-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
