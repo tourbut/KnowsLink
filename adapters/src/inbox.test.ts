@@ -261,7 +261,8 @@ try {
   status = (await s.call("knowslink_status")).autoReceive;
   assert.equal(status.lastError, "relay HTTP 500 unavailable");
   assert.equal(status.lastSuccessAt, undefined);
-  assert(Date.parse(status.nextPollAt) - Date.now() > 10000);
+  assert(status.lastErrorAt);
+  assert(Date.parse(status.nextPollAt) - Date.parse(status.lastErrorAt) > 10000);
   // A relay outage is told apart from a key or friend problem (O-05).
   got = await s.call("knowslink_text_receive");
   assert.equal(got.error, "relay HTTP 500 unavailable");
