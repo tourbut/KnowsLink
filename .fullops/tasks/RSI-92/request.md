@@ -1,0 +1,1 @@
+test-autosetup이 scripts/autosetup/test_*.py 전부 돌게
