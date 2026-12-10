@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-92",
+  "class": "direct",
+  "role": "tester",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "Makefile test-autosetup 변경, RSI-91 뒤 tester",
+  "request_file": ".fullops/tasks/RSI-92/request.md",
+  "request_sha256": "16ffa9562944832d6aea10d3b2a44987697db032b9b62a4772a6e99d62b5ab0e",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "tester": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796911993,
+  "history": []
+}

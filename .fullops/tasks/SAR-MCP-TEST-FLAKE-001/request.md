@@ -1,0 +1,1 @@
+make test 전체 실행에서만 dist/mcp.test.js가 MCP synthetic boundary check failed로 실패하는 원인 찾고 고치기
