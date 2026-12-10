@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-70",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "orca-host.ts는 RSI-48·55·64를 한 ops 소관. web은 RSI-69, dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-70/request.md",
+  "request_sha256": "a9b4a3c79a23b1544a1faeee7ecc47768c33ea24d5ff72adea7393f44e0c203f",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796895464,
+  "history": []
+}
