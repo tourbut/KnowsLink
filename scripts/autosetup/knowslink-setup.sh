@@ -18,14 +18,15 @@ NODE_SHA_X64="978978a635eef872fa68beae09f0aad0bbbae6757e444da80b570964a97e62a3"
 NODE_SHA_ARM64="b2f3a96f31486bfc365192ad65ced14833ad2a3c2e1bcefec4846902f264fa28"
 
 die() { echo "knowslink-setup: $*" >&2; exit 1; }
-usage() { die "usage: knowslink-setup.sh --bot <name> [--folder <agent folder>] [--lang ko|en]"; }
+usage() { die "usage: knowslink-setup.sh --bot <name> [--folder <agent folder>] [--lang ko|en] [--fresh]"; }
 
-BOT="" FOLDER="" LANG_OPT="ko"
+BOT="" FOLDER="" LANG_OPT="ko" FRESH=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --bot) [ $# -ge 2 ] || usage; BOT="$2"; shift 2 ;;
     --folder) [ $# -ge 2 ] || usage; FOLDER="$2"; shift 2 ;;
     --lang) [ $# -ge 2 ] || usage; LANG_OPT="$2"; shift 2 ;;
+    --fresh) FRESH="--fresh"; shift ;;
     *) usage ;;
   esac
 done
@@ -81,7 +82,7 @@ else
   mkdir -p "$(dirname "$FOLDER")"
   opened=""
   # Each line is one JSON event (state, url, fingerprint): no key or credential.
-  "$NODE" "$PLUGIN" orca setup-connect "$RELAY" "$FOLDER" --lang "$LANG_OPT" | while IFS= read -r line; do
+  "$NODE" "$PLUGIN" orca setup-connect "$RELAY" "$FOLDER" --lang "$LANG_OPT" ${FRESH:+"$FRESH"} | while IFS= read -r line; do
     echo "$line"
     url="$(printf '%s' "$line" | sed -n 's/.*"state":"waiting","url":"\(https\{0,1\}:\/\/[^"]*\)".*/\1/p')"
     if [ -n "$url" ] && [ -z "$opened" ]; then
@@ -91,7 +92,11 @@ else
         xdg-open "$url" </dev/null >/dev/null 2>&1 || true
       fi
     fi
-  done || die "Google 연결을 마치지 못했습니다. 같은 명령을 다시 실행하세요"
+  done || {
+    # pipefail makes this setup-connect's code. 3 = unconfirmed: the same command would only recheck that attempt.
+    [ "$?" -ne 3 ] || die "이전 연결을 확인하지 못했습니다. 웹에서 에이전트 연결 상태를 확인한 뒤 --fresh를 붙여 다시 실행하세요"
+    die "Google 연결을 마치지 못했습니다. 같은 명령을 다시 실행하세요"
+  }
 fi
 
 out="$("$NODE" "$PLUGIN" orca install "$FOLDER" --bot "$BOT")" || die "orca install failed"
