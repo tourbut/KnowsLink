@@ -1,0 +1,1 @@
+RSI-90: orca-plugin 시험을 make test에 묶기

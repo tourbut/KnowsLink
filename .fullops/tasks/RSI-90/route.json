@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-90",
+  "class": "direct",
+  "role": "tester",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "시험 배선은 tester 소관. ops는 SAR-FASTSHIP(Makefile), web은 RSI-89, dev는 보류 과제",
+  "request_file": ".fullops/tasks/RSI-90/request.md",
+  "request_sha256": "2e97956f0edcee2dd7ded5415c086fb5d4e67956c6e6fd1ae52fb465fb8a3a12",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796908754,
+  "history": []
+}
