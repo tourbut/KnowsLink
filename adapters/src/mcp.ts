@@ -24,7 +24,7 @@ const ended = () => {
 process.stdin.once("end", ended).once("close", ended);
 function build(modern: boolean): McpServer {
   const s = new McpServer(
-    { name: "knowslink", version: "0.1.5" },
+    { name: "knowslink", version: "0.1.6" },
     {
       capabilities: {
         logging: {},
