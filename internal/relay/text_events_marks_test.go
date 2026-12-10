@@ -1,3 +1,4 @@
+// Marked arrival frames: each queued ID's short hash beside the unchanged queue digest, bounded for the plugin buffer.
 package relay
 
 import (
