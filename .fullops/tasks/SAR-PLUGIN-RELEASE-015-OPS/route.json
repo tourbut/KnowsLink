@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-PLUGIN-RELEASE-015-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "플러그인 릴리스 절차(plugin-release.md) 1~5.1 수행은 ops 운영 작업. 태그·GitHub 릴리스·공개 확인은 병합 뒤 lead가 한다",
+  "request_file": ".fullops/tasks/SAR-PLUGIN-RELEASE-015-OPS/request.md",
+  "request_sha256": "fc533fc3ca46c54628655168551f78d4cf57195f04399ccd8282644395f08d1b",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796876332,
+  "history": []
+}
