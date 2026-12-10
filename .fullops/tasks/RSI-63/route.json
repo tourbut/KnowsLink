@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-63",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "RSI-56에서 NEXT_BY_CODE를 만든 web이 README 문단을 맞춘다. dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-63/request.md",
+  "request_sha256": "039143f926857b3cff4fe1538c8305df3caee10f04e336b54318bde4c5399088",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "web": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796884880,
+  "history": []
+}

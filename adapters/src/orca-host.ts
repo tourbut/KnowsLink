@@ -85,7 +85,6 @@ export async function processInfo(
   }
 }
 // A pid is a watch only if its image is node and its command line runs `orca watch`.
-// shortcut: the folder argument is not matched (relative or differently cased paths); match it if one PC runs watches for several folders.
 export const isWatch = (p: ProcessInfo | null) =>
   !!p &&
   /^node(\.exe)?$/i.test(basename(p.exe.replace(/\\/g, "/"))) &&
@@ -95,6 +94,16 @@ export const isWatch = (p: ProcessInfo | null) =>
 export const watchFolder = (cmd: string) => {
   const m = /\borca"?\s+"?watch"?\s+(?:"([^"]+)"|(\S+))/.exec(cmd);
   return m?.[1] ?? m?.[2];
+};
+const folderKey = (f: string) => resolve(f).toLowerCase();
+// True only when the command line surely names another folder; a relative or unreadable one is judged as before.
+const watchesOther = (cmd: string, folder: string) => {
+  const named = watchFolder(cmd);
+  if (!named || !isAbsolute(named) || folderKey(named) === folderKey(folder))
+    return false;
+  // /proc and ps argv are joined unquoted, so a folder holding a space reads cut above: look for it whole.
+  const line = `${cmd} `.toLowerCase().replace(/[\\/]+(?= )/g, "");
+  return !line.includes(` watch ${folderKey(folder)} `);
 };
 // Folders of the running watches on this PC; none when they cannot be listed.
 export async function watchFolders(
@@ -155,10 +164,9 @@ export async function sameAgentWatches(
   agent: string,
   list: () => Promise<string[]> = watchFolders,
 ) {
-  const key = (f: string) => resolve(f).toLowerCase();
   const out = new Set<string>();
   for (const f of await list()) {
-    if (key(f) === key(folder) || out.has(f)) continue;
+    if (folderKey(f) === folderKey(folder) || out.has(f)) continue;
     const id = await readFile(join(f, "agent.json"), "utf8").then(
       (t) => (JSON.parse(t) as { agent?: unknown }).agent,
       () => undefined,
@@ -169,7 +177,8 @@ export async function sameAgentWatches(
 }
 
 // One watch per agent folder (SAR-ORCA-HOST-001): the watch is the folder's only automatic receiver.
-// A lock from before this boot, of a dead pid, or of a pid now running something else is stale: never kill it.
+// A lock from before this boot, of a dead pid, or of a pid now running something else (also another folder's
+// watch) is stale: never kill it.
 type WatchLock = { pid: number; since: string };
 export const watchLock = (folder: string) => join(folder, "orca-watch.lock");
 export async function liveWatch(
@@ -181,12 +190,15 @@ export async function liveWatch(
       await readFile(watchLock(folder), "utf8"),
     ) as WatchLock;
     const boot = Date.now() - uptime() * 1000;
-    return Number.isInteger(l.pid) &&
-      Date.parse(l.since) > boot &&
-      alive(l.pid) &&
-      (l.pid === process.pid || isWatch(await probe(l.pid)))
-      ? l
-      : null;
+    if (
+      !Number.isInteger(l.pid) ||
+      !(Date.parse(l.since) > boot) ||
+      !alive(l.pid)
+    )
+      return null;
+    if (l.pid === process.pid) return l;
+    const p = await probe(l.pid);
+    return isWatch(p) && !watchesOther(p!.cmd, folder) ? l : null;
   } catch {
     return null;
   }

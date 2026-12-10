@@ -1,0 +1,1 @@
+RSI-63: adapters/README.md 송신 실패 안내 문단을 mcp-shared.ts NEXT_BY_CODE와 같은 뜻으로 고치고 대조 시험을 더한다

@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-64",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "orca-host watch 정비(RSI-48·RSI-55)를 한 ops가 맡는다. dev 인박스는 보류 과제 점유, web은 RSI-63 진행 중",
+  "request_file": ".fullops/tasks/RSI-64/request.md",
+  "request_sha256": "fb63303e8e1bc038b2165c364187338a4681de4fc0dac3d308bf0cee6403017b",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796885016,
+  "history": []
+}
