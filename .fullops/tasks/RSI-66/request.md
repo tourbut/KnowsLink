@@ -1,0 +1,1 @@
+RSI-66: knowslink_status 결과에 serverInfo와 같은 플러그인 판(version)을 더한다

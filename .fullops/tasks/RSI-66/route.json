@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-66",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "MCP 도구 모듈(mcp-*.ts)을 RSI-47·56·63에서 다룬 web. dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-66/request.md",
+  "request_sha256": "76009e3b864e42b941913ef637ba5a4c1609c88c5343d4237f80136abba73575",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796888479,
+  "history": []
+}
