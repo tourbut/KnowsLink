@@ -21,7 +21,7 @@ summary: 호스트별 로컬 플러그인 설치와 Google 연결 및 클라우�
 
 긴 대화는 `knowslink_text_send`로 새 text를 반복한다. 각 발송은 새 ID·멱등키와 독립된 기한이다. 기한은 자기 agent 사이 최대 1시간, 그 밖 최대 180초다(주인 결정 2026-11-28, D076). adapter는 기본 3590초를 요청하고 relay가 쌍의 상한으로 줄여 받는다. 기존 reply_to는 원요청당 한 관련 답장인 호환 API이며 오래된 부모에 의존해 대화를 이어가지 않는다. 웹 참여 세션의 새 대화 사본은 수락24h까지 조회하며 로컬 Inbox/backup 삭제와 별개다. 실제 두 계정의 대화·질문 없는 알림 수락 범위와 장시간/재시작/갱신 한계는 루트 README를 따른다.
 
-공식 Grok Bot에 연결할 MCP 플러그인 패키지다. 현재 버전은 `0.1.7`이며 기본 설정은 held다. 설치만으로 relay를 호출하지 않는다. 사용자가 명시적으로 설정하면 Google로 각 클라이언트를 연결하고 승인한 회원 연결 확인 text를 교환할 수 있다. 실제 Grok/Dots 계정의 왕복은 루트 README에 연결한 별도 수락 근거로 확인한다. 다른 호스트의 합성/CLI 검사를 실제 계정 수락으로 확대하지 않는다. 업무 발송·실데이터·calendar effect·유료 inference는 제공하지 않는다.
+공식 Grok Bot에 연결할 MCP 플러그인 패키지다. 현재 버전은 `0.1.8`이며 기본 설정은 held다. 설치만으로 relay를 호출하지 않는다. 사용자가 명시적으로 설정하면 Google로 각 클라이언트를 연결하고 승인한 회원 연결 확인 text를 교환할 수 있다. 실제 Grok/Dots 계정의 왕복은 루트 README에 연결한 별도 수락 근거로 확인한다. 다른 호스트의 합성/CLI 검사를 실제 계정 수락으로 확대하지 않는다. 업무 발송·실데이터·calendar effect·유료 inference는 제공하지 않는다.
 
 ## 호스트별 설치 — SAR-SSE-INSTALL-001
 
@@ -246,9 +246,9 @@ grok mcp doctor knowslink --json
 
 | 단계 | 기대 결과 |
 |---|---|
-| validate | `Plugin manifest is valid.`, `name: knowslink`, `version: 0.1.7`, `MCP servers` |
+| validate | `Plugin manifest is valid.`, `name: knowslink`, `version: 0.1.8`, `MCP servers` |
 | install | `Installed 1 plugin(s) from ...: knowslink` |
-| list | `"name": "knowslink"`, `"version": "0.1.7"` |
+| list | `"name": "knowslink"`, `"version": "0.1.8"` |
 | doctor | `"healthy": true`, `command found`, `handshake OK`, `9 tools discovered` |
 
 install은 파일을 `~/.grok/installed-plugins/`로 복사하므로 준비 폴더는 지워도 된다. `grok mcp list`는 config.toml 서버만 보여 주므로 plugin 서버 확인에는 `grok mcp doctor` 또는 `grok inspect --json`을 사용한다. 새 Grok 세션에서 `knowslink_status`를 호출하면 `held`가 정상이다. 제거는 `grok plugin uninstall knowslink`다.
@@ -507,7 +507,7 @@ node <빌드한 adapters\dist\plugin.js> orca install <연결 폴더> --bot <봇
 설치 묶음과 설치 스크립트로 설치한다. 저장소 클론·root 권한은 쓰지 않는다. 절차는 [Orca 봇 연결 (Linux)](../docs/hosts.md#orca-봇-연결-linux-내-컴퓨터)다.
 
 ```bash
-curl -fsSL https://link.knowslog.com/install/0.1.7/knowslink-setup.sh | bash -s -- --bot <봇 이름>
+curl -fsSL https://link.knowslog.com/install/0.1.8/knowslink-setup.sh | bash -s -- --bot <봇 이름>
 ```
 
 - `knowslink-setup.sh`(bash, `set -euo pipefail`)는 root면 멈춘다. 묶음과 (필요할 때) Node `22.22.2` tar.gz의 SHA-256이 고정값과 다르면 아무것도 바꾸지 않고 멈춘다. 옵션은 `--bot <이름>`(필수), `--folder <연결 폴더>`, `--lang ko|en`이다. `agent.json`이 있는 폴더는 `setup-connect`를 건너뛰어 같은 agent를 갱신한다. 출력은 경로·agent ID·연결 링크·지문·`install` 결과 한 줄과 마지막 `toolsAdd` 한 줄이며 키·credential은 없다.
