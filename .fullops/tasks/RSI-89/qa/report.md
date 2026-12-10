@@ -33,3 +33,4 @@ summary: inbox.test 백오프 단언의 기준 시각을 status.lastErrorAt으�
 ## 선택과 되돌리기
 
 - 존재 단언 한 줄은 허용됐지만 NaN 비교로 같은 보장이 나와 넣지 않았다. 되돌리기: 264행 앞에 `assert(status.lastErrorAt);`를 더한다.
+- 참고: 보고만 바꾼 커밋 bbe7dc63의 첫 lint에서 `dist/connect-simple.test.js`가 한 번 실패했고 같은 head 재실행은 통과했다. 이 과제 변경과 무관한 별도 플레이크다.
