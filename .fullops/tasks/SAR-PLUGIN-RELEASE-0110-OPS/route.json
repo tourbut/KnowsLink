@@ -15,7 +15,14 @@
     "role": 0.6,
     "scope": 0.8
   },
-  "tuples": {},
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
   "created_at": 1796898945,
   "history": []
 }
