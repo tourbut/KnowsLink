@@ -3,7 +3,7 @@ title: plugin-release
 status: approved
 updated: 2026-12-10
 owner: ops
-tasks: [SAR-PLUGIN-RELEASE-DOC-001-OPS, SAR-PLUGIN-GH-RELEASE-001-OPS]
+tasks: [SAR-PLUGIN-RELEASE-DOC-001-OPS, SAR-PLUGIN-GH-RELEASE-001-OPS, RSI-68]
 summary: "플러그인(로컬 adapter 설치 묶음) 릴리스 절차 정본: 버전·묶음·검증·GitHub 릴리스 게시·서버 가져오기 확인·기록·되돌리기(운영 배포 제외)"
 ---
 
@@ -146,14 +146,32 @@ git add "adapters/releases/$NEW.sha256" && git commit -m "release: plugin $NEW h
 git fetch origin && SHA=$(git rev-parse origin/main)
 git show "$SHA:adapters/releases/$NEW.sha256" | diff - "$OUT/SHA256SUMS" && echo RECORD-OK   # 기대: RECORD-OK
 git diff --stat "$BUILT" "$SHA" -- adapters scripts/package_plugin.py scripts/autosetup ':!adapters/releases'   # 기대: 출력 없음(있으면 3절부터 다시)
+# 담긴 항목. OLD는 지난 판(2절 뒤 1절 블록을 다시 돌렸으면 직접 적는다)
+git log --oneline "plugin-v$OLD..$SHA" -- adapters scripts/package_plugin.py scripts/autosetup ':!adapters/releases' |
+  grep -oE 'RSI-[0-9]+|SAR-[A-Z0-9-]+' | sort -u | while read -r k; do echo "$k $(grep -m1 '^summary:' ".fullops/tasks/$k/qa/report.md")"; done
+```
+
+노트는 위 항목마다 사용자가 겪는 변화 한 줄(과제 키는 괄호)이다. 시험만 바뀐 과제는 빼고, 남는 항목이 없으면 1절대로 애초에 릴리스하지 않는다. 비밀·토큰·내부 경로·워크트리 경로·사람 이름·이메일·`link.knowslog.com` 밖의 호스트와 IP는 넣지 않는다. 파일은 `$OUT`에 두고 커밋하지 않는다.
+
+```bash
+{ printf 'KnowsLink plugin %s\n\n' "$NEW"; cat <<'EOF'
+- <사용자가 겪는 변화> (<과제 키>)
+
+설치 안내: docs/hosts.md
+EOF
+} > "$OUT/notes.md"                     # <…> 자리를 채우고 실행
+cat "$OUT/notes.md"                     # 기대: <…> 없음
+```
+
+```bash
 git tag -a "plugin-v$NEW" "$SHA" -m "KnowsLink plugin $NEW"
 git push origin "plugin-v$NEW"
 gh release create "plugin-v$NEW" --repo tourbut/KnowsLink --verify-tag --title "KnowsLink plugin $NEW" \
-  --notes "KnowsLink plugin $NEW. Install: docs/hosts.md" "$OUT/a/$NEW"/knowslink-* "$OUT/SHA256SUMS"
+  --notes-file "$OUT/notes.md" "$OUT/a/$NEW"/knowslink-* "$OUT/SHA256SUMS"
 gh release view "plugin-v$NEW" --repo tourbut/KnowsLink --json isDraft,assets --jq '.isDraft, (.assets|length)'   # 기대: false, 6
 ```
 
-자산 6개를 한 명령에 준다(`gh`가 다 올린 뒤 공개한다). 만든 뒤에 자산을 더하거나 바꾸지 않는다. `gh release create`가 중간에 실패하면 초안이 남았는지 확인해 lead에게 보고한다. 초안은 서버가 보지 않는다.
+자산 6개를 한 명령에 준다(`gh`가 다 올린 뒤 공개한다). 뒤에 자산을 더하거나 바꾸지 않는다. 중간에 실패하면 남은 초안(서버는 보지 않는다)을 확인해 lead에게 보고한다.
 
 ### 5.3 서버가 가져갔는지 확인 (읽기만)
 
