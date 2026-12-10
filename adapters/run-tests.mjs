@@ -29,6 +29,7 @@ const files = [
   "status-version",
   "readme-next",
   "docs-status-events",
+  "private-recheck",
 ];
 const limit = Math.min(
   Number(process.env.TEST_JOBS) || 4,
