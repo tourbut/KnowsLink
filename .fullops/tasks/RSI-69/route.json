@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-69",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "adapters 문서·시험은 RSI-63·66을 한 web. ops는 RSI-73, dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-69/request.md",
+  "request_sha256": "211d55c201b30356cd174403a45c6b4139a8adf427618f079cec1a6173435281",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "web": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796894080,
+  "history": []
+}
