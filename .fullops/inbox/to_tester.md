@@ -36,10 +36,10 @@ parallel: on
 
 ## 해야 할 일
 
-- [ ] `test-web`: `web`에서 `node --test test/*.test.js`(Windows `scripts/make.py` 경유에서도 셸 글롭이 풀리는지 확인).
-- [ ] `test-mcp`: `command -v cargo`가 있으면 `cargo test --locked --manifest-path mcp/Cargo.toml`, 없으면 `skip test-mcp: cargo not on PATH` 한 줄 뒤 exit 0. 빌드 산출물이 추적되지 않는 자리인지(`mcp/target` gitignore) 확인.
-- [ ] `test` 묶음에 둘을 더하고 `-j` 수를 목표 수에 맞춘다.
-- [ ] 걸린 시간: `make test` 전체를 바꾸기 전·후로 잰다(cargo 첫 빌드와 두 번째 실행 따로).
+- [x] `test-web`: `web`에서 `node --test test/*.test.js`(Windows `scripts/make.py` 경유에서도 셸 글롭이 풀리는지 확인).
+- [x] `test-mcp`: `command -v cargo`가 있으면 `cargo test --locked --manifest-path mcp/Cargo.toml`, 없으면 `skip test-mcp: cargo not on PATH` 한 줄 뒤 exit 0. 빌드 산출물이 추적되지 않는 자리인지(`mcp/target` gitignore) 확인.
+- [x] `test` 묶음에 둘을 더하고 `-j` 수를 목표 수에 맞춘다.
+- [x] 걸린 시간: `make test` 전체를 바꾸기 전·후로 잰다(cargo 첫 빌드와 두 번째 실행 따로).
 
 ## 완료 기준과 검증
 
@@ -73,6 +73,10 @@ parallel: on
 
 ## 완료 보고
 
-브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
-항목당 1~2줄로 쓰고 상세는 `tasks/RSI-91/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
-처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+- 브랜치 / SHA: `fullops/tester` / 제품 `b25c0bbe` (base `db95883c`).
+- 변경 이유: web·mcp 시험이 `make test` 밖이라 lint 게이트가 결함을 못 잡았다. `Makefile`에 `test-web`·`test-mcp` 추가.
+- 검토 필요: 시험 구성 변경이라 lead 결정 카드 승인 뒤 병합. `--manifest-path` 대신 `cd mcp`(툴체인 고정 적용).
+- 검증: web 19·mcp 17 통과, 결함 주입 2건 exit 2, cargo 없는 PATH exit 0, lint ERROR 0, rsi check 위반 0. Linux 미실행.
+- 되돌리기: `git revert b25c0bbe`.
+- 산출물·로그: [`tasks/RSI-91/qa/report.md`](../tasks/RSI-91/qa/report.md).
+- 남은 일: RSI-92(test-autosetup) 배정, `docs/development.md`의 낡은 `make test` 설명.
