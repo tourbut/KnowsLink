@@ -14,8 +14,8 @@ $Base = '__BASE__'
 $Relay = '__RELAY__'
 $Sums = @{ claude = '__SHA_CLAUDE__'; codex = '__SHA_CODEX__' }
 $OpenBrowser = $true # __OPEN_BROWSER__
-$NodeVersion = '22.22.2'
-$NodeSums = @{ x64 = '7c93e9d92bf68c07182b471aa187e35ee6cd08ef0f24ab060dfff605fcc1c57c'; arm64 = '380d375cf650c5a7f2ef3ce29ac6ea9a1c9d2ec8ea8e8391e1a34fd543886ab3' }
+$NodeVersion = '22.24.0'
+$NodeSums = @{ x64 = '4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366'; arm64 = '05f458a6f16a9f035b1ee8e007416892b081fc3e3ce89f8f60feba99a8efae61' }
 $Tested = @{ claude = '2.1.302'; codex = '0.163.0' }
 $Names = @{ claude = 'Claude Code'; codex = 'Codex CLI' }
 $Marketplace = 'knowslink-plugins'

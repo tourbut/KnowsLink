@@ -12,10 +12,10 @@ case "$PREFIX" in
 	exit 1
 	;;
 esac
-VERSION=v22.22.2
+VERSION=v22.24.0
 case "$(uname -s)-$(uname -m)" in
-Linux-x86_64) arch=x64 sum=978978a635eef872fa68beae09f0aad0bbbae6757e444da80b570964a97e62a3 ;;
-Linux-aarch64 | Linux-arm64) arch=arm64 sum=b2f3a96f31486bfc365192ad65ced14833ad2a3c2e1bcefec4846902f264fa28 ;;
+Linux-x86_64) arch=x64 sum=041b90ba23e6cdf953295aa9eb437e4eba1e161eb492d52b63c1860ae428a463 ;;
+Linux-aarch64 | Linux-arm64) arch=arm64 sum=c43161714546e5d65752727747aa2cec49248b03429bc26d406a8c1b097cee85 ;;
 *)
 	echo "unsupported platform: $(uname -s) $(uname -m)" >&2
 	exit 1
