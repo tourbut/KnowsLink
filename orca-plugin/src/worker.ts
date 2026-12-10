@@ -20,21 +20,22 @@ export function relayBase(value: string): string {
   throw new Error('invalid relay')
 }
 
-// One SSE connection; calls onEvent with each frame's event name ('' for a comment such as the heartbeat) and its
-// queue digest. The header asks the relay to name the queued set, so a repeat on a new stream is recognisable.
+// One SSE connection; calls onEvent with each frame's event name ('' for a comment such as the heartbeat), its
+// queue digest and its queued: line (sorted short hashes, one per queued message). The headers ask the relay to name
+// the queued set, so a repeat on a new stream is recognisable.
 // node:http(s), not fetch: Orca's worker runtime differs by platform (undici, web streams), and a fetch TypeError
 // hides its cause. http.request never follows a redirect, so a 3xx fails like any other non-200.
 export function listen(
   base: string,
   credential: string,
-  onEvent: (name: string, queue?: string) => void,
+  onEvent: (name: string, queue?: string, marks?: string) => void,
   signal: AbortSignal
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const u = new URL('/v1/text/events', base)
     const req = (u.protocol === 'https:' ? httpsRequest : httpRequest)(
       u,
-      { signal, headers: { Authorization: `Bearer ${credential}`, Accept: 'text/event-stream', 'X-Knowslink-Arrival': 'queue' } },
+      { signal, headers: { Authorization: `Bearer ${credential}`, Accept: 'text/event-stream', 'X-Knowslink-Arrival': 'queue', 'X-Knowslink-Arrival-Marks': '1' } },
       (res) => {
         if (res.statusCode !== 200 || !String(res.headers['content-type'] ?? '').startsWith('text/event-stream')) {
           res.resume()
@@ -48,7 +49,11 @@ export function listen(
           for (let i = buffer.indexOf('\n\n'); i >= 0; i = buffer.indexOf('\n\n')) {
             const frame = buffer.slice(0, i)
             buffer = buffer.slice(i + 2)
-            onEvent(/^event: ?(.*)$/m.exec(frame)?.[1]?.trim() ?? '', /^data: ?\{"queue":"([0-9a-f]{16})"\}$/m.exec(frame)?.[1])
+            onEvent(
+              /^event: ?(.*)$/m.exec(frame)?.[1]?.trim() ?? '',
+              /^data: ?\{"queue":"([0-9a-f]{16})"\}$/m.exec(frame)?.[1],
+              /^queued: ?([0-9a-f]{8}(?:,[0-9a-f]{8})*)$/m.exec(frame)?.[1]
+            )
           }
           if (buffer.length > 4096) req.destroy(new Error('arrival stream too large'))
         })
@@ -139,16 +144,22 @@ export default function activate(orca: OrcaWorkerApi): void {
       await listen(
         relayBase(relay),
         credential,
-        (name, queue) => {
+        (name, queue, marks) => {
           clearTimeout(idle)
           idle = arm()
           failures = 0
           if (name !== 'arrival') return
-          // Each new stream (relay lifetime 55 s) repeats the queued set: the same digest is not a new message.
+          // Each new stream (relay lifetime 55 s) repeats the queued set, and a lease shrinks it: only a mark not seen
+          // in the last set is a new message. A relay without marks falls back to the digest, which also counts a shrink.
           // shortcut: a relay without the digest gets every arrival counted, repeats included, until it is deployed.
           void serial(async () => {
-            if (queue && queue === (await orca.storage.get('queue'))) return
+            const known = await orca.storage.get(marks ? 'marks' : 'queue')
             if (queue) await orca.storage.set('queue', queue)
+            if (marks) {
+              await orca.storage.set('marks', marks)
+              const seen = String(known ?? '').split(',')
+              if (marks.split(',').every((m) => seen.includes(m))) return
+            } else if (queue && queue === known) return
             await arrived()
           })
         },

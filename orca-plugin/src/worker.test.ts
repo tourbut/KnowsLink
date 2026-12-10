@@ -23,11 +23,13 @@ async function relay(code = 200) {
   const streams: ServerResponse[] = []
   const auth: (string | undefined)[] = []
   const arrival: (string | string[] | undefined)[] = []
+  const marks: (string | string[] | undefined)[] = []
   let connects = 0
   const server = createServer((req, res) => {
     connects++
     auth.push(req.headers.authorization)
     arrival.push(req.headers['x-knowslink-arrival'])
+    marks.push(req.headers['x-knowslink-arrival-marks'])
     if (code !== 200) return res.writeHead(code).end()
     res.writeHead(200, { 'content-type': 'text/event-stream' })
     res.write('event: ready\ndata: {}\n\n')
@@ -40,6 +42,7 @@ async function relay(code = 200) {
     streams,
     auth,
     arrival,
+    marks,
     connects: () => connects,
     close: () =>
       new Promise<void>((r) => {
@@ -184,4 +187,29 @@ test('failure names a fetch-style TypeError cause', () => {
   const e = new TypeError('fetch failed', { cause: Object.assign(new Error('unable to get local issuer certificate'), { code: 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY' }) })
   assert.equal(main.failure(e), 'TypeError fetch failed cause: UNABLE_TO_GET_ISSUER_CERT_LOCALLY unable to get local issuer certificate')
   assert.equal(main.failure(Object.assign(new Error('relay HTTP 503'), { status: 503 })), 'HTTP 503')
+})
+
+test('with marks only an unseen message counts: a shrinking or repeated set does not', async () => {
+  const marked = (q: string, marks: string) => `event: arrival\ndata: {"queue":"${q}"}\nqueued: ${marks}\n\n`
+  const r = await relay()
+  const { host } = await start(r)
+  await until(() => r.streams.length === 1)
+  assert.equal(r.marks[0], '1')
+  const s = r.streams[0]!
+  s.write(marked('1111111111111111', 'aaaaaaaa,bbbbbbbb'))
+  await until(() => host.data().storage.unread === 1)
+  s.write(marked('2222222222222222', 'bbbbbbbb')) // {a,b} then {b}: a was leased.
+  s.write(marked('2222222222222222', 'bbbbbbbb')) // The same set again.
+  await settle()
+  assert.equal(host.data().storage.unread, 1)
+  s.write(marked('3333333333333333', 'bbbbbbbb,cccccccc')) // {b} then {b,c}: c is new.
+  await until(() => host.data().storage.unread === 2)
+  // A relay without marks keeps the digest rule: the same digest is a repeat, a new one counts.
+  s.write(queued('3333333333333333'))
+  await settle()
+  assert.equal(host.data().storage.unread, 2)
+  s.write(queued('4444444444444444'))
+  await until(() => host.data().storage.unread === 3)
+  await settle()
+  assert.equal(host.callsOf('notifications.show').length, 3)
 })
