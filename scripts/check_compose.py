@@ -53,9 +53,14 @@ result = subprocess.run(command[:2] + ["-f", "compose.yaml", "-f", "deploy/knows
 if result.returncode:
     raise SystemExit("Compose OPS override configuration failed:\n" + result.stderr)
 merged = json.loads(result.stdout)["services"]
-assert set(merged) == set(services) and not merged["postgres"].get("ports"), "OPS override must keep the services and private Postgres"
+assert set(merged) == set(services) | {"plugin-puller"} and not merged["postgres"].get("ports"), "OPS override adds only the plugin puller and keeps Postgres private"
 assert all(merged[name]["read_only"] for name in ("redis", "migrate", "relay", "mcp", "cloudflared")), "OPS containers must be read-only"
 assert not merged["redis"].get("ports") and merged["redis"]["mem_limit"], "OPS Redis must stay private and bounded"
 assert any(volume["target"] == "/install" and volume.get("read_only") for volume in merged["relay"]["volumes"]), "relay /install must be read-only"
 assert not (merged["cloudflared"].get("environment") or {}).get("TUNNEL_TOKEN"), "OPS cloudflared must use the config file, not a token"
 print("Compose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, web UI off by default, OPS override merges")
+puller = merged["plugin-puller"]
+assert puller["read_only"] and puller["mem_limit"] and puller["cap_drop"] == ["ALL"], "puller must be read-only and bounded"
+assert not puller.get("ports") and not puller.get("environment") and list(puller["networks"]) == ["puller"], "puller: no port, no secret, own network"
+assert [name for name, service in merged.items() if "puller" in service["networks"]] == ["plugin-puller"], "puller network is private to it"
+assert [volume["target"] for volume in puller["volumes"] if not volume.get("read_only")] == ["/install"], "puller writes the install folder only"

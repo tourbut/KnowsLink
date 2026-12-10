@@ -49,6 +49,25 @@ services:
     security_opt: [no-new-privileges:true]
     read_only: true
     logging: *log
+  # Fetches published plugin releases into the folder relay serves (plugin-release.md 5). No secret, no port, own network.
+  # Production starts and updates it only through its own approved script; beta.sh up does not include it.
+  plugin-puller:
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    restart: unless-stopped
+    init: true
+    user: "${KNOWSLINK_UID:?KNOWSLINK_UID is required}:${KNOWSLINK_GID:?KNOWSLINK_GID is required}"
+    command: [python3, -I, /app/pull_plugin.py, /install, --loop, "600"]
+    volumes:
+      - ./deploy/knowslink/pull_plugin.py:/app/pull_plugin.py:ro
+      - ${KNOWSLINK_STATE_DIR:?KNOWSLINK_STATE_DIR is required}/install:/install
+    networks: [puller]
+    mem_limit: 256m
+    cpus: 0.25
+    pids_limit: 32
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    logging: *log
   cloudflared:
     restart: unless-stopped
     user: "${KNOWSLINK_UID:?KNOWSLINK_UID is required}:${KNOWSLINK_GID:?KNOWSLINK_GID is required}"
@@ -63,3 +82,5 @@ services:
     security_opt: [no-new-privileges:true]
     read_only: true
     logging: *log
+networks:
+  puller:
