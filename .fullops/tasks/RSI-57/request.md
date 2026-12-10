@@ -1,0 +1,1 @@
+RSI-57: docs/hosts.md 연결 실패 사유 표에 server_unavailable·unexpected를 더하고 reasons.ts의 사유 전부가 표에 있음을 새 시험으로 확인
