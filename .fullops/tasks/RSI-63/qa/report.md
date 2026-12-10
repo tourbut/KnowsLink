@@ -1,6 +1,6 @@
 ---
 title: RSI-63 검증 보고
-status: done
+status: review
 updated: 2026-12-10
 owner: web
 tasks: [RSI-63]
@@ -25,7 +25,6 @@ summary: adapters README 송신 실패 안내를 NEXT_BY_CODE와 맞추고 대�
 
 ```
 --- ok dist/readme-next.test.js (0s)
-readme-next: 12 codes named
 all 22 test files passed
 ```
 

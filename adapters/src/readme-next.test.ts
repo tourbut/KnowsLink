@@ -17,4 +17,3 @@ assert.deepEqual(missing(paragraph), [], "README paragraph is missing codes");
 // The check must catch a paragraph that drops any one code.
 for (const code of codes)
   assert.deepEqual(missing(paragraph.replace(word(code), "")), [code]);
-console.log(`readme-next: ${codes.length} codes named`);
