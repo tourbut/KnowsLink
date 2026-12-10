@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-58",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "dev 인박스는 주인 판단으로 멈춘 보류 과제가 점유, ops는 RSI-57 진행 중. adapters/src/orca.ts만 바꿔 ops 범위와 겹치지 않는다",
+  "request_file": ".fullops/tasks/RSI-58/request.md",
+  "request_sha256": "c34581e3d52f25b49591c84b691bfa0346fa3be3004e37d3c4d1f345b4e58f42",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796881332,
+  "history": []
+}
