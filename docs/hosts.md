@@ -232,7 +232,7 @@ curl -fsSL https://link.knowslog.com/install/0.1.9/knowslink-setup.sh | bash -s 
 3. 이어서 `orca install <연결 폴더> --bot <봇 이름>`이 `${XDG_DATA_HOME:-~/.local/share}/knowslink/orca/`에 설치하고 systemd 사용자 서비스 `knowslink-orca.service`로 watch를 띄운다.
 4. 마지막 줄 `orca bot tools add "..." --name knowslink`를 봇 채팅에서 실행한다.
 
-다시 실행하면 같은 순서로 갱신한다. 로그아웃 중에도 받으려면 주인이 `loginctl enable-linger <사용자>`를 직접 실행한다(설치기는 하지 않고 안내만 한다). `--lang en`은 연결 문구를 영어로 바꾼다. 상세는 [고정 위치 설치와 자동 시작](../adapters/README.md#고정-위치-설치와-자동-시작--sar-orca-host-001-dev)이다.
+다시 실행하면 같은 순서로 갱신한다. 로그아웃 중에도 받으려면 주인이 `loginctl enable-linger <사용자>`를 직접 실행한다(설치기는 하지 않고 안내만 한다). `--lang en`은 연결 문구를 영어로 바꾼다. 설치기가 이전 연결을 확인하지 못했다며 끝나면 웹에서 에이전트 연결 상태를 확인한 뒤 `--fresh`를 붙여 새 연결을 시작한다(`--fresh`는 다음 플러그인 판부터). 상세는 [고정 위치 설치와 자동 시작](../adapters/README.md#고정-위치-설치와-자동-시작--sar-orca-host-001-dev)이다.
 
 ## Grok 기존 설치 업데이트
 
