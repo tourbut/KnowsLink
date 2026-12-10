@@ -1,6 +1,6 @@
 ---
 title: RSI-75 검증 보고
-status: draft
+status: review
 updated: 2026-12-10
 owner: web
 tasks: [RSI-75]
