@@ -23,7 +23,7 @@ summary: 현행 Mermaid 상세 설계의 범위·소스 판단·검증과 후속
 3. 입문 architecture와 두 목차를 상세 문서에 연결한다. D03/D12 원천은 수정하지 않는다.
 4. 링크·fragment·fence·밀도·소스 의미·제품 입력 동일성을 검사한다. packet outcomes와 완료 전문을 보존한다.
 
-착수 계획은 인박스에 먼저 기록했다. packet instruction identity를 보존하려고 같은 계획을 이번 phase와 [착수 원문](../../evaluations/qa-reports/SAR-SYSTEM-DIAGRAM-001-DEV/technical-plan.txt)에 옮겼다. 요구·기준·attempt는 변경하지 않았다.
+착수 계획은 인박스에 먼저 기록했다. packet instruction identity를 보존하려고 같은 계획을 이번 phase와 [착수 원문](../../../archive/qa-reports/SAR-SYSTEM-DIAGRAM-001-DEV/technical-plan.txt)에 옮겼다. 요구·기준·attempt는 변경하지 않았다.
 
 ## 설계 결정과 실제 결과
 
@@ -47,7 +47,7 @@ Context7 Mermaid resolve는 `Monthly quota exceeded`로 실패했다. 선택 lib
 
 ## 검증과 인계
 
-이번 명령·결과·한계는 [QA 보고](../../evaluations/qa-reports/SAR-SYSTEM-DIAGRAM-001-DEV/report.md)에 있다. Mermaid 구조 추출은 실제 렌더나 화면 검수 PASS가 아니다. coor가 별도 QA 탭에서 고정 SHA 렌더·한글·잘림과 독립 내용 리뷰를 수행한다.
+이번 명령·결과·한계는 [QA 보고](../../../archive/qa-reports/SAR-SYSTEM-DIAGRAM-001-DEV/report.md)에 있다. Mermaid 구조 추출은 실제 렌더나 화면 검수 PASS가 아니다. coor가 별도 QA 탭에서 고정 SHA 렌더·한글·잘림과 독립 내용 리뷰를 수행한다.
 
 제품 전체 테스트·새 의존성·새 상설 검사 도구는 추가하지 않았다. stdin 검사 재현 원문은 QA 증거로만 보존한다. exact cd4dae8 Linux gate는 제품 입력 동일성을 확인한 기존 실행 근거이며 이번 문서 HEAD의 신규 제품 실행이 아니다. Windows make 부재는 unavailable로 기록한다.
 

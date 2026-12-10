@@ -223,7 +223,7 @@ LG-01–08 제품 기준은 [D02](../../planning/product-specs/SAR-HUMAN-PEER.md
 
 키보드는 Tab/Shift+Tab, 앵커 Enter, summary Enter/Space, 폼 Enter, 오류 뒤 재시도를 확인한다. 200% 확대·44px hit area·focus·contrast·긴 URL·overflow를 검증한다. 장식 모션은 없어 reduced-motion에서 동작 변화가 없어야 한다. 실제 Google·운영 메일·실상대 메시지는 실행하지 않는다. 독립 QA·직접 시각 검수·별도 세션 고정 SHA 리뷰 전 구현 수락으로 보고하지 않는다.
 
-이번 실행은 codex / gpt-6-astra / high, 주 스킬 frontend-design이다. 최신 사용자 지정이 기존 Sol tuple보다 우선한다. frontend check는 configuration_ready이며 인증·브라우저 QA·MCP는 not_run이다. tools=[]와 기존 설정을 유지한다. [설계 검증 기록](../../evaluations/qa-reports/SAR-LANDING-GUIDE-001-test/report.md)에 원천 사실·미실행·후속을 구분한다.
+이번 실행은 codex / gpt-6-astra / high, 주 스킬 frontend-design이다. 최신 사용자 지정이 기존 Sol tuple보다 우선한다. frontend check는 configuration_ready이며 인증·브라우저 QA·MCP는 not_run이다. tools=[]와 기존 설정을 유지한다. [설계 검증 기록](../../../archive/qa-reports/SAR-LANDING-GUIDE-001-test/report.md)에 원천 사실·미실행·후속을 구분한다.
 
 구현 연결(2026-10-14): 공개 template·인증 view·내 계정 복귀 링크와 관련 회귀는 [DEV 구현 기록](../../exec-plans/phases/SAR-LANDING-GUIDE-001-DEV.md)에 연결한다. 위 설계 검사 기록과 과거 실패는 보존한다. DEV 자체 검증은 독립 QA·designer 직접 시각 수락·코드 리뷰·운영 배포를 대신하지 않는다.
 
@@ -235,7 +235,7 @@ LG-01–08 제품 기준은 [D02](../../planning/product-specs/SAR-HUMAN-PEER.md
 
 기준 f20b33a의 `member_pages.go`는 에이전트·관계·승인·명령·계정이 긴 홈에 함께 있다. `member_agents.go`는 ID 위주 목록이며 이름 필드가 없다. `public_text.go`는 signed text와 최대 180s TTL을 사용한다. 웹 composer와 사람 친구 모델은 없다. `test_messages.go`는 시험 전용 제한 경로이며 일반 회원 흐름을 대신하지 못한다.
 
-이번에 기존 after PNG `home-1440-s1of7.png`와 `home-390-s1of10.png`를 직접 열었다. 출처는 [polish DEV after](../../evaluations/qa-reports/SAR-FRONTEND-POLISH-001-DEV-test/after/manifest.json)의 f7b4786 합성 렌더다. 실제 계정/현재 운영 브라우저의 관찰은 아니다. 두 화면은 에이전트 ID·키·연결 설명이 첫 화면을 차지한다. 친구 이름과 대화는 없다. 기존 polish의 좁은 PASS는 이번 구조의 수락 근거가 아니다.
+이번에 기존 after PNG `home-1440-s1of7.png`와 `home-390-s1of10.png`를 직접 열었다. 출처는 [polish DEV after](../../../archive/qa-reports/SAR-FRONTEND-POLISH-001-DEV-test/after/manifest.json)의 f7b4786 합성 렌더다. 실제 계정/현재 운영 브라우저의 관찰은 아니다. 두 화면은 에이전트 ID·키·연결 설명이 첫 화면을 차지한다. 친구 이름과 대화는 없다. 기존 polish의 좁은 PASS는 이번 구조의 수락 근거가 아니다.
 
 제품의 주된 화면은 '누구의 어느 에이전트와 이야기하는가'를 보여주는 대화 공간이다. 기억할 시각 요소는 사람 이름 아래 에이전트 이름이 들여쓰기되어 이어지는 목록이다. 카드·통계·기술 설명이 첫인상을 만들지 않게 한다.
 
@@ -264,7 +264,7 @@ LG-01–08 제품 기준은 [D02](../../planning/product-specs/SAR-HUMAN-PEER.md
 | `--selected` | `#E8F3F3` | 선택된 대화·내 작성 표식 |
 | `--edge` | `#75868B` | 입력 테두리·기능상 구분선 |
 
-위 여섯 값이 기본 팔레트다. 오류·위험 동작은 기존 `--danger:#A01616`을 재사용한다. 성공·대기·실패는 색을 추가하지 않고 텍스트로 표시한다. 토큰 대비 계산 7개 조합은 통과했다. 본문/보조/주 버튼의 흰 바탕 대비는 14.70/6.19/7.96:1, 입력 테두리는 3.79:1이다. [계산 근거](../../evaluations/jev/SAR-HUMAN-PEER-001-design-check.json)는 명세 토큰만 검사하며 실제 구현 픽셀의 적합성은 후속 확인한다. 본문 4.5:1, 입력/포커스 3:1 이상을 요구한다.
+위 여섯 값이 기본 팔레트다. 오류·위험 동작은 기존 `--danger:#A01616`을 재사용한다. 성공·대기·실패는 색을 추가하지 않고 텍스트로 표시한다. 토큰 대비 계산 7개 조합은 통과했다. 본문/보조/주 버튼의 흰 바탕 대비는 14.70/6.19/7.96:1, 입력 테두리는 3.79:1이다. 계산 근거 `../../evaluations/jev/SAR-HUMAN-PEER-001-design-check.json` (보관 안 됨)는 명세 토큰만 검사하며 실제 구현 픽셀의 적합성은 후속 확인한다. 본문 4.5:1, 입력/포커스 3:1 이상을 요구한다.
 
 - 한국어 UI는 `"Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif`를 사용한다. 첫 가족은 Windows의 한글 획과 이름 목록 가독성을 기준으로 골랐다. 플랫폼에 없으면 다음 가족으로 간다. 외부 폰트·이미지는 없다.
 - 제품명 20px/700, 페이지 제목 28px/700, 친구 이름 18px/600, agent/본문 16px/400–600, 시각·보조 14px/400이다. 본문 줄높이 1.6, 제목 1.3이다. 모든 내용은 왼쪽 정렬이다. 본문은 최대 64ch다.
@@ -395,15 +395,15 @@ P0 전체 흐름: 로그인·이름, 내 agent 등록/이름 변경, 친구 요�
 
 최종 제품 후보 `254ff6a98b12b7e51f0835491300f7695425d264`의 시각 수락은 FAIL이다. V-01 작성란 기술 설명/반복 대상 문장과 V-02 긴 목록 이름/desktop 작성 위치가 medium 수정 대상이다. V-03 홈의 반복 제목은 low다. 관찰 범위의 critical/high는 0건이며 미관찰 상태의 결함 부재를 뜻하지 않는다. 기존 제품/디자인 요구는 완화하지 않았다.
 
-먼저 실제 합성 auth/API/DB의 `4eaefa6e0a5cf623f0d8d8080d918086f86030ec` 원래 PNG 21장을 모두 직접 열었다. 최종 후보와 memberStyle 및 관련 대화 template의 동일성을 확인했다. 과거 이미지를 최종 SHA 실행으로 표시하지 않는다. CSS1440/DPR0.75·320/390 DPR1 조건, 실제 surface·200%·focus·미포함 상태의 검사 범위와 not_run, 항목별 수정 수락 조건은 [이번 시각 보고](../../evaluations/qa-reports/SAR-HUMAN-PEER-001-VISUAL/report.md)에 있다. DEV 수정 후 새 고정 SHA의 영향 화면 검수와 tester/별도 리뷰가 필요하다.
+먼저 실제 합성 auth/API/DB의 `4eaefa6e0a5cf623f0d8d8080d918086f86030ec` 원래 PNG 21장을 모두 직접 열었다. 최종 후보와 memberStyle 및 관련 대화 template의 동일성을 확인했다. 과거 이미지를 최종 SHA 실행으로 표시하지 않는다. CSS1440/DPR0.75·320/390 DPR1 조건, 실제 surface·200%·focus·미포함 상태의 검사 범위와 not_run, 항목별 수정 수락 조건은 [이번 시각 보고](../../../archive/qa-reports/SAR-HUMAN-PEER-001-VISUAL/report.md)에 있다. DEV 수정 후 새 고정 SHA의 영향 화면 검수와 tester/별도 리뷰가 필요하다.
 
 ### 2026-10-12 수정 후보 직접 시각 재검수 — 12dc0c7
 
-원후보254ff6a FAIL은 위 절과 원보고에 보존한다. 후보 `12dc0c733d4d0bcdf0094fdebda7309da4c3fdd5`의 제공된 V01–V03 수정 화면은 시각 PASS다. 실제14PNG를 모두 직접 열고 sourcefe7a509와 최종 제품 동일성을 확인했다. 별도 isolated page의15상태에서 두 줄 목록·가로 overflow0·44px 제어·desktop 첫 화면 textarea/보내기를 확인했다. 실제 키보드/200%·로그인/이름/pending/해제/gate의 직접 시각 검사는 not_run이며 전체 제품 수락을 뜻하지 않는다. 범위·보정·후속 정본: [수정 후보 직접 재검수](../../evaluations/qa-reports/SAR-HUMAN-PEER-001-VISUAL/final-report.md).
+원후보254ff6a FAIL은 위 절과 원보고에 보존한다. 후보 `12dc0c733d4d0bcdf0094fdebda7309da4c3fdd5`의 제공된 V01–V03 수정 화면은 시각 PASS다. 실제14PNG를 모두 직접 열고 sourcefe7a509와 최종 제품 동일성을 확인했다. 별도 isolated page의15상태에서 두 줄 목록·가로 overflow0·44px 제어·desktop 첫 화면 textarea/보내기를 확인했다. 실제 키보드/200%·로그인/이름/pending/해제/gate의 직접 시각 검사는 not_run이며 전체 제품 수락을 뜻하지 않는다. 범위·보정·후속 정본: [수정 후보 직접 재검수](../../../archive/qa-reports/SAR-HUMAN-PEER-001-VISUAL/final-report.md).
 
 ### 서버 캘린더 연결 제거 — SAR-PUBLISH-001 (D018)
 
-2026-10-21 사용자 결정 D018로 서버 캘린더 연결을 제거한다. 제품 규칙의 정본은 [SAR-SCHEDULE-001 '철회 — D018'](../../planning/product-specs/SAR-SCHEDULE-001.md#철회--d018-2026-10-21)이다. 이전 배치표(SAR-SCHEDULE-001-VISUAL)는 비현행이며 [시각 검수 보고](../../evaluations/qa-reports/SAR-SCHEDULE-001-VISUAL/report.md)에 기록으로 남는다. 새 스타일·토큰·JS는 없다.
+2026-10-21 사용자 결정 D018로 서버 캘린더 연결을 제거한다. 제품 규칙의 정본은 [SAR-SCHEDULE-001 '철회 — D018'](../../planning/product-specs/SAR-SCHEDULE-001.md#철회--d018-2026-10-21)이다. 이전 배치표(SAR-SCHEDULE-001-VISUAL)는 비현행이며 [시각 검수 보고](../../../archive/qa-reports/SAR-SCHEDULE-001-VISUAL/report.md)에 기록으로 남는다. 새 스타일·토큰·JS는 없다.
 
 | 화면·상태 | 제거 뒤 기대 화면 |
 |---|---|
@@ -446,7 +446,7 @@ Desktop 1440 / Mobile 390·320 (같은 한 열, 읽기 폭 약 72ch)
 
 ### Claude Code·Codex 자동 설정 안내 — SAR-AUTOSETUP-001
 
-현행 화면이다. [intent SAR-AUTOSETUP-001](../../planning/intents/SAR-AUTOSETUP-001.md)의 자동 설정이 main `8ec61ab3`에 구현됐고, 2026-10-23 직접 시각 검수([보고](../../evaluations/qa-reports/SAR-AUTOSETUP-001-ART-test/report.md))에서 아래 U8 선택지 표·안내 상자 카피와 일치함을 확인했다(AC-10 PASS). 미해결은 아래 '시각 검수 결과'의 V-01이다. 제품 규칙은 [D02 SAR-AUTOSETUP-001](../../planning/product-specs/SAR-AUTOSETUP-001.md)이다. 바꾸는 곳은 '내 에이전트 → 어디에서 사용할까요?'의 선택지와 Claude Code·Codex 안내 상자뿐이다. 다른 선택지·연결 상태 절·'기존 연결 계속' 안내 문장은 그대로다.
+현행 화면이다. [intent SAR-AUTOSETUP-001](../../planning/intents/SAR-AUTOSETUP-001.md)의 자동 설정이 main `8ec61ab3`에 구현됐고, 2026-10-23 직접 시각 검수([보고](../../../archive/qa-reports/SAR-AUTOSETUP-001-ART-test/report.md))에서 아래 U8 선택지 표·안내 상자 카피와 일치함을 확인했다(AC-10 PASS). 미해결은 아래 '시각 검수 결과'의 V-01이다. 제품 규칙은 [D02 SAR-AUTOSETUP-001](../../planning/product-specs/SAR-AUTOSETUP-001.md)이다. 바꾸는 곳은 '내 에이전트 → 어디에서 사용할까요?'의 선택지와 Claude Code·Codex 안내 상자뿐이다. 다른 선택지·연결 상태 절·'기존 연결 계속' 안내 문장은 그대로다.
 
 #### 선택지
 
@@ -626,7 +626,7 @@ Codex details 링크는 [adapters Codex 절](../../../../adapters/README.md#code
 - 첫 구상은 '이 시도 정리'에 확인 단계를 두었다. 잃는 것이 없는 동작에 확인을 두면 정리가 번거로워 C-01의 쌓임이 남으므로 뺐다. 키 있는 agent 철회의 확인 위치는 그대로다.
 - 연결 링크 화면의 권한 목록을 지우지 않고 접었다. 사람 확인 범위(AS-04)는 그대로이고 첫 화면의 결정만 줄인다.
 - 수락: 위 표의 KO·EN 문구가 같다. 1440·390·320px에서 가로 스크롤 0, 이름 입력과 버튼이 가려지지 않는다. 키보드로 진행 중인 연결의 정리 버튼, 이름 저장, 연결 링크의 지문→이름→연결→취소→details 순서로 이동한다. 200% 확대에서 읽힌다. 한도 문구('회원당', '5개', '먼저 철회')가 회원 화면에 없다.
-- 시각 검수: DEV 후보에서 designer가 직접 검수한다(ART, [tester 지시서 초안](../../../handovers/pending/SAR-CONNECT-SIMPLE-001-tester.md)의 인계 조건).
+- 시각 검수: DEV 후보에서 designer가 직접 검수한다(ART, [tester 지시서 초안](../../../archive/handovers/pending/SAR-CONNECT-SIMPLE-001-tester.md)의 인계 조건).
 
 ## 이전 설계와 검수 기록 — 비현행
 
@@ -1025,9 +1025,9 @@ DEV가 고정 SHA와 검수 환경을 제공하면 designer가 직접 확인한�
 
 ## 14. 구현 후 직접 시각 수락 기록
 
-고정 후보 `c7828b227b5715f7bdf02bff46bf9cf102a758d9`를 합성 fixture 29개 화면, Orca 내장 브라우저 1440·390·320에서 직접 검수했다. 판정은 시각 PASS이며 critical·high는 0건이다. D04 9절 44px 기준을 글자 링크가 채우지 못한 medium 1건(V-01)과 low 11건이 남는다. 실제 Google 로그인·실계정·200% 확대·스크린 리더는 미검증이다. 근거와 한계: [시각 수락 보고](../../evaluations/qa-reports/SAR-SERVICE-UI-001-VISUAL/report.md).
+고정 후보 `c7828b227b5715f7bdf02bff46bf9cf102a758d9`를 합성 fixture 29개 화면, Orca 내장 브라우저 1440·390·320에서 직접 검수했다. 판정은 시각 PASS이며 critical·high는 0건이다. D04 9절 44px 기준을 글자 링크가 채우지 못한 medium 1건(V-01)과 low 11건이 남는다. 실제 Google 로그인·실계정·200% 확대·스크린 리더는 미검증이다. 근거와 한계: [시각 수락 보고](../../../archive/qa-reports/SAR-SERVICE-UI-001-VISUAL/report.md).
 
-후속(2026-10-11): V-01은 고정 후보 `295417acfdcd415ad0c768d164bd71dc07214ea9`에서 글자 링크 11종이 44px 이상임을 Orca 내장 브라우저 320·390·1440으로 직접 재측정했다. 시각 기준으로 resolved이며 위 기록과 low 발견은 보존한다. 키보드 포커스 재입력·실제 Google·스크린 리더·200%는 미검증이다. 근거: [재측정 보고](../../evaluations/qa-reports/SAR-SERVICE-UI-001-FIX-VISUAL/report.md).
+후속(2026-10-11): V-01은 고정 후보 `295417acfdcd415ad0c768d164bd71dc07214ea9`에서 글자 링크 11종이 44px 이상임을 Orca 내장 브라우저 320·390·1440으로 직접 재측정했다. 시각 기준으로 resolved이며 위 기록과 low 발견은 보존한다. 키보드 포커스 재입력·실제 Google·스크린 리더·200%는 미검증이다. 근거: [재측정 보고](../../../archive/qa-reports/SAR-SERVICE-UI-001-FIX-VISUAL/report.md).
 
 
-후속(2026-10-12): SAR-FRONTEND-POLISH-001-VISUAL은 후보 `9597bad351a2fbfbaa726444b320b8cf7000e1e2`와 구현 `f7b4786`의 제품 동일성 및 before/after manifest 해시를 확인했다. after 합성 PNG 26장(홈 1440×900·390×844와 변경 화면 mobile)을 직접 열어 제공된 변경 화면을 시각 PASS로 판정했다. V-05·V-06·V-07·V-10 동의 화면·V-11 입력 크기·N-01은 제공된 사례에서 개선을 확인했다. V-04 320px·V-09 접근성 이름·포커스는 DEV 근거 재사용이며 새 직접 입력 검증이 아니다. V-02·V-03·V-08·V-12, mobile 생성 버튼 폭 N-02와 명령 줄바꿈은 비차단 잔여로 보존한다. 실제 로그인·운영·200%·스크린 리더·전체 상태의 최종 수락은 미검증이다. 기존 판정과 미확인 기록은 유지한다. 근거와 항목별 범위 판단: [이번 직접 시각 검수](../../evaluations/qa-reports/SAR-FRONTEND-POLISH-001-VISUAL/report.md).
+후속(2026-10-12): SAR-FRONTEND-POLISH-001-VISUAL은 후보 `9597bad351a2fbfbaa726444b320b8cf7000e1e2`와 구현 `f7b4786`의 제품 동일성 및 before/after manifest 해시를 확인했다. after 합성 PNG 26장(홈 1440×900·390×844와 변경 화면 mobile)을 직접 열어 제공된 변경 화면을 시각 PASS로 판정했다. V-05·V-06·V-07·V-10 동의 화면·V-11 입력 크기·N-01은 제공된 사례에서 개선을 확인했다. V-04 320px·V-09 접근성 이름·포커스는 DEV 근거 재사용이며 새 직접 입력 검증이 아니다. V-02·V-03·V-08·V-12, mobile 생성 버튼 폭 N-02와 명령 줄바꿈은 비차단 잔여로 보존한다. 실제 로그인·운영·200%·스크린 리더·전체 상태의 최종 수락은 미검증이다. 기존 판정과 미확인 기록은 유지한다. 근거와 항목별 범위 판단: [이번 직접 시각 검수](../../../archive/qa-reports/SAR-FRONTEND-POLISH-001-VISUAL/report.md).

@@ -11,7 +11,7 @@ summary: 고정 후보의 fixture 신원 시나리오와 미실행 공개·사�
 
 대상은 고정 후보 `59b66ada8b36802484cc6d7e22523257b50572cc`다. 실행 위치는 `/tmp/knowslink-public-identity-qa-59b66ad`의 detached checkout이다. 제품 코드는 수정하지 않는다.
 확인 코드를 시나리오 `values`에 넣지 않는다. Jev 웹 시나리오는 쓰지 않는다. 판정은 `probe.py`의 check id와 `f1_observe.py`의 상태 집계다.
-결과는 [QA 보고서](../qa-reports/SAR-PUBLIC-IDENTITY-001-TESTER.md)와 `../qa-reports/SAR-PUBLIC-IDENTITY-001-TESTER-test/`에 있다.
+결과는 [QA 보고서](../../../archive/qa-reports/SAR-PUBLIC-IDENTITY-001-TESTER.md)와 `../qa-reports/SAR-PUBLIC-IDENTITY-001-TESTER-test/`에 있다.
 
 ## 공통 조건
 

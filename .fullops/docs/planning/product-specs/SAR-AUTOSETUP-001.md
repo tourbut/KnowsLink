@@ -29,8 +29,8 @@ summary: "자동 설정의 자동·사람 확인 경계 AS-01–13, 신규·갱�
 
 | 호스트 | 자동 설정 | 지원 문구의 근거 |
 |---|---|---|
-| Claude Code | 대상 | `2.1.302`, Windows 11, 격리 합성 서버 왕복([세션 DEV](../../evaluations/qa-reports/SAR-SESSION-PEER-001-DEV-test/report.md)) |
-| Codex CLI | 대상 | `0.163.0`, Windows 11, 격리 합성 서버 왕복([Codex DEV](../../evaluations/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)) |
+| Claude Code | 대상 | `2.1.302`, Windows 11, 격리 합성 서버 왕복([세션 DEV](../../../archive/qa-reports/SAR-SESSION-PEER-001-DEV-test/report.md)) |
+| Codex CLI | 대상 | `0.163.0`, Windows 11, 격리 합성 서버 왕복([Codex DEV](../../../archive/qa-reports/SAR-CODEX-RECV-001-DEV-test/report.md)) |
 | Claude Desktop, Grok CLI, Cursor, Hermes Agent, 그 밖 | 대상 아님(NG-05) | 없음 |
 | Grok Bot, Dots | 현행 유지(LG-04) | 기존 README 절 |
 

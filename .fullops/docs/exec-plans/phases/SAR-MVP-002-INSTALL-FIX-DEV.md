@@ -14,7 +14,7 @@ summary: GitHub 이슈1의 Grok 설치 실패 원인과 수정·검증 및 재�
 - 착수 HEAD와 lint 기준: `376981441d1b0650897847273e1773f8473949e5`. 제품 기준 SHA: `0b2d5c6b6d69cba1ac40cfd8b6a9d6a2ef2eb849`.
 - 패키지 수정 커밋: `e9a9c043fe765e7ce3376e5a51d2c4a3d0514c47` (브랜치 `fullops/dev`).
 - 적용 규칙: `fullops-common-0.3.2`, `.fullops-squad/project.md`, FULLOPS.md, ponytail full, diagnosing-bugs.
-- 원천: [이슈1 원본](../../evaluations/jev/SAR-MVP-002-INSTALL-FIX-DEV-issue-1.json), [Jev context](../../evaluations/jev/SAR-MVP-002-INSTALL-FIX-DEV-context.json). keep 문서 10개와 충돌 후보 project.md·[이전 DEV 기록](SAR-MVP-002-DEV.md)·[이전 QA](../../evaluations/qa-reports/SAR-MVP-002-DEV-TESTER.md)를 먼저 읽었다.
+- 원천: 이슈1 원본 `../../evaluations/jev/SAR-MVP-002-INSTALL-FIX-DEV-issue-1.json` (보관 안 됨), Jev context `../../evaluations/jev/SAR-MVP-002-INSTALL-FIX-DEV-context.json` (보관 안 됨). keep 문서 10개와 충돌 후보 project.md·[이전 DEV 기록](SAR-MVP-002-DEV.md)·[이전 QA](../../../archive/qa-reports/SAR-MVP-002-DEV-TESTER.md)를 먼저 읽었다.
 
 ## 충돌 후보의 판정
 

@@ -9,7 +9,7 @@ summary: 준비한 교차 owner·정리·snapshot 시험과 컴파일 중단 상
 
 # SAR-PUBLIC-MESSAGES-001-FIX-3-TESTER — 미실행 시나리오
 
-대상은 `d08903a55c3638128827010400e66e9d45b61d7c`다. [실제 결과](../qa-reports/SAR-PUBLIC-MESSAGES-001-FIX-3-TESTER.md)는 QA 미완료다.
+대상은 `d08903a55c3638128827010400e66e9d45b61d7c`다. [실제 결과](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-FIX-3-TESTER.md)는 QA 미완료다.
 기존 [원09c 시나리오](SAR-PUBLIC-MESSAGES-001-TESTER.md)의 요구값과 실패 증거를 유지한다.
 새 fixture는 이메일 inbox로 두 owner를 만들고 별도 agent를 정상 연결한다. Node/MCP의 요청·회신·receipt ID를 확인한다.
 신규 로컬 16과 DB 16을 포화시킨 뒤 restart snapshot에서 자기 cancel·invite deny·unpair·key/agent revoke·logout/all의 303과 실제 상태를 확인한다.

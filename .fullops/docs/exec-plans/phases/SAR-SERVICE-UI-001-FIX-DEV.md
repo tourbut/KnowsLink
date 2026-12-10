@@ -12,7 +12,7 @@ summary: D04 9절 44px 기준을 채우지 못한 글자 링크(V-01)를 공통 
 ## 기준
 
 - 지시서 `handovers/to_dev.md`, attempt `63b11e3217af4852a1abe19766e7f2bd`, 기준 SHA `c2fd5f4c37f17c3833ea2e5d9134feeb01561257`(작업 시작 HEAD `f67ba65`).
-- 결함: [SAR-SERVICE-UI-001-VISUAL 보고서](../../evaluations/qa-reports/SAR-SERVICE-UI-001-VISUAL/report.md) V-01(medium). 글자 링크 11종이 높이 21px이며 D04 9절의 44px 이상 기준에 미달했다. 원 보고서의 발견·한계는 지우지 않았다. D04는 완화하지 않았다.
+- 결함: [SAR-SERVICE-UI-001-VISUAL 보고서](../../../archive/qa-reports/SAR-SERVICE-UI-001-VISUAL/report.md) V-01(medium). 글자 링크 11종이 높이 21px이며 D04 9절의 44px 이상 기준에 미달했다. 원 보고서의 발견·한계는 지우지 않았다. D04는 완화하지 않았다.
 - 규칙: `fullops-common-0.3.3`, `project.md`. 테스트 레벨 lite, 하위 위임 없음(작은 직렬 CSS 수정). 새 라이브러리·JS·색·기능 없음. Context7 조회는 표준 CSS만 써서 하지 않았다.
 
 ## 기술 계획
@@ -28,7 +28,7 @@ summary: D04 9절 44px 기준을 채우지 못한 글자 링크(V-01)를 공통 
 |---|---|
 | `internal/relay/member_pages.go` | 공통 `a` 규칙에 44px 터치 영역 추가, 중복된 `.toc a` 규칙 제거 |
 | `internal/relay/member_ui_test.go` | fixture 렌더마다 44px 링크 규칙 존재 확인 |
-| 이 문서, [measure_links.py](../../evaluations/qa-reports/SAR-SERVICE-UI-001-FIX-DEV/measure_links.py), [measurements.json](../../evaluations/qa-reports/SAR-SERVICE-UI-001-FIX-DEV/measurements.json) | 기록과 재현 가능한 측정 |
+| 이 문서, [measure_links.py](../../../archive/qa-reports/SAR-SERVICE-UI-001-FIX-DEV/measure_links.py), [measurements.json](../../../archive/qa-reports/SAR-SERVICE-UI-001-FIX-DEV/measurements.json) | 기록과 재현 가능한 측정 |
 
 form·CSRF·owner·recent 5분·CSP 계약은 바꾸지 않았다. 템플릿 마크업을 바꾸지 않아 `member_forms.golden`은 그대로 통과한다.
 

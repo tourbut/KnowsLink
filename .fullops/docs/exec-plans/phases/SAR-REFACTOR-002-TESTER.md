@@ -19,6 +19,6 @@ fullops-test의 확정 검사부터 수행했다. 현재 지시서 전문과 공
 
 동일 Linux CPU 벤치 3회×3표본에서 10000개 sweep은 98.0%, JSON 포함 CPU는 24.8%, 4구독 claim은 68.6% 감소했다. 1구독 claim은 8.5% 증가했다. DEV의 DB 7.8% 관측과 실행자를 구분한다. 전체 JSONB·row lock·HTTP 처리량 한계는 남는다.
 
-상세 결과·정확한 명령·종료코드·원본 로그·미실행 범위·보존 경로는 [QA 보고](../../evaluations/qa-reports/SAR-REFACTOR-002-TESTER-test/report.md)에 있다. 새 QA 코드의 mandatory done-gate 때문에 최종 기록 HEAD에서 lint.py 등록 lint/test를 실행하며 외부 qa-refactor002/final-lint.json에 고정한다. DEV 전체 DB integration/build는 반복하지 않는다.
+상세 결과·정확한 명령·종료코드·원본 로그·미실행 범위·보존 경로는 [QA 보고](../../../archive/qa-reports/SAR-REFACTOR-002-TESTER-test/report.md)에 있다. 새 QA 코드의 mandatory done-gate 때문에 최종 기록 HEAD에서 lint.py 등록 lint/test를 실행하며 외부 qa-refactor002/final-lint.json에 고정한다. DEV 전체 DB integration/build는 반복하지 않는다.
 
 work.py finish로 지시서와 완료 보고 전문을 archive하고 인박스를 비운 뒤 커밋한다. 후속은 coordinator의 별도 코드 리뷰·DEV 최종 gate·통합이다. 실계정·운영·시각·장시간·백업 복원은 이번 범위 밖이다. 하위 에이전트는 사용하지 않았다.

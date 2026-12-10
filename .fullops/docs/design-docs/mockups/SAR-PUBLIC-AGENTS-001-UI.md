@@ -33,7 +33,7 @@ Orca의 새 page `5821c251-81fd-480c-86f3-996591415053`만 제어했다. 작업 
 
 ## 상태별 직접 판정
 
-PNG 경로는 모두 [캡처 폴더](SAR-PUBLIC-AGENTS-001-UI/) 기준이다. 기계 판독 manifest는 [evidence.json](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI/evidence.json)에 있다.
+PNG 경로는 모두 [캡처 폴더](SAR-PUBLIC-AGENTS-001-UI/) 기준이다. 기계 판독 manifest는 [evidence.json](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI/evidence.json)에 있다.
 
 | 항목 | 실제 관측·판정 | PNG |
 |---|---|---|
@@ -69,11 +69,11 @@ PNG 경로는 모두 [캡처 폴더](SAR-PUBLIC-AGENTS-001-UI/) 기준이다. �
 
 공개키 지문은 비교의 필수 공개값이라 PNG에 유지했다. agent ID·회원 ID는 이메일에서 파생되지 않은 합성 식별자다. 관계 section과 agent section 캡처에는 이메일·코드·grant가 없다. PNG는 실제 브라우저가 생성했으며 후처리로 UI를 그리거나 합성하지 않았다. 임시 마스킹은 제품 소스와 CSS 정본을 변경하지 않았다.
 
-사용자 기존 탭과 자격은 보존했다. 자기 Orca page·Playwright 프로세스·SMTP·relay와 자기 Compose DB/volume/network만 회수했다. 합성 메일·클라이언트 키·fixture 자격 파일도 자기 임시 경로에서 제거했다. 정리 결과는 [cleanup.json](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI/cleanup.json)에 있다.
+사용자 기존 탭과 자격은 보존했다. 자기 Orca page·Playwright 프로세스·SMTP·relay와 자기 Compose DB/volume/network만 회수했다. 합성 메일·클라이언트 키·fixture 자격 파일도 자기 임시 경로에서 제거했다. 정리 결과는 [cleanup.json](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI/cleanup.json)에 있다.
 
 ## 검증과 미검증
 
-[증거 manifest](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI/evidence.json)는 PNG 크기·SHA256·engine·viewport·fixture를 기록한다. [fixture-mutations](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI/fixture-mutations.txt)는 시간 경계의 설정을 기록한다. [제품 무변경](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI/product-unchanged.txt)은 고정 후보 대비 제품 경로 diff exit 0이다. 실제 strict·공백·FullOps 결과는 [검증 폴더](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI/)에 보존한다.
+[증거 manifest](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI/evidence.json)는 PNG 크기·SHA256·engine·viewport·fixture를 기록한다. [fixture-mutations](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI/fixture-mutations.txt)는 시간 경계의 설정을 기록한다. [제품 무변경](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI/product-unchanged.txt)은 고정 후보 대비 제품 경로 diff exit 0이다. 실제 strict·공백·FullOps 결과는 [검증 폴더](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI/)에 보존한다.
 
 별도 theme·Tailwind·shadcn·디자인 전용 lint는 없다. 해당 없음이다. FullOps DESIGN 규칙은 Go 문자열 안의 CSS를 검사하지 않으므로 모바일 F-UI-01을 탐지하지 못한다. 실제 PNG 관측을 생략할 수 없다. 새 frontend와 디자인 의존성은 추가하지 않았다. 채팅 버블·composer·장기 타임라인·무조건 성공 배너는 없다.
 

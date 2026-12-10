@@ -13,7 +13,7 @@ Purpose: independent direct visual acceptance. 제품 후보 `fe2387a7676f7997ae
 
 ## 결과와 책임
 
-[직접 시각 보고](../../evaluations/qa-reports/SAR-LANDING-GUIDE-001-VISUAL/report.md)는 공개 화면의 시각 PASS와 low V-LG-01을 기록한다. 추가 회원 대표 이미지에서는 기존 CTA 대비 FAIL V-LG-02(medium)를 발견했다. critical/high는0이다. native 입력의 tester 증거·200% 대기와 독립 인증 QA·운영 수락은 별개다. 전체 LG-08 수락을 주장하지 않는다.
+[직접 시각 보고](../../../archive/qa-reports/SAR-LANDING-GUIDE-001-VISUAL/report.md)는 공개 화면의 시각 PASS와 low V-LG-01을 기록한다. 추가 회원 대표 이미지에서는 기존 CTA 대비 FAIL V-LG-02(medium)를 발견했다. critical/high는0이다. native 입력의 tester 증거·200% 대기와 독립 인증 QA·운영 수락은 별개다. 전체 LG-08 수락을 주장하지 않는다.
 
 실제 designer 세션은 `01a13ac6-2571-7631-b463-91367eb88529`이며 구현자 `01a13a96-02a2-7863-a346-67d01b79d394`와 다르다. codex/gpt-6-astra/high와 frontend-design을 사용했다. frontend.py check는 configuration_ready였으며 그것을 로그인·MCP·브라우저 검증으로 쓰지 않았다. 좁은 단일 화면 시각 판정이므로 선택형 하위 worker는 만들지 않았다.
 
@@ -23,13 +23,13 @@ Purpose: independent direct visual acceptance. 제품 후보 `fe2387a7676f7997ae
 
 원 packet HEAD1312658과 실제 startup297e6d3가 달랐다. 설치된 FullOps1.4.3의 공식 `jev_packet.py --force --write-inbox`로 갱신했다. 첫 갱신은 기본 required만 사용했으므로 D04·DEV QA·D02·fixture·landing 원천 required를 명시해 다시 생성했다. 두 원 packet은 `docs/evaluations/jev/history/`에 보존됐으며 수동 JSON 수정은 하지 않았다. 저장소 하네스1.4.2·설정·테스트 레벨은 그대로다.
 
-최종 startup packet은63경로, partial=true, unknown19다. 공식 `jev_packet.check(..., required=True)`가 HEAD·attempt·instruction fingerprint·원천 hash를 확인했다. [startup-check](../../evaluations/qa-reports/SAR-LANDING-GUIDE-001-VISUAL/startup-check.json)에 결과를 보존한다. packet input fingerprint는 `74310df15134dd3bbb5fe8fb858d7dd8139a572a25292b048f9ed4f5b8947c39`다.
+최종 startup packet은63경로, partial=true, unknown19다. 공식 `jev_packet.check(..., required=True)`가 HEAD·attempt·instruction fingerprint·원천 hash를 확인했다. [startup-check](../../../archive/qa-reports/SAR-LANDING-GUIDE-001-VISUAL/startup-check.json)에 결과를 보존한다. packet input fingerprint는 `74310df15134dd3bbb5fe8fb858d7dd8139a572a25292b048f9ed4f5b8947c39`다.
 
-과거 route/find/documents-find/context의 HEAD/attempt/지시 불일치4건은 새로운 의미 검색 통과로 바꾸지 않았다. [source-audit](../../evaluations/qa-reports/SAR-LANDING-GUIDE-001-VISUAL/source-audit.json)에 후보·잔여·unknown77경로의 hash·제목·관련 발췌를 보존했다. D04 공개 절과 회원 토큰, 실제 landing/fixture/memberStyle, D02 LG, D11·README 설치/수신, DEV 실패·manifest는 원문을 직접 읽었다. 큰 역사 로그와 운영 문서는 관련 구간으로 범위를 제한했으며 전체 역사 재감사는 아니다.
+과거 route/find/documents-find/context의 HEAD/attempt/지시 불일치4건은 새로운 의미 검색 통과로 바꾸지 않았다. [source-audit](../../../archive/qa-reports/SAR-LANDING-GUIDE-001-VISUAL/source-audit.json)에 후보·잔여·unknown77경로의 hash·제목·관련 발췌를 보존했다. D04 공개 절과 회원 토큰, 실제 landing/fixture/memberStyle, D02 LG, D11·README 설치/수신, DEV 실패·manifest는 원문을 직접 읽었다. 큰 역사 로그와 운영 문서는 관련 구간으로 범위를 제한했으며 전체 역사 재감사는 아니다.
 
 context의 landing_pages.go 충돌 표시는 구체 문장이 없었다. 확정 D04와 실제 화면을 비교해 새 제품 기준 충돌은 찾지 못했다. 예전 최소 로그인은 D04 공개 절에서 이미 대체했다. frontend.json의 Sol 기본값은 최신 사용자 Astra high 지정이 우선한다. 과거 시각/운영 FAIL·미검증은 원본 그대로 두고 이번 제품 수락으로 승격하지 않는다.
 
-모든 비선택 path/category의 처리 근거는 [packet outcomes](../../evaluations/jev/SAR-LANDING-GUIDE-001-VISUAL-packet-outcomes.json)에 연결한다. read-only 추천은 수정 의무로 해석하지 않았다. D04 수락 기록은 소유권에 따라 이번 QA에만 두었다.
+모든 비선택 path/category의 처리 근거는 packet outcomes `../../evaluations/jev/SAR-LANDING-GUIDE-001-VISUAL-packet-outcomes.json` (보관 안 됨)에 연결한다. read-only 추천은 수정 의무로 해석하지 않았다. D04 수락 기록은 소유권에 따라 이번 QA에만 두었다.
 
 ## 검증·실패·후속
 
@@ -44,7 +44,7 @@ coor에게 `msg_1fa4d797e29b`와 ask로 회원 대표 캡처를 요청했다. �
 
 ## CSS 수정 후속 완료 — 2026-10-15
 
-착수 HEAD `642317e9325368b264cc5b37af494e46e7ecd1cc`, base/DEV final `fc4ad58b65471e2de298cb9f1aba5d2253ea8135`, source `f2b8cb622dc397034423582978e77560e0355771`을 확인했다. [후속 보고](../../evaluations/qa-reports/SAR-LANDING-GUIDE-001-VISUAL/css-followup/report.md)에서 PNG 7장을 직접 판정해 V-LG-01/02를 해당 source의 resolved / 시각 PASS로 기록했다. 원 실패 본문·PNG, UX 설계11ea298과 D04는 보존했다.
+착수 HEAD `642317e9325368b264cc5b37af494e46e7ecd1cc`, base/DEV final `fc4ad58b65471e2de298cb9f1aba5d2253ea8135`, source `f2b8cb622dc397034423582978e77560e0355771`을 확인했다. [후속 보고](../../../archive/qa-reports/SAR-LANDING-GUIDE-001-VISUAL/css-followup/report.md)에서 PNG 7장을 직접 판정해 V-LG-01/02를 해당 source의 resolved / 시각 PASS로 기록했다. 원 실패 본문·PNG, UX 설계11ea298과 D04는 보존했다.
 
 실행 선택은 codex/gpt-6-astra/high, frontend-design, Test lite/Subagent standard다. frontend 준비는 configuration_ready이며 인증/브라우저/MCP 확인과 구분한다. 추가 브라우저·하위 worker·전체 QA는 필요하지 않아 실행하지 않았다. source3/PNG7/HTML4 hash와 제품 경로 동일성이 일치한다. DEV38 checks 및 exact final Linux make lint/test 종료0은 재사용이고 신규 실행이 아니다. 최종 현재HEAD FullOps lint 원 status와 Windows make 한계는 외부 `C:/Users/shin/AppData/Local/KnowsLinkDevTools/landing-guide001-css-visual/final-lint.json` 및 완료 영수증에 남긴다.
 

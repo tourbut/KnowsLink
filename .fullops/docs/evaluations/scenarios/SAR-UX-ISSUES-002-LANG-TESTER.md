@@ -9,7 +9,7 @@ summary: "격리 lang fixture에서 U3 언어 저장·선호 우선순위, U7 �
 
 # SAR-UX-ISSUES-002-LANG-TESTER — 독립 QA 시나리오
 
-대상은 고정 SHA `7704e6d3128831468bb474330210bc2a5099bce7`(fullops/dev, 제품 `2ff9e44`)다. 결과는 [QA 보고서](../qa-reports/SAR-UX-ISSUES-002-LANG-TESTER-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 비가역 저장 순서 통제, 실제 키 입력(CDP `Input.dispatchKeyEvent`), 쿠키 차단 프로필, 비모바일 viewport 측정이 필요하다.
+대상은 고정 SHA `7704e6d3128831468bb474330210bc2a5099bce7`(fullops/dev, 제품 `2ff9e44`)다. 결과는 [QA 보고서](../../../archive/qa-reports/SAR-UX-ISSUES-002-LANG-TESTER-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 비가역 저장 순서 통제, 실제 키 입력(CDP `Input.dispatchKeyEvent`), 쿠키 차단 프로필, 비모바일 viewport 측정이 필요하다.
 
 ## 공통 조건
 

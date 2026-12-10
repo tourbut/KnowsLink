@@ -9,7 +9,7 @@ summary: "main 336533e의 일정 조회를 합성 제공자 fixture에서 SC-01~
 
 # SAR-SCHEDULE-001-QA — 독립 QA 시나리오
 
-대상 제품은 main `336533e6e15679d67118cbec5ab907768b80a70f`다. 결과는 [QA 보고서](../qa-reports/SAR-SCHEDULE-001-QA-tester-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 합성 동의·철회·장애 토글의 순서와 `GET /fixture/gate/{id}` 관측을 고정해야 한다. 테스트 레벨은 lite다. 제품 코드는 수정하지 않는다. 실제 Google 계정은 쓰지 않는다.
+대상 제품은 main `336533e6e15679d67118cbec5ab907768b80a70f`다. 결과는 [QA 보고서](../../../archive/qa-reports/SAR-SCHEDULE-001-QA-tester-test/report.md)에 있다. Jev 웹 조작 도구는 쓰지 않는다. 이유: 합성 동의·철회·장애 토글의 순서와 `GET /fixture/gate/{id}` 관측을 고정해야 한다. 테스트 레벨은 lite다. 제품 코드는 수정하지 않는다. 실제 Google 계정은 쓰지 않는다.
 
 ## 공통 조건
 

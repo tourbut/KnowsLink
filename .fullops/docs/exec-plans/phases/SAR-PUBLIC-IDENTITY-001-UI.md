@@ -43,7 +43,7 @@ Context7 library resolve는 월간 quota 초과로 실패했다. API 확인은 �
 
 ## 결과·근거
 
-[직접 UI 보고](../../evaluations/qa-reports/SAR-PUBLIC-IDENTITY-001-UI.md)가 판정 정본이다. 로컬 fixture UX01–03은 PASS다. 기존 gate의 UTC 기본 만료 문자열에 low F-UI-01을 남겼다. 이 UI에서 새 critical/high는 없다. 별도 보안 리뷰 finding은 이번 검사로 닫지 않는다.
+[직접 UI 보고](../../../archive/qa-reports/SAR-PUBLIC-IDENTITY-001-UI.md)가 판정 정본이다. 로컬 fixture UX01–03은 PASS다. 기존 gate의 UTC 기본 만료 문자열에 low F-UI-01을 남겼다. 이 UI에서 새 critical/high는 없다. 별도 보안 리뷰 finding은 이번 검사로 닫지 않는다.
 
 자동 결과는 증거 폴더의 `playwright-observations.json`에 상태·경로·브라우저 버전·폭·같은 회원 여부만 남겼다. `orca-commands.jsonl`은 비밀 인자 없이 명령 종류·page·exit를 남겼다. `fixture-events.jsonl`은 조정 항목과 시각만 남겼다. `visual.log`·`visual.exit`는 마지막 실제 브라우저 실행 exit 0의 근거다. PNG의 실제 판정은 자동 결과와 구분한다.
 

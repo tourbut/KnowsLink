@@ -26,7 +26,7 @@ parallel: on
 - 테스트 레벨 / 병렬 방침: lite / on
 - 승인된 범위: SAR-AGENT-REATTACH-001-DEV 리뷰 지적을 고친다. 리뷰는 `.fullops/tasks/SAR-AGENT-REATTACH-001-DEV/reviews/a0a3688fbc2e/report.md`에 있고 결론은 accept, high 0, medium 1, low 2다. 되돌릴 수 있는 결정은 추천안으로 정한다. `fullops done`을 실행해도 된다.
 - 추가 승인이 필요한 행위: 운영 배포, DB 마이그레이션, 보안 규칙 완화
-- 상위 의도: [SAR-AGENT-REATTACH-001](../docs/planning/intents/SAR-AGENT-REATTACH-001.md)
+- 상위 의도: [SAR-AGENT-REATTACH-001](../../docs/planning/intents/SAR-AGENT-REATTACH-001.md)
 
 ## 현재 상황과 확인 근거
 

@@ -31,7 +31,7 @@ Chrome QA `9584aafcbb5fee88dcc6d618caf660884f6a527d`를 재사용했다. Go와 U
 패키지 허용 목록, held, loopback, redirect, mock 실패 전파, 실제 SQL 권한, gate, 최소 denied result, in-process `busy`와 SQL 동시성 검사는 통과했다.
 새 결함과 새 critical/high는 없다. 제품 코드, 공유 fixture, 기존 컨테이너, 운영 설정은 변경하지 않았다.
 실제 Grok Bot 계정, marketplace, hosted runtime, 유료 API는 held다. 재개 조건은 계정과 도달 경로의 별도 승인다.
-상세 명령과 로그는 [QA 보고서](../../evaluations/qa-reports/SAR-MVP-002-DEV-TESTER.md)에 있다. 독립 리뷰는 coor 후속이다.
+상세 명령과 로그는 [QA 보고서](../../../archive/qa-reports/SAR-MVP-002-DEV-TESTER.md)에 있다. 독립 리뷰는 coor 후속이다.
 
 ## 완료 뒤 검사
 

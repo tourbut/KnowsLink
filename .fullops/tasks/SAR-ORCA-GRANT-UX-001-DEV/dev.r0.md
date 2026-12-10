@@ -28,7 +28,7 @@ parallel: on
 - 추가 승인이 필요한 행위: 운영 배포, DB 마이그레이션, grant 보안 규칙 변경. 보안 규칙은 다음과 같고 바꾸지 않는다.
   - 생성·철회는 주인 웹 세션에서만 하고 5분 재인증을 거친다.
   - agent API와 `confirmed:true`로는 만들 수 없다.
-- 상위 의도: [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md)
+- 상위 의도: [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md)
 
 ## 현재 상황과 확인 근거
 

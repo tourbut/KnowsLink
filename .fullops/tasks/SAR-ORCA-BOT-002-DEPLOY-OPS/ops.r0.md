@@ -28,7 +28,7 @@ parallel: on
   - 순서: 백업 → rollback 태그 → 배포 → verify → 배포 뒤 읽기 전용 상태 확인. 실패하면 직전 배포 `c284e81c`로 되돌린다.
   - ops 브랜치 push(`fullops done`)도 승인됐다.
 - 추가 승인이 필요한 행위: `.env`·Tunnel·DNS·방화벽·Redis 설정 변경, DB 마이그레이션, 데이터 정리. 생기면 멈추고 `ask`로 묻는다.
-- 상위 의도: [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md)
+- 상위 의도: [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md)
 
 ## 현재 상황과 확인 근거
 

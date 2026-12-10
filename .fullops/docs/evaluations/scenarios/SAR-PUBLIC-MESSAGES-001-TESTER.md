@@ -11,7 +11,7 @@ summary: "후보 09c523d의 text, receipt, gate, 한도, 정리 예산을 격리
 
 대상은 고정 후보 `09c523da8a3407288d9f5d711e1834af12bc7808`다. 실행 위치는 `/tmp/knowslink-messages-qa-09c523d`의 detached checkout이다. 제품 코드는 수정하지 않는다.
 이 시나리오는 일반 회원 text, 관련 회신, receipt, gate, 한도, 동시성, 재시작, 정리 예산을 다룬다. 화면 조작은 Jev 웹 시나리오로 돌리지 않는다. 직접 시각 판정은 designer 범위다.
-결과는 [QA 보고서](../qa-reports/SAR-PUBLIC-MESSAGES-001-TESTER.md)와 `../qa-reports/SAR-PUBLIC-MESSAGES-001-TESTER-test/`에 있다.
+결과는 [QA 보고서](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-TESTER.md)와 `../qa-reports/SAR-PUBLIC-MESSAGES-001-TESTER-test/`에 있다.
 
 ## 공통 조건
 

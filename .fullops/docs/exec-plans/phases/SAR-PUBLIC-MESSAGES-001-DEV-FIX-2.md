@@ -49,7 +49,7 @@ summary: OPS FIX-REVIEW H-2(유효 자격의 타 owner·lease 없는·반복 정
 
 ## 자동 검증 증거
 
-증거: [QA 증거](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-DEV-FIX-2/). `.exit`는 명령 반환값이다. 대조군은 자기 격리 Compose Postgres(같은 migration)에서 scratch worktree로 실행하고 자원을 회수했다.
+증거: [QA 증거](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-DEV-FIX-2/). `.exit`는 명령 반환값이다. 대조군은 자기 격리 Compose Postgres(같은 migration)에서 scratch worktree로 실행하고 자원을 회수했다.
 
 | 검사 | 대상 | 결과 |
 |---|---|---|

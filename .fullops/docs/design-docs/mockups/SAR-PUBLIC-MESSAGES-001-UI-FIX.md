@@ -20,12 +20,12 @@ owner 경로도 자기 자격의 좁은 desktop 조건에서 denied 결과 GET20
 이 PASS는 신규 HTTP rate 포화에서 결과 GET까지 항상200이라는 뜻이 아니다.
 아래 L-UI-FIX-1에서는 Deny가 저장됐으나 후속 조회가429다. 이 조건은 즉시 결과 PASS에서 제외한다.
 원본 [09c 직접 검수](SAR-PUBLIC-MESSAGES-001-UI.md)의 UX07 FAIL·F-UI-MSG-01 medium은 그 원래 SHA의 결과로 유지한다.
-원본 mobile Deny 오류의 effectiveviewport980과 [R-UI-1](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-RECORD-REVIEW-review/report.md)도 보존한다.
+원본 mobile Deny 오류의 effectiveviewport980과 [R-UI-1](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-RECORD-REVIEW-review/report.md)도 보존한다.
 원 OPS H-1 high·M-1 medium·review check exit1을 이 UI 과제로 해소하지 않는다.
 제품 전체 수락·main 통합은 coor가 독립 TESTER/OPS 결과와 함께 판단한다.
 2026-10-06 coor 후속 `msg_23b8de8f85ac`는 독립 OPS의 새 H2 high와 유효 정리18/18의429를 전달했다.
 유효 credential의 타 대상/no-lease cleanup flood가 DB 입장 동안 로컬 정리 슬롯을 점유한다는 결과다.
-이는 [coor 원메시지](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/coordinator-followup.json)의 인계이며 designer가 flood를 실행한 결과가 아니다.
+이는 [coor 원메시지](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/coordinator-followup.json)의 인계이며 designer가 flood를 실행한 결과가 아니다.
 **H2 high가 남아 있으므로 dfc의 제품 전체 수락·main 통합은 계속 차단한다.**
 같은 DEV 과제의 후속 수정과 새 fixed의 독립 수락이 필요하다. 이번 dfc의 좁은 시각 판정/PNG는 보존한다.
 
@@ -38,7 +38,7 @@ Jev의 cleanup_admission 미전송은 제외 근거가 아니다. capacity·clea
 제품 코드·제품/UX 규칙·기술 정본·타인 인박스는 바꾸지 않았다.
 
 기록 시작 HEAD는 `359653a`다. 검수는 별도 clean detached clone `/tmp/sar-messages-ui-fix-vnsxs7mb/snapshot`에서 실행했다.
-[고정 snapshot](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/snapshot-identity.json)은 exact SHA·detached·제품 diff0을 기록한다.
+[고정 snapshot](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/snapshot-identity.json)은 exact SHA·detached·제품 diff0을 기록한다.
 변경 없는 relay/migrate를 빌드하고 자기 Postgres17 컨테이너와 localhost SMTP sink에만 연결했다.
 실제 주소는 `http://localhost:39033`이었다. 두 비영속 Chrome context에서 서로 다른 합성 일반회원이 실제 이메일 코드로 로그인했다.
 `/auth/start`·`/auth/verify`로 받은 Secure·HttpOnly cookie를 사용했다. 일반회원 경로에 owner Basic 인증을 쓰지 않았다.
@@ -78,7 +78,7 @@ coor는 TESTER의 cleanup/HTTP 경계 결과와 함께 이 제한을 통합 근�
 
 ## 변경 없는 UX06 증거의 재사용 경계
 
-[원천 동일성](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/source-identity.json)은09c와dfc의 member.go·member_receipt·public_text·identity·member_agents·text.ts·package/lock·Go 의존성·Compose의 동일성을 확인한다.
+[원천 동일성](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/source-identity.json)은09c와dfc의 member.go·member_receipt·public_text·identity·member_agents·text.ts·package/lock·Go 의존성·Compose의 동일성을 확인한다.
 `internal/relay/text.go`는 양쪽에 없다. 탐색 오기를 absent로 보존하고 동일성 근거에서 제외했다.
 receipt 표시와 text wire의 변경 없는 원래 UX06 시각 관측은09c의 SHA·실행 조건·원PNG/manifest로만 연결한다.
 queued/leased/delivered·답장·TTL/수동 확인·만료/철회/소진의 원PASS를 dfc의 새 실행 PASS로 바꾸지 않는다.
@@ -88,7 +88,7 @@ capacity/store/http의 공통 경계는 변경됐다. 전체 의존성 diff0이�
 
 ## 증거·실패·마스킹·회수
 
-[manifest](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/manifest.json)는42개 PNG의 exact SHA·조건·viewport·pixel 크기·hash·직접 판정을 연결한다.
+[manifest](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/manifest.json)는42개 PNG의 exact SHA·조건·viewport·pixel 크기·hash·직접 판정을 연결한다.
 42개를 모두 `view_image`로 직접 열었다. 자동 폭 수치를 직접 시각 PASS로 삼지 않았다.
 20개 mobile 화면 모두 실제 viewport/scrollWidth390이다. owner 모바일은 이번에 실행하지 않았다.
 영상은 필요하지 않았다. 정지 상태와 실제 버튼·키보드의 최종 응답으로 판정 가능했다.
@@ -99,10 +99,10 @@ capacity/store/http의 공통 경계는 변경됐다. 전체 의존성 diff0이�
 첫 회수 확인은 자기 검사 명령의 문자열을 Chrome argv로 잘못 셌다. 판별을 executable 첫 argv로 좁혀 확인했다.
 receipt HTTP 후속은 exit0이며 실제 로그인·429·홈 클릭과2개 PNG를 보존한다.
 
-원 UI/DEV-FIX/OPS 원천216개 파일은 [SHA256 대조](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/original-preserved.json)에서 byte 동일이다.
+원 UI/DEV-FIX/OPS 원천216개 파일은 [SHA256 대조](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/original-preserved.json)에서 byte 동일이다.
 기존 designer archive의 prefix hash도 보존한다. 이번 지시서·완료 전문만 `work.py finish`로 append한다.
 이메일·code·CSRF/연결 입력은 캡처 전에 가렸다. 개인키·credential·메일 전문은 Git에 넣지 않았다.
-[cleanup](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/cleanup.json)은 자기 container/익명 volume·listener·browser context/profile·메일·비밀 설정·clone·binary 회수를 기록한다.
+[cleanup](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/cleanup.json)은 자기 container/익명 volume·listener·browser context/profile·메일·비밀 설정·clone·binary 회수를 기록한다.
 공유8개 컨테이너의 ID/이름은 전후 동일이다. 운영 DB·서버·Tunnel·실메일·외부 계정은 사용하지 않았다.
 
 ## 검사와 인계

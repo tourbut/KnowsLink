@@ -12,7 +12,7 @@ summary: "후보 458798c의 보존, rate, POLICY 관찰 조건 시나리오를 �
 대상은 고정 후보 `458798c2ee15c179edacfd6f94ebb9896d26f411`다. 실행 위치는 `/tmp/knowslink-agents-fix-qa-458798c`의 detached checkout이다. 제품 코드는 수정하지 않는다.
 이 시나리오는 보존, rate, POLICY 관찰 조건만 다룬다. 원본 `d1eef9bb90b9726149980320c42fb1fdbcaf584a` QA의 전체 시나리오를 다시 실행하지 않는다.
 화면 캡처와 시각 판정은 designer 범위다. 시간 이동은 DB에 저장한 시각이다. 벽시계 24시간을 기다리지 않는다.
-결과는 [QA 보고서](../qa-reports/SAR-PUBLIC-AGENTS-001-FIX-TESTER.md)와 `../qa-reports/SAR-PUBLIC-AGENTS-001-FIX-TESTER-test/`에 있다.
+결과는 [QA 보고서](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-FIX-TESTER.md)와 `../qa-reports/SAR-PUBLIC-AGENTS-001-FIX-TESTER-test/`에 있다.
 
 ## 공통 조건
 

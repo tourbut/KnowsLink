@@ -25,7 +25,7 @@ summary: DEV 최종 SHA eac603b의 OAuth 승인 callback 복귀를 독립 리뷰
 ## 결과
 
 - 미해결 critical/high 0건. 발견 F1 medium(실패 안내 문구가 원인별로 구분되지 않음), F2 low(반환 링크 24px).
-- 상세는 [QA 보고서](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-TESTER-test/report.md)와 [리뷰 보고서](../../evaluations/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-TESTER-review/report.md)다.
+- 상세는 [QA 보고서](../../../archive/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-TESTER-test/report.md)와 [리뷰 보고서](../../../archive/qa-reports/SAR-SSE-INSTALL-001-OAUTH-RETURN-TESTER-review/report.md)다.
 
 ## 한계와 후속
 

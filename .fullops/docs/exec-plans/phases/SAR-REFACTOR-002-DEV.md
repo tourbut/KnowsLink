@@ -26,7 +26,7 @@ summary: 실제 병목을 측정하고 보관·인가·수신 계약을 유지�
 
 ## 구현·검증 결과
 
-제품 후보는 `bcb1dd6629b508a30ec39a5d3141c8ce0a558597`다. sweep 최적화 외에 두 하위가 실제 RED로 재현한 Inbox 오류 후 본문 유실과 Remote 마지막 lease 뒤 새 도착 지연을 수정했다. 제품 3파일·회귀/벤치 4파일·테스트 등록 1파일이다. JSON 저장 형식·SQL·권한 출처/세대·wire·TTL·ACK·UI 외형은 그대로다. 전체 결함·호출자·측정과 미검사는 [감사와 QA](../../evaluations/qa-reports/SAR-REFACTOR-002-DEV/report.md)에 연결한다.
+제품 후보는 `bcb1dd6629b508a30ec39a5d3141c8ce0a558597`다. sweep 최적화 외에 두 하위가 실제 RED로 재현한 Inbox 오류 후 본문 유실과 Remote 마지막 lease 뒤 새 도착 지연을 수정했다. 제품 3파일·회귀/벤치 4파일·테스트 등록 1파일이다. JSON 저장 형식·SQL·권한 출처/세대·wire·TTL·ACK·UI 외형은 그대로다. 전체 결함·호출자·측정과 미검사는 [감사와 QA](../../../archive/qa-reports/SAR-REFACTOR-002-DEV/report.md)에 연결한다.
 
 10000개 만료 이력의 Windows sweep 중앙값은 38.1ms→0.291ms다. 같은 조건 Linux 실제 DB transaction은 588.7ms→542.7ms다. 실제 병목의 일부만 줄었으며 전역 JSONB·row lock을 정규화하거나 운영 처리량을 보장하지 않는다. 같은 설치 4구독의 Remote pending 검색은 590438→162572ns/op이며 1구독 비용 증가는 하위 보고에 보존했다.
 

@@ -17,7 +17,7 @@ summary: 수정 후보의 모바일·오류·관계·기록 포화 안내 직접
 
 적용 기준은 `fullops-common-0.3.3`의 README/coding-style/testing/security, FULLOPS, project, document-writing, review/rule.json, D02 PS-07/PS-07-I·기록 보호 조건, UX-04/05와 [POLICY의 두 관찰표](../../exec-plans/phases/SAR-PUBLIC-AGENTS-001-POLICY.md)다. DEV-FIX·DEV-POLICY-FIX와 원본 OPS·QA·probe-failures·UI 보고서를 읽었다. Jev 제외 추천은 필수 원문을 제외하는 근거로 쓰지 않았다.
 
-원본 제품 `d1eef9bb90b9726149980320c42fb1fdbcaf584a`의 [UI FAIL/보류](SAR-PUBLIC-AGENTS-001-UI.md), 원본 UI 기록 `d1651784c4338efeb0d6141467d563c6b354e4a5`, PNG·Orca blank/1px·QA 원실행·OPS finding을 그대로 보존한다. 관련 파일 65개의 전후 SHA256이 동일하다. [보존 대조](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/original-preserved.json)는 원본을 최신 후보의 PASS로 바꾸지 않았음을 확인한다.
+원본 제품 `d1eef9bb90b9726149980320c42fb1fdbcaf584a`의 [UI FAIL/보류](SAR-PUBLIC-AGENTS-001-UI.md), 원본 UI 기록 `d1651784c4338efeb0d6141467d563c6b354e4a5`, PNG·Orca blank/1px·QA 원실행·OPS finding을 그대로 보존한다. 관련 파일 65개의 전후 SHA256이 동일하다. [보존 대조](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/original-preserved.json)는 원본을 최신 후보의 PASS로 바꾸지 않았음을 확인한다.
 
 ## 격리 실행과 직접 확인
 
@@ -29,11 +29,11 @@ summary: 수정 후보의 모바일·오류·관계·기록 포화 안내 직접
 
 허가된 fallback은 기존 설치 Playwright `1.60.0`과 Chromium `147.0.7727.15`다. 새 package나 frontend를 설치하지 않았다. 직접 지정한 클릭·입력·선택으로 실제 제품 페이지를 조작했다. 1280×900과 390×844에서 정상 PNG 62개를 확보했다. 이 PNG 62개와 장애 PNG 2개를 모두 직접 열어 판정했다. 정지 상태이므로 영상은 필요하지 않았다.
 
-시간 경계와 기록 포화는 자기 relay를 멈추고 자기 DB만 바꾼 fixture다. waiting Exp·pending Exp는 1초 전, Verified는 6분 전으로 설정했다. 키 기록 20개는 기존 키를 유지한 채 25h 이상 된 철회 공개키 fixture를 추가했다. owner 기록 10개는 1h 된 철회 agent fixture를 추가했다. 정리 후 관측은 철회 agent의 Changed만 25h 전으로 보내고 실제 제품 sweep을 실행했다. SQL 명령은 모두 exit 0이다. 실제 10분/24h 경과를 검증한 것은 아니다. [fixture 변경 전문](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/fixture-mutations.txt)과 [비밀값 없는 상태 관찰](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/state-observations.json)을 연결한다.
+시간 경계와 기록 포화는 자기 relay를 멈추고 자기 DB만 바꾼 fixture다. waiting Exp·pending Exp는 1초 전, Verified는 6분 전으로 설정했다. 키 기록 20개는 기존 키를 유지한 채 25h 이상 된 철회 공개키 fixture를 추가했다. owner 기록 10개는 1h 된 철회 agent fixture를 추가했다. 정리 후 관측은 철회 agent의 Changed만 25h 전으로 보내고 실제 제품 sweep을 실행했다. SQL 명령은 모두 exit 0이다. 실제 10분/24h 경과를 검증한 것은 아니다. [fixture 변경 전문](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/fixture-mutations.txt)과 [비밀값 없는 상태 관찰](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/state-observations.json)을 연결한다.
 
 ## F-UI-01–04 재검수
 
-아래 모든 새 관측의 제품 SHA는 위 고정 40자리 SHA다. PNG 번호는 [이번 캡처 폴더](SAR-PUBLIC-AGENTS-001-UI-FIX/)의 파일명 앞 두 자리다. 각 실제 파일·SHA256·크기·viewport·fixture·직접 열람·PASS/캡처 FAIL은 [manifest](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/evidence.json)에 있다.
+아래 모든 새 관측의 제품 SHA는 위 고정 40자리 SHA다. PNG 번호는 [이번 캡처 폴더](SAR-PUBLIC-AGENTS-001-UI-FIX/)의 파일명 앞 두 자리다. 각 실제 파일·SHA256·크기·viewport·fixture·직접 열람·PASS/캡처 FAIL은 [manifest](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/evidence.json)에 있다.
 
 | 항목 | 이번 실제 관측과 판정 | PNG |
 |---|---|---|
@@ -72,7 +72,7 @@ POLICY 첫 표의 상태·방향·다음 동작과 두 번째 표의 기록 보�
 
 이메일·code 입력·43자 연결 수단은 PNG 생성 전에 불투명 mask로 가렸다. 화면의 이메일 문단과 신원 dd도 가렸다. 공개키 지문과 합성 agent ID는 식별·비교에 필요한 공개값이라 유지했다. PNG를 후처리하거나 HTML을 모의 렌더하지 않았다. CLI 토큰 입력과 이메일 code 입력은 로컬 비공개 경로로만 처리했다.
 
-자기 Orca page·비영속 Chromium context·SMTP·relay와 자기 Compose container/volume/network를 회수했다. 자기 합성 메일·클라이언트 개인키/credential·fixture DB password 파일도 제거했다. 기존 KnowsLink relay/cloudflared/postgres의 ID는 시작 관측과 같다. [cleanup.json](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/cleanup.json)과 원 명령 exit 0을 보존했다. 종료 뒤 자기 worktree 탭은 다시 비어 있다.
+자기 Orca page·비영속 Chromium context·SMTP·relay와 자기 Compose container/volume/network를 회수했다. 자기 합성 메일·클라이언트 개인키/credential·fixture DB password 파일도 제거했다. 기존 KnowsLink relay/cloudflared/postgres의 ID는 시작 관측과 같다. [cleanup.json](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/cleanup.json)과 원 명령 exit 0을 보존했다. 종료 뒤 자기 worktree 탭은 다시 비어 있다.
 
 범위 밖 가입·로그아웃·회전·human-gate·신원 전체 UI는 이번 SHA에서 다시 PASS로 선언하지 않는다. memberStyle이 바뀌어 시각 의존성이 동일하지 않으므로 원본 d1의 PNG를 새 후보 시각 근거로 재사용하지 않았다. 기존 증거는 원래 SHA의 원실행으로 유지한다. 소스가 같은 Node CLI 정상 연결은 이번 좁은 흐름의 실제 준비 수단으로 실행했다.
 
@@ -82,8 +82,8 @@ POLICY 첫 표의 상태·방향·다음 동작과 두 번째 표의 기록 보�
 
 지시서의 D03 UX 표기는 실제 매핑과 다르다. D03은 DEV 소유 아키텍처이므로 수정하지 않았다. designer 소유 UX 원천과 실제 D04 화면 원천에 이번 근거 링크를 추가했다. 제품 요구와 디자인 방향은 바꾸지 않았다.
 
-strict·공백·제품 무변경·원본 65개 보존·PNG/JSON/로컬 링크 검사와 깨끗한 기록 HEAD의 FullOps `--from 458798c2ee15c179edacfd6f94ebb9896d26f411` 결과는 이번 [검증 폴더](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/)와 [실행 기록](../../exec-plans/phases/SAR-PUBLIC-AGENTS-001-UI-FIX.md)에 보존한다. 등록 product-lint/product-test와 lint 원 명령의 종료코드를 따로 남긴다. 파이프로 종료코드를 가리지 않는다.
+strict·공백·제품 무변경·원본 65개 보존·PNG/JSON/로컬 링크 검사와 깨끗한 기록 HEAD의 FullOps `--from 458798c2ee15c179edacfd6f94ebb9896d26f411` 결과는 이번 [검증 폴더](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/)와 [실행 기록](../../exec-plans/phases/SAR-PUBLIC-AGENTS-001-UI-FIX.md)에 보존한다. 등록 product-lint/product-test와 lint 원 명령의 종료코드를 따로 남긴다. 파이프로 종료코드를 가리지 않는다.
 
 실제 이메일·운영 공개/배포·실제 24h 운영 경과·운영 데이터 정리·부하/복원·노우↔다닷·앱/OAuth·실메시지·스크린리더 전체·OS clipboard는 미검증이다. 기존 PS-13·운영 공개 held와 원본 QA/UI의 실행 SHA를 유지한다. 남은 담당은 고정 후보 독립 TESTER QA·OPS delta 리뷰/운영 조건 및 coor 통합이다. 새 UI 코드 수정 요청은 없다.
 
-기록 `c1b2df18b1a287e63fd7150c50b20c02018fe2e8`의 FullOps lint는 exit 0, ERROR 0·WARNING 1·실행 불가 0이다. product-lint/product-test는 각각 exit 0이다. WARNING은 기존 누적 PLANS 886줄이다. SIZE-002·DEP 경고는 없다. [원본 검사 JSON](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/record-lint.json)을 보존했다. strict는 13개·문제 0·경고 0, exit 0이다. Compose 로그 초기 공백 실패 exit 2와 정규화 이유는 [실행 기록](../../exec-plans/phases/SAR-PUBLIC-AGENTS-001-UI-FIX.md#공백-검사-초기-실패와-재실행)에 있다.
+기록 `c1b2df18b1a287e63fd7150c50b20c02018fe2e8`의 FullOps lint는 exit 0, ERROR 0·WARNING 1·실행 불가 0이다. product-lint/product-test는 각각 exit 0이다. WARNING은 기존 누적 PLANS 886줄이다. SIZE-002·DEP 경고는 없다. [원본 검사 JSON](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-UI-FIX/record-lint.json)을 보존했다. strict는 13개·문제 0·경고 0, exit 0이다. Compose 로그 초기 공백 실패 exit 2와 정규화 이유는 [실행 기록](../../exec-plans/phases/SAR-PUBLIC-AGENTS-001-UI-FIX.md#공백-검사-초기-실패와-재실행)에 있다.

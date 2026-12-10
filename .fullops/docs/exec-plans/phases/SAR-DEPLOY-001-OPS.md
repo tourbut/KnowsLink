@@ -35,7 +35,7 @@ summary: OPS retry의 정본 대조와 D12 수정 및 문서 검증·중지 조�
 
 사용자는 현재 작업 기록·main 병합·원격 공유 뒤 중지를 지시했다. OPS는 자기 소유 파일을 커밋하고 Run run_8ca8bc058ab7의 coordinator에게 worker_done을 한 번 보낸 뒤 중지한다. main 병합·원격 공유는 coordinator가 수행한다. 수락 SHA만 받았다고 운영을 재개하지 않는다. 사용자 재개 지시·필수 정책과 수락 근거·새 Dispatch가 필요하다.
 
-산출물은 [D12 계획](../../operations/ops-guide.md)이다. 완료 아카이브는 [OPS 로그](../../../handovers/logs/2026-10-03_to_ops.md)다.
+산출물은 [D12 계획](../../operations/ops-guide.md)이다. 완료 아카이브는 [OPS 로그](../../../archive/handovers/2026-10-03_to_ops.md)다.
 
 ## 2026-10-03 현재 Dispatch 후속 기록
 

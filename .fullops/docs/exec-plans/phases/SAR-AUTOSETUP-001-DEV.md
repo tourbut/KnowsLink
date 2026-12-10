@@ -9,7 +9,7 @@ summary: 한 줄 PowerShell 설치기·고정 배포물·호스트 등록·Googl
 
 # SAR-AUTOSETUP-001-DEV — Windows 11 Claude Code·Codex 자동 설정 기술 계획
 
-승인된 [intent SAR-AUTOSETUP-001](../../planning/intents/SAR-AUTOSETUP-001.md)(D031–D037)과 [D02](../../planning/product-specs/SAR-AUTOSETUP-001.md) AS-01–13을 구현한다. 기준 커밋은 main `3c8007e1`이다(지시서 커밋 `29305b76`). 실측 결과는 [DEV QA 보고](../../evaluations/qa-reports/SAR-AUTOSETUP-001-DEV-test/report.md)에 있다.
+승인된 [intent SAR-AUTOSETUP-001](../../planning/intents/SAR-AUTOSETUP-001.md)(D031–D037)과 [D02](../../planning/product-specs/SAR-AUTOSETUP-001.md) AS-01–13을 구현한다. 기준 커밋은 main `3c8007e1`이다(지시서 커밋 `29305b76`). 실측 결과는 [DEV QA 보고](../../../archive/qa-reports/SAR-AUTOSETUP-001-DEV-test/report.md)에 있다.
 
 ## 확인한 근거
 

@@ -37,7 +37,7 @@ summary: "회원당 agent 수 제한 제거와 남용 방지 속도·용량 경�
 | Google 로그인 실패는 원인과 상관없이 같은 403 문구를 보인다. | `internal/relay/google.go` |
 | 비공개 폴더 생성은 이미 있는 폴더를 거부한다. Windows에서는 새 폴더의 소유자를 다시 설정한다. | `adapters/src/private-files.ts` `privateDirectory`, `windowsACL` |
 
-coor 실측(운영 relay, 2026-10-26, [지시서](../../../handovers/to_designer.md))은 다음 증상을 보고했다: 실패 시도가 이름 없는 agent 3–4개로 쌓였다. 그래서 세 번째 Claude Code 연결이 '연결 에이전트 초과'로 거절됐다. `knowslink_connect`는 실패 사유 없이 `{"state":"failed"}`만 돌려줬다.
+coor 실측(운영 relay, 2026-10-26, 지시서 `../../../handovers/to_designer.md` (보관 안 됨))은 다음 증상을 보고했다: 실패 시도가 이름 없는 agent 3–4개로 쌓였다. 그래서 세 번째 Claude Code 연결이 '연결 에이전트 초과'로 거절됐다. `knowslink_connect`는 실패 사유 없이 `{"state":"failed"}`만 돌려줬다.
 
 이 문서가 바꾸는 기존 규칙:
 
@@ -182,7 +182,7 @@ CS-AC-01–CS-AC-17은 격리 합성 fixture에서 측정한다. 운영 relay·�
 | CS-AC-16 | 지문 비교, 명시적 동의, 비공개 폴더 권한, 발송 승인, 친구 권한의 기존 테스트가 통과한다. 키·토큰·credential이 출력·로그·화면에 없다. | 보안 경계 | DEV `make test`, tester 출력 검색 |
 | CS-AC-17 | 회원 화면 변경(M, W)이 D04 문구·배치와 같다. 1440·390·320px에서 가로 넘침이 없다. 키보드로 모든 버튼에 닿는다. | M, W | designer 시각 검수(ART) |
 
-실연결 재검증(사용자 결정 2026-10-26): 격리 fixture 수락과 운영 배포 뒤 서로 다른 두 회원으로 다시 연결한다. Grok Bot 쪽은 회원 A(운영 테스트 계정, 실제 주소는 coor가 실행 시 전달), Claude Code 쪽은 회원 B(사용자 본인 계정)이다. 친구 요청·수락 흐름을 포함한다. Google 로그인·동의 등 브라우저 단계는 에이전트가 ego 브라우저에서 모두 진행한다. 비밀번호·2단계 인증 입력과 실제 메시지 발송은 별도 승인이다. 절차는 [tester 지시서 초안](../../../handovers/pending/SAR-CONNECT-SIMPLE-001-tester.md)의 '실연결 재검증' 절이다.
+실연결 재검증(사용자 결정 2026-10-26): 격리 fixture 수락과 운영 배포 뒤 서로 다른 두 회원으로 다시 연결한다. Grok Bot 쪽은 회원 A(운영 테스트 계정, 실제 주소는 coor가 실행 시 전달), Claude Code 쪽은 회원 B(사용자 본인 계정)이다. 친구 요청·수락 흐름을 포함한다. Google 로그인·동의 등 브라우저 단계는 에이전트가 ego 브라우저에서 모두 진행한다. 비밀번호·2단계 인증 입력과 실제 메시지 발송은 별도 승인이다. 절차는 [tester 지시서 초안](../../../archive/handovers/pending/SAR-CONNECT-SIMPLE-001-tester.md)의 '실연결 재검증' 절이다.
 
 | ID | 수락 기준 | 규칙 | 증명 방법 |
 |---|---|---|---|

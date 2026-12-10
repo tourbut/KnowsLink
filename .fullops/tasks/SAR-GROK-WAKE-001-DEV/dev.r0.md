@@ -26,7 +26,7 @@ parallel: on
 - 테스트 레벨 / 병렬 방침: lite / on
 - 승인된 범위: 비교 분석과 추천만 한다. 코드는 바꾸지 않는다. 주인 요청을 쿠어가 전달했다(msg_56471dc13fae). 구현은 주인이 추천안을 확인한 뒤 별도 과제로 한다.
 - 추가 승인이 필요한 행위: 코드 수정, push, 배포.
-- 상위 의도: [SAR-ORCA-BOT-001](../docs/planning/intents/SAR-ORCA-BOT-001.md)
+- 상위 의도: [SAR-ORCA-BOT-001](../../docs/planning/intents/SAR-ORCA-BOT-001.md)
 
 ## 현재 상황과 확인 근거
 

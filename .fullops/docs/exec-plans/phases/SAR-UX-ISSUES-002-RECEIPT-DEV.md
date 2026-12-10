@@ -17,4 +17,4 @@ summary: 요청 상태 조회 입력 복구와 계정 격리 및 검증 기록
 
 frontend-design은 D04 여섯 토큰·44px·기존 글꼴·네이티브 form/details를 그대로 사용한다. 새 시각 체계나 CSS는 없다. configuration_ready는 실제 로그인·브라우저 QA PASS가 아니다. Context7은 월간 quota 초과였고 web 도구는 인증 token_expired였다. Go 표준 라이브러리의 기존 setCookie/html/template 패턴을 재사용했다.
 
-검증·환경·고정 SHA·남은 독립 수락은 [QA 보고](../../evaluations/qa-reports/SAR-UX-ISSUES-002-RECEIPT-DEV-test/report.md)에 기록한다. 삭제·이동·운영·실메일·실상대 발송은 하지 않는다. 임시 자료는 C:/Users/shin/AppData/Local/KnowsLinkDevTools/receipt-ux002-dev/에 보존한다.
+검증·환경·고정 SHA·남은 독립 수락은 [QA 보고](../../../archive/qa-reports/SAR-UX-ISSUES-002-RECEIPT-DEV-test/report.md)에 기록한다. 삭제·이동·운영·실메일·실상대 발송은 하지 않는다. 임시 자료는 C:/Users/shin/AppData/Local/KnowsLinkDevTools/receipt-ux002-dev/에 보존한다.

@@ -36,7 +36,7 @@ Go template CSS에는 별도 theme/Tailwind/shadcn·디자인 전용 lint가 없
 
 ## 자동 검증 증거
 
-모든 명령은 레포 루트에서 실행한다. 명령의 원래 종료코드를 저장했고 파이프로 가리지 않았다. 최종 로그 위치는 [QA 증거](../../evaluations/qa-reports/SAR-PUBLIC-AGENTS-001-DEV/)다.
+모든 명령은 레포 루트에서 실행한다. 명령의 원래 종료코드를 저장했고 파이프로 가리지 않았다. 최종 로그 위치는 [QA 증거](../../../archive/qa-reports/SAR-PUBLIC-AGENTS-001-DEV/)다.
 
 | 명령 | 결과·대상 |
 |---|---|

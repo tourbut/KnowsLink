@@ -20,7 +20,7 @@ summary: 고정 dfc 직접 검수·원실패 보존·자기 회수와 최종 기
 
 ## 실제 검수와 보존
 
-[직접 보고서](../../design-docs/mockups/SAR-PUBLIC-MESSAGES-001-UI-FIX.md)와 [QA 근거](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/)가 결과 정본이다.
+[직접 보고서](../../design-docs/mockups/SAR-PUBLIC-MESSAGES-001-UI-FIX.md)와 [QA 근거](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI-FIX/)가 결과 정본이다.
 별도 detached clean clone·자기 Postgres17·SMTP·실제 일반회원 로그인·자기 서명 부모/claim/H로 수행했다.
 Chrome CDP는 실제 button.click·Enter keyDown/keyUp·Tab을 보낸다. 화면은 PNG를 직접 열어 판정했다.
 정상 Deny 클릭/Enter 네 조건의 즉시 canonical GET200·denied 저장·비활성·실제 홈 복귀는 PASS다.

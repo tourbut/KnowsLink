@@ -21,7 +21,7 @@ worker의 검수 기록 완료와 제품 수락은 별개다. OPS가 같은 후�
 제품 근거는 [PS04/06/07·PS08–11](../../planning/product-specs/SAR-PUBLIC-SERVICE.md), [MVP C1–C5](../../planning/product-specs/SAR-MVP.md), [UX06/07](SAR-PUBLIC-SERVICE-UX.md)다.
 DEV 실행 기록·완료 로그·QA 원본·mobile-width.py·README·adapters README와 실제 `member_receipt.go`·member/http/public_text/capacity/store·text.ts를 읽었다.
 Jev의 `member_receipts.go` 오기와 c6 준비 실패는 원본 JSON에 보존했다. 필수 adapters README와 capacity/store를 제외하지 않았다.
-[정본 동일성](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/source-identity.json)은 읽은 체크아웃과 고정 후보의 내용 일치를 확인한다.
+[정본 동일성](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/source-identity.json)은 읽은 체크아웃과 고정 후보의 내용 일치를 확인한다.
 
 ## 실제 화면과 자기 fixture
 
@@ -34,7 +34,7 @@ Chrome의 서로 다른 비영속 context에서 두 합성 일반회원이 실�
 
 실제 주소는 `http://localhost:46743`이었다. 데스크톱은 1280×900, 모바일은 390×844다.
 agent 식별자는 각각 128자이며 요청/답장 ID는 36자다. 긴 ID의 줄바꿈·상태·버튼·오류를 PNG에서 직접 확인했다.
-[manifest](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/manifest.json)는 SHA·조건·viewport·이미지 hash·직접 판정을 연결한다.
+[manifest](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/manifest.json)는 SHA·조건·viewport·이미지 hash·직접 판정을 연결한다.
 PNG는 49개다. 유효 화면 47개와 초기 만료 fixture 오류 보존 2개다. 모든 유효 화면을 직접 열었다.
 영상은 필요하지 않았다. 이번 판단은 정지 화면의 상태와 실제 버튼 결과로 가능했다.
 
@@ -67,7 +67,7 @@ PNG는 49개다. 유효 화면 47개와 초기 만료 fixture 오류 보존 2개
 브라우저 GET 응답은 **405**, 화면에는 `Method Not Allowed`만 있다. 거절 결과·요청 정보·홈 복귀 링크가 없다.
 DB의 gate는 이미 `denied`다. canonical `/home/gates/<id>`를 직접 열면 denied 결과와 홈 복귀가 정상이다.
 따라서 거절 자체 실패나 권한 우회는 아니다. 사용자가 거절 완료를 확인하고 다음 동작을 선택하는 UX07 완료 조건이 실패한다.
-마우스 클릭의 실제 오류를 desktop/mobile PNG로 보존했다. 키보드 Enter의405·저장된 denied는 [후속 원관측](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/supplement-result.json)에 있다.
+마우스 클릭의 실제 오류를 desktop/mobile PNG로 보존했다. 키보드 Enter의405·저장된 denied는 [후속 원관측](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/supplement-result.json)에 있다.
 DEV가 기존 요구 안에서 수정 방법을 결정한다. 새 고정 후보에서 designer가 Deny 직후 결과·홈 복귀를 직접 재검수한다.
 제품 규칙·API 설계·코드는 이 과제에서 수정하지 않았다.
 
@@ -80,9 +80,9 @@ DEV가 기존 요구 안에서 수정 방법을 결정한다. 새 고정 후보�
 accepted_at도181초 전으로 옮긴 새 실제 화면은 TTL180이다. 수정된 만료 fixture만 UX06 판정에 사용했다.
 첫 supplement는 navigation status assertion으로 exit1이다. 실제 Network 응답·Enter 입력을 기록한 후속은 exit0이다.
 
-로그는 [자기 실행 증거](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/)에 있다. 명령 자신의 종료코드를 각 `.exit`에 보존했다.
-DEV 원본45파일은 [SHA256 대조](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/original-dev-preserved.json)에서 동일하다.
-[cleanup](../../evaluations/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/cleanup.json)은 자기 DB 컨테이너/익명 volume·relay·SMTP·Chrome context/profile·메일·비밀 설정·clone을 회수한 결과다.
+로그는 [자기 실행 증거](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/)에 있다. 명령 자신의 종료코드를 각 `.exit`에 보존했다.
+DEV 원본45파일은 [SHA256 대조](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/original-dev-preserved.json)에서 동일하다.
+[cleanup](../../../archive/qa-reports/SAR-PUBLIC-MESSAGES-001-UI/cleanup.json)은 자기 DB 컨테이너/익명 volume·relay·SMTP·Chrome context/profile·메일·비밀 설정·clone을 회수한 결과다.
 공유8개 컨테이너의 ID·이름은 자기 정리 전후 동일하다. 기존 .env·운영 DB·서버·Tunnel·외부 계정은 사용하지 않았다.
 이메일·code·연결수단·CSRF 입력은 캡처 전에 가렸다. 클라이언트 private key·credential·메일 code는 로그와 Git에 남기지 않았다.
 
