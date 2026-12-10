@@ -201,7 +201,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | RSI-91 | 완료(2a40959) | tester |
 | RSI-92 | 완료(7176900) | tester |
 | RSI-94 | 완료(bf508b6) | tester |
-| RSI-97 | 대기: RSI-94가 test 묶음에 목표를 더한 뒤라야 대조 시험이 맞는다 선행: RSI-94 | tester |
+| RSI-97 | 완료(5e088a0) | tester |
 | RSI-99 | 대기: ops가 RSI-98 뒤. CI 추가라 병합 전 결정 카드 선행: RSI-98 | ops |
 | RSI-98 | 대기: ops 인박스가 RSI-95(병합 대기)로 차 있음 선행: RSI-95 | ops |
 
@@ -426,3 +426,4 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-10 22:50 RSI-91 → tester | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
 - 2026-12-10 23:13 RSI-92 → tester | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
 - 2026-12-10 23:25 RSI-94 → tester | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
+- 2026-12-10 23:40 RSI-97 → tester | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
