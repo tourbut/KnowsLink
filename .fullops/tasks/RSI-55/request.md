@@ -1,0 +1,1 @@
+RSI-55: Linux watchFolders가 /proc/<pid>/cmdline(NUL 구분)으로 orca watch 폴더를 읽고 /proc가 없을 때만 ps로 내려간다
