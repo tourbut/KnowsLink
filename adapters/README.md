@@ -382,7 +382,7 @@ watcher 출력에는 ID·발신자·대기 수만 있다. 같은 폴더에 MCP �
 
 설치와 활성화는 owner가 Bot 컴퓨터 터미널에서 한 번 실행한다. 앱 화면 설정은 바꾸지 않는다.
 
-0. 기존 Command MCP process는 파일 교체만으로 새 코드가 되지 않는다. 설치 뒤 MCP를 새 process로 다시 연결하거나 재시작하고 `knowslink_status`의 `autoReceive`가 보이는지 확인한다. 이 확인 전에는 watcher를 시작하지 않는다.
+0. 기존 Command MCP process는 파일 교체만으로 새 코드가 되지 않는다. 설치 뒤 MCP를 새 process로 다시 연결하거나 재시작하고 `knowslink_status`의 `autoReceive`가 보이는지, `version`이 설치한 판인지 확인한다. 이 확인 전에는 watcher를 시작하지 않는다.
 1. 이 후보로 준비물을 갱신한다. KnowsLink checkout에서 후보 SHA를 checkout하고 `sh scripts/install_bot_mcp.sh`를 실행한다. 결과: `/workspace/.knowslink/knowslink/dist/plugin.js`가 교체된다.
 2. gateway와 agent ID를 읽기 전용으로 확인한다. prompt는 보내지 않는다.
 

@@ -71,3 +71,13 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-66/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+### 완료 보고 (web, 2026-12-10)
+
+- 브랜치 / SHA: `fullops/web` / 3a770dee(보고 커밋은 그 뒤).
+- 변경 이유: 실행 중인 MCP process가 어느 플러그인 판인지 `knowslink_status`로 바로 보이게 한다.
+- 방법: `mcp.ts`의 serverInfo를 `const info`로 두고 `registerConnectTools(s, info.version)`로 넘김. 판 글자 한 곳 유지, 순환 import 없음, RSI-60 시험 꼴 그대로. 4개 상태 모두 `version` 추가, 기존 필드 불변.
+- 검토 필요: 없음(기존 시험 수정 없음, `registerConnectTools` 호출처는 `mcp.ts` 하나).
+- 검증한 것과 못 한 것: `npm test` 24개 전부, `npm run check` 통과, lint ERROR 0, `rsi check` 위반 0. Node 22.22.2는 이 기계에 없어 24.13.0으로 돌림. 연결 폴더가 있는 public-node(`me`/`contacts`)는 같은 return이라 따로 안 돌림.
+- 스스로 정한 선택과 되돌리는 방법: README 재시작 확인 절에 "`version`이 설치한 판인지" 한 구절 추가. 되돌리려면 그 구절만 지운다.
+- 산출물: [qa/report.md](../tasks/RSI-66/qa/report.md). 남은 일: 없음(릴리스는 lead).
