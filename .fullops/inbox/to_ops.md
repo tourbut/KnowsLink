@@ -75,3 +75,12 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-95/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+### 결과 (2026-12-10, ops)
+- 브랜치 / SHA: `fullops/ops` / 설정 `1f494d72`.
+- 변경 이유: 코드 확장자 밖 파일만 바뀌면 product-test가 건너뛰어졌다.
+- 검토 필요: 보호 경로라 사람 승인 필요. 실제 시험 1회는 `dist/mcp.test.js`에서 실패(단독 재실행 PASS), `LINT-002`(131초) 새 경고.
+- 검증: 지시한 5개 사례 일치(명령은 stub). lint ERROR 0. 전체 시험 통과는 확인 못 함.
+- 선택과 되돌리기: 지시서 `paths` 그대로 사용. `1f494d72` revert.
+- 산출물: `.fullops/tasks/RSI-95/qa/report.md`.
+- 남은 일: `.codex/hooks.json`은 `paths` 밖, `mcp.test.js` 간헐 실패 원인 미확인, `.devtools/rsi-95/` 정리.

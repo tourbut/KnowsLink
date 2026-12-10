@@ -35,3 +35,14 @@ summary: lint product-test에 required와 제품 경로 paths를 넣어 Makefile
 
 ## 되돌리기
 `1f494d72`를 revert한다.
+
+## 본 브랜치 (`lint --from d38c0058`, HEAD `c78bbba3`)
+```
+통과: head c78bbba30670 / ERROR 0 / WARNING 1 / 실행 불가 0
+[skipped] product-test (건너뜀: 코드 파일 변경 없음)
+WARNING LINT-001 .fullops/config/lint.json 이 브랜치의 lint 설정 변경은 적용하지 않았다.
+RSI-95 검사: 위반 1건 - 보호 경로 변경: .fullops/config/lint.json(사람 승인 필요)
+```
+
+## 보존한 임시 자료
+`D:/workspace/KnowsLink/.devtools/rsi-95/`(복제본·결과 JSON). `AGENTS.md`의 worker 삭제 금지에 따라 남겼다.
