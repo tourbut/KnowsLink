@@ -49,3 +49,10 @@ dd4f918648aeb42627e6f0f5f58a4ff26d15ee39fd512b6484d719755212ac5c *knowslink-setu
 - `x/knowslink`: `register.ts` 20건·`register.test.ts` 35건의 타입 경고. 두 파일은 `DEPLOYED` 이후 변경 없음.
 - 같은 대상: 플러그인 디렉터리 제출용 점검에서 `LICENSE_MISSING`(거부 사유)·`ICON_MISSING`. GitHub 릴리스 설치 경로에는 영향 없고, 디렉터리에 제출하려면 먼저 해결해야 한다.
 - `x`: marketplace `description` 없음.
+
+## 게시 결과 (lead, 5.2~5.3)
+
+- 태그 `plugin-v0.1.5` → `30fa4508e02071ec349d6de1d314c01deaa456e8`(main). 게시 전 `RECORD-OK`, `BUILT..SHA` 묶음 대상 diff 없음, 게시 파일 5개 해시가 `SHA256SUMS`와 같음.
+- GitHub 릴리스 https://github.com/tourbut/KnowsLink/releases/tag/plugin-v0.1.5 : `isDraft=false`, 자산 6개. auto mode에서 `gh release create` 통과.
+- 서버 가져오기(plugin-puller): 공개 `install/0.1.5/knowslink-setup.sh` 200까지 10회(1분 간격) 대기, 공개 5파일 sha256이 `SHA256SUMS`와 같음 → `PUBLIC-OK`.
+- 첫 GitHub 릴리스 경로 게시다. 서버 접속은 하지 않았다.

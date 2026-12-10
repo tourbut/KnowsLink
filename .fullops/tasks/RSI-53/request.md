@@ -1,0 +1,1 @@
+RSI-53: reasons.ts failureOf에서 relay 5xx는 server_unavailable, 그 밖의 예상 밖 응답은 unexpected(상태 코드만)로 나누고 네트워크 실패만 unreachable로 둔다(ko·en)

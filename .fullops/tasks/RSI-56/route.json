@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-56",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "dev 인박스는 주인 판단으로 멈춘 보류 과제가 점유. RSI-47로 mcp-shared.ts 등 MCP 모듈을 만든 web이 맡고 adapters/src만 바꿔 web 범위와 파일이 겹치지 않는다",
+  "request_file": ".fullops/tasks/RSI-56/request.md",
+  "request_sha256": "517e6b5535bbce6a82571e9fe961d23adc194e16169f931639f3d383eacf83b0",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "web": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796878270,
+  "history": []
+}

@@ -35,6 +35,10 @@ const NEXT: Record<Reason, string> = {
   expired: again,
   cancelled: again,
   unreachable: again,
+  server_unavailable:
+    "Show message to the user. Call knowslink_connect again later with the user's agreement.",
+  unexpected:
+    "Show message to the user. After the user agrees, call knowslink_connect with confirmed:true again; if the same message returns, tell the user to report it.",
   unconfirmed:
     "Show message, agent and name to the user. Calling knowslink_connect again checks this attempt first; pass fresh:true only if the user, after checking My agents on the web, chooses a new agent.",
   private_folder:

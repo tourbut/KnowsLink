@@ -18,6 +18,7 @@ const files = [
   "session-lock",
   "orca",
   "orca-tools-add",
+  "failure-reasons",
 ];
 const limit = Math.min(
   Number(process.env.TEST_JOBS) || 4,
