@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-94",
+  "class": "direct",
+  "role": "tester",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "Makefile test 묶음 추가, RSI-92 뒤 tester",
+  "request_file": ".fullops/tasks/RSI-94/request.md",
+  "request_sha256": "51ca40bae183b299fc2955ce84b349c9f8b0e2af6397ab7fcca97e0e564f53e2",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "tester": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796912664,
+  "history": []
+}
