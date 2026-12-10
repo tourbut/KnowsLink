@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-74",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "adapters 수신 경로(inbox.ts)는 RSI-56·66을 한 web이 맡는다. ops는 0.1.9 릴리스 준비, dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-74/request.md",
+  "request_sha256": "117a27de91a53951b28de6c953e78df31028820500ca4af2e137fdfc799c51a5",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796889915,
+  "history": []
+}
