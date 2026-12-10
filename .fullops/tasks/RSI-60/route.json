@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-60",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "릴리스 절차(plugin-release.md 2절 버전 일괄 변경)를 수행해 온 ops가 대조 시험을 더한다. dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-60/request.md",
+  "request_sha256": "02998f801fb7b86a69383f5cd4fa61a23d0973367175180bb28bb4452ef55194",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796882779,
+  "history": []
+}
