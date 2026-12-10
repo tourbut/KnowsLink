@@ -1,5 +1,5 @@
 # Reproducible development checks; every failure stops its target.
-.PHONY: test-plugin-puller install lint lint-go lint-adapters lint-config test build verify verify-runtime verify-mvp generate schema plugin verify-grok-plugin test-go test-adapters test-shell-guard test-autosetup
+.PHONY: test-plugin-puller install lint lint-go lint-adapters lint-config test build verify verify-runtime verify-mvp generate schema plugin verify-grok-plugin test-go test-adapters test-shell-guard test-autosetup fmt
 
 install:
 	go mod download
@@ -9,9 +9,12 @@ install:
 lint:
 	$(MAKE) -j3 --output-sync=target lint-go lint-adapters lint-config
 
+fmt:
+	$$(go env GOROOT)/bin/gofmt -w cmd internal
+
 lint-go:
 	@set -eu; files="$$( $$(go env GOROOT)/bin/gofmt -l cmd internal)"; \
-	if [ -n "$$files" ]; then printf 'Go formatting violations:\n%s\n' "$$files"; exit 1; fi
+	if [ -n "$$files" ]; then printf 'Go formatting violations:\n%s\nFix: make fmt (Windows: python3 scripts/make.py fmt)\n' "$$files"; exit 1; fi
 	go vet ./cmd/... ./internal/...
 	go vet -tags=integration,approvalfixture,autosetupfixture,browser,connectfixture,landingfixture,langfixture,namesfixture,orcafixture,receiptfixture ./cmd/... ./internal/...
 	go mod verify
