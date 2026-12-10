@@ -71,3 +71,11 @@ bb3747af0b272cd80275d15cbfc0d80ad5ecb86e54d29e00d816d07a6fcecca6  knowslink-setu
 ## 남은 일(lead)
 
 병합·push 뒤 5.2(담긴 항목·노트·태그·`gh release create`, 자산은 `$OUT/a/0.1.10/knowslink-*`와 `$OUT/SHA256SUMS`), 5.3(`PUBLIC-OK`), 6절 기록. `$OUT`은 지우지 않는다.
+
+## 게시 결과 (lead, 5.2~5.3)
+
+- 태그 `plugin-v0.1.10` → `338a1633f0f6a95f6ca3f59a670e647edbf3ac53`(main). 게시 전 `RECORD-OK`, `BUILT`(`53d8acf4`)..SHA 묶음 대상 diff 없음, 게시 파일 5개 해시가 `SHA256SUMS`와 같음(`BYTES-OK`), 태그 비어 있음.
+- 노트(`--notes-file`): RSI-73(`--fresh`), RSI-69(안내 글을 동작과 맞춤), RSI-70·RSI-71(내부 구조 정리, 동작 변화 없음)과 `설치 안내: docs/hosts.md`.
+- GitHub 릴리스 https://github.com/tourbut/KnowsLink/releases/tag/plugin-v0.1.10 : `isDraft=false`, 자산 6개.
+- 서버 가져오기: 공개 `install/0.1.10/knowslink-setup.sh` 200까지 7회(1분 간격) 대기, 공개 5파일 sha256 일치 → `PUBLIC-OK`. 서버 접속 없음.
+- 해시·크기: claude-plugin.zip `86264ae4…` 332936, codex-plugin.zip `228506c4…` 323668, orca-linux.tar.gz `71fc6942…` 285386, setup.ps1 `cf1a772c…` 35610, setup.sh `bb3747af…` 5645.
