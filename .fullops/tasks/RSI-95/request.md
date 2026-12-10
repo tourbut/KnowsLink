@@ -1,0 +1,1 @@
+product-test에 required와 제품 경로 paths

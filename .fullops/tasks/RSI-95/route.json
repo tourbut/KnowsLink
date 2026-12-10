@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-95",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "lint 설정(.fullops/config/lint.json) 변경, ops 담당(비어 있음)",
+  "request_file": ".fullops/tasks/RSI-95/request.md",
+  "request_sha256": "792ff5b489a9eb2e153243b3ac06c954ed567406535d6eba434b95e8c7703744",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796911528,
+  "history": []
+}
