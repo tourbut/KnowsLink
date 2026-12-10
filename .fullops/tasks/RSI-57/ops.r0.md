@@ -71,3 +71,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-57/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / 이 보고를 담은 커밋.
+- 변경 이유: hosts.md 표에 `server_unavailable`·`unexpected`가 없었다. 두 행과 대조 시험을 더했다.
+- 검토 필요: 없음.
+- 검증한 것과 못 한 것: Node 22.22.2 `npm test` 19개·`npm run check` 통과, 두 행을 뺐을 때 시험 실패 확인. 표의 뜻 문구는 시험이 대조하지 않는다.
+- 스스로 정한 선택과 되돌리는 방법: 사유 목록은 `TEXT.ko` 키를 `REASONS`로 export. 되돌리려면 이 커밋 revert.
+- 산출물·로그 링크: [검증 보고](../tasks/RSI-57/qa/report.md).
+- 남은 일: 없음. 플러그인 릴리스 판단은 lead.
