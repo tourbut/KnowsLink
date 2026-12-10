@@ -64,3 +64,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-95/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / `ebad94ff51bff276e72b3eb55a96c6518c785376`
+- 변경 이유: D128 조건. `paths`의 `docs/**`를 시험이 읽는 `docs/hosts.md`로 좁혔다.
+- 검토 필요: 보호 경로 `.fullops/config/lint.json` 변경(D128 승인). 병합은 SAR-MCP-TEST-FLAKE-001 뒤.
+- 검증한 것과 못 한 것: `hosts.md` 단독은 passed, `README.md` 단독은 skipped, lint ERROR 0. 실제 `make test`는 돌지 않았다.
+- 스스로 정한 선택과 되돌리는 방법: 없음. 되돌리기는 `ebad94ff` revert.
+- 산출물·로그 링크: [report.md](../tasks/RSI-95/qa/report.md) Round 1 절.
+- 남은 일: lead 병합.
