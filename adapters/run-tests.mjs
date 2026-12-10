@@ -19,6 +19,7 @@ const files = [
   "orca",
   "orca-tools-add",
   "failure-reasons",
+  "relay-failure",
 ];
 const limit = Math.min(
   Number(process.env.TEST_JOBS) || 4,

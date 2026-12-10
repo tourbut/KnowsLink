@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-55",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "dev 인박스는 주인 판단으로 멈춘 보류 과제가 점유, web은 RSI-56 진행 중. orca-host 설치·감시 정비로 RSI-48을 한 ops가 맡는다",
+  "request_file": ".fullops/tasks/RSI-55/request.md",
+  "request_sha256": "778929804bde3ddb975bab41ffdfa6ab70f842bdffbe066ddc6a84e09828b640",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796878815,
+  "history": []
+}

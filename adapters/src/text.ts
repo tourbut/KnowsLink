@@ -10,6 +10,7 @@ import {
   MESSAGE_ID,
   canonical,
   relayBase,
+  relayHttpError,
   uuid7,
   validText,
 } from "./core.js";
@@ -98,8 +99,19 @@ export class TextTransport extends Adapter {
   ): Promise<void> {
     const response = await this.openEvents(signal);
     if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error(`relay HTTP ${response.status}`);
+      // shortcut: reads only the first body chunk (relay error JSON is tiny); read on if a code ever arrives split.
+      const reader = response.body?.getReader();
+      const first = await reader?.read().catch(() => null);
+      await reader?.cancel().catch(() => undefined);
+      let error: unknown = null;
+      try {
+        error = JSON.parse(
+          Buffer.from(first?.value?.subarray(0, 4096) ?? []).toString("utf8"),
+        );
+      } catch {
+        // Non-JSON edge pages keep the status alone, as in request().
+      }
+      throw relayHttpError(response.status, error);
     }
     if (
       !response.headers.get("content-type")?.startsWith("text/event-stream")
