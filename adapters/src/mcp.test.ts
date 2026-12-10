@@ -10,6 +10,7 @@ import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { Adapter, signingBytes, uuid7, type Envelope } from "./core.js";
 import { TestTransport } from "./test-transport.js";
 import { SEND_TTL_MS, TextTransport } from "./text.js";
+import { listenLocal } from "./test-listen.js";
 
 async function textBoundaries() {
   const { privateKey } = generateKeyPairSync("ed25519");
@@ -260,8 +261,7 @@ async function main() {
     response.writeHead(302, { Location: "/leak" });
     response.end();
   });
-  listener.listen(0, "127.0.0.1");
-  await once(listener, "listening");
+  await listenLocal(listener);
   const address = listener.address();
   assert(address && typeof address !== "string");
   const base = `http://127.0.0.1:${address.port}`;
@@ -311,7 +311,8 @@ async function main() {
     "PASS: MCP initialize/discovery, held without network/key reads, invalid config, redirect rejection; no secrets in tool output",
   );
 }
-main().catch(() => {
-  console.error("MCP synthetic boundary check failed");
+// Print the failing assertion so a flake in the full run leaves its cause (fixtures hold no real secrets).
+main().catch((error: unknown) => {
+  console.error("MCP synthetic boundary check failed:", error);
   process.exitCode = 1;
 });

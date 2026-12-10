@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { uuid7, validText } from "./core.js";
 import { TextTransport, type OwnerTextEnvelope } from "./text.js";
+import { listenLocal } from "./test-listen.js";
 
 let envelope: Record<string, unknown> = {};
 const operations: string[] = [];
@@ -20,7 +21,7 @@ const server = createServer(async (request, response) => {
   assert(stored, "local copy must precede persist/ACK");
   response.end("{}");
 });
-await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+await listenLocal(server);
 const address = server.address();
 assert(address && typeof address === "object");
 const transport = new TextTransport(

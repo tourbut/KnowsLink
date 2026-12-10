@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { publicFailure } from "./mcp-shared.js";
 import { TextTransport } from "./text.js";
+import { listenLocal } from "./test-listen.js";
 
 const failure = (message: string) =>
   publicFailure(new Error(message)).structuredContent as {
@@ -40,7 +41,7 @@ const relay = createServer((_req, res) => {
   res.writeHead(401, { "Content-Type": "application/json" });
   res.end(reply);
 });
-await new Promise<void>((r) => relay.listen(0, "127.0.0.1", r));
+await listenLocal(relay);
 const address = relay.address();
 assert(address && typeof address === "object");
 const transport = new TextTransport(

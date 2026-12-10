@@ -12,6 +12,7 @@ import { uuid7 } from "./core.js";
 import { privateDirectory } from "./private-files.js";
 import { readLock } from "./session-lock.js";
 import { textSigningBytes, type TextEnvelope } from "./text.js";
+import { listenLocal } from "./test-listen.js";
 
 const peer = generateKeyPairSync("ed25519");
 const mine = generateKeyPairSync("ed25519");
@@ -52,7 +53,7 @@ const relay = createServer(async (req, res) => {
   if (url === "/v1/text/ack" && queue[0]?.id === body.id) queue.shift();
   res.end(JSON.stringify({ state: "ok" }));
 });
-await new Promise<void>((r) => relay.listen(0, "127.0.0.1", r));
+await listenLocal(relay);
 const address = relay.address();
 assert(address && typeof address === "object");
 const base = `http://127.0.0.1:${address.port}`;

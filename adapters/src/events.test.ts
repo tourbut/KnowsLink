@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { AutoReceiver, Inbox } from "./inbox.js";
 import { uuid7 } from "./core.js";
 import { TextTransport, textSigningBytes, type TextEnvelope } from "./text.js";
+import { listenLocal } from "./test-listen.js";
 
 const peer = generateKeyPairSync("ed25519");
 const queue: TextEnvelope[] = [];
@@ -69,7 +70,7 @@ const relay = createServer(async (req, res) => {
     res.end("{}");
   }
 });
-await new Promise<void>((r) => relay.listen(0, "127.0.0.1", r));
+await listenLocal(relay);
 const address = relay.address();
 assert(address && typeof address === "object");
 const transport = new TextTransport(
