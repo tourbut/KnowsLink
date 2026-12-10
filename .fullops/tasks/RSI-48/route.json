@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-48",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "dev 인박스는 주인 판단으로 멈춘 보류 과제가 점유, web은 RSI-47 진행 중. 플러그인 설치 명령줄 정비로 RSI-24(adapters 실행 스크립트)처럼 ops가 맡는다",
+  "request_file": ".fullops/tasks/RSI-48/request.md",
+  "request_sha256": "7936c3c9ea201d7c045eaa2dfbacfd453892db7cf997b063da9b376e3aeb2bbc",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796872914,
+  "history": []
+}
