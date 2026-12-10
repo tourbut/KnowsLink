@@ -202,9 +202,9 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | RSI-92 | 완료(7176900) | tester |
 | RSI-94 | 완료(bf508b6) | tester |
 | RSI-97 | 완료(5e088a0) | tester |
-| RSI-99 | 대기: ops가 RSI-98 뒤. CI 추가라 병합 전 결정 카드 선행: RSI-98 | ops |
-| RSI-98 | 대기: ops 인박스가 RSI-95(병합 대기)로 차 있음 선행: RSI-95 | ops |
-| RSI-102 | 대기: web이 mcp.test 간헐 실패 수정 중 선행: SAR-MCP-TEST-FLAKE-001 | web |
+| RSI-99 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | ops |
+| RSI-98 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | ops |
+| RSI-102 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | web |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
 
