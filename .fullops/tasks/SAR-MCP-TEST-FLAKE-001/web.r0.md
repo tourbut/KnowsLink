@@ -74,3 +74,13 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/SAR-MCP-TEST-FLAKE-001/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+### 결과
+
+- 브랜치 / SHA: `fullops/web` / 이 보고를 담은 커밋.
+- 변경 이유: 시험 서버의 `listen(0)`이 Fetch 금지 포트(이 호스트 동적 범위 1024–15000에 19개)를 받으면 `fetch`가 `bad port`로 거절해 mcp.test redirect 단언(`requests`=1)이 실패한다.
+- 검토 필요: 시험 11개 14곳의 bind를 `listenLocal`로 바꿈(기대 값 그대로, 포트 선택만). 쿠어 대신 승인 범위로 판단.
+- 검증한 것: 수정 후 부하 20회 중 mcp 19/19 ok(1회는 외부 종료로 결과 없음), `npm test --prefix adapters` 27/27, check 통과. 못 한 것: RSI-95 원 실패의 원문 출력(당시 catch가 버림).
+- 스스로 정한 선택: 같은 원인의 다른 시험 10개도 함께 고침, trial-boundaries catch도 오류 출력. 되돌리기는 커밋 revert.
+- 산출물: `tasks/SAR-MCP-TEST-FLAKE-001/qa/report.md`.
+- 남은 일: trial-boundaries 100ms 스트림 제한의 부하 의존 실패, 외부 프로세스 종료(RSI-97과 같은 모양) 원인 미확인, run-tests.mjs 시작 줄 출력은 후속 후보.

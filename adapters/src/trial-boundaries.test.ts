@@ -9,6 +9,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import { TestTransport, testTransport } from "./test-transport.js";
+import { listenLocal } from "./test-listen.js";
 async function main() {
   const originalEnv = { ...process.env };
   const originalFetch = globalThis.fetch;
@@ -101,8 +102,7 @@ async function main() {
       response.writeHead(302, { Location: "http://127.0.0.1:1/leak" });
       response.end();
     });
-    listener.listen(0, "127.0.0.1");
-    await once(listener, "listening");
+    await listenLocal(listener);
     const address = listener.address();
     assert(address && typeof address !== "string");
     const transport = new TestTransport(
@@ -173,7 +173,8 @@ async function main() {
     await rm(directory, { recursive: true });
   }
 }
-main().catch(() => {
-  console.error("Trial boundary check failed");
+// Print the failing assertion so a flake in the full run leaves its cause (fixtures hold no real secrets).
+main().catch((error: unknown) => {
+  console.error("Trial boundary check failed:", error);
   process.exitCode = 1;
 });

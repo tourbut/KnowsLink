@@ -22,6 +22,7 @@ import { beginLogin, finishLogin } from "./login.js";
 import { failureOf } from "./reasons.js";
 import { setupConnect, type SetupEvent } from "./setup-connect.js";
 import { textSigningBytes, type TextEnvelope } from "./text.js";
+import { listenLocal } from "./test-listen.js";
 
 const root = await mkdtemp(join(tmpdir(), "kl-simple-"));
 const peer = generateKeyPairSync("ed25519");
@@ -107,7 +108,7 @@ const relay = createServer(async (req, res) => {
         : { state: "prepared", exp },
   );
 });
-await new Promise<void>((r) => relay.listen(0, "127.0.0.1", r));
+await listenLocal(relay);
 const address = relay.address();
 assert(address && typeof address === "object");
 const base = `http://127.0.0.1:${address.port}`;
@@ -262,7 +263,7 @@ try {
     ],
   );
   const closed = createServer();
-  await new Promise<void>((done) => closed.listen(0, "127.0.0.1", done));
+  await listenLocal(closed);
   const closedPort = (closed.address() as { port: number }).port;
   await new Promise((done) => closed.close(done));
   r = await (async () => {

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { beginLogin } from "./login.js";
 import { privateDirectory } from "./private-files.js";
 import { setupConnect, type SetupEvent } from "./setup-connect.js";
+import { listenLocal } from "./test-listen.js";
 
 const root = await mkdtemp(join(tmpdir(), "kl-setup-"));
 const tokens: string[] = [];
@@ -81,7 +82,7 @@ const run = async (
 };
 let base = "";
 try {
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenLocal(server);
   const address = server.address();
   assert(address && typeof address === "object");
   base = `http://127.0.0.1:${address.port}`;
