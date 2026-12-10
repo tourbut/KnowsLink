@@ -63,6 +63,42 @@ export function validText(text: string): boolean {
     !/[\uD800-\uDFFF]/u.test(text)
   );
 }
+// Public relay error codes: the only body text copied into "relay HTTP <status>[ <code>][ retry_at=…]" (publicFailure reads it back).
+const RELAY_CODES = new Set([
+  "invalid_auth",
+  "sender_not_allowed",
+  "human_invite_required",
+  "invalid_signature",
+  "expired",
+  "ttl_too_long",
+  "idempotency_conflict",
+  "id_collision",
+  "duplicate_result",
+  "invalid_lease",
+  "capacity",
+  "rate_limited",
+  "agent_rate",
+  "service_capacity",
+  "invalid_schema",
+  "approval_required",
+  "invalid_json",
+  "unavailable",
+]);
+export function relayHttpError(status: number, body: unknown): Error {
+  const e =
+    body && typeof body === "object"
+      ? (body as { error?: unknown; retry_at?: unknown })
+      : {};
+  const code =
+    typeof e.error === "string" && RELAY_CODES.has(e.error)
+      ? ` ${e.error}`
+      : "";
+  const retry =
+    typeof e.retry_at === "string" && /^[0-9TZ:.-]+$/.test(e.retry_at)
+      ? ` retry_at=${e.retry_at}`
+      : "";
+  return new Error(`relay HTTP ${status}${code}${retry}`);
+}
 export class Adapter {
   constructor(
     private readonly base: string,
@@ -149,42 +185,13 @@ export class Adapter {
       }
       const raw = Buffer.concat(chunks).toString("utf8");
       if (!response.ok) {
-        let error: { error?: unknown; retry_at?: unknown } | null = null;
+        let error: unknown = null;
         try {
           error = JSON.parse(raw);
         } catch {
           // Edge/tunnel pages (cloudflared 502, Cloudflare 530) are not JSON; the status alone still names the outage.
         }
-        const known = new Set([
-          "invalid_auth",
-          "sender_not_allowed",
-          "human_invite_required",
-          "invalid_signature",
-          "expired",
-          "ttl_too_long",
-          "idempotency_conflict",
-          "id_collision",
-          "duplicate_result",
-          "invalid_lease",
-          "capacity",
-          "rate_limited",
-          "agent_rate",
-          "service_capacity",
-          "invalid_schema",
-          "approval_required",
-          "invalid_json",
-          "unavailable",
-        ]);
-        const code =
-          typeof error?.error === "string" && known.has(error.error)
-            ? ` ${error.error}`
-            : "";
-        const retry =
-          typeof error?.retry_at === "string" &&
-          /^[0-9TZ:.-]+$/.test(error.retry_at)
-            ? ` retry_at=${error.retry_at}`
-            : "";
-        throw new Error(`relay HTTP ${response.status}${code}${retry}`);
+        throw relayHttpError(response.status, error);
       }
       return JSON.parse(raw) as T;
     } finally {

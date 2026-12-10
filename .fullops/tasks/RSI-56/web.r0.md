@@ -77,3 +77,13 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-56/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+### 결과
+
+- 브랜치 / SHA: `fullops/web` / 6be4b6f6(구현), b87bf684(보고서 상태).
+- 변경 이유: 4xx 실패가 한 문장으로 뭉쳐 다음 행동을 못 고름. `listen`은 relay 오류 코드를 버림.
+- 검토 필요: `core.ts` 코드 목록을 `relayHttpError`로 export해 `request`·`listen`이 공유(목록 복사 없음). `next` 문장 문구.
+- 검증: `npm run check` 통과, `npm test` 16개 파일 전부 통과(새 `relay-failure.test.ts` 포함), `fullops lint` ERROR 0, `fullops rsi check RSI-56` 위반 0. 실 relay 검증은 안 함.
+- 스스로 정한 선택: `next` 영어 문구, `listen`은 첫 본문 청크(4096바이트)만 읽음(`shortcut:` 주석). 되돌리기: `mcp-shared.ts`의 `NEXT_BY_CODE` 행 삭제 시 기존 문장으로 복귀.
+- 산출물: [tasks/RSI-56/qa/report.md](../tasks/RSI-56/qa/report.md).
+- 남은 일: 플러그인 릴리스(lead). lint WARNING: core.ts·text.ts 300줄 상한 초과(기존부터), 시험 console.log는 기존 시험과 같은 통과 출력.
