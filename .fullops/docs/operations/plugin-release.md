@@ -3,7 +3,7 @@ title: plugin-release
 status: approved
 updated: 2026-12-10
 owner: ops
-tasks: [SAR-PLUGIN-RELEASE-DOC-001-OPS, SAR-PLUGIN-GH-RELEASE-001-OPS, RSI-68]
+tasks: [SAR-PLUGIN-RELEASE-DOC-001-OPS, SAR-PLUGIN-GH-RELEASE-001-OPS, RSI-68, SAR-FASTSHIP-001-OPS]
 summary: "플러그인(로컬 adapter 설치 묶음) 릴리스 절차 정본: 버전·묶음·검증·GitHub 릴리스 게시·서버 가져오기 확인·기록·되돌리기(운영 배포 제외)"
 ---
 
@@ -24,7 +24,7 @@ summary: "플러그인(로컬 adapter 설치 묶음) 릴리스 절차 정본: �
 
 | 조건 | 보이는 곳 |
 |---|---|
-| 시험·검증 명령이 0이 아닌 코드로 끝남, 합격 줄이 없음 | 3절·4절 |
+| 시험·검증 명령이 0이 아닌 코드로 끝남, 합격 줄이 없음 | 3절·4절·5.1 |
 | 해시 불일치: 두 번 만든 해시가 다름, `RECORD-OK`·`PUBLIC-OK`가 안 나옴 | 4절·5절 |
 | 태그·버전 충돌: 태그나 릴리스 `plugin-v<판>`, 공개 `install/<판>/`이 이미 있음, `already exists` | 2절·5절 |
 | 서버 변경 필요(아래 1절) | 1절 |
@@ -53,7 +53,7 @@ git diff --stat "$BASE"..HEAD -- adapters scripts/package_plugin.py scripts/auto
 git diff --stat "$DEPLOYED"..HEAD -- internal/relay/install_files.go deploy/knowslink/public-ingress.yml
 ```
 
-- 첫 명령(`git diff` 위쪽): 바뀐 파일이 없거나 묶음에 안 들어가는 파일(시험, `adapters/package.json`)뿐이면 릴리스하지 않고 끝낸다. 애매하면 버전을 올리기 전에 3·4절을 `NEW=$OLD`로 돌려 지난 판 해시와 비교한다. 5개가 모두 같으면 릴리스할 것이 없다.
+- 첫 명령(`git diff` 위쪽): 바뀐 파일이 없거나 묶음에 안 들어가는 파일(시험, `adapters/package.json`)뿐이면 릴리스하지 않고 끝낸다. 애매하면 버전을 올리기 전에 3·4절을 `NEW=$OLD`로(커밋 없이) 돌려 지난 판 해시와 비교한다. 5개가 모두 같으면 릴리스할 것이 없다.
 - 둘째 명령: 출력이 있으면 **멈춘다**(설치 파일 이름·공개 경로가 바뀐 것이고 배포가 먼저다). 플러그인이 아직 배포하지 않은 relay API를 쓰는 경우도 같다.
 
 ## 2. 버전 올리기
@@ -75,18 +75,23 @@ git grep -nF "$OLD" -- adapters docs/hosts.md ':!adapters/package-lock.json'   #
 git diff --stat                                                                # 기대: 위 파일들만
 ```
 
-`docs/hosts.md`의 "<판>가 현재 설치기 버전이다(게시 전까지 …)" 문장은 괄호 안의 판을 눈으로 고친다. 이 변경은 3·4절 통과 뒤 커밋하고, 레포 규칙(`fullops lint --from <기준>`, 병합)대로 `main`에 넣어 push한다. **게시하는 바이트는 `main`에 병합된 커밋에서 만든다.**
+`docs/hosts.md`의 "<판>가 현재 설치기 버전이다(게시 전까지 …)" 문장은 괄호 안의 판을 눈으로 고친다. 고친 뒤 바로 커밋한다(3·4절은 커밋한 깨끗한 트리에서 만들므로 다시 만들어 대조할 일이 없다).
 
-## 3. 시험
+```bash
+git commit -am "release: plugin $NEW version bump" && BUILT=$(git rev-parse HEAD)   # 묶음을 만든 커밋
+git status --porcelain              # 기대: 출력 없음
+```
+
+**게시하는 바이트는 `main`에 병합된 내용과 같아야 한다**(5.2의 `BUILT` 대조).
+
+## 3. 설치·빌드
 
 ```bash
 mkdir -p "$OUT"
-{ npm ci --prefix adapters && npm run check --prefix adapters && npm test --prefix adapters; } > "$OUT/npm.log" 2>&1; echo $?
-grep 'test files passed' "$OUT/npm.log"        # 기대: all <N> test files passed
-python scripts/autosetup/test_get_registered.py   # 기대 마지막 줄: OK (Core ...)
+{ npm ci --prefix adapters && npm run build --prefix adapters; } > "$OUT/npm.log" 2>&1; echo $?   # 기대: 0
 ```
 
-첫 명령의 기대 출력은 `0`이다. 약 3~5분 걸린다.
+여기서 `npm run check`·`npm test`·`test_get_registered.py`를 따로 돌리지 않는다. 5.1의 `fullops lint`(`make lint`·`make test`)가 셋을 모두 포함하며 릴리스 한 번에 시험은 그때 한 번 돈다.
 
 ## 4. 묶음 생성·검증
 
@@ -134,11 +139,11 @@ claude plugin validate "$OUT/x"                # 기대: ✔ Validation passed (
 ```bash
 (cd "$OUT/a/$NEW" && sha256sum *) | sed 's/ \*/  /' > "$OUT/SHA256SUMS"
 mkdir -p adapters/releases && cp "$OUT/SHA256SUMS" "adapters/releases/$NEW.sha256"
-BUILT=$(git rev-parse HEAD)             # 묶음을 만든 main 커밋
 git add "adapters/releases/$NEW.sha256" && git commit -m "release: plugin $NEW hash record"
+fullops lint --from <기준>              # 기대: ERROR 0, product-lint·product-test 모두 passed(skipped면 멈춘다)
 ```
 
-2절과 같이 레포 규칙대로 `main`에 넣어 push한다.
+lint 뒤에는 `.fullops/` 기록만 커밋한다. 그러면 `fullops merge`가 이 통과 기록을 다시 쓴다(`lint: worker의 lint 결과를 재사용했다`). main이 그 사이 앞섰으면 merge가 한 번 더 돈다. 레포 규칙대로 `main`에 넣어 push한다.
 
 ### 5.2 태그와 릴리스
 

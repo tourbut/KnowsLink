@@ -414,3 +414,4 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-10 21:34 RSI-85 → web | build | claude/claude-opus-5-5/high | fresh | run run_1cb80e3d04aa | 재배정 0 | -
 - 2026-12-10 21:54 RSI-88 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
 - 2026-12-10 21:54 RSI-86 → web | build | claude/claude-opus-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
+- 2026-12-10 22:01 SAR-FASTSHIP-001-OPS → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
