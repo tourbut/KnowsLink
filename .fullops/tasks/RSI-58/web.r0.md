@@ -71,3 +71,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-58/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/web` / e858ca3a
+- 변경 이유: Unix `orcaBin`이 PATH 이름만 써서 PATH가 짧은 서비스·자동 시작에서 `~/.local/bin`의 CLI를 못 찾았다. 이제 PATH → `$HOME/.local/bin` → 이름 순.
+- 검토 필요: `orcaBin`에 `platform` 두 번째 인자(기본 `process.platform`) 추가. 기존 호출처 2곳은 인자 없이 그대로.
+- 검증한 것과 못 한 것: `npm test` 19개 통과, `npm run check` 0, lint ERROR 0, `rsi check` 위반 0. 실제 Mac/Linux 미확인, Node v24.13.0으로 실행(22.22.2 아님).
+- 스스로 정한 선택: `/opt`·앱 번들 위치는 레포 근거가 없어 더하지 않았다. 되돌리기는 e858ca3a revert.
+- 산출물: [qa/report.md](../tasks/RSI-58/qa/report.md)
+- 남은 일: 없음. lint WARNING 3(시험의 console.log는 기존 시험과 같은 통과 출력, orca.ts 396줄 상한 초과는 기존 상태).

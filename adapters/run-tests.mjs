@@ -17,6 +17,7 @@ const files = [
   "owner-text",
   "session-lock",
   "orca",
+  "orca-bin",
   "orca-tools-add",
   "orca-watch-proc",
   "failure-reasons",

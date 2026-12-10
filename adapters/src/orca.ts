@@ -90,12 +90,21 @@ export function orcaBody(kind: string, body: unknown): string {
 }
 
 // Platform-specific Orca CLI details live here (orcaBin, orcaEnv) so a Linux service reuses the doorbell unchanged.
-// shortcut: Unix uses the PATH name only (orca-helm also probes ~/.local/bin etc.); add those if a Mac/Linux bot needs them.
-export function orcaBin(env: NodeJS.ProcessEnv = process.env): string {
+export function orcaBin(
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+): string {
   const set = env.KNOWSLINK_ORCA_BIN || env.ORCA_HELM_BIN;
   if (set) return set;
-  if (process.platform !== "win32")
-    return process.platform === "linux" ? "orca-ide" : "orca"; // /usr/bin/orca on GNOME is the screen reader.
+  if (platform !== "win32") {
+    const name = platform === "linux" ? "orca-ide" : "orca"; // /usr/bin/orca on GNOME is the screen reader.
+    // A service or autostart often lacks the login shell's PATH, so also try the user install dir.
+    const dirs = (env.PATH ?? "").split(delimiter);
+    if (env.HOME) dirs.push(join(env.HOME, ".local", "bin"));
+    for (const dir of dirs)
+      if (dir && existsSync(join(dir, name))) return join(dir, name);
+    return name;
+  }
   // orca.exe, never orca.cmd: cmd.exe mangles quoted arguments.
   for (const dir of (env.PATH ?? "").split(delimiter))
     if (dir && existsSync(join(dir, "orca.exe"))) return join(dir, "orca.exe");
