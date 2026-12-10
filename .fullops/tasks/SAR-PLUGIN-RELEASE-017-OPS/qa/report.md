@@ -51,3 +51,9 @@ e798da0226e4f30367283053c80d294c04680efb482399f2aad0214513ceeae9 *knowslink-setu
 ## 남은 일 (lead)
 
 `main` 병합·push 뒤 5.2(태그·릴리스, `BUILT=e74cdc03…`), 5.3 공개 확인, 6절 기록.
+
+## 게시 결과 (lead, 5.2~5.3)
+
+- 태그 `plugin-v0.1.7` → `4b7da3bf293724e97b7365b68e2aebf1219ab70f`(main). 게시 전 `RECORD-OK`, `BUILT..SHA` 묶음 대상 diff 없음, 게시 파일 5개 해시가 `SHA256SUMS`와 같음.
+- GitHub 릴리스 https://github.com/tourbut/KnowsLink/releases/tag/plugin-v0.1.7 : `isDraft=false`, 자산 6개.
+- 서버 가져오기: 공개 `install/0.1.7/knowslink-setup.sh` 200까지 3회(1분 간격) 대기, 공개 5파일 sha256 일치 → `PUBLIC-OK`. 서버 접속 없음.
