@@ -28,7 +28,7 @@ summary: 추적 문서의 깨진 상대 링크 398개를 옮겨 간 보관 위�
 
 ## 링크 외 글자 무변경
 
-`python .fullops/local/links.py check` (워크트리 대 `51e18697`): `changed lines 338 non-link changes 0`.
+`python .fullops/local/links.py check <변경 문서 138개>` (워크트리 대 `51e18697`): `changed lines 338 non-link changes 0`.
 바뀐 줄마다 링크 대상 `](...)`을 지우고 `(보관 안 됨)` 치환을 되맞춘 뒤 원문과 같은지 비교한다. 줄 수는 모든 문서에서 같다.
 `git diff --numstat`의 추가·삭제 줄 수도 모든 파일에서 같다(338/338).
 
