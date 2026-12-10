@@ -70,3 +70,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-63/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/web` / beba0321 (구현 daff1120)
+- 변경 이유: README 송신 실패 문단이 `NEXT_BY_CODE` 안내와 어긋남(재연결·TTL·관계·승인·한도 4종).
+- 검토 필요: `adapters/README.md` 455행 문단 문구, `NEXT_BY_CODE` export 한 단어.
+- 검증한 것: 새 시험 `readme-next`(12코드 양성 + 코드별 누락 음성 12건), `npm test` 22/22, `npm run check`, lint ERROR 0, `rsi check` 위반 0. 못 한 것: 없음.
+- 스스로 정한 선택: relay 미도달(outage) 안내 한 문장 추가(옛 "오프라인" 대체). 되돌리기: 그 문장만 지운다(시험 영향 없음).
+- 산출물: [tasks/RSI-63/qa/report.md](../tasks/RSI-63/qa/report.md)
+- 남은 일: 없음. 플러그인 릴리스는 lead 판단.
