@@ -539,7 +539,10 @@ Write-Host ('  ' + (T removeKey))
 Say record (Join-Path $Dir 'knowslink-install.json')
 }
 
+$consoleEncoding = [Console]::OutputEncoding
 try {
+    # Host CLIs and node print UTF-8; a CP949 console garbles Korean paths. Windows PowerShell without a console refuses the change.
+    try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch {}
     Invoke-Setup
 } catch {
     if ("$($_.Exception.Message)" -ne 'knowslink-setup-stopped') {
@@ -553,4 +556,6 @@ try {
         Remove-Temp
     }
     $global:LASTEXITCODE = 1
+} finally {
+    try { [Console]::OutputEncoding = $consoleEncoding } catch {}
 }
