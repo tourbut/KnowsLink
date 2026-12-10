@@ -72,3 +72,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-73/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / 코드 `b981916c`, 보고 `9e2359a2`.
+- 변경 이유: 확인 못 한 시도가 남으면 같은 명령이 계속 exit 3이어서, 설치기에 `--fresh`와 exit 3 안내를 넣었다.
+- 검토 필요: `knowslink-setup.sh`의 `|| { ... }` 블록과 안내 문구.
+- 검증: 새 시험 5/5, 기존 시험 2개, `bash -n`, lint ERROR 0, rsi check 위반 0. 실제 Linux·relay 실행은 하지 않았다.
+- 스스로 정한 선택: 파이프 구조 유지(pipefail이 종료 코드를 보존), 연결된 폴더의 `--fresh`는 무시(기존 동작). 되돌리기는 `b981916c` revert.
+- 산출물·로그: [QA 보고](../tasks/RSI-73/qa/report.md). 첫 편집 명령 1건을 shell_guard가 heredoc 삭제 단어로 거부했고, 보고에 적었다.
+- 남은 일: 다음 플러그인 판에 포함(lead).
