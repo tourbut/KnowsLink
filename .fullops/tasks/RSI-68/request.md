@@ -1,0 +1,1 @@
+RSI-68: plugin-release.md 5.2에 GitHub 릴리스 노트 작성 규칙(담긴 RSI 항목·사용자 영향, 비밀·내부 경로 제외)과 명령을 적는다
