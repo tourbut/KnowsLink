@@ -46,3 +46,17 @@ RSI-95 검사: 위반 1건 - 보호 경로 변경: .fullops/config/lint.json(사
 
 ## 보존한 임시 자료
 `D:/workspace/KnowsLink/.devtools/rsi-95/`(복제본·결과 JSON). `AGENTS.md`의 worker 삭제 금지에 따라 남겼다.
+
+## Round 1 (D128 조건)
+`product-test` `paths`의 `docs/**`를 `docs/hosts.md`로 바꿨다. 커밋 `ebad94ff`. 되돌리기: 이 커밋 revert.
+
+버리는 복제본에서 명령만 `python3 --version`으로 바꾸고 `lint --from <기준>`을 실행했다.
+
+```
+docs/hosts.md 단독  -> [passed] product-test
+docs/README.md 단독 -> [skipped] product-test (건너뜀: 바뀐 파일이 명령의 paths와 맞지 않음)
+본 브랜치 --from c4259ee9, HEAD ebad94ff -> 통과: ERROR 0 / WARNING 1(LINT-001, 병합 뒤 적용) / 실행 불가 0
+```
+
+실제 `make test`는 이번에 돌지 않았다(제품 파일 변경 없음). 병합은 SAR-MCP-TEST-FLAKE-001이 main에 들어간 뒤 lead가 한다.
+복제본 `D:/workspace/KnowsLink/.devtools/rsi-95/repo-r1`은 남겼다.
