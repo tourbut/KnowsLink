@@ -57,7 +57,7 @@ test-shell-guard:
 	python3 scripts/test_shell_guard.py
 
 test-autosetup:
-	python3 scripts/autosetup/test_get_registered.py
+	@set -eu; for t in scripts/autosetup/test_*.py; do echo "== $$t"; python3 "$$t"; done
 
 build:
 	mkdir -p build
