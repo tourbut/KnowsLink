@@ -18,6 +18,7 @@ const files = [
   "session-lock",
   "orca",
   "orca-tools-add",
+  "orca-watch-proc",
   "failure-reasons",
   "relay-failure",
 ];
