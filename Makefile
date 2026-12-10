@@ -1,5 +1,5 @@
 # Reproducible development checks; every failure stops its target.
-.PHONY: install lint lint-go lint-adapters lint-config test build verify verify-runtime verify-mvp generate schema plugin verify-grok-plugin test-go test-adapters test-shell-guard test-autosetup
+.PHONY: test-plugin-puller install lint lint-go lint-adapters lint-config test build verify verify-runtime verify-mvp generate schema plugin verify-grok-plugin test-go test-adapters test-shell-guard test-autosetup
 
 install:
 	go mod download
@@ -25,9 +25,12 @@ lint-config:
 	sh -n scripts/install_bot_mcp.sh
 	python3 -m compileall -q -f scripts deploy
 
-# The four groups are independent (own temp dirs, port 0); -j runs them together and a failed group fails the target.
+# The groups are independent (own temp dirs, port 0); -j runs them together and a failed group fails the target.
 test:
-	$(MAKE) -j4 --output-sync=target test-go test-adapters test-shell-guard test-autosetup
+	$(MAKE) -j5 --output-sync=target test-go test-adapters test-shell-guard test-autosetup test-plugin-puller
+
+test-plugin-puller:
+	python3 deploy/knowslink/test_pull_plugin.py
 
 test-go:
 	go test -race ./cmd/... ./internal/...
