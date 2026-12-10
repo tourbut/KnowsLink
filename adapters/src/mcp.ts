@@ -23,7 +23,7 @@ const ended = () => {
 };
 process.stdin.once("end", ended).once("close", ended);
 // The only copy of the plugin version in code; knowslink_status reports it too (RSI-66).
-const info = { name: "knowslink", version: "0.1.10" };
+const info = { name: "knowslink", version: "0.1.11" };
 function build(modern: boolean): McpServer {
   const s = new McpServer(info, {
     capabilities: {
