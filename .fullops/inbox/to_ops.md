@@ -71,3 +71,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-64/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / 코드 커밋 e8f1bbd6.
+- 변경 이유: 다른 폴더의 watch가 재사용 pid를 잡으면 이 폴더 잠금이 살아 있다고 보였다.
+- 검토 필요: 폴더 비교 `watchesOther`(`adapters/src/orca-host.ts`).
+- 검증: Node 22.22.2 `npm test` 22개 파일·`npm run check` 통과, lint ERROR 0(WARNING 2: 파일 길이 475줄, product-test 123초), rsi check 위반 0. 실제 두 폴더 watch·Linux 실행은 못 했다.
+- 선택과 되돌리는 방법: 읽을 수 없거나 상대 경로인 폴더는 기존 판정, 공백 폴더는 명령줄에서 통째로 찾는다. `watchesOther` 조건을 고치면 된다.
+- 산출물: `.fullops/tasks/RSI-64/qa/report.md`.
+- 남은 일: 플러그인 릴리스는 병합 뒤 lead. symlink·8.3 등 다른 표기의 같은 폴더는 다른 폴더로 본다.
