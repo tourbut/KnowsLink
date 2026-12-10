@@ -69,3 +69,13 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-74/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+### RSI-74 완료 보고 (web)
+
+- 브랜치 / SHA: `fullops/web` / 이 보고 커밋(코드 커밋 `fix(adapters): Inbox.store 실패 때 임시 파일 정리 RSI-74`).
+- 변경 이유: store 중 쓰기·sync·close·rename이 실패하면 tmp가 남아 같은 프로세스의 재시도가 `open(wx)` EEXIST로 영구 실패했다. 실패 시 tmp를 지우고 원래 오류를 다시 던진다.
+- 검토 필요: `adapters/src/inbox.ts` store의 catch 블록 하나. 반환값·ACK 순서·prune 그대로.
+- 검증: `npm run check`, `npm test` 25개 파일 통과, `fullops lint` ERROR 0, `fullops rsi check RSI-74` 위반 0. 못 한 것: Node 22.22.2 미설치로 v24.13.0에서만 실행.
+- 스스로 정한 선택: 코드 이음매 없이 기존 `inbox-files.test.ts`의 `mock.method(fs, ...)` 방식으로 rename 실패 주입. 되돌리기: 새 시험 파일과 목록 한 줄 삭제.
+- 산출물: [tasks/RSI-74/qa/report.md](../tasks/RSI-74/qa/report.md).
+- 남은 일: 없음. 릴리스는 lead가 0.1.9 뒤 판에서.
