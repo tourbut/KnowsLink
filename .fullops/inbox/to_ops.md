@@ -78,3 +78,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/SAR-PLUGIN-RELEASE-015-OPS/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/ops` / `BUILT` `426bdd508dabe97810dcf7601bdc4fe971382955`, 해시 기록 `55c172f86cf8aab5c906a3378aba616c7a25611f`.
+- 변경 이유: RSI-47·RSI-48을 담는 플러그인 0.1.5 게시 전 준비.
+- 검토 필요: 없음. validate 경고(타입, `LICENSE_MISSING`·`ICON_MISSING`)는 허용 범위라 고치지 않았다.
+- 검증한 것과 못 한 것: 3·4절 합격(15개 시험 파일, `--verify`, REPRODUCIBLE, validate). 게시·공개 확인·실제 PC 설치는 하지 않았다.
+- 스스로 정한 선택과 되돌리는 방법: `docs/hosts.md` 괄호를 0.1.4로 고침. 전체는 두 커밋 `git revert`로 되돌린다.
+- 산출물·로그 링크: [report](../tasks/SAR-PLUGIN-RELEASE-015-OPS/qa/report.md), `.fullops/local/plugin-release/0.1.5-r1`.
+- 남은 일: lead가 병합 뒤 5.2~6절(태그, GitHub 릴리스, 공개 확인, 기록).
