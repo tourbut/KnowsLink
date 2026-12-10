@@ -71,3 +71,10 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-71/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/web` / d455adec(구현), 이 기록 커밋이 HEAD.
+- 변경 이유: `listen`의 SSE 읽기를 `adapters/src/text-events.ts`의 `readArrivalStream`으로 옮겼다. `text.ts` 533→478줄, 새 모듈 62줄.
+- 검토 필요: 줄 이동 외 변경은 들여쓰기·prettier 줄바꿈 하나, 미사용 `relayHttpError` import 제거뿐.
+- 검증: Node 22.22.2 `npm run check`·`npm test`(26/26), `package_plugin.py --verify` exit 0, lint ERROR 0, `rsi check` 위반 0. 못 한 것 없음.
+- 선택과 되돌리기: 모듈 이름 `text-events.ts`, 함수 이름 `readArrivalStream`. 되돌리려면 이 커밋을 revert.
+- 산출물: [tasks/RSI-71/qa/report.md](../tasks/RSI-71/qa/report.md). 남은 일 없음.
