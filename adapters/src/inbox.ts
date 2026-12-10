@@ -37,12 +37,18 @@ export class Inbox {
     const tmp = `${file}.${process.pid}.tmp`;
     const handle = await open(tmp, "wx", 0o600);
     try {
-      await handle.writeFile(JSON.stringify(m));
-      await handle.sync();
-    } finally {
-      await handle.close();
+      try {
+        await handle.writeFile(JSON.stringify(m));
+        await handle.sync();
+      } finally {
+        await handle.close();
+      }
+      await rename(tmp, file);
+    } catch (e) {
+      // A leftover tmp would make every re-lease fail on open(wx) until prune, so the relay would drop the message.
+      await rm(tmp, { force: true }).catch(() => {});
+      throw e;
     }
-    await rename(tmp, file);
     return true;
   }
   // Wake marker: exclusive creation is the claim, so MCP and watcher processes never ring the same ID twice.
