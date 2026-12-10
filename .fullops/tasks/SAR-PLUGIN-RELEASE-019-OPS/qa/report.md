@@ -66,3 +66,44 @@ codex preparation/private-folder boundaries PASS
 ## 남은 일(lead)
 
 병합·push 뒤 5.2(태그·`gh release create`, 자산은 `$OUT/a/0.1.9/knowslink-*`와 `$OUT/SHA256SUMS`), 5.3(`PUBLIC-OK`), 6절 기록(RSI-66·RSI-72 `fullops rsi release`). `$OUT`은 지우지 않는다.
+
+## r2 — RSI-74를 담아 다시 만듦
+
+위 r1 결과(`BUILT` `37a77b54`, `0.1.9-r1`)는 **게시에 쓰지 않는다.** RSI-74가 `main`에 먼저 들어가 3~5.1을 다시 했다. 2절 일괄 변경은 다시 하지 않았다. 0.1.9는 RSI-66·RSI-72·RSI-74를 담는다.
+
+| 항목 | 값 |
+|---|---|
+| `BUILT` | `605c20e1a8b4532e111e036caa43654d625c711a` (묶음 경로는 `origin/main` `e8a00c51`과 diff 없음) |
+| 해시 기록 커밋 | `93026fee1f8098207ba40f4694d96168c6ddee9b` |
+| `$OUT` | `C:/Users/shin/orca/workspaces/KnowsLink/ops/.fullops/local/plugin-release/0.1.9-r2` |
+| 환경 | node v22.22.2, Windows Git Bash |
+
+- 1절: 작업 트리 깨끗, 서버 diff 출력 없음. 태그 `plugin-v0.1.9` 없음, `gh release view` `release not found`, 공개 경로 404.
+- 3절: `npm ci`·`check`·`test` exit 0, `all 25 test files passed`. `test_get_registered.py` exit 0 `OK (Core 7.7.0)`. `test_console_encoding.py` exit 0, `PASS` 5줄·`OK`.
+- 4절: `--verify` exit 0, 두 번 생성 `REPRODUCIBLE`, 설치기 두 개 CR 0개, `Version`·`Base`가 0.1.9.
+- 5.1: 커밋된 `adapters/releases/0.1.9.sha256`과 `$OUT/SHA256SUMS` 일치(`RECORD-MATCH`).
+
+```text
+grok extracted standalone MCP test exit=0
+claude extracted standalone MCP test exit=0
+codex extracted standalone MCP test exit=0
+claude-desktop extracted standalone MCP test exit=0
+orca-linux extracted standalone MCP test exit=0
+grok preparation/private-folder boundaries PASS
+claude preparation/private-folder boundaries PASS
+codex preparation/private-folder boundaries PASS
+```
+
+`sha256.txt` 5줄과 크기(byte):
+
+```text
+d5c6c7c453fa92c0f40849bb240d655459513ff71329993986a96c22274fd0e6  knowslink-claude-plugin.zip   332473
+f135d8746aa063a646f8e7a0d0f9bd539c844f77474b6f45f909566985d7759b  knowslink-codex-plugin.zip    323206
+149021fb167508c21a8e4dd6e9b8061fa8781de17320e883d05090e116fc3dc7  knowslink-orca-linux.tar.gz   285234
+daf2f0c54d2eb720271f53475cfe75f3a5c15c05bc13f01dcfcefc0a5469752f  knowslink-setup.ps1           35608
+6af338ab25adf6dff343bcfc440337463e95c32a661d1b7d4d8491b046b64416  knowslink-setup.sh            5270
+```
+
+`claude plugin validate`: `x/knowslink` exit 0 `✔ Validation passed with warnings`(`register.ts` 20·`register.test.ts` 35 타입 경고, `LICENSE_MISSING`·`ICON_MISSING`, r1과 같은 종류), `x` exit 0 `✔ Validation passed with warnings`(마켓 `description` 없음 1건). 로그는 `$OUT`의 `*.log`.
+
+남은 일(lead): 병합·push 뒤 5.2(`$OUT`은 **r2**, 노트에 RSI-74 포함), 5.3, 6절.
