@@ -8,3 +8,30 @@ summary: lint product-test에 required와 제품 경로 paths를 넣어 Makefile
 ---
 
 # RSI-95 검증 보고
+
+## 변경
+`.fullops/config/lint.json`의 `product-test`에 `required: true`와 `paths`(지시서의 제품 경로) 추가. 커밋 `1f494d72`. 다른 항목은 그대로.
+
+## 검증 (fullops 2.9.20, `lint --from HEAD~1 --json`)
+임시 복제본에서 명령만 `python3 --version`으로 바꾼 설정(`paths`·`required`는 동일)으로 건너뜀 여부를 확인했다.
+
+| 단독 변경 파일 | product-test |
+|---|---|
+| `Makefile` | passed |
+| `adapters/package-lock.json` (lint `exclude` 대상) | passed |
+| `db/queries/relay.sql` | passed |
+| `scripts/autosetup/knowslink-setup.ps1` | passed |
+| `.fullops/PLANS.md` | skipped (`paths` 불일치) |
+
+실제 명령 1회(버리는 브랜치 `rsi95-probe`, `Makefile`만 변경, 삭제함):
+- product-test는 건너뛰지 않고 실행, `failed`(exit 2, 131초). 실패 지점은 `FAILED: dist/mcp.test.js` / `MCP synthetic boundary check failed`.
+- 같은 빌드의 `node dist/mcp.test.js` 단독 실행은 PASS(호스트 환경변수 유무 모두). 원인은 확인하지 못했다. 간헐 실패로 추정하며 전체 시험 통과는 이번에 얻지 못했다.
+- 새 경고: `LINT-002` (`명령 product-test이 131초 걸렸다. 범위 없이 코드 변경마다 돈다.`). `paths`가 있어도 `required: true`라서 나온다. 실행 시간을 줄이지 않는 한 제품 경로 변경마다 반복된다.
+
+## 남는 범위
+- `paths`가 `required`보다 우선하므로, 목록 밖 코드 파일(예: `videos/`)만 바뀌면 이제 시험을 건너뛴다. 이전에는 돌았다.
+- `scripts/test_shell_guard.py`가 읽는 `.codex/hooks.json`은 목록 밖이다. 단독 변경은 이전처럼 건너뛴다. 필요하면 후속에서 `paths`에 더한다.
+- 설정은 merge-base 기준이라 병합 뒤부터 적용된다.
+
+## 되돌리기
+`1f494d72`를 revert한다.
