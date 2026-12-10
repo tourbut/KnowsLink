@@ -43,3 +43,11 @@ summary: orca-plugin 자체 시험을 make test에 묶어 lint 게이트가 플�
 - 기존 `test_shell_guard.py`는 실행마다 `%TEMP%\shell-guard-ws-*`를 남긴다(이번 변경과 무관, 삭제하지 않음).
 - 로그: `D:/workspace/KnowsLink/.devtools/rsi-90/`(`before.log`, `after1.log`, `after2.log`, `defect.log`, `noorca.log`).
 - 선택: `--json`을 써서 결과 객체를 로그에 남긴다. 되돌리기는 `git revert 50894b21`.
+
+## round 1: Orca 터미널에서만 실행 (통과)
+
+- `143f22a0`(base `bf72a6fd`): `test-orca-plugin` 조건에 `[ -n "$$ORCA_APP_VERSION" ]` 추가. 위 round 0의 PATH 확인만 하던 조건과 Linux 낭독기 위험을 대체한다.
+- `python3 scripts/make.py test-orca-plugin`, Orca 터미널(`ORCA_APP_VERSION=1.4.304`): exit 0, tests 10 / pass 10 / fail 0, `"ok": true`.
+- `env -u ORCA_APP_VERSION python3 scripts/make.py test-orca-plugin`(빈 값도 동일): exit 0, `skip test-orca-plugin: orca CLI not on PATH`.
+- `fullops lint --from bf72a6fd…`: ERROR 0 / WARNING 0, `product-test`는 코드 파일 변경 없음으로 건너뜀. `fullops rsi check RSI-90`(완료 전, 범위 `3c83419e..da25f31c`): 위반 0건.
+- 한계: Linux 미실행, `make test` 전체 재실행 안 함. Orca 밖에서는 `orca`가 PATH에 있어도 안내 문구가 "not on PATH"다(문구 유지 지시).
