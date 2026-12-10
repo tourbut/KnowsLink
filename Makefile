@@ -1,5 +1,5 @@
 # Reproducible development checks; every failure stops its target.
-.PHONY: test-plugin-puller install lint lint-go lint-adapters lint-config test build verify verify-runtime verify-mvp generate schema plugin verify-grok-plugin test-go test-adapters test-shell-guard test-autosetup test-orca-plugin fmt
+.PHONY: test-plugin-puller install lint lint-go lint-adapters lint-config test build verify verify-runtime verify-mvp generate schema plugin verify-grok-plugin test-go test-adapters test-shell-guard test-autosetup test-orca-plugin test-web test-mcp fmt
 
 install:
 	go mod download
@@ -32,10 +32,17 @@ lint-config:
 
 # The groups are independent (own temp dirs, port 0); -j runs them together and a failed group fails the target.
 test:
-	$(MAKE) -j6 --output-sync=target test-go test-adapters test-shell-guard test-autosetup test-plugin-puller test-orca-plugin
+	$(MAKE) -j8 --output-sync=target test-go test-adapters test-shell-guard test-autosetup test-plugin-puller test-orca-plugin test-web test-mcp
 
 test-orca-plugin:
 	@if [ -n "$$ORCA_APP_VERSION" ] && command -v orca >/dev/null 2>&1; then orca plugin test orca-plugin --json; else echo 'skip test-orca-plugin: orca CLI not on PATH'; fi
+
+test-web:
+	cd web && node --test test/*.test.js
+
+# cd, not --manifest-path: rustup reads mcp/rust-toolchain.toml from the working directory.
+test-mcp:
+	@if command -v cargo >/dev/null 2>&1; then cd mcp && cargo test --locked; else echo 'skip test-mcp: cargo not on PATH'; fi
 
 test-plugin-puller:
 	python3 deploy/knowslink/test_pull_plugin.py
