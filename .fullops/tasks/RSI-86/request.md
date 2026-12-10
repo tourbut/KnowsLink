@@ -1,0 +1,1 @@
+RSI-86: adapters eslint 10.16.0·typescript-eslint 8.75.0으로 올려 npm audit moderate 9건 닫기
