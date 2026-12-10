@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-FASTSHIP-001-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "lint·병합·릴리스 절차와 Makefile은 ops 소관(RSI-79·81·릴리스 준비)",
+  "request_file": ".fullops/tasks/SAR-FASTSHIP-001-OPS/request.md",
+  "request_sha256": "34a211bd51a23034081cc1a419b6777d0fbb96ea9589bc470d8ee638fa9e11a7",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796907597,
+  "history": []
+}
