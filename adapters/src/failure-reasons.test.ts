@@ -1,0 +1,72 @@
+// RSI-53: only network failures read as unreachable; server errors and surprising answers get their own reason (KO/EN).
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { PrivateFolderError } from "./private-files.js";
+import { failureOf, type Reason } from "./reasons.js";
+
+const root = await mkdtemp(join(tmpdir(), "kl-reasons-"));
+const none = join(root, "none");
+const lost = join(root, "lost");
+const err = (m: string) => new Error(m);
+// [input, reason, ko message part, en message part, folder]
+const cases: [unknown, Reason, string, string, string?][] = [
+  [err("relay unreachable"), "unreachable", "인터넷 연결", "internet"],
+  [new TypeError("terminated"), "unreachable", "인터넷 연결", "internet"],
+  [
+    new DOMException("relay request timed out", "TimeoutError"),
+    "unreachable",
+    "인터넷 연결",
+    "internet",
+  ],
+  [err("anything else"), "unreachable", "인터넷 연결", "internet"],
+  [err("relay HTTP 503"), "server_unavailable", "일시적인", "temporary"],
+  [err("relay HTTP 500 unavailable"), "server_unavailable", "일시적", "temp"],
+  [err("relay HTTP 400"), "unexpected", "(HTTP 400)", "(HTTP 400)"],
+  [
+    err("relay HTTP 401 invalid_auth"),
+    "unexpected",
+    "(HTTP 401)",
+    "(HTTP 401)",
+  ],
+  [new SyntaxError("Unexpected token"), "unexpected", "예상하지", "unexpected"],
+  [err("empty relay response"), "unexpected", "예상하지", "unexpected"],
+  [err("invalid approval"), "unexpected", "예상하지", "unexpected"],
+  [err("relay HTTP 429 agent_rate"), "agent_rate", "새 에이전트", "new agents"],
+  [
+    err("relay HTTP 409 service_capacity"),
+    "service_capacity",
+    "용량",
+    "can't add",
+  ],
+  [err("relay HTTP 429 rate_limited"), "rate_limited", "요청이", "Too many"],
+  [err("login expired"), "expired", "시간이 지났", "timed out"],
+  [err("login cancelled"), "cancelled", "취소", "cancelled"],
+  [new PrivateFolderError(none), "private_folder", "비공개 폴더", "private"],
+  [err("relay HTTP 503"), "unconfirmed", "키 저장", "key storage", lost],
+];
+try {
+  await mkdir(lost);
+  await writeFile(
+    join(lost, "pending.json"),
+    JSON.stringify({ mode: "register", agent: "agent_1" }),
+  );
+  for (const language of ["ko", "en"] as const) {
+    process.env.KNOWSLINK_LANG = language;
+    for (const [e, reason, ko, en, folder] of cases) {
+      const f = await failureOf(e, folder ?? none);
+      const label = `${language} ${String(e)}`;
+      assert.equal(f.reason, reason, label);
+      assert.ok(f.message.includes(language === "ko" ? ko : en), label);
+      assert.doesNotMatch(f.message, /<|invalid_auth|Unexpected token/, label);
+      if (reason === "unexpected" && !String(e).includes("relay HTTP"))
+        assert.doesNotMatch(f.message, /HTTP/, label);
+    }
+  }
+} finally {
+  await rm(root, { recursive: true, force: true });
+}
+process.stdout.write(
+  "PASS: connect failure reasons for network, 5xx, unexpected and existing codes in ko and en\n",
+);
