@@ -7,6 +7,7 @@ import {
   mkdir,
   open,
   readFile,
+  readdir,
   rm,
   stat,
   writeFile,
@@ -39,9 +40,21 @@ const quiet = { shell: false, windowsHide: true, timeout: 20000 };
 
 // The image path and command line of a pid, or null when it is gone or cannot be read.
 export type ProcessInfo = { exe: string; cmd: string };
-export async function processInfo(pid: number): Promise<ProcessInfo | null> {
+const runPs = async (args: string[]) =>
+  (await execAsync("ps", args, quiet)).stdout;
+// Linux argv: NUL-separated in <proc>/<pid>/cmdline, so a path holding a space stays one word.
+const procArgv = async (proc: string, pid: number | string) =>
+  (await readFile(join(proc, String(pid), "cmdline"), "utf8"))
+    .split("\0")
+    .filter(Boolean);
+export async function processInfo(
+  pid: number,
+  proc = "/proc",
+  platform: string = process.platform,
+  ps = runPs,
+): Promise<ProcessInfo | null> {
   try {
-    if (process.platform === "win32") {
+    if (platform === "win32") {
       const { stdout } = await execAsync(
         "powershell.exe",
         [
@@ -60,12 +73,12 @@ export async function processInfo(pid: number): Promise<ProcessInfo | null> {
         ? { exe: p.ExecutablePath, cmd: p.CommandLine }
         : null;
     }
-    const { stdout } = await execAsync(
-      "ps",
-      ["-o", "command=", "-p", String(pid)],
-      quiet,
-    );
-    const cmd = stdout.trim();
+    if (platform === "linux") {
+      const argv = await procArgv(proc, pid).catch(() => null);
+      if (argv)
+        return argv.length ? { exe: argv[0]!, cmd: argv.join(" ") } : null;
+    }
+    const cmd = (await ps(["-o", "command=", "-p", String(pid)])).trim();
     return cmd ? { exe: cmd.split(/\s+/)[0]!, cmd } : null;
   } catch {
     return null;
@@ -84,12 +97,30 @@ export const watchFolder = (cmd: string) => {
   return m?.[1] ?? m?.[2];
 };
 // Folders of the running watches on this PC; none when they cannot be listed.
-export async function watchFolders(): Promise<string[]> {
-  if (process.platform === "linux")
+export async function watchFolders(
+  proc = "/proc",
+  platform: string = process.platform,
+  ps = runPs,
+): Promise<string[]> {
+  if (platform === "linux") {
+    const entries = await readdir(proc).catch(() => null);
+    if (entries) {
+      const out: string[] = [];
+      for (const pid of entries.filter((e) => /^\d+$/.test(e))) {
+        // Gone or not readable: skip that pid.
+        const argv = await procArgv(proc, pid).catch((): string[] => []);
+        const at = argv.findIndex(
+          (a, i) => a === "orca" && argv[i + 1] === "watch",
+        );
+        const folder = at < 0 ? undefined : argv[at + 2];
+        if (folder && isWatch({ exe: argv[0]!, cmd: argv.join(" ") }))
+          out.push(folder);
+      }
+      return out;
+    }
+    // No /proc: ps joins argv with spaces, so a folder path holding a space is cut there.
     try {
-      // shortcut: ps joins argv with spaces, so a folder path holding a space is cut; read /proc/<pid>/cmdline if one does.
-      const { stdout } = await execAsync("ps", ["-eo", "args="], quiet);
-      return stdout
+      return (await ps(["-eo", "args="]))
         .split("\n")
         .filter((c) => isWatch({ exe: c.trim().split(/\s+/)[0] ?? "", cmd: c }))
         .map(watchFolder)
@@ -97,7 +128,8 @@ export async function watchFolders(): Promise<string[]> {
     } catch {
       return [];
     }
-  if (process.platform !== "win32") return [];
+  }
+  if (platform !== "win32") return [];
   try {
     const { stdout } = await execAsync(
       "powershell.exe",
