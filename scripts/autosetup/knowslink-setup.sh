@@ -13,9 +13,9 @@ RELAY="__RELAY__"
 BUNDLE="knowslink-orca-linux.tar.gz"
 BUNDLE_SHA="__SHA_ORCA__"
 # Used only when the system node is outside engines (>=22.22.2 <23); hashes from nodejs.org SHASUMS256.txt.
-NODE_VERSION="22.22.2"
-NODE_SHA_X64="978978a635eef872fa68beae09f0aad0bbbae6757e444da80b570964a97e62a3"
-NODE_SHA_ARM64="b2f3a96f31486bfc365192ad65ced14833ad2a3c2e1bcefec4846902f264fa28"
+NODE_VERSION="22.24.0"
+NODE_SHA_X64="041b90ba23e6cdf953295aa9eb437e4eba1e161eb492d52b63c1860ae428a463"
+NODE_SHA_ARM64="c43161714546e5d65752727747aa2cec49248b03429bc26d406a8c1b097cee85"
 
 die() { echo "knowslink-setup: $*" >&2; exit 1; }
 usage() { die "usage: knowslink-setup.sh --bot <name> [--folder <agent folder>] [--lang ko|en] [--fresh]"; }
