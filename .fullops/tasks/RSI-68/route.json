@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "RSI-68",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "plugin-release.md를 쓰고 0.1.5~0.1.8 릴리스 준비를 한 ops가 맡는다",
+  "request_file": ".fullops/tasks/RSI-68/request.md",
+  "request_sha256": "70fc93a16f0489673ebafb5c0a8c8a9a3527c0c72c397538b0f22a1d367de0ba",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796888534,
+  "history": []
+}
