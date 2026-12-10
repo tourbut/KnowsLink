@@ -28,6 +28,7 @@ const files = [
   "plugin-version",
   "status-version",
   "readme-next",
+  "docs-status-events",
 ];
 const limit = Math.min(
   Number(process.env.TEST_JOBS) || 4,
