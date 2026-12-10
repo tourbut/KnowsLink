@@ -61,7 +61,11 @@ parallel: on
 
 ## 완료 보고
 
-브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
-항목당 1~2줄로 쓰고 상세는 `tasks/RSI-86/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
-lint DEP-001이 있으면 파일별 의존성 변경 여부·필요성·표준 라이브러리 대안을 적는다.
-처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+- 브랜치 / SHA: `fullops/web` / 477c6ed9 (+ 보고 갱신 커밋).
+- 변경 이유: `adapters` dev 도구 `eslint` 10.12.0 → 10.16.0, `typescript-eslint` 8.71.0 → 8.75.0. minimatch 계열 moderate 9건이 0건이 됐다.
+- 검토 필요: lint 도구(CI) 판 변경이라 lead 결정 카드 승인 뒤 병합.
+- 검증한 것: Node 22.22.2에서 `npm run check`·`npm test`(27 파일) 통과, `npm audit` 0건, `fullops lint` ERROR 0, `fullops rsi check RSI-86` 위반 0. 못 한 것: CI 실행.
+- 스스로 정한 선택: 시스템 node 24라 `D:/workspace/KnowsLink/.devtools/node-v22.22.2-win-x64`를 PATH 앞에 두고 실행. 되돌리기: 커밋 revert.
+- DEP-001: `adapters/package.json`·lock만 변경. 감사 취약점 해소가 필요 이유이고, dev lint 도구라 표준 라이브러리 대안은 없다. lock의 하위 의존 변경 목록은 보고서에 있다.
+- 산출물: [tasks/RSI-86/qa/report.md](../tasks/RSI-86/qa/report.md).
+- 남은 일: 없음.
