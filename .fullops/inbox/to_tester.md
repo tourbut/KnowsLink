@@ -64,3 +64,11 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-90/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/tester` / `50894b21` (`Makefile`만).
+- 변경 이유: orca-plugin 자체 시험 10건이 `make test`에서 실패를 잡게 함.
+- 검토 필요: 시험(CI) 구성 변경이라 lead 결정 카드 승인 뒤 병합.
+- 검증한 것 / 못 한 것: 통과·결함 주입 실패·orca 없는 PATH 건너뜀 확인 / Linux·구버전 Orca 미확인.
+- 선택 / 되돌리기: `-j5`→`-j6`, `--json` / `git revert 50894b21`.
+- 산출물·로그: [report.md](../tasks/RSI-90/qa/report.md).
+- 남은 일: Linux에서 bare `orca`가 GNOME 낭독기일 위험의 후속 여부 판단.
