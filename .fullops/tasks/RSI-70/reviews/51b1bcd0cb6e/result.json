@@ -1,0 +1,39 @@
+{
+  "v": 1,
+  "key": "RSI-70",
+  "base": "1fc02a1136280572c6460ccff41b2136915ba545",
+  "head": "51b1bcd0cb6e1d1e2b9a384647a81b03c9a85ff0",
+  "reviewer_session": null,
+  "implementer_session": "6896806c-029e-4e1e-9201-5dba2aeb8099",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-abc23527",
+  "snapshot_head": "51b1bcd0cb6e1d1e2b9a384647a81b03c9a85ff0",
+  "read_only": true,
+  "conclusion": null,
+  "files": [
+    {
+      "path": ".fullops/tasks/RSI-70/ops.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/RSI-70/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/orca-host.ts",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca-watch.ts",
+      "status": "A",
+      "review_status": null,
+      "reason": ""
+    }
+  ],
+  "findings": []
+}

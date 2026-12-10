@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "key": "RSI-70",
+  "base": "1fc02a1136280572c6460ccff41b2136915ba545",
+  "merge_base": "1fc02a1136280572c6460ccff41b2136915ba545",
+  "head": "51b1bcd0cb6e1d1e2b9a384647a81b03c9a85ff0",
+  "policy_sha256": "cdce7f68e775893271409647f184d2fdc2e6f2e7bdcbe51998428cfa188c65ad",
+  "files": [
+    {
+      "path": ".fullops/tasks/RSI-70/ops.r0.md",
+      "status": "R",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/RSI-70/qa/report.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/orca-host.ts",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/orca-watch.ts",
+      "status": "A",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    }
+  ]
+}
