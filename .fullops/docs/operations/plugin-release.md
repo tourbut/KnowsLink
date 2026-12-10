@@ -28,7 +28,7 @@ summary: "플러그인(로컬 adapter 설치 묶음) 릴리스 절차 정본: �
 | 해시 불일치: 두 번 만든 해시가 다름, `RECORD-OK`·`PUBLIC-OK`가 안 나옴 | 4절·5절 |
 | 태그·버전 충돌: 태그나 릴리스 `plugin-v<판>`, 공개 `install/<판>/`이 이미 있음, `already exists` | 2절·5절 |
 | 서버 변경 필요(아래 1절) | 1절 |
-| 서버가 25분 안에 가져가지 않음(확인 주기 10분) | 5.3 |
+| 서버가 10분 안에 가져가지 않음(확인 주기 2분) | 5.3 |
 | 비밀값·비밀번호·새 키를 물음 | 모든 절 |
 
 ## 1. 준비
@@ -125,7 +125,7 @@ claude plugin validate "$OUT/x"                # 기대: ✔ Validation passed (
 
 ## 5. 게시 — GitHub 릴리스
 
-서버의 가져오기는 10분마다 `plugin-v*` 릴리스(초안·prerelease 제외)를 보고, 아래가 모두 맞는 판만 `install/<판>/`으로 옮긴다.
+서버의 가져오기는 2분마다(무인증 GitHub API 시간당 60회 한도 안, 60초면 한도에 닿는다) `plugin-v*` 릴리스(초안·prerelease 제외)를 보고, 아래가 모두 맞는 판만 `install/<판>/`으로 옮긴다.
 
 1. 자산 6개(묶음 5파일 + `SHA256SUMS`)가 있고 내려받은 파일이 `SHA256SUMS`와 같다.
 2. `SHA256SUMS`가 `main`의 `adapters/releases/<판>.sha256`과 같다.
@@ -181,13 +181,13 @@ gh release view "plugin-v$NEW" --repo tourbut/KnowsLink --json isDraft,assets --
 ### 5.3 서버가 가져갔는지 확인 (읽기만)
 
 ```bash
-for i in $(seq 25); do curl -fsS -o /dev/null "https://link.knowslog.com/install/$NEW/knowslink-setup.sh" 2>/dev/null && break; sleep 60; done
+for i in $(seq 40); do curl -fsS -o /dev/null "https://link.knowslog.com/install/$NEW/knowslink-setup.sh" 2>/dev/null && break; sleep 15; done
 (cd "$OUT/a/$NEW" && for f in *; do
   echo "$(curl -fsS --retry 3 --retry-delay 20 "https://link.knowslog.com/install/$NEW/$f" | sha256sum | cut -d' ' -f1)  $f"
 done) | diff - "$OUT/SHA256SUMS" && echo PUBLIC-OK    # 기대: PUBLIC-OK
 ```
 
-25분 안에 200이 안 되면 멈춘다. 원인은 서버 로그 `docker logs knowslink-plugin-puller-1`의 `REJECTED`/`RETRY` 줄에 있다(서버 접속은 사람 승인).
+10분 안에 200이 안 되면 멈춘다. 원인은 서버 로그 `docker logs knowslink-plugin-puller-1`의 `REJECTED`/`RETRY` 줄에 있다(서버 접속은 사람 승인).
 
 ## 6. 기록
 
