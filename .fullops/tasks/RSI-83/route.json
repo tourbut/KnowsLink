@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-83",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "adapters 의존성 잠금 파일은 adapters를 다루는 web. ops·web 모두 비어 있음, dev 인박스는 보류 과제 점유",
+  "request_file": ".fullops/tasks/RSI-83/request.md",
+  "request_sha256": "cd366973f747a5e329c59fda2a588d4fafb758846c5e6be5420108ca4bffe287",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796905602,
+  "history": []
+}

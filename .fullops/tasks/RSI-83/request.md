@@ -1,0 +1,1 @@
+RSI-83: adapters 잠금 파일의 cross-spawn을 7.1.2로 올리기(package.json 무변경)
