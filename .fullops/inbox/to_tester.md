@@ -71,5 +71,13 @@ parallel: on
 ## 완료 보고
 
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
+- 브랜치 / SHA: `fullops/tester` / `f2005730`.
+- 변경 이유: 설치기 시험 2개(`test_console_encoding`·`test_linux_fresh`)가 게이트에서 한 번도 돌지 않았다.
+- 검토 필요: 시험(CI) 구성 변경이므로 lead의 사람 승인 카드 뒤 병합한다.
+- 검증한 것과 못 한 것: `make test` 전 87초·후 104초 모두 exit 0, 심은 실패는 exit 2, lint ERROR 0, rsi 위반 0. Linux·macOS 미실행.
+- 스스로 정한 선택과 되돌리는 방법: 실패 경계는 삭제 금지 규칙 때문에 `.devtools/RSI-92/planted/` 사본에서 확인했다. 변경은 `git revert f2005730`.
+- 산출물·로그 링크: [검증 보고](../tasks/RSI-92/qa/report.md).
+- 남은 일: 병합 뒤 RSI-94 배정.
+
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-92/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
