@@ -30,8 +30,8 @@ parallel: on
 
 ## 해야 할 일
 
-- [ ] `mcp/Cargo.toml` serde_json 요구 판을 1.0.157로, `Cargo.lock`은 serde_json만 갱신. `git diff mcp/Cargo.lock`에 serde_json(과 그 판이 꼭 끌어오는 의존) 외 변경이 없는지 확인하고, 있으면 그 목록과 이유를 보고한다.
-- [ ] 전후 취약점 확인: `cargo audit`이 있으면 그것, 없으면 OSV querybatch(Cargo.lock 전체)로. 쓴 명령과 출력 요약을 보고에 남긴다.
+- [x] `mcp/Cargo.toml` serde_json 요구 판을 1.0.157로, `Cargo.lock`은 serde_json만 갱신. `git diff mcp/Cargo.lock`에 serde_json(과 그 판이 꼭 끌어오는 의존) 외 변경이 없는지 확인하고, 있으면 그 목록과 이유를 보고한다.
+- [x] 전후 취약점 확인: `cargo audit`이 있으면 그것, 없으면 OSV querybatch(Cargo.lock 전체)로. 쓴 명령과 출력 요약을 보고에 남긴다.
 
 ## 완료 기준과 검증
 
@@ -65,3 +65,14 @@ parallel: on
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-85/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 lint DEP-001이 있으면 파일별 의존성 변경 여부·필요성·표준 라이브러리 대안을 적는다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+### RSI-85 완료 보고
+
+- 브랜치 / SHA: `fullops/web` / 변경 `3d37af4a`, 보고 커밋 이후 HEAD.
+- 변경 이유: serde_json 1.0.154의 RUSTSEC-2026-0649/0650/0659를 1.0.157로 닫음. Cargo.lock은 serde_json version·checksum 2줄만, 다른 의존 변화 없음.
+- 검토 필요: 없음. DEP-001 해당 없음(새 의존 없음, 기존 판 상향만).
+- 검증: OSV querybatch(84개) 전 1건 3공지 → 후 0건. `cargo test` 17 passed. `cargo clippy --all-targets` 통과(경고 7건은 base에도 같은 기존 경고, `-D warnings`면 실패). lint ERROR 0, `fullops rsi check` 위반 0.
+- 못 한 것: `cargo audit` 미설치라 OSV로 대체. 운영 반영 안 함.
+- 스스로 정한 선택: clippy 플래그가 레포에 없어 `--all-targets` 기본 경고 수준 사용. 로컬 toolchain에 clippy 구성 요소 설치(레포 무변경). 되돌리기: `git revert 3d37af4a`.
+- 산출물: [tasks/RSI-85/qa/report.md](../tasks/RSI-85/qa/report.md).
+- 남은 일: `src/shell.rs`·`src/json.rs` clippy 경고 7건 정리(후속 후보), 운영 MCP 반영은 lead 결정.
