@@ -1,0 +1,1 @@
+RSI-48: Orca 설치 경로에 공백이 있을 때 orca bot tools add 명령줄(adapters/src/orca-host.ts toolsAdd·quote)이 Orca 파싱 규칙으로 원래 argv로 복원되는지 확인하고 고치며 시험으로 고정

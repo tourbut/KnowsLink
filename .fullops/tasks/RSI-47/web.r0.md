@@ -39,10 +39,10 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 나누기 전 도구 목록 기준을 뜬다: 빌드한 서버에 MCP `tools/list`를 보내 `name`·`inputSchema`(·`description`)를 정렬 없이 JSON으로 직렬화해 `.fullops/tasks/RSI-47/qa/tools-before.json`에 저장한다. 스크립트는 `.fullops/tasks/RSI-47/qa/`에 둔다.
-- [ ] 도구 등록을 묶음별 모듈로 옮긴다(예: 연결·상태, 시험 메시지, 텍스트 송수신, 세션). 각 모듈은 `registerXTools(server, deps)` 꼴로 `build()`가 같은 순서로 부른다. 공유 도우미(`result`·`status`·`named` 등)는 필요한 곳에서 import한다.
-- [ ] 이벤트 스트림·승인 부분이 여전히 크면 별도 모듈로 옮긴다. 최상위 부작용(환경 읽기, 기동)은 `mcp.ts`에 남겨 진입점 동작을 그대로 둔다.
-- [ ] 등록 순서·문구·스키마를 그대로 옮긴다. 리팩터 중 동작 수정은 하지 않는다(발견한 결함은 완료 보고 남은 일에 적는다).
+- [x] 나누기 전 도구 목록 기준을 뜬다: 빌드한 서버에 MCP `tools/list`를 보내 `name`·`inputSchema`(·`description`)를 정렬 없이 JSON으로 직렬화해 `.fullops/tasks/RSI-47/qa/tools-before.json`에 저장한다. 스크립트는 `.fullops/tasks/RSI-47/qa/`에 둔다.
+- [x] 도구 등록을 묶음별 모듈로 옮긴다(예: 연결·상태, 시험 메시지, 텍스트 송수신, 세션). 각 모듈은 `registerXTools(server, deps)` 꼴로 `build()`가 같은 순서로 부른다. 공유 도우미(`result`·`status`·`named` 등)는 필요한 곳에서 import한다.
+- [x] 이벤트 스트림·승인 부분이 여전히 크면 별도 모듈로 옮긴다. 최상위 부작용(환경 읽기, 기동)은 `mcp.ts`에 남겨 진입점 동작을 그대로 둔다.
+- [x] 등록 순서·문구·스키마를 그대로 옮긴다. 리팩터 중 동작 수정은 하지 않는다(발견한 결함은 완료 보고 남은 일에 적는다).
 
 ## 완료 기준과 검증
 
@@ -80,3 +80,13 @@ parallel: on
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-47/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+### 결과
+
+- 브랜치 / SHA: `fullops/web` / `91f246d6`
+- 변경 이유: `mcp.ts` 955줄 → 진입점 113줄 + `mcp-shared`·`mcp-events`·`mcp-approval`·`mcp-receive`·`mcp-connect`·`mcp-trial`·`mcp-text`(각 91~193줄). 공유 가변 상태는 `mcp-shared.ts`의 `state` 객체로 모았다.
+- 검토 필요: `busy`·`login`·`auto` 등 모듈 `let`을 `state.*` 속성으로 바꾼 부분(의미 동일, 기계적 치환).
+- 검증한 것: 분리 전후 `tools/list`(default·codex·orca 세 환경) SHA-256 동일, `npm run check`·`npm test` 14개 통과(Node 22.22.2). 못 한 것: 2026-07-28 `events/*` 직렬화 비교(기존 시험으로 대신).
+- 스스로 정한 선택: 하위 에이전트 없이 직접 분리(모듈 간 결합이 커서 나눌 수 없음). 되돌리기: `git revert 91f246d6`.
+- 산출물: [QA 보고](../tasks/RSI-47/qa/report.md), [D10 RSI-47 절](../docs/design-docs/module-design.md).
+- 남은 일: 시스템 Node 24로는 `adapters` `npm ci`가 `engines`에 막힌다(검증은 `.devtools` Node 22). 리팩터 중 발견한 결함 없음.

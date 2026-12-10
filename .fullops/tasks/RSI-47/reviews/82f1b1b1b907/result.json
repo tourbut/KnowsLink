@@ -1,0 +1,99 @@
+{
+  "v": 1,
+  "key": "RSI-47",
+  "base": "8e937eb5a924d16cf6ec8654ae8d17bbbcc8a815",
+  "head": "82f1b1b1b9070753f600fdc4aff26b033037808d",
+  "reviewer_session": "10384552-f658-4d09-8b60-9af0bf7c00d4",
+  "implementer_session": "2f47abca-1b06-4001-949e-ca32f886f90b",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-acdde527",
+  "snapshot_head": "82f1b1b1b9070753f600fdc4aff26b033037808d",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "새 RSI-47 절의 모듈 표·등록 순서·bundle 진입점이 실제 파일과 일치. frontmatter tasks에 RSI-47 추가 확인."
+    },
+    {
+      "path": ".fullops/tasks/RSI-47/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/RSI-47/qa/tools-after.json",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/RSI-47/qa/tools-before.json",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/RSI-47/qa/tools-list.mjs",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/RSI-47/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/mcp-approval.ts",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": "ownerAccepts·approving·InputNeeded·stateCodec 본문 동일. 지역 변수 state는 import와 충돌 없음."
+    },
+    {
+      "path": "adapters/src/mcp-connect.ts",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": "connect·connect_status·status 세 도구 문구·스키마·busy/login 흐름 동일."
+    },
+    {
+      "path": "adapters/src/mcp-events.ts",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": "events/list·stream, signalArrivals, announce 본문 동일. auto→state.auto, server→state.server 치환 정확. 모듈 내부 signals는 stopSignals로 live 참조."
+    },
+    {
+      "path": "adapters/src/mcp-receive.ts",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": "codexSession(D-CR-01 공유 promise)·startAuto·knowslink_session 본문 동일. session/auto/autoError→state.* 치환 정확."
+    },
+    {
+      "path": "adapters/src/mcp-shared.ts",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": "let 상태 6개를 state 객체로 옮김. trialResult·status·result·denied·named·localAgent·publicFailure 본문 원본과 동일."
+    },
+    {
+      "path": "adapters/src/mcp-text.ts",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": "text_send·text_receive·text_receipt 문구·스키마·approving·codexHost 분기 동일."
+    },
+    {
+      "path": "adapters/src/mcp-trial.ts",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": "pull_once·test_send·test_receive 문구·스키마·busy 처리 동일."
+    },
+    {
+      "path": "adapters/src/mcp.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "원본 955줄과 대조: stdin 종료 정리(signals?.abort→stopSignals), build() 등록 순서(events→connect→trial→text→orca→session), CLI 분기·serveStdio 동일."
+    }
+  ],
+  "findings": []
+}
