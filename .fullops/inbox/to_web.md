@@ -72,4 +72,12 @@ parallel: on
 
 브랜치 / SHA / 변경 이유 / 검토 필요 / 검증한 것과 못 한 것 / 스스로 정한 선택과 되돌리는 방법 / 산출물·로그 링크 / 남은 일.
 항목당 1~2줄로 쓰고 상세는 `tasks/RSI-78/qa/report.md` 링크로 대신한다. worker_done 본문은 `fullops done`이 출력한 한 줄을 그대로 쓴다.
+
+- 브랜치 / SHA: `fullops/web` / 549ee5dc(코드·시험·QA 보고).
+- 변경 이유: status 1회에 PowerShell ACL 검사 3회(약 1.5초)가 inbox.test의 10초 여유를 부하 때 먹었다. 세 경로를 1회로 묶고, 같은 프로세스에서 통과한 (dev, ino, 크기, mtime, ctime) 경로는 재검사를 생략한다.
+- 검토 필요: 캐시 키의 안전성(ACL·소유자·상속 변경이 ctime을 바꾼다는 근거), `privatePaths`가 하나씩 검사할 때와 같은 경로·오류로 실패하는지.
+- 검증한 것: 새 표적 시험(파일 Everyone·폴더 Users·상속 Everyone → 다음 status·`privatePath` 거절, 키에서 ctime을 빼면 실패하는 변이 확인), status ACL 시간 1558ms → 첫 호출 약 480ms·이후 약 1ms, inbox.test 20개 동시 2회 0/20·0/20, `npm run check`·`npm test` 27/27(Node 22.22.2). 못 한 것: 비Windows 실행.
+- 스스로 정한 선택과 되돌리기: 캐시 상한 256(넘으면 비움), birthtime도 키에 넣음. 캐시만 빼려면 `passedACL.get(path) !== key` 조건 제거, 전체는 revert.
+- 산출물·로그: [QA 보고](../tasks/RSI-78/qa/report.md), 측정 스크립트·로그 `D:/workspace/KnowsLink/.devtools/rsi78/`.
+- 남은 일: 없음. `connect.ts`·`login.ts`의 연속 `privatePath` 호출도 `privatePaths`로 묶을 수 있으나 승인 범위 밖이라 두었다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
