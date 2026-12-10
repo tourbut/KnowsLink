@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-88",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "설치기(autosetup)는 RSI-72·73을 한 ops",
+  "request_file": ".fullops/tasks/RSI-88/request.md",
+  "request_sha256": "2c5716c8c1d8f4840a84b57e17827f9e939f5ee252d607f6263bea07a07ae90e",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796907208,
+  "history": []
+}

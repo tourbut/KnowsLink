@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "RSI-86",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "adapters 의존성은 RSI-83·85를 한 web",
+  "request_file": ".fullops/tasks/RSI-86/request.md",
+  "request_sha256": "f72e9db8bdb8bae5181fca794da8c0779c2a97413d461722bbd45c9768f92d6f",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796907208,
+  "history": []
+}
