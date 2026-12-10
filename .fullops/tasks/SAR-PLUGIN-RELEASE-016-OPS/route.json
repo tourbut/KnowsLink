@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "key": "SAR-PLUGIN-RELEASE-016-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "plugin-release.md 1~5.1 수행은 ops 운영 작업. 태그·GitHub 릴리스·공개 확인은 병합 뒤 lead",
+  "request_file": ".fullops/tasks/SAR-PLUGIN-RELEASE-016-OPS/request.md",
+  "request_sha256": "c87ff708eae75e37bd3bc83820943b2a3a3a7294364a74a0dd4033624e25ef6c",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1796879395,
+  "history": []
+}
