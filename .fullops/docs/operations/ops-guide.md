@@ -30,7 +30,21 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 - **`/mcp` 중단 수정(SAR-DEPLOY-BETA-MCP-FIX-001-DEV):** 원인은 `dc config --services | grep -qx mcp`였다. `grep`이 먼저 끝나면 compose가 쓰기 오류(255)로 실패하고 `pipefail`이 그것을 "mcp 없음"으로 읽었다. 이제 목록을 변수로 받아 비교하고, 목록을 못 읽으면 컨테이너를 건드리지 않고 멈춘다. `deploy`는 시작할 때 읽은 `beta.sh`로 끝까지 돌므로 **다음 배포 한 번은 새 파일로 시작한다:** `cd ~/deploy/knowslink && git fetch -q origin && git show <SHA>:deploy/knowslink/beta.sh >../knowslink-state/beta-next.sh && KNOWSLINK_SRC=$PWD bash ../knowslink-state/beta-next.sh deploy <SHA>`. 서버의 `beta.sh`가 이 수정 전 판으로 되돌아간 뒤에도 같다.
 - **되돌리기:** `beta.sh deploy 91b319f16081a5eba9f4fa47fe6481b7d91fa0b9`까지(봉인 값을 읽는 판). 그보다 앞은 503이 된다. 메모리를 끄려면 `.env`의 `KNOWSLINK_DATA_KEYS`를 빼면 되지만 열쇠는 지우지 않는다. ingress는 `bash ~/deploy/knowslink-state/ingress-memfiles.sh revert`.
 
-## 원격 설치 서명 키 교체 배포 — SAR-REMOTE-KEY-ROTATE-001-DEV (배포 준비, 미실행)
+## 서명 키 교체 운영 배포 기록 — 2026-12-11 (실행됨)
+
+주인 승인(쿠어 항목 70 "지금 배포", D137 1번). 운영 SHA는 `53703ffa7ff6e093ffd0d84258d182c7a9fbff12`다(키 교체, 메모리·파일 응답 개선, `beta.sh` 수정 포함).
+
+| 시각(UTC) | 단계 | 결과 |
+|---|---|---|
+| 05:15 | 사전 확인: 운영 `3bfb4191`, relay·mcp healthy, 키 기록 `near_limit=0`(최대 1, 에이전트 5), 디스크 24G 남음 | 통과 |
+| 05:16 | rollback 태그 `knowslink-{relay,mcp}:rollback-3bfb4191`, 새 `beta.sh`(`knowslink-state/beta-next.sh`)로 `deploy`, 배포 전 백업 `3bfb4191-20261211T051650Z.dump` | 성공(`knowslink-state/deploy-rotate-53703ffa.sh`) |
+| 05:26 | relay·mcp 교체. 로그 `remote installation keys replaced: 5` | `replaced=5 total=5`, 살아 있는 옛 `remote_` 키 0, 교체 뒤 키 기록 최대 2 |
+| 05:26:48–05:26:52 | `/mcp` 502 3회(2초 간격 측정, 컨테이너 교체 순간). 지난 배포의 3~4분 중단은 없었다 | 측정 로그 `knowslink-state/mcp-probe-53703ffa.log` |
+| 05:27 | 교체 뒤 백업 `53703ffa-20261211T052732Z.dump` | 성공 |
+
+- **되돌리기:** 프로그램만 `3bfb4191`로 되돌릴 수 있다(`rollback-3bfb4191` 태그). 철회한 옛 키는 돌아오지 않는다. 05:26 이전 백업으로 복원하지 않는다.
+
+## 원격 설치 서명 키 교체 배포 — SAR-REMOTE-KEY-ROTATE-001-DEV (2026-12-11 실행, 위 기록)
 
 살아 있는 원격 연결마다 서명 키를 새로 만들고 옛 키를 철회한다. 봉인 전 백업에 평문으로 남은 개인키를 쓸모없게 만드는 배포다. 사용자는 다시 로그인하거나 다시 연결하지 않는다. 새 환경 변수와 migration은 없다.
 
