@@ -88,6 +88,10 @@ func (e *PublicText) signingBytes() []byte {
 	raw, _ := Canonical(fields)
 	return append([]byte("KNOWSLINK-TEXT\x00knowslink.text.v1\x00Ed25519\x00"+e.Sig.Kid+"\x00"), raw...)
 }
+func (e *PublicText) sign(kid string, private ed25519.PrivateKey) {
+	e.Sig = Signature{Alg: "Ed25519", Kid: kid}
+	e.Sig.Value = base64.RawURLEncoding.EncodeToString(ed25519.Sign(private, e.signingBytes()))
+}
 func (e *PublicText) digest() string {
 	fields := map[string]any{"v": e.V, "from": e.From, "to": e.To, "text": e.Text, "reply_to": e.ReplyTo}
 	if e.Kind != "" {

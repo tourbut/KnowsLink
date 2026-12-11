@@ -9,6 +9,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"net/url"
 	"slices"
 	"strings"
 	"sync"
@@ -474,4 +476,90 @@ func TestInstallKeysSealedInStore(t *testing.T) {
 	}
 	expect(sealPrefixV2 + "2:")
 	tools(200)
+}
+
+// SAR-REMOTE-KEY-ROTATE-001 over HTTP: the first commit that succeeds replaces every key once; hosts keep their tokens.
+func TestInstallKeysReplacedInStore(t *testing.T) {
+	f, ctx, resource := newMemoryFixture(t), context.Background(), blackboxOrigin+"/mcp"
+	kids := func() (out []string) {
+		t.Helper()
+		if err := f.s.Pool.QueryRow(ctx, `SELECT array_agg(value->>'Kid' ORDER BY key) FROM relay_state, jsonb_each(state::jsonb->'Remote'->'Installs')`).Scan(&out); err != nil || len(out) != 3 {
+			t.Fatal("installations", out, err)
+		}
+		return out
+	}
+	replaced := func() int {
+		n := 0
+		for _, kid := range kids() {
+			if strings.HasPrefix(kid, remoteKid) {
+				n++
+			}
+		}
+		return n
+	}
+	// A state from before this change: plain keys under old IDs, one message waiting.
+	f.s.mutateState(t, func(st *State) { st.Members[f.owner].Issuer, st.Members[f.owner].SelfConnect = googleIssuer, true })
+	sealer, refresh := f.s.Sealer, ""
+	f.s.Sealer = nil
+	f.s.mutateState(t, func(st *State) {
+		for id, i := range st.Remote.Installs {
+			plain, err := sealer.Open(string(i.Private), id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			i.Private = installKey(plain)
+			oldInstallKey(st, i)
+			if i.Agent == f.agentA {
+				refresh = remoteRefreshToken(id, "client", resource, randomToken(), i.Private)
+				for hash, old := range st.Remote.Tokens {
+					if old.Install == id && old.Kind == "refresh" {
+						st.Remote.Tokens[hashToken(refresh)] = old
+						delete(st.Remote.Tokens, hash)
+						break
+					}
+				}
+			}
+		}
+	})
+	if v, _, reason := f.named(f.a, "knowslink_send", `{"to":"`+f.agentB+`","text":"sent before the replacement","idempotency_key":"rotate-http-key-01"}`); reason != "" {
+		t.Fatal("send", v, reason)
+	}
+	before := kids()
+	if replaced() != 0 {
+		t.Fatal("fixture", before)
+	}
+	// A commit that fails changes nothing.
+	redis := f.s.Redis
+	f.s.Sealer, f.s.Redis = sealer, nil
+	if err := f.s.cleanup(ctx); err == nil || !slices.Equal(kids(), before) {
+		t.Fatal("failed commit", err, kids())
+	}
+	f.s.Redis = redis
+	if err := f.s.cleanup(ctx); err != nil || replaced() != 3 {
+		t.Fatal("replacement", err, kids())
+	}
+	after := kids()
+	if err := f.s.cleanup(ctx); err != nil || !slices.Equal(kids(), after) {
+		t.Fatal("replaced twice", err, kids())
+	}
+	if v, _, reason := f.named(f.b, "knowslink_receive", `{}`); reason != "" || !strings.Contains(string(mustJSON(v)), "sent before the replacement") {
+		t.Fatal("receive", v, reason)
+	}
+	if v, _, reason := f.named(f.a, "knowslink_send", `{"to":"`+f.agentB+`","text":"sent after","idempotency_key":"rotate-http-key-02"}`); reason != "" {
+		t.Fatal("send after", v, reason)
+	}
+	res, err := http.PostForm(f.public+"/remote/oauth/token", url.Values{"grant_type": {"refresh_token"}, "client_id": {"client"}, "refresh_token": {refresh}, "resource": {resource}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = res.Body.Close() }()
+	var token struct {
+		Access string `json:"access_token"`
+	}
+	if json.NewDecoder(res.Body).Decode(&token) != nil || res.StatusCode != 200 {
+		t.Fatal("refresh", res.StatusCode)
+	}
+	if v, _, reason := f.named(token.Access, "knowslink_status", `{}`); reason != "" || v["agent"] != f.agentA {
+		t.Fatal("status", v, reason)
+	}
 }

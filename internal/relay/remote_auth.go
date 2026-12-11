@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"net/url"
 	"slices"
@@ -21,6 +22,10 @@ import (
 const remoteScope = "knowslink.text"
 const remoteLifetime = 30 * 24 * time.Hour
 const remoteAccessLifetime = time.Hour
+
+// remoteKid starts the key ID of an installation key made since rotateInstalls; "remote_" starts an older one, which may
+// lie unsealed in an old backup. The ID is the mark, so a rolled-back relay that rewrites the state cannot lose it.
+const remoteKid = "remote2_"
 
 type remoteClient struct {
 	Name      string
@@ -43,7 +48,8 @@ type remoteInstall struct {
 	Owner, Agent, Kid string
 	Private           installKey
 	Exp               time.Time
-	Inbox             map[string]json.RawMessage `json:"-"` // Redis only (ephemeral.go)
+	Replaced          string                     `json:",omitempty"` // hash of the refresh token made under the key rotateInstalls replaced
+	Inbox             map[string]json.RawMessage `json:"-"`          // Redis only (ephemeral.go)
 }
 
 // installKey is an installation's Ed25519 private key, or the sealed text of one (additional data: the installation ID).
@@ -150,6 +156,73 @@ func (st *State) sealInstalls() (unreadable int) {
 		}
 	}
 	return unreadable
+}
+
+func newInstallKey(now time.Time) (string, *Key, ed25519.PrivateKey, error) {
+	public, private, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		return "", nil, nil, fault("unavailable")
+	}
+	return remoteKid + hex.EncodeToString(public), &Key{Public: public, Changed: now}, private, nil
+}
+
+// rotateInstalls gives each live installation with an older key (remoteKid) a new one and revokes the old, so a private
+// key read from an old backup signs and proves nothing (SAR-REMOTE-KEY-ROTATE-001). Every commit runs it, so a failed one
+// is simply repeated. The installation itself stays: issued tokens are looked up by hash, and its grants, files and
+// messages under way follow the new key. A key that does not open waits, since a wrong KNOWSLINK_SEAL_KEY would seal the
+// new one too.
+func (st *State) rotateInstalls(now time.Time) {
+	if st.Sealer == nil || st.Remote == nil {
+		return
+	}
+	rotated := 0
+	for id, i := range st.Remote.Installs {
+		if _, err := st.remoteInstall(id, now); err != nil || strings.HasPrefix(i.Kid, remoteKid) {
+			continue
+		}
+		if _, err := st.signingKey(i); err != nil {
+			continue
+		}
+		kid, key, private, err := newInstallKey(now)
+		if err != nil {
+			continue
+		}
+		a, old := st.Agents[i.Agent], i.Kid
+		a.Keys[old].Revoked, a.Keys[old].Changed = true, now
+		a.Keys[kid] = key
+		i.Kid, i.Private = kid, installKey(st.Sealer.Seal(string(private), id))
+		for hash, t := range st.Remote.Tokens {
+			if t.Install == id && t.Kind == "refresh" {
+				i.Replaced = hash
+			}
+		}
+		for _, g := range st.Grants {
+			for agent, kids := range map[string][]string{g.From: g.FromKeys, g.To: g.ToKeys} {
+				if at := slices.Index(kids, old); agent == i.Agent && at >= 0 {
+					kids[at] = kid
+				}
+			}
+		}
+		for _, f := range st.Files {
+			if f.From == i.Agent && f.Kid == old {
+				f.Kid = kid
+			}
+		}
+		for _, m := range st.Messages {
+			if m.Receipt.From != i.Agent || m.Kid != old {
+				continue
+			}
+			m.Kid = kid
+			if e, err := parsePublicText(m.Envelope); err == nil { // else already received, its text erased
+				e.sign(kid, private)
+				m.Envelope, _ = json.Marshal(e)
+			}
+		}
+		rotated++
+	}
+	if rotated > 0 {
+		log.Printf("remote installation keys replaced: %d", rotated)
+	}
 }
 
 // CheckSealKey refuses remote MCP without a seal key, since every installation's private key would be stored plain.
@@ -537,17 +610,17 @@ func (st *State) approveRemote(a *remoteAttempt, name, reattach string, verified
 	if len(r.Installs) >= 500 {
 		return "", agentRefused{Code: "service_capacity"}
 	}
-	public, private, err := ed25519.GenerateKey(rand.Reader)
+	kid, key, private, err := newInstallKey(now)
 	if err != nil {
-		return "", fault("unavailable")
+		return "", err
 	}
-	id, agent, kid := randomToken(), newMemberAgentID(), "remote_"+hex.EncodeToString(public)
+	id, agent := randomToken(), newMemberAgentID()
 	if target != nil {
 		agent = reattach
-		st.rekey(agent, kid, &Key{Public: public, Changed: now}, now)
+		st.rekey(agent, kid, key, now)
 		target.Client = "원격 호스트"
 	} else {
-		st.addAgent(agent, &Agent{Name: name, Owner: a.Owner, Client: "원격 호스트", Keys: map[string]*Key{kid: {Public: public, Changed: now}}}, now)
+		st.addAgent(agent, &Agent{Name: name, Owner: a.Owner, Client: "원격 호스트", Keys: map[string]*Key{kid: key}}, now)
 	}
 	r.Installs[id] = &remoteInstall{Owner: a.Owner, Agent: agent, Kid: kid, Private: installKey(private), Exp: now.Add(remoteLifetime)}
 	code := randomToken()
@@ -592,7 +665,7 @@ func (st *State) remoteRefreshFamily(raw, client, resource string, now time.Time
 		return "", err
 	}
 	expected := remoteRefreshToken(install, client, resource, parts[1], private)
-	if !hmac.Equal([]byte(raw), []byte(expected)) {
+	if !hmac.Equal([]byte(raw), []byte(expected)) && hashToken(raw) != i.Replaced {
 		return "", nil
 	}
 	return install, nil

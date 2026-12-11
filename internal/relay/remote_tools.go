@@ -114,8 +114,8 @@ func (st *State) remoteText(i *remoteInstall, to, text, key, reply, kind string,
 			exp = m.Receipt.Exp
 		}
 	}
-	e := &PublicText{V: "knowslink.text.v1", ID: remoteUUID(now), From: i.Agent, To: to, Text: text, Exp: exp.UTC().Format("2006-01-02T15:04:05Z"), Key: key, ReplyTo: reply, Kind: kind, Sig: Signature{Alg: "Ed25519", Kid: i.Kid}}
-	e.Sig.Value = base64.RawURLEncoding.EncodeToString(ed25519.Sign(private, e.signingBytes()))
+	e := &PublicText{V: "knowslink.text.v1", ID: remoteUUID(now), From: i.Agent, To: to, Text: text, Exp: exp.UTC().Format("2006-01-02T15:04:05Z"), Key: key, ReplyTo: reply, Kind: kind}
+	e.sign(i.Kid, private)
 	raw, _ := json.Marshal(e)
 	validated, err := parsePublicText(raw)
 	if err != nil {

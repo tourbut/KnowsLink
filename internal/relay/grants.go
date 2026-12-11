@@ -23,8 +23,9 @@ var grantKinds = []string{"orca.task.v1", "orca.decision.v1", "orca.answer.v1"}
 
 // Grant covers one (from, to, kind). FromKeys/ToKeys hold each agent's active keys at creation (kids are per agent, so
 // they stay apart): a later revoked one ends the grant, and keys added later are not covered, so nothing revives a
-// grant (the generation rule). The one exception is a re-authenticated reattach (rekey): a grant still live then moves
-// its snapshot of that agent to the new key; a dead one stays dead.
+// grant (the generation rule). The exceptions are a re-authenticated reattach (rekey), where a grant still live then moves
+// its snapshot of that agent to the new key and a dead one stays dead, and the relay replacing its own installation's key
+// (rotateInstalls).
 type Grant struct {
 	ID, Owner, From, To, Kind string
 	FromKeys, ToKeys          []string

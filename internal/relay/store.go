@@ -221,6 +221,7 @@ func (s *Service) transaction(ctx context.Context, operation func(*State, time.T
 		s.reclaim(state)
 		state.Rates = rates
 	}
+	state.rotateInstalls(now)
 	previous := state.Ephemeral
 	replaced, err := writeEphemeral(ctx, s.Redis, state, stored)
 	if err != nil {
