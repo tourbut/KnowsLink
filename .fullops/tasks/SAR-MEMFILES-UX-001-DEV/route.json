@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-MEMFILES-UX-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "쿠어 운영 확인 후속 1·2: 메모리 도구 사용량, 파일 이름 거절 이유",
+  "request_file": ".fullops/tasks/SAR-MEMFILES-UX-001-DEV/request.md",
+  "request_sha256": "57d83f7eb2eba9452b5b30219fbebc1c4a2152abe2073b9b6faa4428ec0f76e6",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796960650,
+  "history": []
+}
