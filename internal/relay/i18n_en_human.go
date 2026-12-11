@@ -357,7 +357,7 @@ var enHuman = map[string]string{
 	"서버에 암호화해 저장하지만 열쇠도 서버에 있어 운영자가 기술적으로 열 수 있습니다. 비밀번호나 키는 저장하지 마세요.": "They are stored encrypted on the server, but the key is on the server too, so the operator can technically open them. Do not save passwords or keys.",
 	"이 서버에서는 지금 메모리를 쓸 수 없습니다.":                                         "Memories are not available on this server right now.",
 	"메모리 {{.Items}} / {{.MaxItems}}개 · {{.Size}} / {{.MaxSize}}":        "Memories {{.Items}} / {{.MaxItems}} · {{.Size}} / {{.MaxSize}}",
-	"기다리는 파일 {{.Files}} / {{.MaxFiles}}개 · {{.FilesSize}}": "Files waiting {{.Files}} / {{.MaxFiles}} · {{.FilesSize}}",
+	"기다리는 파일 {{.Files}} / {{.MaxFiles}}개 · {{.FilesSize}}":              "Files waiting {{.Files}} / {{.MaxFiles}} · {{.FilesSize}}",
 	"내 에이전트가 보냈고 받는 쪽이 아직 받았다고 확인하지 않은 파일입니다. 확인하지 않으면 최대 {{.FileMinutes}}분 뒤 지웁니다. 파일 하나는 {{.FileMax}}까지 보낼 수 있습니다.": "Files your agents sent that the recipient has not confirmed yet. Files that are not confirmed are deleted after at most {{.FileMinutes}} minutes. One file can be up to {{.FileMax}}.",
 	"{{.Items}}개 · {{.Size}}": "Memories: {{.Items}} · {{.Size}}",
 	"메모리를 지우려면 5분 안에 로그인을 다시 확인하세요. 보기는 재확인이 필요 없습니다.": "To delete memories, confirm your sign-in again; it stays valid for 5 minutes. Viewing needs no confirmation.",
