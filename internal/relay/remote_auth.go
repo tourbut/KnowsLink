@@ -2,6 +2,7 @@
 package relay
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/hmac"
 	"crypto/rand"
@@ -39,10 +40,35 @@ type remoteToken struct {
 }
 type remoteInstall struct {
 	Owner, Agent, Kid string
-	Private           []byte
+	Private           installKey
 	Exp               time.Time
 	Inbox             map[string]json.RawMessage `json:"-"` // Redis only (ephemeral.go)
 }
+
+// installKey is an installation's Ed25519 private key, or the sealed text of one (additional data: the installation ID).
+// Sealed, it is stored as that text: a relay from before sealing fails to decode the state and refuses every request,
+// instead of taking the installation for a dead one and revoking its agent.
+type installKey []byte
+
+func (k installKey) sealed() bool {
+	return len(k) != ed25519.PrivateKeySize && bytes.HasPrefix(k, []byte("sealed:"))
+}
+
+func (k installKey) MarshalText() ([]byte, error) {
+	if k.sealed() {
+		return k, nil
+	}
+	return base64.StdEncoding.AppendEncode(nil, k), nil
+}
+
+func (k *installKey) UnmarshalText(text []byte) (err error) {
+	if *k = bytes.Clone(text); k.sealed() {
+		return nil
+	}
+	*k, err = base64.StdEncoding.AppendDecode(nil, text)
+	return err
+}
+
 type remoteState struct {
 	Clients       map[string]*remoteClient
 	Attempts      map[string]*remoteAttempt
@@ -74,10 +100,32 @@ func (st *State) remoteInstall(id string, now time.Time) (*remoteInstall, error)
 		return nil, fault("invalid_auth")
 	}
 	k := a.Keys[i.Kid]
-	if k == nil || k.Revoked || len(i.Private) != ed25519.PrivateKeySize || !hmac.Equal(k.Public, ed25519.PrivateKey(i.Private).Public().(ed25519.PublicKey)) {
+	// A sealed key is checked where it is used: one that does not open must not end the installation (sweepRemote).
+	if k == nil || k.Revoked || !i.Private.sealed() && !k.matches(i.Private) {
 		return nil, fault("invalid_auth")
 	}
 	return i, nil
+}
+
+func (k *Key) matches(private []byte) bool {
+	return len(private) == ed25519.PrivateKeySize && hmac.Equal(k.Public, ed25519.PrivateKey(private).Public().(ed25519.PublicKey))
+}
+
+// signingKey returns the private key of live installation i. One that does not open (a lost KNOWSLINK_SEAL_KEY) is
+// unavailable, so a host keeps its tokens and tries again.
+func (st *State) signingKey(i *remoteInstall) (ed25519.PrivateKey, error) {
+	if !i.Private.sealed() {
+		return ed25519.PrivateKey(i.Private), nil
+	}
+	for id, other := range st.Remote.Installs {
+		if other != i {
+			continue
+		}
+		if plain, err := st.Sealer.Open(string(i.Private), id); err == nil && st.Agents[i.Agent].Keys[i.Kid].matches([]byte(plain)) {
+			return ed25519.PrivateKey(plain), nil
+		}
+	}
+	return nil, fault("unavailable")
 }
 
 // remoteKids holds the kid of each live remote installation of agent.
@@ -469,7 +517,7 @@ func (st *State) approveRemote(a *remoteAttempt, name, reattach string, verified
 	} else {
 		st.addAgent(agent, &Agent{Name: name, Owner: a.Owner, Client: "원격 호스트", Keys: map[string]*Key{kid: {Public: public, Changed: now}}}, now)
 	}
-	r.Installs[id] = &remoteInstall{Owner: a.Owner, Agent: agent, Kid: kid, Private: private, Exp: now.Add(remoteLifetime)}
+	r.Installs[id] = &remoteInstall{Owner: a.Owner, Agent: agent, Kid: kid, Private: installKey(private), Exp: now.Add(remoteLifetime)}
 	code := randomToken()
 	r.Codes[hashToken(code)] = &remoteCode{id, a.Client, a.Redirect, a.Challenge, a.Resource, now.Add(time.Minute)}
 	return code, nil
@@ -497,21 +545,25 @@ func remoteRefreshToken(install, client, resource, nonce string, private []byte)
 }
 
 // A verified old refresh token identifies its family without retaining an unbounded history of token hashes.
-func (st *State) remoteRefreshFamily(raw, client, resource string, now time.Time) string {
+func (st *State) remoteRefreshFamily(raw, client, resource string, now time.Time) (string, error) {
 	parts := strings.Split(raw, ".")
 	if len(parts) != 3 || !strings.HasPrefix(parts[0], "r_") || len(parts[0]) != 45 || len(parts[1]) != 43 || len(parts[2]) != 43 {
-		return ""
+		return "", nil
 	}
 	install := strings.TrimPrefix(parts[0], "r_")
 	i, err := st.remoteInstall(install, now)
 	if err != nil {
-		return ""
+		return "", nil
 	}
-	expected := remoteRefreshToken(install, client, resource, parts[1], i.Private)
+	private, err := st.signingKey(i)
+	if err != nil {
+		return "", err
+	}
+	expected := remoteRefreshToken(install, client, resource, parts[1], private)
 	if !hmac.Equal([]byte(raw), []byte(expected)) {
-		return ""
+		return "", nil
 	}
-	return install
+	return install, nil
 }
 
 func (st *State) exchangeRemote(form url.Values, resource string, now time.Time) (any, error) {
@@ -537,7 +589,11 @@ func (st *State) exchangeRemote(form url.Values, resource string, now time.Time)
 	case "refresh_token":
 		t := r.Tokens[hashToken(form.Get("refresh_token"))]
 		if t == nil {
-			if family := st.remoteRefreshFamily(form.Get("refresh_token"), client, resource, now); family != "" {
+			family, err := st.remoteRefreshFamily(form.Get("refresh_token"), client, resource, now)
+			if err != nil {
+				return nil, err
+			}
+			if family != "" {
 				r.Installs[family].Exp = now
 				st.sweepRemote(now)
 				// A refusal value commits family revocation; a transaction error would roll it back.
@@ -561,10 +617,14 @@ func (st *State) exchangeRemote(form url.Values, resource string, now time.Time)
 	if e != nil {
 		return nil, e
 	}
+	private, e := st.signingKey(i)
+	if e != nil {
+		return nil, e
+	}
 	i.Exp = now.Add(remoteLifetime)
 	c.Exp = now.Add(remoteLifetime)
 	access := randomToken()
-	refresh := remoteRefreshToken(install, client, resource, randomToken(), i.Private)
+	refresh := remoteRefreshToken(install, client, resource, randomToken(), private)
 	r.Tokens[hashToken(access)] = &remoteToken{install, client, resource, "access", now.Add(remoteAccessLifetime)}
 	r.Tokens[hashToken(refresh)] = &remoteToken{install, client, resource, "refresh", now.Add(remoteLifetime)}
 	return map[string]any{"access_token": access, "token_type": "Bearer", "expires_in": int(remoteAccessLifetime / time.Second), "refresh_token": refresh, "scope": remoteScope, "resource": resource}, nil

@@ -77,7 +77,7 @@ func BenchmarkRemoteClaimSubscriptions(b *testing.B) {
 		for _, subscriptions := range []int{1, 4} {
 			b.Run(fmt.Sprintf("messages=%d/subscriptions=%d", messages, subscriptions), func(b *testing.B) {
 				st, keys, now := textFixture()
-				st.remote().Installs["install"] = &remoteInstall{Owner: "agent_b", Agent: "agent_b", Kid: "key1", Private: keys["agent_b"], Exp: now.Add(time.Hour)}
+				st.remote().Installs["install"] = &remoteInstall{Owner: "agent_b", Agent: "agent_b", Kid: "key1", Private: installKey(keys["agent_b"]), Exp: now.Add(time.Hour)}
 				for n := range messages {
 					st.Messages[fmt.Sprint(n)] = &Message{Receipt: Receipt{To: "agent_b", State: "delivered"}}
 				}

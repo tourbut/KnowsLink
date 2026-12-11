@@ -106,6 +106,7 @@ type State struct {
 	Grants          map[string]*Grant `json:",omitempty"`
 	TestAgents      map[string]bool   `json:"-"`
 	SyntheticSignup bool              `json:"-"`
+	Sealer          *Sealer           `json:"-"` // Service.Sealer, inside a transaction
 }
 
 func newState() *State {
@@ -134,7 +135,7 @@ type Service struct {
 	ClientIPHeader  string
 	// InstallDir holds released auto-setup files (<version>/<file>); empty serves none.
 	InstallDir string
-	// Sealer encrypts stored webhook secrets; nil (no KNOWSLINK_SEAL_KEY) refuses new webhook subscriptions.
+	// Sealer encrypts stored webhook secrets and remote installation keys; nil (no KNOWSLINK_SEAL_KEY) refuses new webhook subscriptions.
 	Sealer *Sealer
 	// DataKeys wraps each owner's data key (KNOWSLINK_DATA_KEYS); nil refuses stored memories and files. Memory and Files limit them.
 	DataKeys     *Sealer
@@ -199,7 +200,7 @@ func (s *Service) transaction(ctx context.Context, operation func(*State, time.T
 		if err := st.attachEphemeral(stored); err != nil {
 			return nil, err
 		}
-		st.TestAgents, st.SyntheticSignup = s.TestAgents, s.SyntheticSignup
+		st.TestAgents, st.SyntheticSignup, st.Sealer = s.TestAgents, s.SyntheticSignup, s.Sealer
 		return st, st.migrateHuman()
 	}
 	state, err := load()

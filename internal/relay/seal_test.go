@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http/httptest"
+	"net/url"
 	"slices"
 	"strings"
 	"testing"
@@ -211,5 +212,69 @@ func TestSealerKeyReplacement(t *testing.T) {
 		if _, err := both.Open(strings.Replace(moved, ":2:", ":1:", 1), "id"); err == nil {
 			t.Fatal("key number ignored")
 		}
+	}
+}
+
+// SAR-REMOTE-KEY-SEAL-001: a sealed installation key works as a plain one did, only for its own installation, and one that
+// does not open refuses its use without ending the installation.
+func TestSealedInstallKey(t *testing.T) {
+	st, _, now := textFixture()
+	id, i, _, form := remoteFixture(t, st, "agent_a", now)
+	otherID, _, _, _ := remoteFixture(t, st, "agent_a", now)
+	const resource = "https://relay.example/mcp"
+	refresh := func(st *State, token string) (any, error) {
+		return st.exchangeRemote(url.Values{"grant_type": {"refresh_token"}, "client_id": {"client"}, "refresh_token": {token}, "resource": {resource}}, resource, now)
+	}
+	plain := []byte(i.Private)
+	var before struct{ Private []byte } // how a relay from before sealing reads an installation
+	if err := json.Unmarshal(mustJSON(i), &before); err != nil || !bytes.Equal(before.Private, plain) {
+		t.Fatal("plain encoding changed", err)
+	}
+	sealer := testSealer(t, 1)
+	seal := func(target, aad string) *State {
+		st.Remote.Installs[target].Private = installKey(sealer.Seal(string(plain), aad))
+		next := restart(t, st)
+		next.Sealer = sealer
+		next.sweep(now)
+		if next.Remote.Installs[target] == nil || next.Agents[next.Remote.Installs[target].Agent].Revoked {
+			t.Fatal("the sweep ended a sealed installation")
+		}
+		return next
+	}
+	sealed := seal(id, id)
+	raw := mustJSON(sealed.Remote.Installs[id])
+	if !bytes.Contains(raw, []byte(`"Private":"sealed:v1:`)) || json.Unmarshal(raw, &before) == nil {
+		t.Fatal("sealed encoding must make an older relay refuse the state")
+	}
+	if key, err := sealed.signingKey(sealed.Remote.Installs[id]); err != nil || !bytes.Equal(key, plain) {
+		t.Fatal("sealed key does not open", err)
+	}
+	locked := restart(t, sealed) // no seal key; the failed calls roll back with their transaction
+	if _, err := locked.remoteText(locked.Remote.Installs[id], "agent_b", "x", "sealed-install-key-01", "", "", now); err == nil || statusFor(err) != 503 {
+		t.Fatal("send without the key", err)
+	}
+	if _, err := refresh(locked, form.Get("refresh_token")); err == nil || statusFor(err) != 503 {
+		t.Fatal("refresh without the key must ask for a retry", err)
+	}
+	// A sealed key copied to another installation does not open there.
+	copied := seal(otherID, id)
+	if _, err := copied.signingKey(copied.Remote.Installs[otherID]); err == nil {
+		t.Fatal("a key opened under another installation")
+	}
+	// Refresh rotates, and replaying the old token still ends the family.
+	v, err := refresh(sealed, form.Get("refresh_token"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = refresh(sealed, v.(map[string]any)["refresh_token"].(string)); err != nil {
+		t.Fatal(err)
+	}
+	sealed.Sealer = nil
+	if _, err = refresh(sealed, form.Get("refresh_token")); err == nil || statusFor(err) != 503 {
+		t.Fatal("replay without the key", err)
+	}
+	sealed.Sealer = sealer
+	if refused, err := refresh(sealed, form.Get("refresh_token")); err != nil || refused != (remoteGrantRefusal{}) || sealed.Remote.Installs[id] != nil {
+		t.Fatal("replay kept the family", refused, err)
 	}
 }

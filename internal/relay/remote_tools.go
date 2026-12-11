@@ -104,6 +104,10 @@ func remoteTools() []any {
 
 // remoteText signs a text as installation i and sends it.
 func (st *State) remoteText(i *remoteInstall, to, text, key, reply, kind string, now time.Time) (any, error) {
+	private, err := st.signingKey(i)
+	if err != nil {
+		return nil, err
+	}
 	exp := now.Add(st.deliveryTTL(i.Agent, to, peerTextTTL))
 	if reply != "" {
 		if m := st.Messages[reply]; m != nil && m.Receipt.Exp.Before(exp) {
@@ -111,7 +115,7 @@ func (st *State) remoteText(i *remoteInstall, to, text, key, reply, kind string,
 		}
 	}
 	e := &PublicText{V: "knowslink.text.v1", ID: remoteUUID(now), From: i.Agent, To: to, Text: text, Exp: exp.UTC().Format("2006-01-02T15:04:05Z"), Key: key, ReplyTo: reply, Kind: kind, Sig: Signature{Alg: "Ed25519", Kid: i.Kid}}
-	e.Sig.Value = base64.RawURLEncoding.EncodeToString(ed25519.Sign(ed25519.PrivateKey(i.Private), e.signingBytes()))
+	e.Sig.Value = base64.RawURLEncoding.EncodeToString(ed25519.Sign(private, e.signingBytes()))
 	raw, _ := json.Marshal(e)
 	validated, err := parsePublicText(raw)
 	if err != nil {
