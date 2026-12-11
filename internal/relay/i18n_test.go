@@ -255,6 +255,25 @@ func TestEnglishScreensHaveNoKorean(t *testing.T) {
 			check("human-agents-"+choice.ID+"-"+start, renderEN(t, "human-agents", v))
 		}
 	}
+	live := memoryScope{humanAgent{ID: "agent_a", Name: "Synthetic helper", Client: "원격 호스트", Status: "등록됨", Short: "a001"}, 1, "20 B"}
+	gone := memoryScope{humanAgent{ID: "agent_d", Status: "철회", Short: "d004"}, 1, "1 KB"}
+	rows := []memoryRow{{ID: "m1", Text: "Synthetic memory", When: "Today 2:10 PM", Size: "20 B"}, {ID: "m2", When: "Today 2:11 PM", Size: "1 KB", Unreadable: true}}
+	for name, scope := range map[string]*memoryScope{"user": nil, "agent": &live, "gone": &gone} {
+		v := human()
+		v["Title"], v["Section"], v["Notice"] = "내 메모리", "memory", "메모리를 지웠습니다."
+		v["Items"], v["MaxItems"], v["Size"], v["MaxSize"] = 4, 1000, "2.1 KB", "1 MB"
+		v["User"], v["Agents"], v["Gone"] = memoryScope{Items: 2, Size: "1.1 KB"}, []memoryScope{live}, []memoryScope{gone}
+		v["Scope"], v["ScopeAgent"], v["Query"], v["Cursor"], v["Next"], v["Memories"] = "", scope, "", "m0", "m3", rows
+		if scope != nil {
+			v["Scope"] = scope.ID
+		}
+		body := renderEN(t, "human-memory", v)
+		check("human-memory-"+name, body)
+		// The rows and both delete forms must be on the page, or their wording was not checked.
+		if strings.Count(body, `action="/home/memory/delete"`) != len(rows) || strings.Contains(body, `action="/home/memory/clear"`) != (scope != nil) || !strings.Contains(body, "<code>m2</code>") || !strings.Contains(body, `?agent=agent_d"`) {
+			t.Errorf("human-memory-%s: a memory row or delete form is missing", name)
+		}
+	}
 	check("remote-return", renderEN(t, "remote-return", map[string]any{"Target": "https://app.invalid/cb?code=x"}))
 	check("remote-problem", renderEN(t, "remote", map[string]any{"Name": "client", "Redirect": "https://app.invalid/cb", "ID": "att", "CSRF": "c", "AgentName": "x", "Problem": "이름은 1–40자로 입력하세요"}))
 	check("google-complete", renderEN(t, "google-complete", map[string]any{"Title": "Google 로그인 확인 완료", "Notice": "신원을 확인했습니다. 계속해서 연결을 확인하세요.", "Next": "/home"}))
