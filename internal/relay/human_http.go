@@ -87,6 +87,9 @@ func (s *Service) humanRoutes(mux *http.ServeMux) {
 	}
 	mux.HandleFunc("GET /home/friends/{id}", s.humanPage("friend"))
 	mux.HandleFunc("GET /home/legacy", s.legacyHomePage)
+	mux.HandleFunc("GET /home/memory", s.memoryScreen)
+	mux.HandleFunc("POST /home/memory/delete", s.memoryAction(false))
+	mux.HandleFunc("POST /home/memory/clear", s.memoryAction(true))
 	for _, path := range []string{"profile", "agent-name", "friends/request", "friends/decision", "friend-code", "self-connect", "conversation/send", "language", "grant-create", "grant-revoke", "routine-set", "routine-remove"} {
 		mux.HandleFunc("POST /home/"+path, s.humanAction(path))
 	}

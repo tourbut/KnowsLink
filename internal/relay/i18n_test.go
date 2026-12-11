@@ -244,7 +244,7 @@ func TestEnglishScreensHaveNoKorean(t *testing.T) {
 		v["Problem"], v["Notice"], v["Lang"] = "이름은 1–40자로 입력하세요", "요청을 보냈습니다. 가능한 요청은 상대가 확인할 수 있습니다.", "en"
 		return v
 	}
-	for _, name := range []string{"human-home", "human-friends", "human-friend", "human-account", "human-name", "human-new", "human-conversation"} {
+	for _, name := range []string{"human-home", "human-friends", "human-friend", "human-account", "human-name", "human-new", "human-conversation", "human-memory"} {
 		check(name, renderEN(t, name, human()))
 	}
 	for _, choice := range append(useChoices, useChoice{ID: ""}) {
