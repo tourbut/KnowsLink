@@ -3,41 +3,41 @@
   "key": "SAR-MEMORY-001-WEB",
   "base": "8d441dbfe0809bb25a50c0d25a02766c566e114b",
   "head": "47f8c48a553d3f2d643a7c66ae217e6d855c717f",
-  "reviewer_session": null,
+  "reviewer_session": "a5129d73-7e56-4dee-9c7b-70fde73bed10",
   "implementer_session": "43cc9416-5ff9-4747-a176-74d693864b84",
   "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-fe0316be",
   "snapshot_head": "47f8c48a553d3f2d643a7c66ae217e6d855c717f",
   "read_only": true,
-  "conclusion": null,
+  "conclusion": "accept",
   "files": [
     {
       "path": ".fullops/docs/design-docs/interface-design.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": ".fullops/docs/design-docs/mockups/service-member-ui.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": ".fullops/docs/design-docs/module-design.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": ".fullops/docs/operations/ops-guide.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": ".fullops/docs/operations/user-guide.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
@@ -67,135 +67,163 @@
     {
       "path": "deploy/knowslink/tunnel/public-ingress.yml",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/human_http.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/human_pages.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/i18n_en_human.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/i18n_test.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/member_pages.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/memory.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/memory_web.go",
       "status": "A",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/memory_web_integration_test.go",
       "status": "A",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/policy/privacy.en.html",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/policy/privacy.ko.html",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/policy/terms.en.html",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/policy/terms.ko.html",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/policy_pages_test.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "scripts/check_public_ingress.py",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "web/src/i18n/dict.json",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "web/src/pages/agents.jsx",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "web/src/pages/index.js",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "web/src/pages/memory.css",
       "status": "A",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "web/src/pages/memory.jsx",
       "status": "A",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "web/src/pages/start.jsx",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "web/src/ui.jsx",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "start_line": 43,
+      "end_line": 43,
+      "category": "documentation",
+      "content": "[오류 코드 불일치] '남의 메모리 삭제는 `memory_not_found`(422)'라고 적었지만 /web/api가 실제로 주는 error.code는 `invalid_input`이다. memoryRefused는 refusedTo에 Reason을 넘기지 않고, apiWriter.view는 Reason이 없으면 statusCodes[422]를 쓴다(`reauth_required`만 예외). 화면 문구와 거절 동작은 맞다. TestMemoryWeb은 code가 비지 않았는지만 봐서 잡지 못한다. 수정: 문서를 `invalid_input`으로 고치거나 view에 Reason을 넣는다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "internal/relay/i18n_test.go",
+      "start_line": 247,
+      "end_line": 247,
+      "category": "test-coverage",
+      "content": "[영어 화면 시험의 빈 자료] human-memory를 목록에 더했지만 human() 자료에 Memories·Agents·Gone·ScopeAgent가 없어 메모리 행·지우기·철회된 에이전트·못 여는 행의 문구는 그려지지 않는다. 자료를 채워 -overlay로 그려 보니 지금은 한글이 남지 않는다. 앞으로 그 문구의 영어가 빠져도 이 시험은 통과한다. 수정: 행이 있는 자료로 한 번 더 그린다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": ".fullops/docs/design-docs/database-design.md",
+      "start_line": 26,
+      "end_line": 26,
+      "category": "documentation",
+      "content": "[옛 백업 기한] '옛 백업에는 감싼 열쇠와 본문이 백업 보관 기한(14일)까지 남는다'가 이번에 고친 정책·ops-guide(가장 최근 1개는 14일이 지나도 남음)와 어긋난다. 작성자도 QA 보고에 범위 밖이라 남겼다고 적었다. 이 변경이 만든 줄은 아니다. 수정: 다음 문서 작업에서 같은 뜻으로 고친다."
+    }
+  ]
 }
