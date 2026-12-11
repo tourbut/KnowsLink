@@ -23,7 +23,7 @@ summary: singleton Postgres 상태와 epoch CAS 및 처리량 한계를 정의�
 - **봉인 형식:** 번호 있는 열쇠는 `sealed:v2:a256gcm:<열쇠 번호>:<base64(nonce‖암호문)>`을 쓴다. 번호 없는 열쇠(지금의 `KNOWSLINK_SEAL_KEY`)는 지금처럼 `sealed:v1:`을 써서 옛 relay로 되돌려도 열린다. 두 형식 모두 계속 열린다. v1은 목록의 열쇠를 차례로 시험한다.
 - **두 단계 열쇠:** 주 열쇠 `KNOWSLINK_DATA_KEYS`는 `owner_keys.sealed`만 감싼다(AAD `owner-key`·owner). 본문은 유저 데이터 열쇠로 봉인한다(AAD = 종류·owner·agent·ID, NUL 구분, `recordAAD`). 주 열쇠를 바꿔도 본문은 다시 봉인하지 않는다.
 - **열쇠 교체:** 열쇠 목록은 `<번호>:<열쇠>`를 쉼표로 잇는다. 첫 열쇠로 봉인하고 모두로 연다. relay는 기동 때 `Service.Reseal`로 옛 열쇠의 값(`owner_keys`, 번호 열쇠로 바꾼 뒤의 webhook 비밀)을 첫 열쇠로 옮긴다. 이동 중에도 읽기·쓰기가 된다.
-- **계정 삭제:** `DELETE FROM owner_keys WHERE owner = …` 한 줄이 열쇠와 그 유저의 모든 메모리를 함께 지운다. 옛 백업에는 감싼 열쇠와 본문이 백업 보관 기한(14일)까지 남는다.
+- **계정 삭제:** `DELETE FROM owner_keys WHERE owner = …` 한 줄이 열쇠와 그 유저의 모든 메모리를 함께 지운다. 그 전에 만든 백업에는 감싼 열쇠와 본문이 남는다. 백업은 만든 날부터 14일이 지나면 지우지만, 가장 최근 백업 1개는 다음 백업을 만들 때까지 남는다.
 - **상한과 잠금:** 쓰기는 그 유저의 `owner_keys` 행을 `FOR UPDATE`로 잡아 상한 검사를 차례로 한다. relay 상태 행은 잡지 않는다. 상한은 메모리 하나 8 KB, 유저당 1 MB·1,000개이고 환경 변수로 바꾼다.
 - **사용량:** `StorageUsage`가 유저의 `kind`·`agent`별 개수·바이트를 인덱스로 센다. 별도 집계 행이 없어 어긋나지 않는다. 파일은 같은 쿼리에 `UNION ALL`로 `kind` 하나를 더한다.
 - **Down:** 저장한 메모리를 지우지 않도록 항상 실패한다. 옛 relay는 두 테이블을 무시하므로 코드만 되돌리면 된다.

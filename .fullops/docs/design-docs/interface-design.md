@@ -40,7 +40,7 @@ summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 | POST `/home/memory/delete` | `agent`(유저 메모리는 빈 값), `id` | 303 `/home/memory?n=deleted`(+`agent`) |
 | POST `/home/memory/clear` | `agent`(필수) | 그 에이전트 메모리 전부 삭제 뒤 같은 곳으로 |
 
-- 모르는 agent와 남의 agent는 구별하지 않고 `/home/memory`로 돌린다. 남의 메모리 삭제는 `memory_not_found`(422)이고 남의 agent 전체 삭제는 아무것도 지우지 않는다.
+- 모르는 agent와 남의 agent는 구별하지 않고 `/home/memory`로 돌린다. 남의 메모리 삭제는 422(`/web/api`의 코드는 `invalid_input`)이고 남의 agent 전체 삭제는 아무것도 지우지 않는다.
 - 지우기는 되돌릴 수 없으므로 에이전트 철회처럼 5분 재확인이 필요하다(`reauth_required` 422). 보기는 세션만 있으면 된다.
 - 못 여는 행은 `Unreadable:true`·빈 `Text`로 ID·크기·시각만 보이고 지울 수 있다(`memoryOwnerPage`). MCP 도구는 지금처럼 `sealed_unreadable`로 거절한다. 유저 데이터 열쇠 자체를 못 열면 목록 대신 `Problem`을 보인다(운영 설정 문제일 수 있어 지우도록 유도하지 않는다).
 - 공개 ingress의 `/web/api/home/` 목록에 `memory`, `memory/delete`, `memory/clear`를 더했다.
