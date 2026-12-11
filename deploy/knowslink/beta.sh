@@ -13,7 +13,8 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 
 prepare() { # prepare <sha>: detached checkout, 0700 state dir, new 0600 secrets
   sha=${1:?usage: beta.sh prepare <sha>}
-  ! ss -ltnH | grep -Eq '(127\.0\.0\.1|0\.0\.0\.0|\*|\[::\]):8080 ' || die "port 8080 is busy"
+  listening=$(ss -ltnH) || die "cannot list listening ports"
+  ! grep -Eq '(127\.0\.0\.1|0\.0\.0\.0|\*|\[::\]):8080 ' <<<"$listening" || die "port 8080 is busy"
   [ ! -e "$DEPLOY" ] || die "$DEPLOY exists"
   [ ! -e "$STATE/.env" ] || die "$STATE/.env exists; refusing to rotate secrets"
   git clone --quiet "$SRC" "$DEPLOY" && git -C "$DEPLOY" checkout --quiet --detach "$sha"
@@ -29,9 +30,16 @@ ENV
 }
 
 up() { # mcp joins only when this checkout defines it; an older checkout (rollback) stops a leftover one
-  services=relay
-  if dc config --services | grep -qx mcp; then services="relay mcp"; else docker stop knowslink-mcp-1 >/dev/null 2>&1 || true; fi
-  dc up -d --build --wait $services; dc ps -a
+  # Not "dc config | grep -q": grep quits at the match, compose fails on its next write, and pipefail reads that as "no mcp".
+  defined=$(dc config --services) || die "cannot list compose services; containers unchanged"
+  grep -qx relay <<<"$defined" || die "no relay in compose services; containers unchanged"
+  if grep -qx mcp <<<"$defined"; then
+    dc up -d --build --wait relay mcp
+  else
+    dc up -d --build --wait relay
+    docker stop knowslink-mcp-1 >/dev/null 2>&1 || true
+  fi
+  dc ps -a
 }
 stop() { dc --profile tunnel stop; }  # volumes and other projects untouched
 unexpose() { dc --profile tunnel stop cloudflared; }
