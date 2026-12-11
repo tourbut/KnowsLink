@@ -120,3 +120,11 @@ check_public_ingress.py, check_compose.py: 통과
 - `knowslink_file_send`는 재시도하면 파일이 두 번 갈 수 있다(멱등 키 없음).
 - 악성 파일 검사는 없다. 받은 쪽에 "신뢰하지 않는 데이터" 표시만 한다(Q4 결정).
 - 작업 중 `shell_guard.py`가 소스 heredoc을 두 번 막았다(소스 속 삭제 단어). 실행된 것은 없고 전용 편집 도구로 썼다. 빈 파일 `D:/workspace/KnowsLink/.devtools/x`가 실수로 생겨 남아 있다.
+
+## lint
+
+`fullops lint --from origin/main`: `통과: ERROR 0 / WARNING 14 / 실행 불가 0`(제품 lint·test 포함).
+
+- SIZE-002(추가 2,260줄): 시험·문서·보고서가 절반이 넘는다. relay·mcp·adapter 세 곳이 같은 계약을 쓰므로 나누지 않았다.
+- SIZE-001 `files.go` 540줄: 기록·규칙·주소·봉인이 한 흐름이라 한 파일에 두었다. 나머지는 앞서 상한을 넘은 파일이거나 시험이다.
+- SLOP-004 `files.test.ts:299`: 다른 adapter 시험과 같은 통과 줄이다.
