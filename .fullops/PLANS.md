@@ -209,7 +209,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-FILES-001-DEV | 완료(fb291e8) | dev |
 | SAR-REMOTE-KEY-SEAL-001-DEV | 대기 선행: SAR-MEMORY-001-DEV | dev |
 | SAR-MEMORY-001-WEB-LOW | 완료(dc1787c) | web |
-| SAR-FILES-001-WEB | 대기 선행: SAR-FILES-001-DEV | web |
+| SAR-FILES-001-WEB | 완료(edf2674) | web |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
 
@@ -447,3 +447,4 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-11 11:10 SAR-MEMORY-001-WEB-LOW → web | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
 - 2026-12-11 10:41 SAR-FILES-001-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
 - 2026-12-11 11:14 SAR-FILES-001-DEV → dev | review | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
+- 2026-12-11 11:24 SAR-FILES-001-WEB → web | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
