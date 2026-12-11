@@ -5,6 +5,7 @@ export const groups = {
   start: ['start', 'verify', 'google-complete', 'refusal'],
   connect: ['remote', 'remote-return', 'device', 'connection'],
   agents: ['human-agents', 'human-account', 'human-name'],
+  memory: ['human-memory'],
   talk: ['human-home', 'human-friends', 'human-friend', 'human-new', 'human-conversation', 'human-gate', 'receipt', 'legacy-home'],
 };
 
@@ -12,6 +13,7 @@ const loaders = {
   start: () => import('./start.jsx'),
   connect: () => import('./connect.jsx'),
   agents: () => import('./agents.jsx'),
+  memory: () => import('./memory.jsx'),
   talk: () => import('./talk.jsx'),
 };
 

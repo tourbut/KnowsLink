@@ -31,6 +31,9 @@ type Memory struct {
 	Text    string    `json:"text"`
 	Created time.Time `json:"created_at"`
 	Updated time.Time `json:"updated_at"`
+	// For the owner's web screen only (memoryOwnerPage): the stored bytes, and a row whose text could not be opened.
+	Bytes      int64 `json:"-"`
+	Unreadable bool  `json:"-"`
 }
 
 // MemoryPage is one page, newest first. Any of the owner's agents may have written the text, so it is never trusted.
@@ -122,7 +125,18 @@ func (s *Service) memoryClear(ctx context.Context, owner, agent string) error {
 
 // memoryPage lists owner's memories of one scope, or only those whose text contains query whatever its case. The bodies
 // are sealed, so a search opens them here; the owner limits keep that small. cursor is an earlier page's Next.
+// One row that cannot be opened refuses the page: an agent must not take a partial list for all there is.
 func (s *Service) memoryPage(ctx context.Context, owner, agent, query, cursor string) (MemoryPage, error) {
+	return s.memoryRows(ctx, owner, agent, query, cursor, false)
+}
+
+// memoryOwnerPage is memoryPage for the owner's web screen: a row that cannot be opened is listed as Unreadable, so the
+// owner can still delete it. An owner key that cannot be opened refuses the page, since every row may yet be recovered.
+func (s *Service) memoryOwnerPage(ctx context.Context, owner, agent, query, cursor string) (MemoryPage, error) {
+	return s.memoryRows(ctx, owner, agent, query, cursor, true)
+}
+
+func (s *Service) memoryRows(ctx context.Context, owner, agent, query, cursor string, unreadable bool) (MemoryPage, error) {
 	page, query := MemoryPage{Memories: []Memory{}, Untrusted: true}, strings.ToLower(query)
 	if s.DataKeys == nil {
 		return page, errStorageOff
@@ -143,9 +157,21 @@ func (s *Service) memoryPage(ctx context.Context, owner, agent, query, cursor st
 		size := 0
 		for _, r := range rows {
 			text, err := key.Open(r.Sealed, recordAAD("memory", owner, agent, r.ID))
+			bytes := int64(len(text))
 			if err != nil {
-				return err
+				if !unreadable {
+					return err
+				}
+				stored, err := q.MemoryBytes(ctx, database.MemoryBytesParams{ID: r.ID, Owner: owner, Agent: memoryAgent(agent)})
+				if errors.Is(err, pgx.ErrNoRows) {
+					continue // deleted since the list was read
+				}
+				if err != nil {
+					return err
+				}
+				bytes = int64(stored)
 			}
+			lost := err != nil
 			if !strings.Contains(strings.ToLower(text), query) {
 				continue
 			}
@@ -155,7 +181,7 @@ func (s *Service) memoryPage(ctx context.Context, owner, agent, query, cursor st
 				return nil
 			}
 			size += len(text)
-			page.Memories = append(page.Memories, Memory{r.ID, text, r.Created.Time.UTC(), r.Updated.Time.UTC()})
+			page.Memories = append(page.Memories, Memory{r.ID, text, r.Created.Time.UTC(), r.Updated.Time.UTC(), bytes, lost})
 		}
 		return nil
 	})
