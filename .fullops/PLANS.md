@@ -205,7 +205,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | RSI-99 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | ops |
 | RSI-98 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | ops |
 | RSI-102 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | web |
-| SAR-MEMORY-001-WEB | 대기 선행: SAR-MEMORY-001-DEV | web |
+| SAR-MEMORY-001-WEB | 완료(47f8c48) | web |
 | SAR-FILES-001-DEV | 대기 선행: SAR-MEMORY-001-DEV | dev |
 | SAR-REMOTE-KEY-SEAL-001-DEV | 대기 선행: SAR-MEMORY-001-DEV | dev |
 
@@ -437,3 +437,6 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-11 07:37 RSI-95 → ops | fix | claude/claude-sonnet-5-5/high | fresh | run run_081e63c24509 | 재배정 0 | -
 - 2026-12-11 10:14 SAR-MEMORY-001-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_1098a496c3d6 | 재배정 0 | -
 - 2026-12-11 10:33 SAR-MEMORY-001-DEV → dev | review | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
+- 2026-12-11 10:41 SAR-MEMORY-001-WEB → web | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
+- 2026-12-11 10:57 SAR-MEMORY-001-WEB → web | fix | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
+- 2026-12-11 11:02 SAR-MEMORY-001-WEB → web | review | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
