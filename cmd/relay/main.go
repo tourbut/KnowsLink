@@ -4,12 +4,14 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log"
 	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 	_ "time/tzdata" // the runtime image has no zoneinfo; schedule.commit validates IANA zones with LoadLocation
@@ -89,6 +91,9 @@ func run(ctx context.Context) error {
 	service := &relay.Service{Pool: pool, Redis: rdb, Stopping: ctx, TestAgents: testAgents, SyntheticSignup: os.Getenv("KNOWSLINK_SYNTHETIC_SIGNUP") == "1", InstallDir: os.Getenv("KNOWSLINK_INSTALL_DIR")}
 	// A malformed key stops startup; an absent key only turns webhook Events subscriptions off.
 	if service.Sealer, err = relay.NewSealer(os.Getenv("KNOWSLINK_SEAL_KEY")); err != nil {
+		return fmt.Errorf("KNOWSLINK_SEAL_KEY: %w", err)
+	}
+	if err := ownerStorage(service); err != nil {
 		return err
 	}
 	googleCtx, googleCancel := context.WithTimeout(ctx, 6*time.Second)
@@ -117,6 +122,11 @@ func run(ctx context.Context) error {
 		return err
 	}
 	go service.Cleanup(ctx)
+	go func() {
+		if moved, unreadable, err := service.Reseal(ctx); moved > 0 || unreadable > 0 || err != nil {
+			log.Printf("reseal: moved=%d unreadable=%d finished=%t", moved, unreadable, err == nil)
+		}
+	}()
 	go service.RemoteEvents(ctx)
 	mux.Handle("/", service.Handler())
 	servers := []*http.Server{listener(address, mux)}
@@ -127,7 +137,7 @@ func run(ctx context.Context) error {
 	for _, server := range servers {
 		go func() { result <- server.ListenAndServe() }()
 	}
-	log.Printf("relay starting; vendor effects and disclosure disabled; email login configured=%t; google login configured=%t; synthetic signup=%t; events webhook configured=%t; internal mcp listener=%t; web app=%t", service.Mail != nil, service.Google != nil, service.SyntheticSignup, service.Sealer != nil, internal != nil, service.WebUI != nil)
+	log.Printf("relay starting; vendor effects and disclosure disabled; email login configured=%t; google login configured=%t; synthetic signup=%t; events webhook configured=%t; internal mcp listener=%t; web app=%t; memories=%t", service.Mail != nil, service.Google != nil, service.SyntheticSignup, service.Sealer != nil, internal != nil, service.WebUI != nil, service.DataKeys != nil)
 	select {
 	case err := <-result:
 		if !errors.Is(err, http.ErrServerClosed) {
@@ -144,6 +154,25 @@ func run(ctx context.Context) error {
 		}
 		return nil
 	}
+}
+
+// ownerStorage sets the owner storage keys and limits. Without keys stored memories are off; a malformed, unnumbered or
+// webhook key stops startup, because memories sealed under a wrong key would be lost with it.
+func ownerStorage(service *relay.Service) (err error) {
+	keys, sealKey := os.Getenv("KNOWSLINK_DATA_KEYS"), os.Getenv("KNOWSLINK_SEAL_KEY")
+	if service.DataKeys, err = relay.NewSealer(keys); err != nil {
+		return fmt.Errorf("KNOWSLINK_DATA_KEYS: %w", err)
+	}
+	if service.DataKeys != nil && (!service.DataKeys.Numbered() || sealKey != "" && strings.Contains(keys, sealKey)) {
+		return errors.New("KNOWSLINK_DATA_KEYS must be numbered (<number>:<key>) and differ from KNOWSLINK_SEAL_KEY")
+	}
+	service.Memory = relay.DefaultMemoryLimits
+	for name, limit := range map[string]*int64{"KNOWSLINK_MEMORY_ITEM_BYTES": &service.Memory.ItemBytes, "KNOWSLINK_MEMORY_OWNER_BYTES": &service.Memory.OwnerBytes, "KNOWSLINK_MEMORY_OWNER_ITEMS": &service.Memory.OwnerItems} {
+		if *limit, err = config.Limit(name, *limit); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func listener(address string, handler http.Handler) *http.Server {

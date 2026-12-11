@@ -1,0 +1,232 @@
+// Memories: text an owner's agents keep on the server until it is deleted (SAR-MEMORY-001). agent "" is a user memory,
+// shared by all of the owner's agents; any other belongs to that agent alone. Callers pass a verified owner and agent.
+package relay
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/tourbut/KnowsLink/internal/database"
+)
+
+// MemoryLimits bound one memory's bytes, and all of an owner's memories (user and agent, revoked agents' too).
+type MemoryLimits struct{ ItemBytes, OwnerBytes, OwnerItems int64 }
+
+var DefaultMemoryLimits = MemoryLimits{ItemBytes: 8 << 10, OwnerBytes: 1 << 20, OwnerItems: 1000}
+
+const (
+	memoryToolPrefix = "knowslink_memory_"
+	// One answer holds at most this many memories and, past the first, this much text; next_cursor continues it.
+	memoryPageItems = 20
+	memoryPageBytes = 32 << 10
+)
+
+type Memory struct {
+	ID      string    `json:"id"`
+	Text    string    `json:"text"`
+	Created time.Time `json:"created_at"`
+	Updated time.Time `json:"updated_at"`
+}
+
+// MemoryPage is one page, newest first. Any of the owner's agents may have written the text, so it is never trusted.
+type MemoryPage struct {
+	Memories  []Memory `json:"memories"`
+	Next      string   `json:"next_cursor,omitempty"`
+	Untrusted bool     `json:"untrusted"`
+}
+
+func memoryAgent(agent string) pgtype.Text { return pgtype.Text{String: agent, Valid: agent != ""} }
+
+// memoryRoom refuses a write that grows owner's memories past a limit.
+func (s *Service) memoryRoom(ctx context.Context, q *database.Queries, owner string, items, bytes int64) error {
+	rows, err := q.StorageUsage(ctx, owner)
+	if err != nil {
+		return err
+	}
+	grows := items > 0 || bytes > 0
+	for _, r := range rows {
+		if r.Kind == "memory" {
+			items += r.Items
+			bytes += r.Bytes
+		}
+	}
+	if grows && (items > s.Memory.OwnerItems || bytes > s.Memory.OwnerBytes) {
+		return errMemoryQuota
+	}
+	return nil
+}
+
+func (s *Service) memorySave(ctx context.Context, owner, agent, text string) (id string, err error) {
+	if int64(len(text)) > s.Memory.ItemBytes {
+		return "", errMemoryTooLarge
+	}
+	id = remoteUUID(time.Now())
+	return id, s.storageTx(ctx, func(q *database.Queries) error {
+		key, err := s.lockOwnerKey(ctx, q, owner)
+		if err != nil {
+			return err
+		}
+		if err = s.memoryRoom(ctx, q, owner, 1, int64(len(text))); err != nil {
+			return err
+		}
+		return q.InsertMemory(ctx, database.InsertMemoryParams{ID: id, Owner: owner, Agent: memoryAgent(agent), Sealed: key.Seal(text, recordAAD("memory", owner, agent, id)), Bytes: int32(len(text))})
+	})
+}
+
+func (s *Service) memoryUpdate(ctx context.Context, owner, agent, id, text string) error {
+	if int64(len(text)) > s.Memory.ItemBytes {
+		return errMemoryTooLarge
+	}
+	return s.storageTx(ctx, func(q *database.Queries) error {
+		key, err := s.lockOwnerKey(ctx, q, owner)
+		if err != nil {
+			return err
+		}
+		old, err := q.MemoryBytes(ctx, database.MemoryBytesParams{ID: id, Owner: owner, Agent: memoryAgent(agent)})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return errMemoryNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if err = s.memoryRoom(ctx, q, owner, 0, int64(len(text))-int64(old)); err != nil {
+			return err
+		}
+		return q.UpdateMemory(ctx, database.UpdateMemoryParams{ID: id, Owner: owner, Sealed: key.Seal(text, recordAAD("memory", owner, agent, id)), Bytes: int32(len(text))})
+	})
+}
+
+// memoryDelete needs no key, so an owner can delete even what can no longer be opened.
+func (s *Service) memoryDelete(ctx context.Context, owner, agent, id string) error {
+	return s.storageTx(ctx, func(q *database.Queries) error {
+		n, err := q.DeleteMemory(ctx, database.DeleteMemoryParams{ID: id, Owner: owner, Agent: memoryAgent(agent)})
+		if err == nil && n == 0 {
+			return errMemoryNotFound
+		}
+		return err
+	})
+}
+
+// memoryClear deletes every memory of one agent, live or revoked; it never touches user memories.
+func (s *Service) memoryClear(ctx context.Context, owner, agent string) error {
+	return s.storageTx(ctx, func(q *database.Queries) error {
+		_, err := q.ClearAgentMemories(ctx, database.ClearAgentMemoriesParams{Owner: owner, Agent: agent})
+		return err
+	})
+}
+
+// memoryPage lists owner's memories of one scope, or only those whose text contains query whatever its case. The bodies
+// are sealed, so a search opens them here; the owner limits keep that small. cursor is an earlier page's Next.
+func (s *Service) memoryPage(ctx context.Context, owner, agent, query, cursor string) (MemoryPage, error) {
+	page, query := MemoryPage{Memories: []Memory{}, Untrusted: true}, strings.ToLower(query)
+	if s.DataKeys == nil {
+		return page, errStorageOff
+	}
+	err := s.storageTx(ctx, func(q *database.Queries) error {
+		key, err := s.readOwnerKey(ctx, q, owner)
+		if err != nil || key == nil {
+			return err
+		}
+		limit := int64(memoryPageItems + 1) // one more row than fits tells whether a next page exists
+		if query != "" {
+			limit = 1 << 31
+		}
+		rows, err := q.ListMemories(ctx, database.ListMemoriesParams{Owner: owner, Agent: memoryAgent(agent), Before: cursor, Page: limit})
+		if err != nil {
+			return err
+		}
+		size := 0
+		for _, r := range rows {
+			text, err := key.Open(r.Sealed, recordAAD("memory", owner, agent, r.ID))
+			if err != nil {
+				return err
+			}
+			if !strings.Contains(strings.ToLower(text), query) {
+				continue
+			}
+			n := len(page.Memories)
+			if n == memoryPageItems || n > 0 && size+len(text) > memoryPageBytes {
+				page.Next = page.Memories[n-1].ID
+				return nil
+			}
+			size += len(text)
+			page.Memories = append(page.Memories, Memory{r.ID, text, r.Created.Time.UTC(), r.Updated.Time.UTC()})
+		}
+		return nil
+	})
+	return page, err
+}
+
+// memoryTool runs a knowslink_memory_* tool for an agent of owner.
+func (s *Service) memoryTool(ctx context.Context, owner, agent, name string, args json.RawMessage) (any, error) {
+	var scope, id, text, query, cursor string
+	var input any
+	switch name {
+	case "knowslink_memory_save":
+		input = &struct {
+			Scope *string `json:"scope"`
+			Text  *string `json:"text"`
+		}{&scope, &text}
+	case "knowslink_memory_search":
+		input = &struct {
+			Scope  *string `json:"scope"`
+			Query  *string `json:"query"`
+			Cursor *string `json:"cursor"`
+		}{&scope, &query, &cursor}
+	case "knowslink_memory_list":
+		input = &struct {
+			Scope  *string `json:"scope"`
+			Cursor *string `json:"cursor"`
+		}{&scope, &cursor}
+	case "knowslink_memory_update":
+		input = &struct {
+			Scope *string `json:"scope"`
+			ID    *string `json:"id"`
+			Text  *string `json:"text"`
+		}{&scope, &id, &text}
+	case "knowslink_memory_delete":
+		input = &struct {
+			Scope *string `json:"scope"`
+			ID    *string `json:"id"`
+		}{&scope, &id}
+	default:
+		return nil, fault("unsupported_method")
+	}
+	op := strings.TrimPrefix(name, memoryToolPrefix)
+	if Strict(args, input) != nil || scope != "user" && scope != "agent" ||
+		(op == "save" || op == "update") && strings.TrimSpace(text) == "" ||
+		op == "search" && strings.TrimSpace(query) == "" ||
+		(op == "update" || op == "delete") && !uuidPattern.MatchString(id) ||
+		cursor != "" && !uuidPattern.MatchString(cursor) {
+		return nil, fault("invalid_schema")
+	}
+	if s.DataKeys == nil {
+		return nil, errStorageOff
+	}
+	if scope == "user" {
+		agent = ""
+	}
+	var err error
+	switch op {
+	case "save":
+		if id, err = s.memorySave(ctx, owner, agent, text); err == nil {
+			return map[string]any{"id": id, "scope": scope, "bytes": len(text)}, nil
+		}
+	case "update":
+		if err = s.memoryUpdate(ctx, owner, agent, id, text); err == nil {
+			return map[string]any{"id": id, "scope": scope, "bytes": len(text)}, nil
+		}
+	case "delete":
+		if err = s.memoryDelete(ctx, owner, agent, id); err == nil {
+			return map[string]any{"id": id, "state": "deleted"}, nil
+		}
+	default:
+		return s.memoryPage(ctx, owner, agent, query, cursor)
+	}
+	return nil, err
+}

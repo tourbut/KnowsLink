@@ -62,6 +62,10 @@ services:
       KNOWSLINK_MAIL_FROM: ${KNOWSLINK_MAIL_FROM:-}
       KNOWSLINK_CLIENT_IP_HEADER: ${KNOWSLINK_CLIENT_IP_HEADER:-}
       KNOWSLINK_SEAL_KEY: ${KNOWSLINK_SEAL_KEY:-}
+      KNOWSLINK_DATA_KEYS: ${KNOWSLINK_DATA_KEYS:-}
+      KNOWSLINK_MEMORY_ITEM_BYTES: ${KNOWSLINK_MEMORY_ITEM_BYTES:-}
+      KNOWSLINK_MEMORY_OWNER_BYTES: ${KNOWSLINK_MEMORY_OWNER_BYTES:-}
+      KNOWSLINK_MEMORY_OWNER_ITEMS: ${KNOWSLINK_MEMORY_OWNER_ITEMS:-}
       # 1 serves the embedded web app; empty or 0 keeps the server-rendered pages (the rollback).
       KNOWSLINK_WEB_UI: ${KNOWSLINK_WEB_UI:-}
       # The internal MCP listener opens only with the secret and binds only the mcp-internal alias, not ingress (F-02).

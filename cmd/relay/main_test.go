@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -62,5 +63,29 @@ func TestWebUISetting(t *testing.T) {
 	_, built := web.Dist()
 	if app, err := webUI("1"); (err == nil) != (built == nil) || (err == nil) != (app != nil) {
 		t.Fatalf("KNOWSLINK_WEB_UI=1: %v %v (built: %v)", app, err, built)
+	}
+}
+
+func TestOwnerStorage(t *testing.T) {
+	key := func(fill string) string {
+		return base64.StdEncoding.EncodeToString([]byte(strings.Repeat(fill, 32)))
+	}
+	set := func(keys, sealKey, items string) (*relay.Service, error) {
+		t.Setenv("KNOWSLINK_DATA_KEYS", keys)
+		t.Setenv("KNOWSLINK_SEAL_KEY", sealKey)
+		t.Setenv("KNOWSLINK_MEMORY_OWNER_ITEMS", items)
+		s := &relay.Service{}
+		return s, ownerStorage(s)
+	}
+	if s, err := set("", key("s"), ""); err != nil || s.DataKeys != nil || s.Memory != relay.DefaultMemoryLimits {
+		t.Fatal("unset storage", s.Memory, err)
+	}
+	if s, err := set("2:"+key("b")+",1:"+key("a"), key("s"), "7"); err != nil || s.DataKeys == nil || s.Memory.OwnerItems != 7 {
+		t.Fatal("storage", err)
+	}
+	for _, bad := range [][3]string{{key("a"), "", ""}, {"1:" + key("s"), key("s"), ""}, {"1:x", "", ""}, {"1:" + key("a"), "", "0"}, {"1:" + key("a"), "", "x"}} {
+		if _, err := set(bad[0], bad[1], bad[2]); err == nil || strings.Contains(err.Error(), key("a")) {
+			t.Fatal("accepted or echoed", bad, err)
+		}
 	}
 }

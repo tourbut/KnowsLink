@@ -163,3 +163,53 @@ func TestRemotePollIsStatelessAndMetadataOnly(t *testing.T) {
 		}
 	}
 }
+
+// SAR-MEMORY-001: a numbered key names itself in what it seals, and replacing it never makes an older value unreadable.
+func TestSealerKeyReplacement(t *testing.T) {
+	key := func(fill byte) string { return base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{fill}, 32)) }
+	open := func(keys string) *Sealer {
+		t.Helper()
+		s, err := NewSealer(keys)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s
+	}
+	for _, bad := range []string{"1:" + key(1) + ",1:" + key(2), key(1) + "," + key(2), "0:" + key(1), "x:" + key(1), ":" + key(1), "1:" + key(1) + ",", "1:short"} {
+		if s, err := NewSealer(bad); err == nil || s != nil || strings.Contains(err.Error(), key(1)) {
+			t.Fatal("bad key list accepted or echoed", bad)
+		}
+	}
+	legacy, first := open(key(1)), open("1:"+key(2))
+	v1, v2 := legacy.Seal("old", "id"), first.Seal("new", "id")
+	if legacy.Numbered() || !strings.HasPrefix(v1, "sealed:v1:") || !first.Numbered() || !strings.HasPrefix(v2, "sealed:v2:a256gcm:1:") {
+		t.Fatal("sealed forms", v1, v2)
+	}
+	both := open("2:" + key(3) + ",1:" + key(2) + "," + key(1))
+	last := open("2:" + key(3))
+	for sealed, plain := range map[string]string{v1: "old", v2: "new"} {
+		if got, err := both.Open(sealed, "id"); err != nil || got != plain {
+			t.Fatal("older value unreadable during replacement", err)
+		}
+		moved, changed, err := both.Reseal(sealed, "id")
+		if err != nil || !changed || !strings.HasPrefix(moved, "sealed:v2:a256gcm:2:") {
+			t.Fatal("reseal", moved, changed, err)
+		}
+		if _, again, err := both.Reseal(moved, "id"); again || err != nil {
+			t.Fatal("resealed twice", err)
+		}
+		if got, err := last.Open(moved, "id"); err != nil || got != plain {
+			t.Fatal("resealed value needs the old key", err)
+		}
+		if _, err := last.Open(sealed, "id"); err == nil {
+			t.Fatal("dropped key still opens")
+		}
+		if _, err := last.Open(moved, "other"); err == nil {
+			t.Fatal("resealed value opens on another record")
+		}
+		// A value claiming another number never falls back to a key that could open it.
+		if _, err := both.Open(strings.Replace(moved, ":2:", ":1:", 1), "id"); err == nil {
+			t.Fatal("key number ignored")
+		}
+	}
+}
