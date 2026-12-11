@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-FILES-001-WEB",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "SAR-FILES-001-DEV 보고 후속(정책 문구·사용량·알림 번역)",
+  "request_file": ".fullops/tasks/SAR-FILES-001-WEB/request.md",
+  "request_sha256": "d8f77a0b35a657df4c00a088ecca0facfbdbc2bf7dbfae27ca2b083ff984e92d",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796955788,
+  "history": []
+}

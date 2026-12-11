@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-FILES-001-FIX-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "SAR-FILES-001-DEV 독립 리뷰 medium 3·low 3, 배포 전 수정 권고",
+  "request_file": ".fullops/tasks/SAR-FILES-001-FIX-DEV/request.md",
+  "request_sha256": "51a9b822d8a00854c0048f6752e6a5e32d13ec9ad8a258bf8e2c9f31bb947c9f",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796955789,
+  "history": []
+}
