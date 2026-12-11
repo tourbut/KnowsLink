@@ -1,6 +1,15 @@
 // Private connection storage checks POSIX ownership/modes or Windows ACLs, and rejects links on either platform.
 import { execFile } from "node:child_process";
-import { chmod, lstat, mkdir, readdir, stat } from "node:fs/promises";
+import {
+  chmod,
+  lstat,
+  mkdir,
+  open,
+  readdir,
+  rename,
+  rm,
+  stat,
+} from "node:fs/promises";
 import { promisify } from "node:util";
 
 export const exists = (path: string) =>
@@ -133,4 +142,35 @@ export async function privateDirectory(path: string): Promise<void> {
   }
   if (process.platform === "win32") await windowsACL([path], true);
   await privatePath(path, true);
+}
+
+// A private folder this agent may have made and filled before: an existing one is only checked.
+export async function reopenPrivateDirectory(path: string): Promise<void> {
+  try {
+    await privateDirectory(path);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+    await privatePath(path, true);
+  }
+}
+
+// Writes tmp and renames it, so path never holds part of the data; a failure leaves neither.
+export async function writeWhole(
+  path: string,
+  tmp: string,
+  data: string | Buffer,
+): Promise<void> {
+  const handle = await open(tmp, "wx", 0o600);
+  try {
+    try {
+      await handle.writeFile(data);
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    await rename(tmp, path);
+  } catch (e) {
+    await rm(tmp, { force: true }).catch(() => {});
+    throw e;
+  }
 }

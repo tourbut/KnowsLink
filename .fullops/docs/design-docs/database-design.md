@@ -4,12 +4,27 @@ title: 데이터베이스설계서
 status: review
 updated: 2026-12-11
 owner: dev
-tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-MEMORY-001-DEV]
+tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV]
 upstream: [D02]
 summary: singleton Postgres 상태와 epoch CAS 및 처리량 한계를 정의한다
 ---
 
 # KnowsLink DB 설계
+
+## SAR-FILES-001-DEV 파일 저장과 봉인
+
+새 테이블과 migration은 없다. 파일 하나는 두 곳에 나뉜다.
+
+| 곳 | 내용 | 수명 |
+|---|---|---|
+| Redis(`ephemeral.Files`) | 정보: 이름·형식·크기·sha256·보낸/받는 에이전트·관계·기한·현재 주소의 해시 | 메시지 기록과 같은 키. 최대 1시간 |
+| 디스크(`KNOWSLINK_FILE_DIR/<파일 ID>`, 0600) | 봉인한 내용. 이름에 UUID만 쓴다 | 정보가 사라지면 지운다 |
+
+- **봉인:** 보낸 유저의 데이터 열쇠(`owner_keys`)로 256 KB 조각마다 `sealed:v2:` 한 줄을 쓴다. AAD는 `recordAAD("file", owner, 보낸 agent, "<id>/<크기>/<조각 번호>")`라 다른 파일·다른 자리에서는 열리지 않는다. 디스크 크기는 원본의 약 4/3배다.
+- **순서:** 정보를 먼저 commit하고 디스크에 쓴 뒤, 크기·sha256이 맞을 때만 "받을 수 있음"으로 commit한다. 실패하면 둘 다 지운다. 주기 정리는 정보가 없는 파일을 지운다(Redis 재시작 뒤도 같다).
+- **잠금:** 내용을 읽고 쓰는 동안 relay 상태 행과 `owner_keys` 행을 잡지 않는다.
+- **상한:** 기다리는 파일은 보낸 유저당 20개, 전체 100개다. 기본 10 MB면 디스크를 최대 약 1.4 GB 쓴다.
+- **계정 삭제:** 유저의 열쇠 행을 지우면 남은 파일도 열 수 없다.
 
 ## SAR-MEMORY-001-DEV 메모리 저장과 봉인
 

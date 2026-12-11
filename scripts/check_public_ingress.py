@@ -12,7 +12,7 @@ public = re.compile(rules[1][0])
 for path in ("/", "/privacy", "/terms", "/auth/google", "/auth/google/callback", "/auth/reauth",
              "/auth/start", "/auth/verify", "/auth/logout", "/auth/logout-all", "/home", "/home/device-confirm",
              "/connect/" + "a" * 43, "/v1/connect/start", "/v1/connect/poll", "/v1/connect/info", "/v1/connect/prepare", "/v1/connect/complete",
-             "/lang/ko", "/lang/en", "/v1/text/send", "/v1/text/pull", "/v1/text/persist", "/v1/text/ack", "/v1/text/events", "/v1/text/seen", "/v1/contacts", "/v1/contacts/agent_a", "/v1/keys/agent_a/key_a", "/v1/receipts/00000000-0000-7000-8000-000000000001",
+             "/lang/ko", "/lang/en", "/v1/text/send", "/v1/text/pull", "/v1/text/persist", "/v1/text/ack", "/v1/text/events", "/v1/text/seen", "/v1/files/send", "/v1/files/list", "/v1/files/receive", "/v1/files/ack", "/files/" + "aZ0_-" * 60, "/v1/contacts", "/v1/contacts/agent_a", "/v1/keys/agent_a/key_a", "/v1/receipts/00000000-0000-7000-8000-000000000001",
              "/mcp", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp",
              "/.well-known/oauth-authorization-server", "/remote/oauth/register", "/remote/oauth/authorize",
              "/remote/oauth/token", "/remote/oauth/revoke", "/remote/consent/" + "a" * 43,
@@ -28,7 +28,7 @@ for path in ("/", "/privacy", "/terms", "/auth/google", "/auth/google/callback",
              "/web/api/connect/" + "a" * 43, "/web/api/remote/consent/" + "a" * 43):
     assert public.fullmatch(path), f"member path blocked: {path}"
 for path in ("/owner", "/owner/gates/x", "/v1/owners", "/v1/agents", "/v1/keys", "/v1/key-revoke",
-             "/v1/owner-revoke", "/lang", "/lang/", "/lang/fr", "/lang/ko/x", "/lang/KO", "/v1/contacts/", "/v1/contactsx", "/v1/contacts-all", "/V1/contacts", "/v1/contacts/agent/extra", "/v1/contacts/Agent", "/v1/text/seen/extra", "/v1/authorize", "/v1/test/pull", "/healthz", "/_probe", "/homepage",
+             "/v1/owner-revoke", "/lang", "/lang/", "/lang/fr", "/lang/ko/x", "/lang/KO", "/v1/contacts/", "/v1/contactsx", "/v1/contacts-all", "/V1/contacts", "/v1/contacts/agent/extra", "/v1/contacts/Agent", "/v1/text/seen/extra", "/v1/files", "/v1/files/other", "/files/", "/files/short", "/files/" + "a" * 600, "/files/" + "a" * 300 + "/x", "/v1/authorize", "/v1/test/pull", "/healthz", "/_probe", "/homepage",
              "/privacy/", "/privacy/x", "/privacyx", "/terms/", "/terms.html",
              "/connect/short", "/v1/connect/unknown", "/v1/keys/agent/key/extra", "/mcp/extra",
              "/remote/oauth/unknown", "/remote/consent/short", "/.well-known/other",

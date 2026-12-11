@@ -83,6 +83,14 @@ const RELAY_CODES = new Set([
   "approval_required",
   "invalid_json",
   "unavailable",
+  "file_too_large",
+  "file_name_invalid",
+  "file_quota",
+  "file_not_found",
+  "file_link_invalid",
+  "file_size_mismatch",
+  "file_digest_mismatch",
+  "storage_unavailable",
 ]);
 export function relayHttpError(status: number, body: unknown): Error {
   const e =
@@ -113,7 +121,40 @@ export class Adapter {
   get agentId(): string {
     return this.agent;
   }
-  async request<T>(path: string, body?: unknown, claim?: string): Promise<T> {
+  request<T>(path: string, body?: unknown, claim?: string): Promise<T> {
+    return this.timed(this.timeoutMs, async (signal) => {
+      const raw = await this.exchange(path, signal, 65536, {
+        method: body === undefined ? "GET" : "POST",
+        headers: {
+          Authorization: `Bearer ${this.credential}`,
+          ...(claim ? { "X-Execution-Claim": claim } : {}),
+          "Content-Type": "application/json",
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      return JSON.parse(raw.toString("utf8")) as T;
+    });
+  }
+  // Raw file bytes over a one-time link: always this relay, never with the agent credential. Reads at most max bytes.
+  transfer(
+    path: string,
+    max: number,
+    upload?: Buffer<ArrayBuffer>,
+  ): Promise<Buffer> {
+    if (!/^\/files\/[A-Za-z0-9_-]+$/.test(path))
+      return Promise.reject(new Error("file_link_invalid"));
+    return this.timed(120000, (signal) =>
+      this.exchange(path, signal, max, {
+        method: upload ? "PUT" : "GET",
+        headers: upload ? { "Content-Type": "application/octet-stream" } : {},
+        body: upload,
+      }),
+    );
+  }
+  private async timed<T>(
+    ms: number,
+    task: (signal: AbortSignal) => Promise<T>,
+  ): Promise<T> {
     // The timer holds the controller strongly; an inline AbortSignal.timeout() can be garbage-collected and never fire.
     const controller = new AbortController();
     const timer = setTimeout(
@@ -121,10 +162,10 @@ export class Adapter {
         controller.abort(
           new DOMException("relay request timed out", "TimeoutError"),
         ),
-      this.timeoutMs,
+      ms,
     );
     try {
-      return await this.fetchJson<T>(path, controller.signal, body, claim);
+      return await task(controller.signal);
     } finally {
       clearTimeout(timer);
     }
@@ -141,23 +182,21 @@ export class Adapter {
       },
     });
   }
-  private async fetchJson<T>(
+  private async exchange(
     path: string,
     signal: AbortSignal,
-    body?: unknown,
-    claim?: string,
-  ): Promise<T> {
+    max: number,
+    init: {
+      method: string;
+      headers: Record<string, string>;
+      body?: string | Buffer<ArrayBuffer>;
+    },
+  ): Promise<Buffer> {
     const response = await fetch(`${this.base}${path}`, {
+      ...init,
       redirect: "error",
       signal,
-      method: body === undefined ? "GET" : "POST",
-      headers: {
-        ...this.accessHeaders,
-        Authorization: `Bearer ${this.credential}`,
-        ...(claim ? { "X-Execution-Claim": claim } : {}),
-        "Content-Type": "application/json",
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: { ...this.accessHeaders, ...init.headers },
     }).catch((e: unknown) => {
       // No HTTP answer (refused, reset, DNS, refused redirect) is a relay outage, not a key or friend problem (SP-11, V07).
       throw e instanceof TypeError ? new Error("relay unreachable") : e;
@@ -180,20 +219,21 @@ export class Adapter {
         const chunk = await Promise.race([reader.read(), aborted]);
         if (chunk.done) break;
         size += chunk.value.byteLength;
-        if (size > 65536) throw new Error("relay response too large");
+        if (size > (response.ok ? max : 65536))
+          throw new Error("relay response too large");
         chunks.push(chunk.value);
       }
-      const raw = Buffer.concat(chunks).toString("utf8");
+      const raw = Buffer.concat(chunks);
       if (!response.ok) {
         let error: unknown = null;
         try {
-          error = JSON.parse(raw);
+          error = JSON.parse(raw.toString("utf8"));
         } catch {
           // Edge/tunnel pages (cloudflared 502, Cloudflare 530) are not JSON; the status alone still names the outage.
         }
         throw relayHttpError(response.status, error);
       }
-      return JSON.parse(raw) as T;
+      return raw;
     } finally {
       await reader.cancel();
     }

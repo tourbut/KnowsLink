@@ -147,11 +147,30 @@ export class CodexSession {
   }
 
   // Shows the whole body as it will be sent; null means the owner approved exactly this one attempt.
-  async approveSend(
+  approveSend(
     peer: string,
     text: string,
     replyTo?: string,
   ): Promise<string | null> {
+    const hidden = text.match(INVISIBLE)?.length ?? 0;
+    return this.approve(
+      peer,
+      `${replyTo ? `답장(reply_to ${visible(replyTo.slice(0, 64))})` : "새 메시지"} · 본문 전체 ${text.length}자${hidden ? ` · 보이지 않는 문자 ${hidden}개를 ⟨U+…⟩로 표시` : ""} 「${visible(text)}」`,
+    );
+  }
+
+  // The hash ties the approval to the bytes read for this call: changed bytes ask a different question.
+  approveFile(
+    peer: string,
+    file: { path: string; bytes: Buffer; sha256: Buffer },
+  ): Promise<string | null> {
+    return this.approve(
+      peer,
+      `파일 ${file.bytes.length}바이트 · sha256 ${file.sha256.toString("hex")} 「${visible(file.path)}」`,
+    );
+  }
+
+  private async approve(peer: string, what: string): Promise<string | null> {
     const deny = await this.refusal();
     if (deny) return deny;
     const c = await this.transport.contact(peer).catch(() => null);
@@ -159,8 +178,7 @@ export class CodexSession {
       c?.friend && c.name
         ? `친구 ${visible(c.friend.slice(0, 40))} · agent ${visible(c.name.slice(0, 40))} (${visible(peer)})`
         : `agent ${visible(peer)}`;
-    const hidden = text.match(INVISIBLE)?.length ?? 0;
-    const question = `KnowsLink 발송 승인: 내 agent ${this.transport.agentId} → ${target} · ${replyTo ? `답장(reply_to ${visible(replyTo.slice(0, 64))})` : "새 메시지"} · 본문 전체 ${text.length}자${hidden ? ` · 보이지 않는 문자 ${hidden}개를 ⟨U+…⟩로 표시` : ""} 「${visible(text)}」 을 그대로 보낼까요?`;
+    const question = `KnowsLink 발송 승인: 내 agent ${this.transport.agentId} → ${target} · ${what} 을 그대로 보낼까요?`;
     const held = this.auto;
     const ok = await this.ask(question);
     // A link released while the dialog was open never sends (SP-09).

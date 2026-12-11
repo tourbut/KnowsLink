@@ -6,6 +6,7 @@ const files = [
   "inbox",
   "connect-simple",
   "codex-session",
+  "files",
   "setup-connect",
   "mcp",
   "trial-boundaries",

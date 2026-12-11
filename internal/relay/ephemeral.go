@@ -1,4 +1,4 @@
-// Messages, their idempotency records and Dots Inbox copies live only in volatile Redis, never in Postgres (D049-D052).
+// Messages, their idempotency records, Dots Inbox copies and file records live only in volatile Redis, never in Postgres (D049-D052).
 package relay
 
 import (
@@ -21,12 +21,13 @@ type ephemeral struct {
 	Messages    map[string]*Message
 	Idempotency map[string]string
 	Inboxes     map[string]map[string]json.RawMessage `json:",omitempty"`
+	Files       map[string]*File                      `json:",omitempty"`
 }
 
 func ephemeralKey(name string) string { return "knowslink:messages:" + name }
 
 func (st *State) ephemeralPart() (ephemeral, bool) {
-	e := ephemeral{Messages: st.Messages, Idempotency: st.Idempotency}
+	e := ephemeral{Messages: st.Messages, Idempotency: st.Idempotency, Files: st.Files}
 	if st.Remote != nil {
 		for id, i := range st.Remote.Installs {
 			if len(i.Inbox) > 0 {
@@ -37,7 +38,7 @@ func (st *State) ephemeralPart() (ephemeral, bool) {
 			}
 		}
 	}
-	return e, len(e.Messages) == 0 && len(e.Idempotency) == 0 && len(e.Inboxes) == 0
+	return e, len(e.Messages) == 0 && len(e.Idempotency) == 0 && len(e.Inboxes) == 0 && len(e.Files) == 0
 }
 
 // readEphemeral returns the copy a row points to. A missing key (TTL or a Redis restart) is an empty store; an
@@ -73,6 +74,7 @@ func (st *State) attachEphemeral(raw []byte) error {
 	if e.Idempotency != nil {
 		st.Idempotency = e.Idempotency
 	}
+	st.Files = e.Files
 	for id, inbox := range e.Inboxes {
 		if st.Remote != nil && st.Remote.Installs[id] != nil {
 			st.Remote.Installs[id].Inbox = inbox

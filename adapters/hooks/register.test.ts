@@ -256,6 +256,45 @@ test("a subagent of a connected session is denied the text tools; the main conve
   release();
 });
 
+test("file tools follow the text tools' link, and a file send asks with the whole path", async ($, on) => {
+  const FILE = SEND.replace("text_send", "local_file_");
+  const path = "C:/Users/me/보고\u202Egnp.exe";
+  const file = (extra: object = {}) =>
+    $.tool.call({
+      tool: `${FILE}send`,
+      peer: "friend_agent",
+      path,
+      confirmed: true,
+      ...extra,
+    });
+  let picked = "취소";
+  const { seen, release } = connected(on, () => picked);
+  let reached = 0;
+  on("tool.call", { tool: `${FILE}send` }, () => {
+    reached += 1;
+    return { result: { content: [] } };
+  });
+  for (const kind of ["send", "list", "receive"])
+    expect(reason(await file({ tool: FILE + kind }))).toMatch(
+      /knowslink-session on/,
+    );
+  await $.command.run({ command: "knowslink-session", args: "on" });
+  expect(reason(await file({ agentId: "sub_1" }))).toMatch(/하위 에이전트/);
+  expect(reason(await file({ path: undefined }))).toMatch(/peer와 path가 필요/);
+  expect(reason(await file({ path: "x".repeat(2000) }))).toMatch(
+    /끝을 확인할 수 없습니다/,
+  );
+  expect(seen.questions.length).toBe(0);
+  expect(reason(await file())).toMatch(/승인하지 않았습니다/);
+  expect(seen.questions[0]).toContain("「C:/Users/me/보고⟨U+202E⟩gnp.exe」");
+  expect(seen.questions[0]).toContain("친구 친구 B");
+  expect(reached).toBe(0);
+  picked = "보내기";
+  expect((await file()).deny).toBeUndefined();
+  expect(reached).toBe(1);
+  release();
+});
+
 test("a received body never runs a command, a tool or a reply by itself", async ($, on) => {
   const { seen, release } = connected(on, () => "보내기", [
     { event: "knowslink_session_bound", agent: "claude_a" },
