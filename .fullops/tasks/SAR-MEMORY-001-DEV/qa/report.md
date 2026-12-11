@@ -59,3 +59,10 @@ ok  	github.com/tourbut/KnowsLink/internal/relay	1.864s
 - 유저 데이터 열쇠 자체의 교체는 없다(코드에 `shortcut:` 표시).
 - 글 대부분이 `\uXXXX`로 이스케이프되는 8 KB 글은 요청 본문 상한 32 KB에 걸릴 수 있다.
 - `beta.sh deploy`는 migration이 달라 멈춘다. 배포 과제가 순서를 정해야 한다.
+
+## lint
+
+`fullops lint --from origin/main`: `통과: head 54e03f85bd51 / ERROR 0 / WARNING 6 / 실행 불가 0`.
+
+- SIZE-002(추가 1,520줄): 예상 600–900줄에 sqlc 생성 코드, 문서·보고서, 뒤에 더해진 암호화 요구(열쇠 목록·유저별 열쇠·재봉인과 그 시험)가 더해졌다.
+- SEC-001 2건: 시험용 평문 표식과 시험에서 봉인한 값이며 실제 비밀이 아니다.
