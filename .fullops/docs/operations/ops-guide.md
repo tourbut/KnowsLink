@@ -15,11 +15,32 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 
 - **새 migration:** `00005_owner_storage.sql`은 테이블 두 개만 더하고 기존 행을 바꾸지 않는다. `beta.sh deploy`는 `db/migrations`가 다르면 멈추므로 5장 검토 뒤 배포 스크립트가 따로 올려야 한다. relay보다 migrate가 먼저 돈다(compose 순서 그대로). relay와 mcp 이미지를 함께 올린다(도구 목록은 mcp에 있다). relay를 먼저 올린다.
 - **새 환경 변수(운영 `.env`, 0600):** `KNOWSLINK_DATA_KEYS`(필수, 없으면 메모리만 꺼짐). 선택: `KNOWSLINK_MEMORY_ITEM_BYTES`(8192), `KNOWSLINK_MEMORY_OWNER_BYTES`(1048576), `KNOWSLINK_MEMORY_OWNER_ITEMS`(1000). 요청 본문 상한이 32 KB라 첫째를 그보다 크게 두어도 소용이 없다.
+- **배포 전 필요한 운영 작업(백업 정리):** 메모리를 공개하기 전에 아래 확인을 끝낸다. 개인정보처리방침의 "백업은 14일이 지나면 삭제하지만, 가장 최근 백업 1개는 다음 백업을 만들 때까지 남습니다"는 정리 cron이 도는 서버에서만 맞다. 이 과제에서는 운영 서버를 확인하지 않았다.
+  1. **등록 확인.** 기록으로는 Vultr `shin` crontab에 등록돼 있다([2026-11-12 이행 기록](archive/ops-history-2026-10-to-12.md)). 지금도 도는지는 서버에서 본다.
+
+     ```bash
+     crontab -l | grep '^[^#]*knowslink-prune'            # 한 줄이 나와야 한다
+     systemctl is-active cron                              # active
+     tail -n 3 ~/deploy/knowslink-state/backup-prune.log   # 마지막 줄이 하루 안의 시각이고 deleted=·kept= 가 있다
+     cmp ~/.local/bin/knowslink-prune-backups.sh ~/deploy/knowslink/deploy/knowslink/prune-backups.sh   # 출력 없음
+     ~/.local/bin/knowslink-prune-backups.sh ~/deploy/knowslink-state/backups --list   # 지우지 않고 정리 대상만 보인다
+     ```
+
+  2. **없으면 등록(하루 1회).** 스크립트를 복사하고 `crontab -e`로 아래 cron 줄을 더한다. 시각은 서버 시간대를 따른다. 로그는 `~/deploy/knowslink-state/backup-prune.log`다. 다음 날 1번을 다시 확인한다.
+
+     ```bash
+     install -D -m 0755 ~/deploy/knowslink/deploy/knowslink/prune-backups.sh ~/.local/bin/knowslink-prune-backups.sh
+     # crontab -e에 더할 줄
+     17 3 * * * ~/.local/bin/knowslink-prune-backups.sh ~/deploy/knowslink-state/backups >> ~/deploy/knowslink-state/backup-prune.log 2>&1
+     ```
+
+  3. **"최대 14일"은 아직 약속하지 않는다.** 백업은 배포 때만 만들고 정리는 가장 최근 1개를 남긴다. 배포가 없으면 그 백업은 14일을 넘긴다. 기한을 숫자로 약속하려면 1번에 더해 정기 백업을 두고 문구를 다시 고쳐야 한다.
+  4. **백업은 운영 서버의 같은 디스크에만 있다.** 디스크를 잃으면 DB와 백업을 함께 잃고 메모리를 되살릴 수 없다. 다른 곳에 복사하면 정리 cron이 닿지 않으므로 그 사본도 같은 기준으로 지운다.
 - **열쇠 만들기:** 서버에서 `openssl rand -base64 32`를 돌려 `KNOWSLINK_DATA_KEYS=1:<값>` 한 줄을 넣는다. `KNOWSLINK_SEAL_KEY`와 같은 값·번호 없는 값·깨진 값이면 relay가 기동하지 않는다. 값은 Git·대화·로그·보고서에 남기지 않는다.
 - **열쇠 백업(배포 전 필수):** 열쇠를 잃으면 모든 메모리를 영영 못 연다. 주인이 자기 터미널에서 값을 꺼내 비밀번호 관리자에 둔다. DB 백업(`backups/*.dump`)에는 열쇠가 없다. `.env`를 DB 백업과 같은 곳에 복사하지 않는다.
-- **복구:** DB 백업을 되돌릴 때는 그 백업 때의 열쇠 번호가 `KNOWSLINK_DATA_KEYS`에 있어야 한다. 그래서 교체한 옛 열쇠는 마지막으로 그 열쇠를 담은 백업이 지워질 때(14일)까지 비밀번호 관리자에 둔다.
+- **복구:** DB 백업을 되돌릴 때는 그 백업 때의 열쇠 번호가 `KNOWSLINK_DATA_KEYS`에 있어야 한다. 그래서 교체한 옛 열쇠는 그 열쇠가 필요한 마지막 백업이 실제로 지워진 것을 확인할 때까지 비밀번호 관리자에 둔다. 14일이 지났다는 것만으로 버리지 않는다(가장 최근 백업 1개는 14일이 지나도 남는다).
 - **열쇠 교체:** 1) `.env`를 `KNOWSLINK_DATA_KEYS=2:<새 값>,1:<옛 값>`으로 바꾸고 relay를 다시 올린다. 2) 로그 `reseal: moved=N unreadable=0 finished=true`를 본다. 3) `SELECT split_part(sealed, ':', 4), count(*) FROM owner_keys GROUP BY 1`에 옛 번호가 없으면 옛 열쇠를 목록에서 뺀다. relay를 둘 이상 함께 돌린다면 새 열쇠를 먼저 뒤에 넣어 모두 올린 뒤 앞으로 옮긴다. `KNOWSLINK_SEAL_KEY`도 `2:<새 값>,<옛 값>`으로 같은 절차를 쓸 수 있다. 다만 번호를 붙인 뒤에는 이 과제 전의 relay가 그 webhook 비밀을 못 연다.
-- **계정 삭제 요청:** 먼저 owner를 비활성으로 만든 뒤 `DELETE FROM owner_keys WHERE owner = '<owner>'`를 실행한다. 메모리가 함께 지워진다. 백업에는 최대 14일 남는다.
+- **계정 삭제 요청:** 먼저 owner를 비활성으로 만든 뒤 `DELETE FROM owner_keys WHERE owner = '<owner>'`를 실행한다. 메모리가 함께 지워진다. 그 전에 만든 백업에는 남는다. 백업은 14일 뒤 정리되지만 가장 최근 1개는 다음 백업이 생길 때까지 남는다.
 - **확인:** 기동 로그 끝 `memories=true`. 실제 클라이언트로 저장·목록·삭제를 한 번 한다.
 - **롤백:** 이미지만 이전 SHA로 되돌린다. migration Down은 실행하지 않는다(항상 실패한다). 테이블과 열쇠는 남겨 두면 다시 올렸을 때 이어진다.
 - **승인 자료에 넣을 것:** 서버 암호화라 운영자가 기술적으로 메모리를 열 수 있고, 사용자가 지울 때까지 보관한다(개인정보 문구는 SAR-MEMORY-001-WEB).

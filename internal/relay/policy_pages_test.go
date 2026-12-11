@@ -48,6 +48,12 @@ func TestPolicyPages(t *testing.T) {
 			}
 			// SAR-MEMORY-001: both pages say memories stay until deleted and that the operator can technically open them.
 			retention = append(retention, map[string][]string{"ko": {"지울 때까지", "운영자가 기술적으로"}, "en": {"until you delete them", "the operator can technically open"}}[lang]...)
+			// A deleted memory stays in older backups, and prune-backups.sh always keeps the newest one, so no page may promise a hard 14-day limit.
+			if page == "privacy" {
+				retention = append(retention, map[string]string{"ko": "지운 메모리도 그 전에 만든 백업에는 남습니다. 백업은 만든 날부터 14일이 지나면 삭제하지만, 가장 최근 백업 1개는 14일이 지나도 다음 백업을 만들 때까지 남습니다", "en": "a deleted memory stays in backups made before you deleted it. We delete backups 14 days after they are made, except that we keep the most recent backup, even after 14 days, until we make the next one"}[lang])
+			} else {
+				retention = append(retention, map[string]string{"ko": "지운 메모리도 그 전에 만든 백업에는 개인정보처리방침에 적은 기간 동안 남습니다", "en": "A deleted memory stays in backups made before you deleted it for the period stated in the Privacy Policy"}[lang])
+			}
 			for _, want := range retention {
 				if !strings.Contains(strings.ToLower(body), strings.ToLower(want)) {
 					t.Fatalf("%s %s retention statement missing %q", page, lang, want)
