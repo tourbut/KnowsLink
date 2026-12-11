@@ -3,12 +3,37 @@
   "key": "SAR-REMOTE-KEY-ROTATE-001-DEV",
   "base": "7c75a388b90d3fdb0f2d5219b523c050a581c4c0",
   "head": "7c75a388b90d3fdb0f2d5219b523c050a581c4c0",
-  "reviewer_session": null,
+  "reviewer_session": "44e8e038-4542-4fd3-81b5-53676d4a5220",
   "implementer_session": "dafb50bb-0dc1-42e4-87f6-cc63f89497d6",
   "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-7cc04b81",
   "snapshot_head": "7c75a388b90d3fdb0f2d5219b523c050a581c4c0",
   "read_only": true,
-  "conclusion": null,
+  "conclusion": "accept",
   "files": [],
-  "findings": []
+  "findings": [
+    {
+      "path": ".fullops/docs/operations/ops-guide.md",
+      "start_line": 21,
+      "end_line": 34,
+      "severity": "medium",
+      "resolved": false,
+      "content": "[준수] 교체 배포 절차의 SHA가 실제 운영과 맞지 않는다. 4단계를 '이 과제의 병합 커밋'(7e94952c)이라고 적었는데 이 커밋은 운영판 3bfb4191을 조상으로 갖지 않는다. 그대로 올리면 policyEffective가 2026-12-11에서 2026-11-28로 되돌아간다(internal/relay/policy_pages.go). 되돌리기 대상 2b740e4f·1a898cdd도 같은 이유로 실제 운영판 91b319f1·3bfb4191이어야 한다. 2·3단계는 운영에서 이미 끝났다. 되돌릴 수 없는 배포이므로 배포 전에 '3bfb4191에서 시작, 4단계는 2d75e5c7 이후의 main, 되돌리기는 3bfb4191'로 고친다."
+    },
+    {
+      "path": "internal/relay/store.go",
+      "start_line": 213,
+      "end_line": 224,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] rotateInstalls가 operation 뒤에 돈다. 기동 뒤 첫 transaction이 로컬 상대의 /v1/text/pull이면 옛 서명 봉투를 내준 바로 그 commit이 옛 kid를 철회하므로, 상대의 /v1/keys 조회가 invalid_auth로 실패한다(문서는 '재시작 직전에 받은' 경우만 적었다). 보통 30초 lease 뒤 새 서명으로 다시 받지만 시도 횟수 하나를 쓰고, 이미 세 번째 시도면 failed:max_attempts로 끝난다. 두 sweep 바로 뒤(operation 전, 오류 재적재 뒤)에 교체하면 이 경우가 없어진다."
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "start_line": 222,
+      "end_line": 224,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] 교체 로그가 commit 전에 찍힌다. Redis 쓰기나 SaveRelay가 실패하면 아무것도 바뀌지 않았는데도 로그가 남고 재시도 때 또 나온다. ops-guide의 '한 번 나온다'와 어긋나므로 로그만으로 교체를 판정하지 말고 확인 쿼리를 정본으로 쓴다."
+    }
+  ]
 }
