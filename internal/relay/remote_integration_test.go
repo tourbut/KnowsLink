@@ -23,7 +23,7 @@ import (
 func TestRemoteOAuthHTTP(t *testing.T) {
 	pool := messagePool(t)
 	s, _ := identityService(t, pool)
-	s.Mail = nil
+	s.Mail, s.Sealer = nil, testSealer(t, 9)
 	g, sign := googleFixture(t)
 	s.Google = g
 	var auth url.Values
@@ -140,7 +140,7 @@ func TestRemoteOAuthHTTP(t *testing.T) {
 		}
 		_ = json.Unmarshal(w.Body.Bytes(), &tokens)
 		expect(t, do(s, "POST", "/remote/oauth/token", form.Encode(), formType, "", false), 400, "invalid_grant")
-		other := &Service{Redis: testRedis(), Pool: pool, Google: g, Sealer: testSealer(t, 9)}
+		other := &Service{Redis: testRedis(), Pool: pool, Google: g, Sealer: s.Sealer}
 		w = do(other, "POST", "/mcp", `{"jsonrpc":"2.0","id":1,"method":"server/discover"}`, "application/json", tokens.Access, false)
 		// SAR-EVENTS-SECRET-001: Dots keeps capabilities.events; Beta clients find the extension key beside it.
 		expect(t, w, 200, "2026-07-28", `"events":{}`, `"extensions":{"io.modelcontextprotocol/events":{}}`)

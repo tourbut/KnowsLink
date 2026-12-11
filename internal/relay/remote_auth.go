@@ -10,6 +10,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/url"
 	"slices"
@@ -126,6 +127,37 @@ func (st *State) signingKey(i *remoteInstall) (ed25519.PrivateKey, error) {
 		}
 	}
 	return nil, fault("unavailable")
+}
+
+// sealInstalls moves every installation key, plain or under an older seal key, to the current one; a key that does not open
+// stays as it is and counts as unreadable.
+func (st *State) sealInstalls() (unreadable int) {
+	if st.Sealer == nil || st.Remote == nil {
+		return 0
+	}
+	for id, i := range st.Remote.Installs {
+		if !i.Private.sealed() {
+			if len(i.Private) == ed25519.PrivateKeySize {
+				i.Private = installKey(st.Sealer.Seal(string(i.Private), id))
+			}
+			continue
+		}
+		out, changed, err := st.Sealer.Reseal(string(i.Private), id)
+		if err != nil {
+			unreadable++
+		} else if changed {
+			i.Private = installKey(out)
+		}
+	}
+	return unreadable
+}
+
+// CheckSealKey refuses remote MCP without a seal key, since every installation's private key would be stored plain.
+func (s *Service) CheckSealKey() error {
+	if s.remoteOrigin() != "" && s.Sealer == nil {
+		return errors.New("KNOWSLINK_SEAL_KEY is required with Google login: remote MCP seals installation keys with it")
+	}
+	return nil
 }
 
 // remoteKids holds the kid of each live remote installation of agent.

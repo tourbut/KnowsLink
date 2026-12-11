@@ -407,3 +407,71 @@ func TestResealSkipsRemovedRoutine(t *testing.T) {
 		t.Fatal("reseal", unreadable, err)
 	}
 }
+
+// The next commit seals a plain installation key, a replaced seal key reseals it, and one that does not open ends neither
+// the installation nor anyone else's.
+func TestInstallKeysSealedInStore(t *testing.T) {
+	f, ctx := newMemoryFixture(t), context.Background()
+	f.s.DataKeys = nil
+	old := f.s.Sealer
+	stored := func() (out map[string]string) {
+		t.Helper()
+		var raw []byte
+		if err := f.s.Pool.QueryRow(ctx, `SELECT jsonb_object_agg(key, value->>'Private') FROM relay_state, jsonb_each(state::jsonb->'Remote'->'Installs')`).Scan(&raw); err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(raw, &out); err != nil || len(out) != 3 {
+			t.Fatal("installations", len(out), err)
+		}
+		return out
+	}
+	expect := func(prefix string) {
+		t.Helper()
+		for id, v := range stored() {
+			if !strings.HasPrefix(v, prefix) {
+				t.Fatalf("%s is not stored as %q", id, prefix)
+			}
+		}
+	}
+	tools := func(status int) {
+		t.Helper()
+		if r := f.post(f.a, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"knowslink_status","arguments":{}}}`); r.status != status {
+			r.fail(t, "status")
+		}
+	}
+	noop := func(*State) {}
+	expect(sealPrefix)
+	// Back to the plain form that a relay from before sealing wrote.
+	f.s.Sealer = nil
+	f.s.mutateState(t, func(st *State) {
+		for id, i := range st.Remote.Installs {
+			plain, err := old.Open(string(i.Private), id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			i.Private = installKey(plain)
+		}
+	})
+	for id, v := range stored() {
+		if raw, err := base64.StdEncoding.DecodeString(v); err != nil || len(raw) != 64 {
+			t.Fatal("not plain", id, err)
+		}
+	}
+	tools(200)
+	f.s.Sealer = old
+	f.s.mutateState(t, noop)
+	expect(sealPrefix)
+	tools(200)
+	f.s.Sealer = dataKeys(t, "3:", 11) // the old key is gone
+	if _, unreadable, err := f.s.Reseal(ctx); err != nil || unreadable != 3 {
+		t.Fatal("unreadable", unreadable, err)
+	}
+	expect(sealPrefix)
+	tools(200)
+	f.s.Sealer = &Sealer{current: "2", aeads: map[string]cipher.AEAD{"": old.aeads[""], "2": dataKeys(t, "2:", 9).aeads["2"]}}
+	if _, unreadable, err := f.s.Reseal(ctx); err != nil || unreadable != 0 {
+		t.Fatal("reseal", unreadable, err)
+	}
+	expect(sealPrefixV2 + "2:")
+	tools(200)
+}

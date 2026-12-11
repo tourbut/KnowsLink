@@ -97,6 +97,9 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	if err := service.CheckSealKey(); err != nil {
+		return err
+	}
 	if smtpURL := os.Getenv("KNOWSLINK_SMTP_URL"); smtpURL != "" {
 		if service.Mail, err = relay.SMTPMailer(smtpURL, os.Getenv("KNOWSLINK_MAIL_FROM")); err != nil {
 			return err

@@ -70,7 +70,7 @@ docker compose -p knowslink-dev-new --env-file .env stop
 
 | 모드 | 설정·동작 |
 |---|---|
-| Google | `KNOWSLINK_GOOGLE_CLIENT_ID`, `KNOWSLINK_GOOGLE_CLIENT_SECRET`, `KNOWSLINK_GOOGLE_REDIRECT_URL`을 함께 설정 |
+| Google | `KNOWSLINK_GOOGLE_CLIENT_ID`, `KNOWSLINK_GOOGLE_CLIENT_SECRET`, `KNOWSLINK_GOOGLE_REDIRECT_URL`을 함께 설정. 원격 MCP가 함께 켜지므로 `KNOWSLINK_SEAL_KEY`도 필요하다(없으면 기동 실패) |
 | 캘린더 연결(제거됨, D018) | 서버 캘린더 연결은 없다. Google 로그인 scope는 `openid email`이다. `KNOWSLINK_CALENDAR_KEY`와 기동 때 한 번 돌던 이전 연결 정리는 운영 연결 0을 확인한 뒤 제거했다 |
 | 이메일 코드 | `KNOWSLINK_SMTP_URL`, `KNOWSLINK_MAIL_FROM`을 설정. SMTP가 없으면 코드 발송 불가 |
 | 합성 로그인 | 격리 fixture에서만 `KNOWSLINK_SYNTHETIC_SIGNUP=1`. 실메일·실계정 성공 근거가 아님 |

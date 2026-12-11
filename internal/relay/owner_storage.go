@@ -138,8 +138,8 @@ func (s *Service) storageUsage(ctx context.Context, owner string) ([]Usage, erro
 	return out, nil
 }
 
-// Reseal moves every stored value that an older key sealed to the current key, at startup: webhook secrets in the relay
-// state under Sealer, owner data keys under DataKeys. An old key may leave the list once unreadable is 0 and no error.
+// Reseal moves every stored value that an older key sealed to the current key, at startup: webhook secrets and
+// installation keys in the relay state under Sealer, owner data keys under DataKeys. An old key may leave the list once unreadable is 0 and no error.
 func (s *Service) Reseal(ctx context.Context) (moved, unreadable int, err error) {
 	reseal := func(k *Sealer, value *string, aad string) {
 		out, changed, err := k.Reseal(*value, aad)
@@ -155,6 +155,7 @@ func (s *Service) Reseal(ctx context.Context) (moved, unreadable int, err error)
 			if st.Remote == nil {
 				return nil, nil
 			}
+			unreadable += st.sealInstalls() // not in moved: every commit moves them, whichever comes first
 			for id, sub := range st.Remote.Subscriptions {
 				for _, secret := range []*string{&sub.Secret, &sub.OldSecret} {
 					if strings.HasPrefix(*secret, "sealed:") { // else none, or a whsec_ from before sealing

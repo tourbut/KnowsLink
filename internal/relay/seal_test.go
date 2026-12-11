@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"golang.org/x/oauth2"
 )
 
 func testSealer(t *testing.T, fill byte) *Sealer {
@@ -166,6 +168,16 @@ func TestRemotePollIsStatelessAndMetadataOnly(t *testing.T) {
 }
 
 // SAR-MEMORY-001: a numbered key names itself in what it seals, and replacing it never makes an older value unreadable.
+func TestRemoteMCPNeedsSealKey(t *testing.T) {
+	remote := &GoogleLogin{config: oauth2.Config{RedirectURL: "https://relay.example/auth/google/callback"}}
+	if (&Service{Google: remote}).CheckSealKey() == nil {
+		t.Fatal("remote MCP starts without a seal key")
+	}
+	if (&Service{Google: remote, Sealer: testSealer(t, 1)}).CheckSealKey() != nil || (&Service{}).CheckSealKey() != nil {
+		t.Fatal("refused a relay with a seal key or without remote MCP")
+	}
+}
+
 func TestSealerKeyReplacement(t *testing.T) {
 	key := func(fill byte) string { return base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{fill}, 32)) }
 	open := func(keys string) *Sealer {

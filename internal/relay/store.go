@@ -234,6 +234,7 @@ func (s *Service) transaction(ctx context.Context, operation func(*State, time.T
 		}
 		return nil, fault("unavailable")
 	}
+	state.sealInstalls()
 	raw, err := json.Marshal(state)
 	if err != nil || encodedNUL(raw) {
 		return abandon()
