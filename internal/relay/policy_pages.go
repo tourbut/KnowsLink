@@ -10,8 +10,8 @@ import (
 )
 
 // policyEffective is the effective date both languages show (P-01); ops changes only this value if the deploy moves.
-// 2026-11-28: the self-agent 1-hour delivery clause takes effect at once by owner decision D076.
-const policyEffective = "2026-11-28"
+// 2026-12-11: memory and file sections take effect on their first public deploy (owner, 쿠어 item 68).
+const policyEffective = "2026-12-11"
 
 //go:embed policy/*.html
 var policyFiles embed.FS
