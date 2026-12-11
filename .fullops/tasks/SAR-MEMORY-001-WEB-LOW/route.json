@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-MEMORY-001-WEB-LOW",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "메모리 웹 리뷰 low 3건 문서·시험 정리",
+  "request_file": ".fullops/tasks/SAR-MEMORY-001-WEB-LOW/request.md",
+  "request_sha256": "7809739ef5226c5d6ff0eda71259ec1c3a90f6dc75215f6d451ebf579e6fbce9",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796954969,
+  "history": []
+}
