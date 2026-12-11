@@ -1,0 +1,98 @@
+{
+  "v": 1,
+  "base": "fe1548268549037e879c4283ffa8679f1e3687d1",
+  "merge_base": "fe1548268549037e879c4283ffa8679f1e3687d1",
+  "head": "7ee5f11ba5f9e70f08a91cb0b974f89a5e1e47fb",
+  "config_sha256": "7e6c86fd2bcb49281de7130467d63ac39ab774cc40341f7887fd870dad7cb5be",
+  "test_level": "lite",
+  "started_at": 1796952659,
+  "seconds": 62.2,
+  "commands": [
+    {
+      "name": "product-lint",
+      "kind": "lint",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "lint"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 10.9,
+      "reason": "",
+      "output_tail": "Compose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, web UI off by default, OPS override merges\npython3 scripts/check_public_ingress.py\nPublic ingress: Google/member and policy paths only; owner, administrative APIs and trial remain outside this rule\nbash deploy/knowslink/test_public_config.sh\nrendered public candidate; D12 review and edge app removal required before activation\nPublic config: render-only, private, default deny, no overwrite, validation failures propagated\nsh -n scripts/install_bot_mcp.sh\npython3 -m compileall -q -f scripts deploy\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\nmake[1]: Entering directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\ngo vet ./cmd/... ./internal/...\ngo vet -tags=integration,approvalfixture,autosetupfixture,browser,connectfixture,landingfixture,langfixture,namesfixture,orcafixture,receiptfixture ./cmd/... ./internal/...\ngo mod verify\nall modules verified\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\nmake[1]: Entering directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\nnpm run check --prefix adapters\n\n> @knowslink/adapters@0.0.0 check\n> npm run format:check && npm run lint && npm run typecheck\n\n\n> @knowslink/adapters@0.0.0 format:check\n> prettier --check src package.json tsconfig.json eslint.config.mjs mcp.json .cursor-plugin/plugin.json .mcp.json .grok-plugin/plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json config/local.mcp.json manifest.json hooks/hooks.json hooks/register.ts hooks/register.test.ts\n\nChecking formatting...\nAll matched files use Prettier code style!\n\n> @knowslink/adapters@0.0.0 lint\n> eslint src eslint.config.mjs\n\n\n> @knowslink/adapters@0.0.0 typecheck\n> tsc --noEmit\n\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\n--- stderr ---\n/src/deploy/knowslink/beta.sh: line 83: /tmp/tmp.3VsB4q4eyT/state/tunnel/config.public.yml: cannot overwrite existing file\nERROR: candidate exists or cannot be written; live config unchanged\nERROR: invalid tunnel UUID",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/dev/fullops/lint/logs/product-lint.log"
+    },
+    {
+      "name": "product-test",
+      "kind": "test",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "test"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 51.0,
+      "reason": "",
+      "output_tail": "  ---\n  duration_ms: 0.6654\n  type: 'test'\n  ...\n# Subtest: a refused connection logs the origin and the socket error code, never the credential\nok 9 - a refused connection logs the origin and the socket error code, never the credential\n  ---\n  duration_ms: 14.3144\n  type: 'test'\n  ...\n# Subtest: failure names a fetch-style TypeError cause\nok 10 - failure names a fetch-style TypeError cause\n  ---\n  duration_ms: 0.3679\n  type: 'test'\n  ...\n1..10\n# tests 10\n# suites 0\n# pass 10\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 2970.2653\n............\n----------------------------------------------------------------------\nRan 12 tests in 8.387s\n\nOK\nshell guard evidence workspace (kept): C:\\Users\\shin\\AppData\\Local\\Temp\\shell-guard-ws-ayb_006y\n....\n----------------------------------------------------------------------\nRan 4 tests in 30.631s\n\nOK\n\n  dist\\plugin.js  1.5mb\n\nDone in 62ms",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/dev/fullops/lint/logs/product-test.log"
+    }
+  ],
+  "findings": [
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "line": null,
+      "message": "563줄(이전 544, 상한 500).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/memory_integration_test.go",
+      "line": null,
+      "message": "362줄(이전 0, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SEC-001",
+      "severity": "WARNING",
+      "path": "internal/relay/memory_integration_test.go",
+      "line": 195,
+      "message": "하드코딩 비밀값 의심.",
+      "suggestion": "환경변수·설정으로 옮긴다"
+    },
+    {
+      "code": "SEC-001",
+      "severity": "WARNING",
+      "path": "internal/relay/memory_integration_test.go",
+      "line": 387,
+      "message": "하드코딩 비밀값 의심.",
+      "suggestion": "환경변수·설정으로 옮긴다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/store.go",
+      "line": null,
+      "message": "583줄(이전 581, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-002",
+      "severity": "WARNING",
+      "path": "",
+      "line": null,
+      "message": "변경 추가 1520줄 > 상한 400줄.",
+      "suggestion": "지시서의 예상 변경 규모와 차이·분할하지 않은 이유를 검토한다"
+    }
+  ],
+  "errors": 0,
+  "warnings": 6,
+  "unrunnable": 0,
+  "passed": true
+}
