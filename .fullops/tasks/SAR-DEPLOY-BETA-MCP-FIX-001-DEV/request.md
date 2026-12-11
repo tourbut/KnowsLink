@@ -1,0 +1,1 @@
+beta.sh mcp 중단 수정

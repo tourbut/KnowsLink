@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-DEPLOY-BETA-MCP-FIX-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "2026-12-11 배포 중 beta.sh up이 mcp를 멈춤, 서명 키 교체 배포 전 수정(쿠어 후속 3)",
+  "request_file": ".fullops/tasks/SAR-DEPLOY-BETA-MCP-FIX-001-DEV/request.md",
+  "request_sha256": "aa925af8530e23b257276a9a683105698cb061dd405cf1eab2c1f499ce36e1d8",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796959828,
+  "history": []
+}
