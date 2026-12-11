@@ -21,6 +21,17 @@ func TestFileNames(t *testing.T) {
 	}
 }
 
+func TestFileNameProblems(t *testing.T) {
+	for name, want := range map[string]string{
+		"": "empty", strings.Repeat("a", 201): "200 bytes", "../evil.txt": "path separator", `a\b`: "path separator", "a:b": "one of",
+		"a\nb": "invisible", "x\u202efdp.exe": "invisible", "..": "dot or a space", " a": "dot or a space", "NUL.txt": "Windows",
+	} {
+		if got := fileNameProblem(name); !strings.Contains(got, want) {
+			t.Errorf("%q: %q, want %q", name, got, want)
+		}
+	}
+}
+
 func TestFileAddresses(t *testing.T) {
 	keys, err := NewSealer("1:" + base64.StdEncoding.EncodeToString([]byte(strings.Repeat("k", 32))))
 	if err != nil {

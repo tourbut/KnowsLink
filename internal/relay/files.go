@@ -140,12 +140,29 @@ var (
 	fileReserved = regexp.MustCompile(`(?i)^(con|prn|aux|nul|conin\$|conout\$|(com|lpt)[0-9¹²³]) *(\.|$)`)
 )
 
-// fileNameOK admits a plain file name that every recipient's system can hold and that shows as what it is.
-func fileNameOK(name string) bool {
-	return utf8.ValidString(name) && name != "" && len(name) <= 200 && strings.Trim(name, " .") == name &&
-		!strings.ContainsAny(name, `/\:*?"<>|`) && !fileReserved.MatchString(name) &&
-		strings.IndexFunc(name, func(r rune) bool { return unicode.In(r, unicode.C, unicode.Zl, unicode.Zp) }) < 0
+// fileNameProblem says why name is refused, without repeating it; "" admits a plain file name that every recipient's
+// system can hold and that shows as what it is.
+func fileNameProblem(name string) string {
+	switch {
+	case name == "":
+		return "it is empty"
+	case len(name) > 200:
+		return "it is longer than 200 bytes in UTF-8"
+	case strings.ContainsAny(name, `/\`):
+		return "it contains a path separator; send the file name alone"
+	case strings.ContainsAny(name, `:*?"<>|`):
+		return `it contains one of : * ? " < > |`
+	case !utf8.ValidString(name) || strings.ContainsFunc(name, func(r rune) bool { return unicode.In(r, unicode.C, unicode.Zl, unicode.Zp) }):
+		return "it contains a control or invisible character"
+	case strings.Trim(name, " .") != name:
+		return "it starts or ends with a dot or a space"
+	case fileReserved.MatchString(name):
+		return "it is a name Windows reserves"
+	}
+	return ""
 }
+
+func fileNameOK(name string) bool { return fileNameProblem(name) == "" }
 
 // fileCaller is the verified agent of a call; a remote installation gets absolute addresses and content blocks.
 type fileCaller struct {
@@ -207,11 +224,13 @@ func (s *Service) fileSend(st *State, c fileCaller, args json.RawMessage, now ti
 		}
 		f.Digest = d.Value
 	}
+	problem := fileNameProblem(f.Name)
 	switch {
 	case f.Size < 1 || !fileMIME.MatchString(f.MIME):
 		return nil, fault("invalid_schema")
-	case !fileNameOK(f.Name):
-		return nil, errFileName
+	case problem != "":
+		// An MCP host may show only the message, so it carries the reason that the code alone does not.
+		return nil, remoteRefusal{-32602, "File name refused: " + problem, errFileName}
 	case f.Size > s.Files.ItemBytes || in.File.Data != nil && f.Size > s.Files.InlineBytes:
 		return nil, errFileTooLarge
 	}

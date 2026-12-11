@@ -41,6 +41,8 @@ type MemoryPage struct {
 	Memories  []Memory `json:"memories"`
 	Next      string   `json:"next_cursor,omitempty"`
 	Untrusted bool     `json:"untrusted"`
+	// For tool answers only (memoryTool).
+	Usage map[string]int64 `json:"usage,omitempty"`
 }
 
 func memoryAgent(agent string) pgtype.Text { return pgtype.Text{String: agent, Valid: agent != ""} }
@@ -188,6 +190,22 @@ func (s *Service) memoryRows(ctx context.Context, owner, agent, query, cursor st
 	return page, err
 }
 
+// memoryUsage is what all of owner's memories use and may use, for a tool answer. It is nil when it cannot be read: the
+// tool's own work is done by then, and an error would make the agent save again.
+func (s *Service) memoryUsage(ctx context.Context, owner string) map[string]int64 {
+	usage, err := s.storageUsage(ctx, owner)
+	if err != nil {
+		return nil
+	}
+	var items, bytes int64
+	for _, u := range usage {
+		if u.Kind == "memory" {
+			items, bytes = items+u.Items, bytes+u.Bytes
+		}
+	}
+	return map[string]int64{"items": items, "max_items": s.Memory.OwnerItems, "bytes": bytes, "max_bytes": s.Memory.OwnerBytes}
+}
+
 // memoryTool runs a knowslink_memory_* tool for an agent of owner.
 func (s *Service) memoryTool(ctx context.Context, owner, agent, name string, args json.RawMessage) (any, error) {
 	var scope, id, text, query, cursor string
@@ -238,21 +256,28 @@ func (s *Service) memoryTool(ctx context.Context, owner, agent, name string, arg
 		agent = ""
 	}
 	var err error
+	out := map[string]any{"id": id, "scope": scope, "bytes": len(text)}
 	switch op {
 	case "save":
-		if id, err = s.memorySave(ctx, owner, agent, text); err == nil {
-			return map[string]any{"id": id, "scope": scope, "bytes": len(text)}, nil
-		}
+		out["id"], err = s.memorySave(ctx, owner, agent, text)
 	case "update":
-		if err = s.memoryUpdate(ctx, owner, agent, id, text); err == nil {
-			return map[string]any{"id": id, "scope": scope, "bytes": len(text)}, nil
-		}
+		err = s.memoryUpdate(ctx, owner, agent, id, text)
 	case "delete":
-		if err = s.memoryDelete(ctx, owner, agent, id); err == nil {
-			return map[string]any{"id": id, "state": "deleted"}, nil
-		}
+		out = map[string]any{"id": id, "state": "deleted"}
+		err = s.memoryDelete(ctx, owner, agent, id)
 	default:
-		return s.memoryPage(ctx, owner, agent, query, cursor)
+		page, err := s.memoryPage(ctx, owner, agent, query, cursor)
+		if err != nil {
+			return nil, err
+		}
+		page.Usage = s.memoryUsage(ctx, owner)
+		return page, nil
 	}
-	return nil, err
+	if err != nil {
+		return nil, err
+	}
+	if usage := s.memoryUsage(ctx, owner); usage != nil {
+		out["usage"] = usage
+	}
+	return out, nil
 }

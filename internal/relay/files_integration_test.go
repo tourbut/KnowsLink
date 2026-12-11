@@ -314,6 +314,8 @@ func TestFileLimitsAndExpiry(t *testing.T) {
 	for _, name := range []string{"../x", "a/b", "a\tb", "NUL.txt"} {
 		f.fileRefused(f.a, "send", sendArgs(f.agentB, name, raw, true), "file_name_invalid")
 	}
+	f.post(f.a, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"knowslink_file_send","arguments":`+sendArgs(f.agentB, "../evil.txt", raw, true)+`}}`).
+		rpcError(t, 200, -32602, "File name refused: it contains a path separator; send the file name alone", "file_name_invalid")
 	// Bytes that are not what the sender said leave nothing.
 	wrong := strings.Replace(sendArgs(f.agentB, "a", raw, true), digestOf(raw), digestOf([]byte("other")), 1)
 	f.fileRefused(f.a, "send", wrong, "file_digest_mismatch")

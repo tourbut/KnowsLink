@@ -9,6 +9,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/url"
 	"slices"
@@ -317,6 +318,30 @@ func TestMemoryLimitsAndUsage(t *testing.T) {
 	if got := f.usage(f.otherOwner); got != `[{"kind":"memory","agent":"","items":2,"bytes":2}]` {
 		t.Fatal("concurrent saves", got)
 	}
+}
+
+// Every memory answer shows what the owner's memories use in all, whichever agent or scope holds them, and the limits.
+func TestMemoryAnswersShowUsage(t *testing.T) {
+	f := newMemoryFixture(t)
+	f.s.Memory = MemoryLimits{ItemBytes: 10, OwnerBytes: 24, OwnerItems: 3}
+	want := func(v map[string]any, items, bytes int) {
+		t.Helper()
+		if got := string(mustJSON(v["usage"])); got != fmt.Sprintf(`{"bytes":%d,"items":%d,"max_bytes":24,"max_items":3}`, bytes, items) {
+			t.Fatal("usage", got)
+		}
+	}
+	want(f.ok(f.a, "list", `{"scope":"user"}`), 0, 0)
+	user := f.ok(f.a, "save", `{"scope":"user","text":"가나다"}`)
+	if want(user, 1, 9); user["bytes"] != float64(9) || user["scope"] != "user" {
+		t.Fatal("save answer", user)
+	}
+	own := f.ok(f.b, "save", `{"scope":"agent","text":"0123456789"}`)
+	want(own, 2, 19)
+	want(f.ok(f.a, "list", `{"scope":"agent"}`), 2, 19)
+	want(f.ok(f.a, "search", `{"scope":"user","query":"없음"}`), 2, 19)
+	want(f.ok(f.b, "update", `{"scope":"agent","id":"`+own["id"].(string)+`","text":"0"}`), 2, 10)
+	want(f.ok(f.a, "delete", `{"scope":"user","id":"`+user["id"].(string)+`"}`), 1, 1)
+	want(f.ok(f.other, "list", `{"scope":"user"}`), 0, 0) // another owner's own
 }
 
 // Pages are bounded in count and text, newest first, and continue without a gap for list and search alike.
