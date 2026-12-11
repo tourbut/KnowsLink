@@ -27,6 +27,7 @@ lint-config:
 	python3 scripts/check_compose.py
 	python3 scripts/check_public_ingress.py
 	bash deploy/knowslink/test_public_config.sh
+	bash deploy/knowslink/test_beta_up.sh
 	sh -n scripts/install_bot_mcp.sh
 	python3 -m compileall -q -f scripts deploy
 

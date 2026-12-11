@@ -27,6 +27,7 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 
 - **실제 클라이언트 확인(쿠어, claude.ai 기존 연결):** 다시 로그인 없이 동작, 새 도구 9개 보임, 메모리 user·agent 저장·찾기·목록·수정·삭제(시험 데이터 삭제), 파일 10바이트 인자 보내기, `../evil.txt` 거절. 백업 정리 cron 등록·오늘 03:17 실행 확인.
 - **확인하지 못함:** 파일 받기·ack, 큰 파일 주소, 웹 '내 메모리' 화면, 운영에서 다른 유저에게 안 보이는지.
+- **`/mcp` 중단 수정(SAR-DEPLOY-BETA-MCP-FIX-001-DEV):** 원인은 `dc config --services | grep -qx mcp`였다. `grep`이 먼저 끝나면 compose가 쓰기 오류(255)로 실패하고 `pipefail`이 그것을 "mcp 없음"으로 읽었다. 이제 목록을 변수로 받아 비교하고, 목록을 못 읽으면 컨테이너를 건드리지 않고 멈춘다. `deploy`는 시작할 때 읽은 `beta.sh`로 끝까지 돌므로 **다음 배포 한 번은 새 파일로 시작한다:** `cd ~/deploy/knowslink && git fetch -q origin && git show <SHA>:deploy/knowslink/beta.sh >../knowslink-state/beta-next.sh && KNOWSLINK_SRC=$PWD bash ../knowslink-state/beta-next.sh deploy <SHA>`. 서버의 `beta.sh`가 이 수정 전 판으로 되돌아간 뒤에도 같다.
 - **되돌리기:** `beta.sh deploy 91b319f16081a5eba9f4fa47fe6481b7d91fa0b9`까지(봉인 값을 읽는 판). 그보다 앞은 503이 된다. 메모리를 끄려면 `.env`의 `KNOWSLINK_DATA_KEYS`를 빼면 되지만 열쇠는 지우지 않는다. ingress는 `bash ~/deploy/knowslink-state/ingress-memfiles.sh revert`.
 
 ## 원격 설치 서명 키 교체 배포 — SAR-REMOTE-KEY-ROTATE-001-DEV (배포 준비, 미실행)
