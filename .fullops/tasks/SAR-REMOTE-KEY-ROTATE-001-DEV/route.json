@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-REMOTE-KEY-ROTATE-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "주인 2026-12-11 쿠어 항목 70 '새 키로 바꾸기', SAR-REMOTE-KEY-SEAL-001-DEV 후속",
+  "request_file": ".fullops/tasks/SAR-REMOTE-KEY-ROTATE-001-DEV/request.md",
+  "request_sha256": "c744c0bdf290d1fdca0112bbc55bd3b4a5a12857f12df8563e534f8b0986879d",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796958242,
+  "history": []
+}
