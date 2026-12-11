@@ -4,12 +4,44 @@ title: 운영자설명서
 status: draft
 updated: 2026-12-11
 owner: dev
-tasks: [SAR-MCP-SKILLS-DEPLOY-001-OPS, SAR-WEB-ASTRYX-DEPLOY-001-OPS, SAR-MCP-RUST-DEPLOY-001-OPS, SAR-PUBLISH-001-OPS, SAR-DEPLOY-001-OPS, SAR-BETA-001-OPS, SAR-MVP-002-BOT-CATALOG-DEV, SAR-MVP-002-BOT-CATALOG-DEV-FIX, SAR-MVP-003-BIDIRECTIONAL, SAR-MVP-003-BIDIRECTIONAL-OPS, SAR-MVP-003-BIDIRECTIONAL-OPS-RENEW, SAR-PUBLIC-SERVICE-OPS-READINESS, SAR-PUBLIC-SERVICE-OPEN-PREP, SAR-GOOGLE-CONNECT-001-DEV, SAR-GOOGLE-CONNECT-002-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-TESTER, SAR-SSE-INSTALL-001-OPS, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS, SAR-GROK-WEBHOOK-001-DEV, SAR-SERVICE-UI-001-OPS, SAR-HUMAN-PEER-001-DEV, SAR-HUMAN-PEER-001-OPS, SAR-REFACTOR-001-OPS, SAR-REFACTOR-002-OPS, SAR-RELEASE-001-OPS, SAR-RELEASE-002-OPS, SAR-RELEASE-003-OPS, SAR-PUBLISH-001-DEV, SAR-PUBLISH-001-RETENTION, SAR-PUBLISH-001-P03-DEPLOY, SAR-CONNECT-SIMPLE-001-DEV, SAR-CONNECT-SIMPLE-001-FIX-DEV, SAR-CONNECT-SIMPLE-001-OPS, SAR-CONNECT-SIMPLE-001-FOLLOWUP-DEV, SAR-AUTOSETUP-001-O04-DEV, SAR-AUTOSETUP-001-OPS, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-VULTR-MIGRATE-001, SAR-RELEASE-004-OPS, SAR-ORCA-BOT-001-OPS, SAR-ORCA-HOST-001-OPS, SAR-MCP-DEPLOY-001-OPS, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-EVENTS-DEPLOY-001-OPS, SAR-GROK-WAKE-002-DEV, SAR-GROK-WAKE-DEPLOY-001-OPS, SAR-ORCA-BOT-002-DEPLOY-OPS, SAR-GRANT-UX-DEPLOY-001-OPS, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, RSI-18, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV, SAR-FILES-001-FIX-DEV]
+tasks: [SAR-MCP-SKILLS-DEPLOY-001-OPS, SAR-WEB-ASTRYX-DEPLOY-001-OPS, SAR-MCP-RUST-DEPLOY-001-OPS, SAR-PUBLISH-001-OPS, SAR-DEPLOY-001-OPS, SAR-BETA-001-OPS, SAR-MVP-002-BOT-CATALOG-DEV, SAR-MVP-002-BOT-CATALOG-DEV-FIX, SAR-MVP-003-BIDIRECTIONAL, SAR-MVP-003-BIDIRECTIONAL-OPS, SAR-MVP-003-BIDIRECTIONAL-OPS-RENEW, SAR-PUBLIC-SERVICE-OPS-READINESS, SAR-PUBLIC-SERVICE-OPEN-PREP, SAR-GOOGLE-CONNECT-001-DEV, SAR-GOOGLE-CONNECT-002-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-TESTER, SAR-SSE-INSTALL-001-OPS, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS, SAR-GROK-WEBHOOK-001-DEV, SAR-SERVICE-UI-001-OPS, SAR-HUMAN-PEER-001-DEV, SAR-HUMAN-PEER-001-OPS, SAR-REFACTOR-001-OPS, SAR-REFACTOR-002-OPS, SAR-RELEASE-001-OPS, SAR-RELEASE-002-OPS, SAR-RELEASE-003-OPS, SAR-PUBLISH-001-DEV, SAR-PUBLISH-001-RETENTION, SAR-PUBLISH-001-P03-DEPLOY, SAR-CONNECT-SIMPLE-001-DEV, SAR-CONNECT-SIMPLE-001-FIX-DEV, SAR-CONNECT-SIMPLE-001-OPS, SAR-CONNECT-SIMPLE-001-FOLLOWUP-DEV, SAR-AUTOSETUP-001-O04-DEV, SAR-AUTOSETUP-001-OPS, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-VULTR-MIGRATE-001, SAR-RELEASE-004-OPS, SAR-ORCA-BOT-001-OPS, SAR-ORCA-HOST-001-OPS, SAR-MCP-DEPLOY-001-OPS, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-EVENTS-DEPLOY-001-OPS, SAR-GROK-WAKE-002-DEV, SAR-GROK-WAKE-DEPLOY-001-OPS, SAR-ORCA-BOT-002-DEPLOY-OPS, SAR-GRANT-UX-DEPLOY-001-OPS, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, RSI-18, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV, SAR-FILES-001-FIX-DEV, SAR-REMOTE-KEY-SEAL-001-DEV]
 upstream: [D02, D03]
 summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검증·복귀 절차 및 held 항목을 기록한다
 ---
 
 # KnowsLink 운영자설명서 (D12) — 현재 서버 배포 계획
+
+## 원격 설치 개인키 봉인 배포 — SAR-REMOTE-KEY-SEAL-001-DEV (배포 준비, 미실행)
+
+원격 MCP 설치의 개인키를 `KNOWSLINK_SEAL_KEY`로 봉인해 relay 상태에 저장한다. 새 환경 변수와 migration은 없다. 봉인은 이 판이 처음 상태를 저장할 때(기동 직후 정리 주기) 모든 설치에 한 번에 일어난다.
+
+**배포 순서**
+
+1. **열쇠를 먼저 확인하고 백업한다.** 이 판부터 열쇠가 없으면 relay가 기동하지 않는다(Google 로그인을 켠 서버). 서버에서 `grep -c '^KNOWSLINK_SEAL_KEY=.' ~/deploy/knowslink-state/.env`가 1인지 본다. 이 값은 이전 배포 때 넣었지만 이번 과제에서 서버를 확인하지는 않았다. 주인이 자기 터미널에서 값을 꺼내 비밀번호 관리자에 둔다. 값은 Git·대화·로그·보고서에 남기지 않고, `.env`를 DB 백업과 같은 곳에 복사하지 않는다.
+2. **읽기만 하는 판 `2b740e4f`를 먼저 배포한다(추천).** 봉인된 값과 평문을 둘 다 읽고 쓰기는 예전 그대로다. 메모리·파일 배포를 이 커밋으로 하면 배포 횟수가 늘지 않는다.
+3. **봉인하는 판(이 과제의 병합 커밋)을 배포한다.** 배포 직전 백업은 평소처럼 만든다.
+4. **확인한다.** 아래 쿼리에서 두 수가 같아야 한다. 그다음 실제 원격 클라이언트로 메시지를 한 번 보낸다.
+
+   ```sql
+   SELECT count(*) FILTER (WHERE value->>'Private' LIKE 'sealed:%') AS sealed, count(*) AS total
+   FROM relay_state, jsonb_each(state::jsonb->'Remote'->'Installs');
+   ```
+
+5. **새 백업을 하나 만든다.** 봉인 뒤 백업이 가장 최근 백업이 되어야 평문이 든 백업이 14일 정리 대상이 된다.
+
+**되돌리기**
+
+- 3번 뒤에 되돌릴 때는 `2b740e4f`로 되돌린다. 봉인된 설치도 그대로 쓴다.
+- `2b740e4f`보다 앞선 판으로 되돌리면 relay가 상태를 읽지 못한다. 모든 요청이 503이고 `/healthz`만 정상이다. 데이터는 바뀌지 않으므로 `2b740e4f`나 이 판을 다시 올리면 낫는다. 옛 판이 설치를 죽은 것으로 보고 에이전트를 철회하지 않도록 일부러 이렇게 만들었다.
+- 2번을 건너뛰고 배포했다면 되돌릴 곳은 앞으로(고친 판)뿐이다. 배포 전 DB 백업을 복원하면 그 뒤의 상태를 잃는다.
+
+**열쇠를 잃으면** 원격 설치의 보내기와 토큰 갱신이 503이 된다. 설치와 에이전트는 지워지지 않는다. 옛 열쇠를 되돌려 넣으면 바로 낫는다. 열쇠를 찾을 수 없으면 유저마다 원격 앱을 다시 연결해야 한다(이어 쓰기로 같은 에이전트를 쓸 수 있다). 전에는 열쇠를 잃어도 webhook만 최대 1시간 쉬었으므로 1번의 백업이 중요해졌다.
+
+**옛 백업에는 평문이 남는다.** 이 판 전에 만든 백업에는 개인키가 평문으로 들어 있다. 백업은 14일 뒤 정리되지만 가장 최근 1개는 다음 백업이 생길 때까지 남는다. 봉인은 개인키 자체를 바꾸지 않으므로, 옛 백업에서 나온 개인키는 그 연결이 살아 있는 동안 계속 유효하다(연결은 쓸 때마다 30일씩 늘어난다). 옛 백업을 복원하면 평문을 읽고 다음 저장 때 봉인한다.
+
+**범위 밖(배포 때 주인이 정한다):** 개인키 교체(새 kid 발급·재연결)와 옛 백업의 즉시 삭제.
+
+**`KNOWSLINK_SEAL_KEY` 교체**는 아래 메모리 절의 열쇠 교체 절차와 같다. 로그의 `unreadable`에는 설치 개인키도 들어가지만 `moved`에는 들어가지 않는다(모든 저장이 옮기므로). 4번 쿼리의 조건을 `LIKE 'sealed:v2:a256gcm:<새 번호>:%'`로 바꿔 두 수가 같은지 본 뒤 옛 열쇠를 뺀다.
 
 ## 파일 주고받기 배포 — SAR-FILES-001-DEV (배포 준비, 미실행)
 
