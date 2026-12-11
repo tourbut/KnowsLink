@@ -4,7 +4,7 @@ title: 인터페이스설계서
 status: review
 updated: 2026-12-11
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, SAR-MCP-SKILLS-001-DEV, SAR-RECV-SENDER-NAME-001-DEV, SAR-PEER-NAME-EVENTS-FIX-001-DEV, SAR-PEER-NAME-EVENTS-FIX-002-DEV, SAR-ORCA-LINUX-BUNDLE-001-DEV, SAR-MEMORY-001-DEV]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, SAR-MCP-SKILLS-001-DEV, SAR-RECV-SENDER-NAME-001-DEV, SAR-PEER-NAME-EVENTS-FIX-001-DEV, SAR-PEER-NAME-EVENTS-FIX-002-DEV, SAR-ORCA-LINUX-BUNDLE-001-DEV, SAR-MEMORY-001-DEV, SAR-MEMORY-001-WEB]
 upstream: [D02]
 summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 ---
@@ -28,7 +28,22 @@ summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 - 주석: save는 `idempotentHint:false`, search·list는 `readOnlyHint:true`, update·delete는 `destructiveHint:true`다.
 - 토큰 검증은 지금과 같은 transaction에서 하고, 메모리 일은 그 commit 뒤 별도 transaction에서 한다. relay 행 잠금을 잡지 않기 위해서다.
 - 요청 본문 상한 32,768바이트는 그대로다. 호스트가 글자를 `\uXXXX`로 보내면 8 KB 안의 글도 `invalid_json`이 될 수 있다(제어 문자·`<>&`가 대부분인 글).
-- 웹 과제가 쓸 함수는 [모듈 설계](module-design.md)의 같은 과제 절에 있다. `/web/api` 경로와 화면은 SAR-MEMORY-001-WEB이 만든다.
+- 웹 화면의 경로는 아래 절이다.
+
+## 내 메모리 웹 화면 — SAR-MEMORY-001-WEB
+
+세션 회원의 owner만 쓴다(`internal/relay/memory_web.go`). `/web/api` 앞을 붙이면 같은 핸들러가 JSON으로 답한다.
+
+| 경로 | 입력 | 결과 |
+|---|---|---|
+| GET `/home/memory` | `agent`(없으면 유저 메모리), `q`(본문 글자 찾기), `cursor`(앞 쪽의 `Next`) | page `human-memory`. `Items`·`MaxItems`·`Bytes`·`MaxBytes`·`Size`·`MaxSize`(유저 전체 메모리 사용량과 상한), `User`·`Agents`(활성)·`Gone`(철회됐지만 메모리가 남은 에이전트)의 `Items`·`Size`, 고른 `Scope`·`ScopeAgent`, `Memories:[{ID,Text,When,Size,Unreadable}]`, `Next`, `Recent`, `Off`(저장 열쇠 없는 서버) |
+| POST `/home/memory/delete` | `agent`(유저 메모리는 빈 값), `id` | 303 `/home/memory?n=deleted`(+`agent`) |
+| POST `/home/memory/clear` | `agent`(필수) | 그 에이전트 메모리 전부 삭제 뒤 같은 곳으로 |
+
+- 모르는 agent와 남의 agent는 구별하지 않고 `/home/memory`로 돌린다. 남의 메모리 삭제는 `memory_not_found`(422)이고 남의 agent 전체 삭제는 아무것도 지우지 않는다.
+- 지우기는 되돌릴 수 없으므로 에이전트 철회처럼 5분 재확인이 필요하다(`reauth_required` 422). 보기는 세션만 있으면 된다.
+- 못 여는 행은 `Unreadable:true`·빈 `Text`로 ID·크기·시각만 보이고 지울 수 있다(`memoryOwnerPage`). MCP 도구는 지금처럼 `sealed_unreadable`로 거절한다. 유저 데이터 열쇠 자체를 못 열면 목록 대신 `Problem`을 보인다(운영 설정 문제일 수 있어 지우도록 유도하지 않는다).
+- 공개 ingress의 `/web/api/home/` 목록에 `memory`, `memory/delete`, `memory/clear`를 더했다.
 
 ## 웹 JSON API `/web/api` — SAR-WEB-ASTRYX-API-001-DEV
 

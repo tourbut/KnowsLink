@@ -221,9 +221,10 @@ const sections = [
   ['conversations', '/home', '홈'],
   ['friends', '/home/friends', '친구'],
   ['agents', '/home/agents', '에이전트'],
+  ['memory', '/home/memory', '메모리'],
 ];
 
-// MemberShell is human-head + human-nav: brand to home, the three sections and settings (display mode lives there).
+// MemberShell is human-head + human-nav: brand to home, the four sections and settings (display mode lives there).
 export function MemberShell({data, children}) {
   const t = useT();
   return (

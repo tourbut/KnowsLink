@@ -338,6 +338,7 @@ const backs = {
   '/home/friends': '친구 목록으로 돌아가기',
   '/home/legacy#gates': '승인 목록으로 돌아가기',
   '/home/agents': '내 에이전트로 돌아가기',
+  '/home/memory': '내 메모리로 돌아가기',
   '/home/legacy#pairs': '기존 연결 목록으로 돌아가기',
   '/home/account#language': '설정',
 };

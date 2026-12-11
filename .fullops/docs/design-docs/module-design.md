@@ -16,6 +16,7 @@ summary: 실제 프로그램 책임과 요구사항 및 검증을 연결한다
 - [seal.go](../../../internal/relay/seal.go): 열쇠 목록 `Sealer`(`NewSealer`, `Seal`, `Open`, `Reseal`, `Numbered`).
 - [owner_storage.go](../../../internal/relay/owner_storage.go): 메모리와 파일이 함께 쓰는 계층. `storageTx`(별도 transaction, 거절·장애 구분), `lockOwnerKey`(쓰기)·`readOwnerKey`(읽기), `recordAAD(kind, owner, agent, id)`, `storageUsage`, 기동 재봉인 `Reseal`.
 - [memory.go](../../../internal/relay/memory.go): 메모리 저장·쪽·수정·삭제와 `knowslink_memory_*` 도구.
+- [memory_web.go](../../../internal/relay/memory_web.go): 웹 화면 `/home/memory`와 지우기(SAR-MEMORY-001-WEB). 검증은 [memory_web_integration_test.go](../../../internal/relay/memory_web_integration_test.go).
 - [remote_mcp.go](../../../internal/relay/remote_mcp.go): `remoteToolCall`이 메모리 도구를 `afterCommit`으로 미루고 `runAfterCommit`이 commit 뒤 실행한다. Go `/mcp`와 내부 API가 같이 쓴다.
 - **웹이 부를 함수**(`*Service` 메서드, owner는 세션 회원의 `Owner`, agent `""`는 유저 메모리): `memoryPage(ctx, owner, agent, query, cursor) (MemoryPage, error)`, `memoryDelete(ctx, owner, agent, id) error`, `memoryClear(ctx, owner, agent) error`(그 에이전트 메모리 전부, `""`면 아무것도 지우지 않음), `storageUsage(ctx, owner) ([]Usage, error)`(철회된 에이전트 포함). `s.transaction` 안에서 부르지 않는다(연결 자리를 둘 쓴다).
 - 검증: [memory_integration_test.go](../../../internal/relay/memory_integration_test.go)(S1–S4·S6), [seal_test.go](../../../internal/relay/seal_test.go)(열쇠 교체), [main_test.go](../../../cmd/relay/main_test.go)(설정). 기록은 [QA 보고](../../tasks/SAR-MEMORY-001-DEV/qa/report.md)다.

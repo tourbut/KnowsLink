@@ -28,7 +28,7 @@ const HOSTS = 'https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md';
 const any = v => (Array.isArray(v) ? v.length > 0 : v && typeof v === 'object' ? Object.keys(v).length > 0 : !!v);
 
 // Section is a titled region: <section aria-labelledby> with its h2 (Heading takes no id, so the name is set directly).
-function Section({id, title, children, level = 2}) {
+export function Section({id, title, children, level = 2}) {
   return (
     <section id={id} aria-label={title}>
       <VStack gap={3}>
@@ -39,15 +39,15 @@ function Section({id, title, children, level = 2}) {
   );
 }
 
-const Muted = ({children, id}) => (
+export const Muted = ({children, id}) => (
   <Text as="p" type="supporting" id={id}>
     {children}
   </Text>
 );
-const P = ({children}) => <Text as="p">{children}</Text>;
+export const P = ({children}) => <Text as="p">{children}</Text>;
 
 // Field is a TextInput holding its own value; the page body remounts per view, so it starts from the server value.
-function Field({initial = '', ...props}) {
+export function Field({initial = '', ...props}) {
   const [v, setV] = useState(initial);
   return <TextInput {...props} value={v} onChange={setV} />;
 }
@@ -84,14 +84,14 @@ function ConsentForm({action, hidden, label, children, button}) {
   );
 }
 
-const Submit = ({label, aria, variant}) => (
+export const Submit = ({label, aria, variant}) => (
   <Button type="submit" variant={variant} label={aria ?? label}>
     {aria ? label : undefined}
   </Button>
 );
 
 // Details is <details>: a collapsed Collapsible; label replaces the trigger's accessible name like summary aria-label.
-function Details({summary, label, open = false, children}) {
+export function Details({summary, label, open = false, children}) {
   const trigger = label ? (
     <>
       <span aria-hidden="true">{summary}</span>
@@ -107,7 +107,7 @@ function Details({summary, label, open = false, children}) {
   );
 }
 
-function ReauthForm({aria}) {
+export function ReauthForm({aria}) {
   const t = useT();
   return (
     <ActionForm action="/auth/reauth">
@@ -330,6 +330,11 @@ function Agent({a, data}) {
           <P>
             <a href={`/home/receipts?agent=${encodeURIComponent(a.ID)}#receipt-form`} aria-label={t('요청 상태 조회: {{name .Name}} / {{.Short}}', v)}>
               {t('요청 상태 조회')}
+            </a>
+          </P>
+          <P>
+            <a href={`/home/memory?agent=${encodeURIComponent(a.ID)}`} aria-label={t('메모리 보기: {{name .Name}} / {{.Short}}', v)}>
+              {t('메모리 보기')}
             </a>
           </P>
           <P>

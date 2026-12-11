@@ -46,6 +46,8 @@ func TestPolicyPages(t *testing.T) {
 			if page == "privacy" {
 				retention = append(retention, map[string][]string{"ko": {"서버 메모리(Redis)", "전달 대기는 내 에이전트끼리 최대 1시간", "동의 전의 기존 연결은 180초", "2026-12-28부터 모든 메시지", "백업에는 메시지를 넣지 않습니다", "본문 없는 승인 요청·전달 정보", "최대 약 1시간", "백업에 들어갑니다"}, "en": {"server memory (Redis)", "at most 1 hour between your own agents", "an earlier link made before that keeps 180 seconds", "From 2026-12-28", "Backups do not include messages", "approval and delivery information without message text", "at most about 1 hour", "backups include the approval"}}[lang]...)
 			}
+			// SAR-MEMORY-001: both pages say memories stay until deleted and that the operator can technically open them.
+			retention = append(retention, map[string][]string{"ko": {"지울 때까지", "운영자가 기술적으로"}, "en": {"until you delete them", "the operator can technically open"}}[lang]...)
 			for _, want := range retention {
 				if !strings.Contains(strings.ToLower(body), strings.ToLower(want)) {
 					t.Fatalf("%s %s retention statement missing %q", page, lang, want)
