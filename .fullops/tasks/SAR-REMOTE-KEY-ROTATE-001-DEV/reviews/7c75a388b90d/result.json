@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "key": "SAR-REMOTE-KEY-ROTATE-001-DEV",
+  "base": "7c75a388b90d3fdb0f2d5219b523c050a581c4c0",
+  "head": "7c75a388b90d3fdb0f2d5219b523c050a581c4c0",
+  "reviewer_session": null,
+  "implementer_session": "dafb50bb-0dc1-42e4-87f6-cc63f89497d6",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-7cc04b81",
+  "snapshot_head": "7c75a388b90d3fdb0f2d5219b523c050a581c4c0",
+  "read_only": true,
+  "conclusion": null,
+  "files": [],
+  "findings": []
+}

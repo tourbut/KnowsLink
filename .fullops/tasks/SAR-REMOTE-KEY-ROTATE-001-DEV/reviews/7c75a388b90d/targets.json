@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "key": "SAR-REMOTE-KEY-ROTATE-001-DEV",
+  "base": "7c75a388b90d3fdb0f2d5219b523c050a581c4c0",
+  "merge_base": "7c75a388b90d3fdb0f2d5219b523c050a581c4c0",
+  "head": "7c75a388b90d3fdb0f2d5219b523c050a581c4c0",
+  "policy_sha256": "cdce7f68e775893271409647f184d2fdc2e6f2e7bdcbe51998428cfa188c65ad",
+  "files": []
+}
