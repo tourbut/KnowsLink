@@ -1,0 +1,162 @@
+{
+  "v": 1,
+  "base": "e3d314c69feeaad74d388369d5a0739e7165a06c",
+  "merge_base": "96134ae34e5620565e6bd495e0eef03f69f9635e",
+  "head": "d7373f70c2568890673bb0791eb625706ab39a7d",
+  "config_sha256": "7e6c86fd2bcb49281de7130467d63ac39ab774cc40341f7887fd870dad7cb5be",
+  "test_level": "lite",
+  "started_at": 1796955096,
+  "seconds": 87.8,
+  "commands": [
+    {
+      "name": "product-lint",
+      "kind": "lint",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "lint"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 15.6,
+      "reason": "",
+      "output_tail": "Compose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, web UI off by default, OPS override merges\npython3 scripts/check_public_ingress.py\nPublic ingress: Google/member and policy paths only; owner, administrative APIs and trial remain outside this rule\nbash deploy/knowslink/test_public_config.sh\nrendered public candidate; D12 review and edge app removal required before activation\nPublic config: render-only, private, default deny, no overwrite, validation failures propagated\nsh -n scripts/install_bot_mcp.sh\npython3 -m compileall -q -f scripts deploy\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\nmake[1]: Entering directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\ngo vet ./cmd/... ./internal/...\ngo vet -tags=integration,approvalfixture,autosetupfixture,browser,connectfixture,landingfixture,langfixture,namesfixture,orcafixture,receiptfixture ./cmd/... ./internal/...\ngo mod verify\nall modules verified\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\nmake[1]: Entering directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\nnpm run check --prefix adapters\n\n> @knowslink/adapters@0.0.0 check\n> npm run format:check && npm run lint && npm run typecheck\n\n\n> @knowslink/adapters@0.0.0 format:check\n> prettier --check src package.json tsconfig.json eslint.config.mjs mcp.json .cursor-plugin/plugin.json .mcp.json .grok-plugin/plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json config/local.mcp.json manifest.json hooks/hooks.json hooks/register.ts hooks/register.test.ts\n\nChecking formatting...\nAll matched files use Prettier code style!\n\n> @knowslink/adapters@0.0.0 lint\n> eslint src eslint.config.mjs\n\n\n> @knowslink/adapters@0.0.0 typecheck\n> tsc --noEmit\n\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\n--- stderr ---\n/src/deploy/knowslink/beta.sh: line 83: /tmp/tmp.SlrMGJ3jas/state/tunnel/config.public.yml: cannot overwrite existing file\nERROR: candidate exists or cannot be written; live config unchanged\nERROR: invalid tunnel UUID",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/dev/fullops/lint/logs/product-lint.log"
+    },
+    {
+      "name": "product-test",
+      "kind": "test",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "test"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 71.6,
+      "reason": "",
+      "output_tail": "  ---\n  duration_ms: 1.5768\n  type: 'test'\n  ...\n# Subtest: a refused connection logs the origin and the socket error code, never the credential\nok 9 - a refused connection logs the origin and the socket error code, never the credential\n  ---\n  duration_ms: 43.9487\n  type: 'test'\n  ...\n# Subtest: failure names a fetch-style TypeError cause\nok 10 - failure names a fetch-style TypeError cause\n  ---\n  duration_ms: 1.4041\n  type: 'test'\n  ...\n1..10\n# tests 10\n# suites 0\n# pass 10\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3274.349\n............\n----------------------------------------------------------------------\nRan 12 tests in 8.826s\n\nOK\nshell guard evidence workspace (kept): C:\\Users\\shin\\AppData\\Local\\Temp\\shell-guard-ws-ib18rzso\n....\n----------------------------------------------------------------------\nRan 4 tests in 48.417s\n\nOK\n\n  dist\\plugin.js  1.5mb\n\nDone in 189ms",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/dev/fullops/lint/logs/product-test.log"
+    }
+  ],
+  "findings": [
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "line": null,
+      "message": "580줄(이전 563, 상한 500).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "adapters/README.md",
+      "line": null,
+      "message": "530줄(이전 520, 상한 500).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "adapters/hooks/register.test.ts",
+      "line": null,
+      "message": "346줄(이전 308, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "adapters/hooks/register.ts",
+      "line": null,
+      "message": "321줄(이전 315, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "adapters/src/core.ts",
+      "line": null,
+      "message": "389줄(이전 350, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SLOP-002",
+      "severity": "WARNING",
+      "path": "adapters/src/core.ts",
+      "line": 130,
+      "message": "조건부 객체 스프레드",
+      "suggestion": "명시적 분기보다 읽기 쉬운지 검토한다"
+    },
+    {
+      "code": "SLOP-004",
+      "severity": "WARNING",
+      "path": "adapters/src/files.test.ts",
+      "line": 299,
+      "message": "디버그 출력 잔재 의심",
+      "suggestion": "필요한 사용자 출력인지 확인하고 디버그 잔재는 제거한다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/capacity.go",
+      "line": null,
+      "message": "308줄(이전 304, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/files.go",
+      "line": null,
+      "message": "540줄(이전 0, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/files_integration_test.go",
+      "line": null,
+      "message": "365줄(이전 0, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/http.go",
+      "line": null,
+      "message": "667줄(이전 662, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/store.go",
+      "line": null,
+      "message": "588줄(이전 583, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "mcp/src/shell.rs",
+      "line": null,
+      "message": "351줄(이전 336, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-002",
+      "severity": "WARNING",
+      "path": "",
+      "line": null,
+      "message": "변경 추가 2260줄 > 상한 400줄.",
+      "suggestion": "지시서의 예상 변경 규모와 차이·분할하지 않은 이유를 검토한다"
+    }
+  ],
+  "errors": 0,
+  "warnings": 14,
+  "unrunnable": 0,
+  "passed": true
+}

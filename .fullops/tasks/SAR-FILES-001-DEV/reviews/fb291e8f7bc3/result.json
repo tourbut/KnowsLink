@@ -1,0 +1,291 @@
+{
+  "v": 1,
+  "key": "SAR-FILES-001-DEV",
+  "base": "96134ae34e5620565e6bd495e0eef03f69f9635e",
+  "head": "fb291e8f7bc3d6b5ec756d468b7f8abbd32c95d2",
+  "reviewer_session": null,
+  "implementer_session": "2aa898a0-6e08-4134-ae0a-b33a5f5e9e74",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-94cdbb47",
+  "snapshot_head": "fb291e8f7bc3d6b5ec756d468b7f8abbd32c95d2",
+  "read_only": true,
+  "conclusion": null,
+  "files": [
+    {
+      "path": ".env.example",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/data-model.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/database-design.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/operations/ops-guide.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-FILES-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-FILES-001-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "Dockerfile",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/README.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/hooks/register.test.ts",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/hooks/register.ts",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/run-tests.mjs",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/skills/knowslink/SKILL.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/codex-session.ts",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/core.ts",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/files.test.ts",
+      "status": "A",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/files.ts",
+      "status": "A",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/inbox.ts",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp-files.ts",
+      "status": "A",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp-shared.ts",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp.ts",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/private-files.ts",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "cmd/relay/main.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "cmd/relay/main_test.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "compose.yaml",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "deploy/knowslink/tunnel/public-ingress.yml",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "docs/hosts.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/cleanup.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/ephemeral.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files.go",
+      "status": "A",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files_integration_test.go",
+      "status": "A",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files_test.go",
+      "status": "A",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/http.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/owner_storage.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_mcp.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_tools.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/store.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "mcp/Cargo.toml",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/catalog.rs",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/main.rs",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/shell.rs",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/shell_tests.rs",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "mcp/testdata/catalog.json",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "scripts/check_public_ingress.py",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    }
+  ],
+  "findings": []
+}
