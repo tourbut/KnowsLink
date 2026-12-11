@@ -4,12 +4,29 @@ title: 인터페이스설계서
 status: review
 updated: 2026-12-11
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, SAR-MCP-SKILLS-001-DEV, SAR-RECV-SENDER-NAME-001-DEV, SAR-PEER-NAME-EVENTS-FIX-001-DEV, SAR-PEER-NAME-EVENTS-FIX-002-DEV, SAR-ORCA-LINUX-BUNDLE-001-DEV, SAR-MEMORY-001-DEV, SAR-MEMORY-001-WEB]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, SAR-MCP-SKILLS-001-DEV, SAR-RECV-SENDER-NAME-001-DEV, SAR-PEER-NAME-EVENTS-FIX-001-DEV, SAR-PEER-NAME-EVENTS-FIX-002-DEV, SAR-ORCA-LINUX-BUNDLE-001-DEV, SAR-MEMORY-001-DEV, SAR-MEMORY-001-WEB, SAR-FILES-001-DEV]
 upstream: [D02]
 summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 ---
 
 # KnowsLink HTTP·adapter 계약
+
+## 파일 주고받기 — SAR-FILES-001-DEV
+
+| 원격 `/mcp` 도구 | 인자 | 결과 |
+|---|---|---|
+| `knowslink_file_send` | `to`, `file{name, mimeType, size, digest?{algorithm:"sha-256", value}, id?, data?}` | `data`(base64, 256 KB까지)가 있으면 `{state:"sent", file, notice}`. 없으면 `{state:"upload_required", file, upload{url, method:"PUT", headers, credentials:"omit", expiresAt}}` |
+| `knowslink_file_list` | 없음 | `{files:[file], untrusted:true}` |
+| `knowslink_file_receive` | `id`, `inline?` | `{file, download{url, …}, untrusted:true}`와 `resource_link`. `inline:true`면 주소 대신 내장 blob(256 KB까지) |
+| `knowslink_file_ack` | `id` | `{state:"acknowledged"}`. 서버에서 지운다. 여러 번 불러도 성공한다 |
+
+- `file`은 files 초안(`io.modelcontextprotocol/files`)의 FileInput과 같은 모양(`id`·`name`·`mimeType`·`size`·`digest`)에 `from`·`expiresAt`을 더했다. `digest.value`는 padding 없는 base64url이다. 초안의 `x-mcp-file`·`resultType: upload_required`·`requestState`는 쓰지 않는다(지원 호스트 없음, [QA 보고](../../tasks/SAR-FILES-001-DEV/qa/report.md)).
+- **주소** `PUT|GET /files/<토큰>`: 서버가 봉인한 토큰이라 위조·기한 지난 것은 저장소를 보지 않고 404다. 10분·1회, 새 주소를 받으면 앞의 것은 끝난다. Authorization 없이 쓴다. PUT은 선언한 크기와 정확히 같아야 하고, 성공 응답은 send와 같다. GET은 늘 `application/octet-stream`·`attachment`다. 한 번에 유저당 1개·프로세스당 8개(429 `capacity`), 하나에 2분까지다.
+- **규칙:** 상대 찾기·연결·철회 거절이 `knowslink_send`와 같다. 파일마다 원격 발신이면 서버가, 로컬 발신이면 adapter가 파일 ID를 담은 일반 text로 알린다. 알림이 실패하면 `notice:"not_sent"`이고 파일은 목록에 있다.
+- **이름:** 200바이트까지의 파일 이름 하나. 구분자·`..`·제어·서식 문자·Windows 예약 이름·앞뒤 점과 공백은 `file_name_invalid`.
+- **거절:** `file_too_large`, `file_name_invalid`, `file_quota`, `file_not_found`, `file_size_mismatch`, `file_digest_mismatch`, `file_link_invalid`, `storage_unavailable`(폴더나 `KNOWSLINK_DATA_KEYS` 없음), `invalid_schema`.
+- **본문 상한:** `knowslink_file_send`만 32 KB에 파일 인자 상한의 base64 크기를 더한다. 다른 호출은 32 KB 그대로다.
+- **로컬 adapter:** `POST /v1/files/{send,list,receive,ack}`(agent Bearer). 원격 도구와 같은 본문·결과이고 주소는 `url` 대신 `path`다. MCP 도구는 `public-node`에서 `knowslink_local_file_send{peer,path,confirmed}`·`_list`·`_receive{id}`이며 받은 파일은 `<연결 폴더>/files/<id>-<이름>`에만 쓴다. 열거나 실행하지 않는다.
 
 ## 원격 MCP 메모리 도구 — SAR-MEMORY-001-DEV
 

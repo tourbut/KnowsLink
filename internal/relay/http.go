@@ -52,8 +52,10 @@ func statusFor(err error) int {
 		return 401
 	case "sender_not_allowed", "human_invite_required", "disclosure_denied", "invalid_csrf", "approval_required":
 		return 403
-	case "idempotency_conflict", "id_collision", "duplicate_gate", "duplicate_result", "already_claimed", "invalid_lease", "invalid_gate", "key_exists", "capacity", "service_capacity":
+	case "idempotency_conflict", "id_collision", "duplicate_gate", "duplicate_result", "already_claimed", "invalid_lease", "invalid_gate", "key_exists", "capacity", "service_capacity", "file_quota":
 		return 409
+	case "file_not_found", "file_link_invalid":
+		return 404
 	case "rate_limited", "agent_rate":
 		return 429
 	case "unavailable", "abnormal_clock":
@@ -217,6 +219,7 @@ func (s *Service) Handler() http.Handler {
 	s.humanRoutes(mux)
 	s.agentRoutes(mux)
 	s.textRoutes(mux)
+	s.fileRoutes(mux)
 	mux.HandleFunc("GET /home/receipts", s.memberReceipt)
 	// Stdlib Sec-Fetch-Site/Origin check rejects cross-origin browser writes; non-browser agent calls carry neither header.
 	protected := crossOrigin.Handler(mux)
@@ -236,6 +239,8 @@ func (s *Service) Handler() http.Handler {
 	}))
 	root := http.NewServeMux()
 	root.HandleFunc("GET /v1/text/events", s.textEvents)
+	root.HandleFunc("PUT /files/{token}", s.fileTransfer)
+	root.HandleFunc("GET /files/{token}", s.fileTransfer)
 	root.Handle(webAPIPrefix+"/", webAPI(bounded))
 	root.Handle("/", s.webUI(bounded))
 	return root

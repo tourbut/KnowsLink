@@ -74,6 +74,8 @@ const ttlRefused =
   "The message TTL had expired or was too long: send it again as a new message with a shorter TTL.";
 const limited =
   "The relay is limiting traffic: retry after retry_at, or a little later if none is given. Retry uncertain sends with the same key/content.";
+const fileDamaged =
+  "The file did not arrive as declared and was dropped: call the same tool again.";
 export const NEXT_BY_CODE = new Map<string, string>([
   ["sender_not_allowed", pairRefused],
   ["human_invite_required", pairRefused],
@@ -93,20 +95,48 @@ export const NEXT_BY_CODE = new Map<string, string>([
     "idempotency_conflict",
     "This idempotency key was already used with different content: never reuse a key for different content; send new content with a new key.",
   ],
+  [
+    "file_too_large",
+    "The file is over the size limit (10 MB, or less if the relay is set so): tell the user.",
+  ],
+  [
+    "file_name_invalid",
+    "The relay refused the file name: ask the user for a copy with a plain name, then send that.",
+  ],
+  [
+    "file_quota",
+    "Too many files are waiting on the relay: send again after some are received or expire (1 hour).",
+  ],
+  [
+    "file_not_found",
+    "No such file is waiting: it was received, deleted or expired (1 hour). Check knowslink_local_file_list, or the sender must send it again.",
+  ],
+  [
+    "file_link_invalid",
+    "The one-time file link was wrong, used or expired: call the same tool again for a new link.",
+  ],
+  ["file_size_mismatch", fileDamaged],
+  ["file_digest_mismatch", fileDamaged],
+  ["storage_unavailable", "The relay cannot store files now: try again later."],
+  [
+    "file_path_refused",
+    "path must be the absolute path of a readable, non-empty regular file on this computer, with no link in it and outside the KnowsLink connection folder.",
+  ],
 ]);
 export function publicFailure(e: unknown) {
   const error =
     e instanceof Error && e.name === "TimeoutError"
       ? "relay unreachable"
       : e instanceof Error &&
-          /^(relay HTTP [0-9]{3}(?: [a-z_]+)?(?: retry_at=[0-9TZ:.-]+)?|relay unreachable)$/.test(
+          /^(relay HTTP [0-9]{3}(?: [a-z_]+)?(?: retry_at=[0-9TZ:.-]+)?|relay unreachable|file_[a-z_]+)$/.test(
             e.message,
           )
         ? e.message
         : "failed";
   // An outage must not read as a key or friend problem (SP-11, V07).
   const outage = /^relay (unreachable|HTTP 5)/.test(error);
-  const code = /^relay HTTP [0-9]{3} ([a-z_]+)/.exec(error)?.[1] ?? "";
+  const code =
+    /^(?:relay HTTP [0-9]{3} )?([a-z_]+)(?: |$)/.exec(error)?.[1] ?? "";
   return trialResult(
     {
       state: "failed",

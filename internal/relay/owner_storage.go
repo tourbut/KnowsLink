@@ -1,4 +1,4 @@
-// What an owner keeps on the server (memories, later files) lives in its own tables, never in the relay_state row, so it
+// What an owner keeps on the server (memories; for files see files.go) lives in its own tables, never in the relay_state row, so it
 // holds no relay row lock. Each owner's data is sealed with a random key of its own, and Service.DataKeys only wraps
 // those keys: replacing the master key rewraps one short row per owner, and deleting that row erases the owner's data.
 package relay
@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -94,7 +95,7 @@ func (s *Service) openOwnerKey(sealed, owner string) (*Sealer, error) {
 	return NewSealer("1:" + key)
 }
 
-// Usage is what one agent of an owner stores of one kind ("memory"); Agent "" is what the owner's agents share. A revoked
+// Usage is what one agent of an owner stores of one kind ("memory" or "file"); Agent "" is what the owner's agents share. A revoked
 // agent's data still counts.
 type Usage struct {
 	Kind  string `json:"kind"`
@@ -112,6 +113,27 @@ func (s *Service) storageUsage(ctx context.Context, owner string) ([]Usage, erro
 			out = append(out, Usage(r))
 		}
 		return err
+	})
+	if err != nil {
+		return out, err
+	}
+	// A file counts for the agent that sent it until it is acknowledged or expires (files.go).
+	_, err = s.transaction(ctx, func(st *State, _ time.Time) (any, error) {
+		files := map[string]*Usage{}
+		for _, f := range st.Files {
+			if f.Owner != owner || !f.Ready {
+				continue
+			}
+			if files[f.From] == nil {
+				files[f.From] = &Usage{Kind: "file", Agent: f.From}
+			}
+			files[f.From].Items++
+			files[f.From].Bytes += f.Size
+		}
+		for _, agent := range slices.Sorted(maps.Keys(files)) {
+			out = append(out, *files[agent])
+		}
+		return nil, nil
 	})
 	return out, err
 }

@@ -137,7 +137,7 @@ func run(ctx context.Context) error {
 	for _, server := range servers {
 		go func() { result <- server.ListenAndServe() }()
 	}
-	log.Printf("relay starting; vendor effects and disclosure disabled; email login configured=%t; google login configured=%t; synthetic signup=%t; events webhook configured=%t; internal mcp listener=%t; web app=%t; memories=%t", service.Mail != nil, service.Google != nil, service.SyntheticSignup, service.Sealer != nil, internal != nil, service.WebUI != nil, service.DataKeys != nil)
+	log.Printf("relay starting; vendor effects and disclosure disabled; email login configured=%t; google login configured=%t; synthetic signup=%t; events webhook configured=%t; internal mcp listener=%t; web app=%t; memories=%t; files=%t", service.Mail != nil, service.Google != nil, service.SyntheticSignup, service.Sealer != nil, internal != nil, service.WebUI != nil, service.DataKeys != nil, service.DataKeys != nil && service.Files.Dir != "")
 	select {
 	case err := <-result:
 		if !errors.Is(err, http.ErrServerClosed) {
@@ -172,6 +172,40 @@ func ownerStorage(service *relay.Service) (err error) {
 			return err
 		}
 	}
+	return fileSettings(service)
+}
+
+// fileSettings reads the file limits. Without a folder files are off; one that cannot be written stops startup instead
+// of failing every file later.
+func fileSettings(service *relay.Service) (err error) {
+	f := relay.DefaultFileSettings
+	most := int64(f.TTL / time.Second) // Redis keeps the records no longer
+	seconds := most
+	for name, limit := range map[string]*int64{"KNOWSLINK_FILE_BYTES": &f.ItemBytes, "KNOWSLINK_FILE_INLINE_BYTES": &f.InlineBytes, "KNOWSLINK_FILE_TTL_SECONDS": &seconds} {
+		if *limit, err = config.Limit(name, *limit); err != nil {
+			return err
+		}
+	}
+	// A tool argument is held in memory, so it has a ceiling of its own.
+	if f.InlineBytes > 1<<20 || seconds > most {
+		return errors.New("KNOWSLINK_FILE_INLINE_BYTES must be at most 1048576 and KNOWSLINK_FILE_TTL_SECONDS at most 3600")
+	}
+	f.TTL = time.Duration(seconds) * time.Second
+	switch keep := os.Getenv("KNOWSLINK_FILE_KEEP_ACKED"); keep {
+	case "", "0":
+	case "1":
+		f.KeepAcked = true
+	default:
+		return errors.New("KNOWSLINK_FILE_KEEP_ACKED must be empty, 0 or 1")
+	}
+	if f.Dir = os.Getenv("KNOWSLINK_FILE_DIR"); f.Dir != "" {
+		probe, err := os.CreateTemp(f.Dir, "probe-")
+		if err != nil {
+			return errors.New("KNOWSLINK_FILE_DIR must be a writable folder")
+		}
+		_, _ = probe.Close(), os.Remove(probe.Name())
+	}
+	service.Files = f
 	return nil
 }
 

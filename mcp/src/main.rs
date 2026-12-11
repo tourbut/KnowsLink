@@ -18,6 +18,7 @@ use shell::Shell;
 use std::net::SocketAddr;
 use std::process::ExitCode;
 use std::sync::Arc;
+use tokio::sync::Semaphore;
 
 fn env(key: &str) -> String {
     std::env::var(key).unwrap_or_default()
@@ -48,7 +49,21 @@ async fn main() -> ExitCode {
         eprintln!("KNOWSLINK_MCP_INTERNAL_URL must be http://host:port of the relay's internal listener");
         return ExitCode::FAILURE;
     }
-    let shell = Arc::new(Shell { client: Client::builder(TokioExecutor::new()).build_http(), internal, secret });
+    let file_bytes = match env("KNOWSLINK_FILE_INLINE_BYTES").as_str() {
+        "" => Some(256 << 10),
+        v => v.parse::<usize>().ok().filter(|n| *n > 0 && *n <= 1 << 20),
+    };
+    let Some(file_bytes) = file_bytes else {
+        eprintln!("KNOWSLINK_FILE_INLINE_BYTES must be from 1 to 1048576");
+        return ExitCode::FAILURE;
+    };
+    let shell = Arc::new(Shell {
+        client: Client::builder(TokioExecutor::new()).build_http(),
+        internal,
+        secret,
+        file_limit: file_bytes.div_ceil(3) * 4,
+        large: Semaphore::new(shell::LARGE_BODIES),
+    });
     let app = Router::new()
         .route("/mcp", post(mcp))
         .route("/healthz", get(|| async { "ok\n" }))

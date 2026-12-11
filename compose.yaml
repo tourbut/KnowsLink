@@ -66,11 +66,19 @@ services:
       KNOWSLINK_MEMORY_ITEM_BYTES: ${KNOWSLINK_MEMORY_ITEM_BYTES:-}
       KNOWSLINK_MEMORY_OWNER_BYTES: ${KNOWSLINK_MEMORY_OWNER_BYTES:-}
       KNOWSLINK_MEMORY_OWNER_ITEMS: ${KNOWSLINK_MEMORY_OWNER_ITEMS:-}
+      # Files between agents wait sealed in this volume for at most an hour; files stay off without KNOWSLINK_DATA_KEYS.
+      KNOWSLINK_FILE_DIR: /data/files
+      KNOWSLINK_FILE_BYTES: ${KNOWSLINK_FILE_BYTES:-}
+      KNOWSLINK_FILE_INLINE_BYTES: ${KNOWSLINK_FILE_INLINE_BYTES:-}
+      KNOWSLINK_FILE_TTL_SECONDS: ${KNOWSLINK_FILE_TTL_SECONDS:-}
+      KNOWSLINK_FILE_KEEP_ACKED: ${KNOWSLINK_FILE_KEEP_ACKED:-}
       # 1 serves the embedded web app; empty or 0 keeps the server-rendered pages (the rollback).
       KNOWSLINK_WEB_UI: ${KNOWSLINK_WEB_UI:-}
       # The internal MCP listener opens only with the secret and binds only the mcp-internal alias, not ingress (F-02).
       KNOWSLINK_MCP_INTERNAL_SECRET: ${KNOWSLINK_MCP_INTERNAL_SECRET:-}
       KNOWSLINK_MCP_INTERNAL_ADDR: relay-internal:8081
+    volumes:
+      - relay-files:/data/files
     ports: ["127.0.0.1:${RELAY_PORT:-8080}:8080"]
     depends_on:
       migrate:
@@ -94,6 +102,7 @@ services:
       KNOWSLINK_MCP_INTERNAL_SECRET: ${KNOWSLINK_MCP_INTERNAL_SECRET:-}
       KNOWSLINK_MCP_INTERNAL_URL: http://relay-internal:8081
       KNOWSLINK_MCP_ADDR: 0.0.0.0:8090
+      KNOWSLINK_FILE_INLINE_BYTES: ${KNOWSLINK_FILE_INLINE_BYTES:-}
     ports: ["127.0.0.1:${MCP_PORT:-8090}:8090"]
     depends_on:
       relay:
@@ -117,6 +126,7 @@ services:
     networks: [ingress]
 volumes:
   postgres-data:
+  relay-files:
 networks:
   database:
     internal: true

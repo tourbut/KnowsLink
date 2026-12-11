@@ -52,8 +52,18 @@ func (s *Service) remoteMCP(w http.ResponseWriter, r *http.Request) {
 	o := s.remoteOrigin()
 	var in remoteRequest
 	// A 4096-byte text can need the whole raw envelope budget once a host JSON-escapes it.
-	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, rawEnvelopeLimit))
-	if err != nil || Strict(raw, &in) != nil || in.JSONRPC != "2.0" || len(in.Method) > 128 {
+	// Only a file's bytes may pass it (fileBody); boundedHTTP has read and bounded the body.
+	raw, err := io.ReadAll(r.Body)
+	if err == nil {
+		err = Strict(raw, &in)
+	}
+	if len(raw) > rawEnvelopeLimit {
+		if tool, _, _ := remoteCallParams(in.Params, ""); in.Method != "tools/call" || tool != fileToolPrefix+"send" {
+			respond(w, nil, fault("invalid_json"))
+			return
+		}
+	}
+	if err != nil || in.JSONRPC != "2.0" || len(in.Method) > 128 {
 		writeJSON(w, 400, map[string]string{"error": "invalid_request"})
 		return
 	}
@@ -185,9 +195,27 @@ func runAfterCommit(ctx context.Context, v any, err error) (any, error) {
 	return v, err
 }
 
-// remoteToolCall is remoteCall for every tool: memory tools use their own tables, so they run after the commit.
+// remoteToolCall is remoteCall for every tool: memory tools use their own tables and file tools the disk, so that work
+// runs after the commit.
 func (s *Service) remoteToolCall(st *State, i *remoteInstall, params json.RawMessage, name string, now time.Time) (any, error) {
 	tool, args, e := remoteCallParams(params, name)
+	if op, ok := strings.CutPrefix(tool, fileToolPrefix); ok {
+		v, err := s.fileCall(st, fileCaller{i.Agent, i.Kid, true}, op, args, now)
+		if err != nil {
+			return nil, err
+		}
+		work, later := v.(afterCommit)
+		if !later {
+			return fileToolResult(v), nil
+		}
+		return afterCommit(func(ctx context.Context) (any, error) {
+			v, err := work(ctx)
+			if err != nil {
+				return nil, err
+			}
+			return fileToolResult(v), nil
+		}), nil
+	}
 	if e != nil || !strings.HasPrefix(tool, memoryToolPrefix) {
 		return st.remoteCall(i, params, name, now)
 	}

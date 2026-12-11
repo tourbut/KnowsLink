@@ -6,6 +6,7 @@
 # /assets/ (hashed js/css) and /web/api/ (the same page and action paths as the rules above) serve the web app when
 # KNOWSLINK_WEB_UI=1 (SAR-WEB-ASTRYX-001); the relay answers 404 for them in template mode.
 # /v1/contacts is the list (also ?names=1): the rule matches the path only, never the query. The relay answers 401 without an agent token.
+# /files/<token> is a one-time upload or download address the relay sealed (SAR-FILES-001); any other token gets 404.
 # /mcp goes to the Rust mcp service first (SAR-MCP-RUST-001); OAuth and .well-known stay on relay. The relay rule
 # still lists /mcp, so rollback is deleting only this first rule.
 - hostname: link.knowslog.com
@@ -15,7 +16,7 @@
     access:
       required: false
 - hostname: link.knowslog.com
-  path: '^(/|/privacy|/terms|/auth/(google(/callback)?|start|verify|reauth|logout(-all)?)|/home(/.*)?|/lang/(ko|en)|/connect/[A-Za-z0-9_-]{43}|/v1/connect/(start|poll|info|prepare|complete)|/v1/text/(send|pull|persist|ack|events|seen)|/v1/contacts|/v1/contacts/[a-z][a-z0-9_:-]*|/v1/keys/[a-z][a-z0-9_:-]*/[A-Za-z0-9_:-]+|/v1/receipts/[0-9a-f-]+|/mcp|/\.well-known/(oauth-protected-resource(/mcp)?|oauth-authorization-server)|/remote/oauth/(register|authorize|token|revoke)|/remote/consent/[A-Za-z0-9_-]{43}|/assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(js|css)|/web/api(/|/auth/(google|start|verify|reauth|logout(-all)?)|/home(/(name|friends(/request|/decision|/[A-Za-z0-9_:%-]+)?|agents|memory(/delete|/clear)?|account|new|conversation(/send)?|legacy|receipts|connections/[A-Za-z0-9_:%-]+|gates/[A-Za-z0-9_:%-]+(/deny)?|profile|agent-name|friend-code|self-connect|language|grant-(create|revoke)|routine-(set|remove)|device-confirm|connect|invite-(deny|decision)|invites|confirm|cancel|attempt-remove|key-revoke|agent-revoke|unpair))?|/lang/(ko|en)|/connect/[A-Za-z0-9_-]{43}|/remote/consent/[A-Za-z0-9_-]{43})|/install/[0-9]+\.[0-9]+\.[0-9]+/(knowslink-setup\.(ps1|sh)|knowslink-(claude|codex)-plugin\.zip|knowslink-orca-linux\.tar\.gz))$'
+  path: '^(/|/privacy|/terms|/auth/(google(/callback)?|start|verify|reauth|logout(-all)?)|/home(/.*)?|/lang/(ko|en)|/connect/[A-Za-z0-9_-]{43}|/v1/connect/(start|poll|info|prepare|complete)|/v1/text/(send|pull|persist|ack|events|seen)|/v1/files/(send|list|receive|ack)|/files/[A-Za-z0-9_-]{64,512}|/v1/contacts|/v1/contacts/[a-z][a-z0-9_:-]*|/v1/keys/[a-z][a-z0-9_:-]*/[A-Za-z0-9_:-]+|/v1/receipts/[0-9a-f-]+|/mcp|/\.well-known/(oauth-protected-resource(/mcp)?|oauth-authorization-server)|/remote/oauth/(register|authorize|token|revoke)|/remote/consent/[A-Za-z0-9_-]{43}|/assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(js|css)|/web/api(/|/auth/(google|start|verify|reauth|logout(-all)?)|/home(/(name|friends(/request|/decision|/[A-Za-z0-9_:%-]+)?|agents|memory(/delete|/clear)?|account|new|conversation(/send)?|legacy|receipts|connections/[A-Za-z0-9_:%-]+|gates/[A-Za-z0-9_:%-]+(/deny)?|profile|agent-name|friend-code|self-connect|language|grant-(create|revoke)|routine-(set|remove)|device-confirm|connect|invite-(deny|decision)|invites|confirm|cancel|attempt-remove|key-revoke|agent-revoke|unpair))?|/lang/(ko|en)|/connect/[A-Za-z0-9_-]{43}|/remote/consent/[A-Za-z0-9_-]{43})|/install/[0-9]+\.[0-9]+\.[0-9]+/(knowslink-setup\.(ps1|sh)|knowslink-(claude|codex)-plugin\.zip|knowslink-orca-linux\.tar\.gz))$'
   service: http://relay:8080
   originRequest:
     access:

@@ -7,8 +7,10 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/tourbut/KnowsLink/internal/relay"
 	"github.com/tourbut/KnowsLink/web"
@@ -86,6 +88,33 @@ func TestOwnerStorage(t *testing.T) {
 	for _, bad := range [][3]string{{key("a"), "", ""}, {"1:" + key("s"), key("s"), ""}, {"1:x", "", ""}, {"1:" + key("a"), "", "0"}, {"1:" + key("a"), "", "x"}} {
 		if _, err := set(bad[0], bad[1], bad[2]); err == nil || strings.Contains(err.Error(), key("a")) {
 			t.Fatal("accepted or echoed", bad, err)
+		}
+	}
+}
+
+func TestFileSettings(t *testing.T) {
+	set := func(dir, inline, seconds, keep string) (relay.FileSettings, error) {
+		t.Setenv("KNOWSLINK_FILE_DIR", dir)
+		t.Setenv("KNOWSLINK_FILE_INLINE_BYTES", inline)
+		t.Setenv("KNOWSLINK_FILE_TTL_SECONDS", seconds)
+		t.Setenv("KNOWSLINK_FILE_KEEP_ACKED", keep)
+		s := &relay.Service{}
+		err := fileSettings(s)
+		return s.Files, err
+	}
+	if f, err := set("", "", "", ""); err != nil || f != relay.DefaultFileSettings {
+		t.Fatal("unset", f, err)
+	}
+	dir := t.TempDir()
+	if f, err := set(dir, "1000", "60", "1"); err != nil || f != (relay.FileSettings{Dir: dir, ItemBytes: 10 << 20, InlineBytes: 1000, TTL: time.Minute, KeepAcked: true}) {
+		t.Fatal("set", f, err)
+	}
+	if left, err := os.ReadDir(dir); err != nil || len(left) != 0 {
+		t.Fatal("the write check leaves a file", err)
+	}
+	for _, bad := range [][4]string{{dir + "/none", "", "", ""}, {dir, "1048577", "", ""}, {dir, "0", "", ""}, {dir, "", "3601", ""}, {dir, "", "", "yes"}} {
+		if _, err := set(bad[0], bad[1], bad[2], bad[3]); err == nil {
+			t.Fatal("accepted", bad)
 		}
 	}
 }
