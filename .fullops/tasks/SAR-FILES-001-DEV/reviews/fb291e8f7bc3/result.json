@@ -3,47 +3,47 @@
   "key": "SAR-FILES-001-DEV",
   "base": "96134ae34e5620565e6bd495e0eef03f69f9635e",
   "head": "fb291e8f7bc3d6b5ec756d468b7f8abbd32c95d2",
-  "reviewer_session": null,
+  "reviewer_session": "df7e6a69-9a32-4e89-9ded-aac01078b3a4",
   "implementer_session": "2aa898a0-6e08-4134-ae0a-b33a5f5e9e74",
   "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-94cdbb47",
   "snapshot_head": "fb291e8f7bc3d6b5ec756d468b7f8abbd32c95d2",
   "read_only": true,
-  "conclusion": null,
+  "conclusion": "accept",
   "files": [
     {
       "path": ".env.example",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": ".fullops/docs/design-docs/data-model.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": ".fullops/docs/design-docs/database-design.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": ".fullops/docs/design-docs/interface-design.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": ".fullops/docs/design-docs/module-design.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": ".fullops/docs/operations/ops-guide.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
@@ -61,231 +61,286 @@
     {
       "path": "Dockerfile",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/README.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/hooks/register.test.ts",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/hooks/register.ts",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/run-tests.mjs",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/skills/knowslink/SKILL.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/src/codex-session.ts",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/src/core.ts",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/src/files.test.ts",
       "status": "A",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/src/files.ts",
       "status": "A",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/src/inbox.ts",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/src/mcp-files.ts",
       "status": "A",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/src/mcp-shared.ts",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/src/mcp.ts",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "adapters/src/private-files.ts",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "cmd/relay/main.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "cmd/relay/main_test.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "compose.yaml",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "deploy/knowslink/tunnel/public-ingress.yml",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "docs/hosts.md",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/capacity.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/cleanup.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/ephemeral.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/files.go",
       "status": "A",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/files_integration_test.go",
       "status": "A",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/files_test.go",
       "status": "A",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/http.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/owner_storage.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/remote_mcp.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/remote_tools.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "internal/relay/store.go",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "mcp/Cargo.toml",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "mcp/src/catalog.rs",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "mcp/src/main.rs",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "mcp/src/shell.rs",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "mcp/src/shell_tests.rs",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "mcp/testdata/catalog.json",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     },
     {
       "path": "scripts/check_public_ingress.py",
       "status": "M",
-      "review_status": null,
+      "review_status": "reviewed",
       "reason": ""
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "severity": "medium",
+      "resolved": false,
+      "path": "internal/relay/files.go",
+      "start_line": 368,
+      "end_line": 379,
+      "category": "availability",
+      "content": "[받는 쪽이 보낸 유저의 전송 칸을 막음] 전송 잠금 키 link.Owner는 올리기·받기 모두 보낸 유저(f.Owner, fileLink 330행)다. 받는 사람이 내려받기를 천천히 읽으면 최대 2분(쓰기 기한 2분 10초) 동안 보낸 유저의 모든 올리기와, 그 유저 파일을 받는 다른 상대의 내려받기가 429 capacity가 된다. 파일은 ack 전까지 남고 file_receive로 새 주소를 계속 받을 수 있어, 연결된 상대 한 명이 파일 기한 1시간 동안 반복할 수 있다. 악의가 없어도 A가 B와 C에게 보낸 두 파일을 둘이 같은 때 받으면 한쪽이 실패하고 adapter는 재시도하지 않는다. 프로세스 전체 8칸도 같은 방법으로 찬다. 코드로 확인했고 실행하지 않았다. 수정: get 토큰에 받는 에이전트의 유저를 넣어 그 값으로 잠근다."
+    },
+    {
+      "severity": "medium",
+      "resolved": false,
+      "path": "internal/relay/files.go",
+      "start_line": 385,
+      "end_line": 399,
+      "category": "availability",
+      "content": "[쓴 주소로 relay 행 잠금을 제한 없이 부름] fileTransfer는 boundedHTTP 밖이라 요청 횟수 제한(st.hit)과 공유 입장 제한이 없다. 이미 쓴 주소나 교체된 주소도 봉인·기한은 맞으므로 openFileLink를 통과하고, 매번 s.transaction이 relay 상태 행을 잠그고 상태를 다시 저장한 뒤 404를 낸다(거절도 SaveRelay·commit까지 간다, store.go 203-241행). 주소 하나로 10분 동안 인증 없이 반복할 수 있고 막는 것은 유저당 동시 1개뿐이다. 다른 모든 쓰기 경로와 같은 행을 쓰므로 서비스 전체가 느려진다. 355행 주석 'only a holder of an unused address gets past the first check'와도 다르다. 코드로 확인했고 부하는 재지 않았다. 수정: 잠금 없는 snapshot(s.live)에서 Link 해시를 먼저 보거나, clientIP·유저 bucket으로 st.hit를 적용한다."
+    },
+    {
+      "severity": "medium",
+      "resolved": false,
+      "path": "mcp/src/shell.rs",
+      "start_line": 248,
+      "end_line": 259,
+      "category": "availability",
+      "content": "[인증 전에 큰 본문 8칸을 잡음] large 칸은 토큰 확인 전에 Content-Length만 보고 잡고 본문을 다 받을 때까지(최대 10초) 쥔다. 토큰 없는 요청 8개가 Content-Length 40000을 선언하고 본문을 천천히 보내면 모든 유저의 작은 파일 인자 보내기가 503이 된다. 반복이 쉽고 횟수 제한이 없다. 주소로 보내기와 32 KB 이하 호출은 영향이 없어 high는 아니다. relay boundedHTTP가 지키는 규칙(느리거나 익명인 발신자는 자기 연결만 잡는다)과 어긋난다. 코드로 확인했고 실행하지 않았다. 수정: 큰 본문일 때 /internal/mcp/auth로 토큰을 먼저 확인한 뒤 칸을 잡는다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "internal/relay/files.go",
+      "start_line": 126,
+      "end_line": 134,
+      "category": "availability",
+      "content": "[올리지 않은 예약도 개수 상한을 씀] upload_required 기록은 바이트 없이 12분간 유저당 20·전체 100에 센다. 유저 5명이 예약만 20개씩 하면 모든 유저가 file_quota를 받는다. 로컬 adapter의 올리기가 429 등으로 실패해도 예약이 남아 재시도 20번이면 그 유저가 막힌다. 메시지 큐와 같은 몫이라 알려진 선택이지만, 파일 예약은 비용이 없다. 수정 후보: 올리지 않은 예약에 더 작은 상한을 둔다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": ".fullops/docs/operations/ops-guide.md",
+      "start_line": null,
+      "end_line": null,
+      "category": "documentation",
+      "content": "[파일을 끄면 봉인 파일이 볼륨에 남음] '파일만 끄려면 KNOWSLINK_FILE_DIR을 비우고'대로 하면 storedFiles가 빈 목록을 돌려 정리가 멈춘다. 이미지 롤백도 같다. 1시간 안에 지운다는 약속과 달리 남은 봉인 파일이 다시 켤 때까지 남는다. 문서는 다시 올렸을 때 지워진다고만 적었다. 수정: 끄기·롤백 절차에 볼륨을 비우는 단계를 적는다."
+    },
+    {
+      "severity": "low",
+      "resolved": false,
+      "path": "internal/relay/owner_storage.go",
+      "start_line": 120,
+      "end_line": 137,
+      "category": "performance",
+      "content": "[사용량 조회가 relay 행 잠금을 잡음] storageUsage가 파일을 세려고 s.transaction(쓰기 트랜잭션)을 연다. 이 함수를 main의 메모리 화면(memory_web.go 93행)이 부르고 kind file은 버리므로, 병합 뒤 화면을 열 때마다 상태 전체를 읽고 쓰는 트랜잭션이 하나 는다. 파일 머리 주석의 'holds no relay row lock'과도 어긋난다. 결과 값은 맞다. 수정 후보: 잠금 없는 읽기(ReadRelay)나 snapshot을 쓴다."
+    }
+  ]
 }
