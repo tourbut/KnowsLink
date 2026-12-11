@@ -33,6 +33,19 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 
 살아 있는 원격 연결마다 서명 키를 새로 만들고 옛 키를 철회한다. 봉인 전 백업에 평문으로 남은 개인키를 쓸모없게 만드는 배포다. 사용자는 다시 로그인하거나 다시 연결하지 않는다. 새 환경 변수와 migration은 없다.
 
+**운영 현황(2026-12-11):** 1~3단계는 끝났다. 운영은 봉인 판 `3bfb4191`(= `1a898cdd` + 정책 시행일), 읽기 판은 `91b319f1`(= `2b740e4f` + 시행일)이다. 4단계 전에 `SAR-DEPLOY-BETA-MCP-FIX-001-DEV`(배포 중 `beta.sh up`이 mcp를 멈춘 문제)를 병합해 그 판으로 배포한다.
+
+**배포 직전 사전 확인(멈춤 조건, 쿠어 지시 2026-12-11).** 교체는 원격 연결이 있는 에이전트마다 키 기록을 하나 늘린다. 상한은 20이다. 배포 직전에 아래 쿼리로 원격 연결이 있는 에이전트의 키 기록 수를 본다. **18 이상인 에이전트가 하나라도 있으면 배포를 멈추고 쿠어에게 알린다**(교체 뒤 19 이상이면 이어 쓰기·새 키 추가 여유가 1 이하다). 출력은 수만 본다.
+
+```sql
+SELECT count(*) FILTER (WHERE n >= 18) AS near_limit, max(n) AS max_keys, count(*) AS agents
+FROM (SELECT a.key, (SELECT count(*) FROM jsonb_object_keys(a.value->'Keys')) AS n
+      FROM relay_state, jsonb_each(state::jsonb->'Agents') a
+      WHERE a.key IN (SELECT i.value->>'Agent' FROM relay_state, jsonb_each(state::jsonb->'Remote'->'Installs') i)) t;
+```
+
+`near_limit`가 0이어야 진행한다.
+
 **배포 순서**
 
 | 단계 | 올리는 것 | 되돌리기 |
