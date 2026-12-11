@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-REMOTE-KEY-SEAL-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "remoteInstall.Private 평문 저장 봉인(쿠어 승인), 메모리 리뷰 low 1·2 포함",
+  "request_file": ".fullops/tasks/SAR-REMOTE-KEY-SEAL-001-DEV/request.md",
+  "request_sha256": "ff472142cbfaf18d3498bf07a298e077626000329852606e2e64c0d6436b9e11",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796956534,
+  "history": []
+}
