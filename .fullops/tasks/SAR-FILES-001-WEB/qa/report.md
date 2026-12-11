@@ -121,3 +121,7 @@ npm run build (web)                                                  built
 
 - 로컬 plugin이 보내는 파일 알림(`adapters/src/files.ts`)은 영어 그대로다. 승인 범위 밖이고 보내는 쪽은 받는 사람의 언어를 모른다.
 - 운영 배포는 하지 않았다.
+
+## lint
+
+`fullops lint --from origin/main`: ERROR 0 / WARNING 4(SIZE-001, 모두 앞서 상한을 넘은 파일). 제품 lint·test 포함.
