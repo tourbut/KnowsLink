@@ -35,6 +35,19 @@ func RedisURL() (string, error) {
 	return value, nil
 }
 
+// Limit reads a positive whole number, or fallback when the variable is unset.
+func Limit(name string, fallback int64) (int64, error) {
+	value := os.Getenv(name)
+	if value == "" {
+		return fallback, nil
+	}
+	n, err := strconv.ParseInt(value, 10, 32)
+	if err != nil || n < 1 {
+		return 0, errors.New(name + " must be a positive whole number")
+	}
+	return n, nil
+}
+
 func ListenAddress() (string, error) {
 	value := os.Getenv("RELAY_ADDR")
 	if value == "" {

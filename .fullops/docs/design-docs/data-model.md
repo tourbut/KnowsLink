@@ -2,14 +2,22 @@
 id: D06
 title: 엔티티정의서
 status: review
-updated: 2026-11-12
+updated: 2026-12-11
 owner: dev
-tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001]
+tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-MEMORY-001-DEV]
 upstream: [D02]
 summary: shared JSON 업무 엔티티와 권한 및 보존 경계를 정의한다
 ---
 
 # KnowsLink 업무 엔티티·DB·CRUD
+
+## SAR-MEMORY-001-DEV 메모리
+
+- **유저 메모리:** `agent`가 비어 있다. 같은 owner의 활성 에이전트 모두가 읽고 쓴다.
+- **에이전트별 메모리:** 그 에이전트만 읽고 쓴다. 같은 owner의 다른 에이전트도 못 본다.
+- 다른 owner·친구·연락처에는 어느 것도 보이지 않는다. 연결(pair)·grant는 메모리 권한이 아니다.
+- 에이전트를 철회해도 그 메모리는 남고 사용량에 센다. 이어 쓰기(reattach)는 agent ID가 그대로라 메모리도 이어진다.
+- 보관 기한은 없다. 유저가 지우거나 계정을 삭제할 때 지워진다. 물리 설계는 [DB 설계](database-design.md)의 같은 과제 절이다.
 
 ## SAR-MSG-EPHEMERAL-001 메시지 엔티티 위치
 

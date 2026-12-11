@@ -2,14 +2,31 @@
 id: D07
 title: 데이터베이스설계서
 status: review
-updated: 2026-11-30
+updated: 2026-12-11
 owner: dev
-tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV]
+tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-MEMORY-001-DEV]
 upstream: [D02]
 summary: singleton Postgres 상태와 epoch CAS 및 처리량 한계를 정의한다
 ---
 
 # KnowsLink DB 설계
+
+## SAR-MEMORY-001-DEV 메모리 저장과 봉인
+
+메모리는 `relay_state` JSON에 넣지 않고 새 테이블 두 개에 둔다(migration `00005_owner_storage.sql`, 쿼리 `db/queries/storage.sql`).
+
+| 테이블 | 열 | 뜻 |
+|---|---|---|
+| `owner_keys` | `owner` PK, `sealed` | 유저마다 무작위 데이터 열쇠 하나. 주 열쇠로 감싼 값만 있다 |
+| `memories` | `id` PK(UUIDv7), `owner` FK(삭제 연쇄), `agent`(NULL = 유저 메모리), `sealed`, `bytes`, `created`, `updated` | `bytes`는 평문 바이트 수. 인덱스 `(owner, agent, id)` |
+
+- **봉인 형식:** 번호 있는 열쇠는 `sealed:v2:a256gcm:<열쇠 번호>:<base64(nonce‖암호문)>`을 쓴다. 번호 없는 열쇠(지금의 `KNOWSLINK_SEAL_KEY`)는 지금처럼 `sealed:v1:`을 써서 옛 relay로 되돌려도 열린다. 두 형식 모두 계속 열린다. v1은 목록의 열쇠를 차례로 시험한다.
+- **두 단계 열쇠:** 주 열쇠 `KNOWSLINK_DATA_KEYS`는 `owner_keys.sealed`만 감싼다(AAD `owner-key`·owner). 본문은 유저 데이터 열쇠로 봉인한다(AAD = 종류·owner·agent·ID, NUL 구분, `recordAAD`). 주 열쇠를 바꿔도 본문은 다시 봉인하지 않는다.
+- **열쇠 교체:** 열쇠 목록은 `<번호>:<열쇠>`를 쉼표로 잇는다. 첫 열쇠로 봉인하고 모두로 연다. relay는 기동 때 `Service.Reseal`로 옛 열쇠의 값(`owner_keys`, 번호 열쇠로 바꾼 뒤의 webhook 비밀)을 첫 열쇠로 옮긴다. 이동 중에도 읽기·쓰기가 된다.
+- **계정 삭제:** `DELETE FROM owner_keys WHERE owner = …` 한 줄이 열쇠와 그 유저의 모든 메모리를 함께 지운다. 옛 백업에는 감싼 열쇠와 본문이 백업 보관 기한(14일)까지 남는다.
+- **상한과 잠금:** 쓰기는 그 유저의 `owner_keys` 행을 `FOR UPDATE`로 잡아 상한 검사를 차례로 한다. relay 상태 행은 잡지 않는다. 상한은 메모리 하나 8 KB, 유저당 1 MB·1,000개이고 환경 변수로 바꾼다.
+- **사용량:** `StorageUsage`가 유저의 `kind`·`agent`별 개수·바이트를 인덱스로 센다. 별도 집계 행이 없어 어긋나지 않는다. 파일은 같은 쿼리에 `UNION ALL`로 `kind` 하나를 더한다.
+- **Down:** 저장한 메모리를 지우지 않도록 항상 실패한다. 옛 relay는 두 테이블을 무시하므로 코드만 되돌리면 된다.
 
 ## SAR-AGENT-REATTACH-001-DEV 이어 쓰기 저장
 

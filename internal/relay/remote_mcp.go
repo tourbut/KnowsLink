@@ -2,12 +2,14 @@
 package relay
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -119,11 +121,12 @@ func (s *Service) remoteMCP(w http.ResponseWriter, r *http.Request) {
 		case "events/poll":
 			return st.remotePoll(id, i, in.Params, now)
 		case "tools/call":
-			return st.remoteCall(i, in.Params, "", now)
+			return s.remoteToolCall(st, i, in.Params, "", now)
 		default:
 			return nil, fault("unsupported_method")
 		}
 	})
+	v, err = runAfterCommit(r.Context(), v, err)
 	remoteReply(w, in, modern, v, err)
 }
 
@@ -139,23 +142,63 @@ func remoteDenied(w http.ResponseWriter, origin string, err error) {
 	writeJSON(w, 401, map[string]string{"error": "invalid_token"})
 }
 
-// remoteCall runs tools/call params for installation i; a non-empty name must match params.name (the internal API's path).
-func (st *State) remoteCall(i *remoteInstall, params json.RawMessage, name string, now time.Time) (any, error) {
+// remoteCallParams reads tools/call params; a non-empty name must match params.name (the internal API's path).
+func remoteCallParams(params json.RawMessage, name string) (tool string, args json.RawMessage, err error) {
 	var p struct {
 		Name      string          `json:"name"`
 		Arguments json.RawMessage `json:"arguments"`
 		Meta      json.RawMessage `json:"_meta,omitempty"`
 	}
 	if Strict(params, &p) != nil || (name != "" && p.Name != name) {
-		return nil, fault("invalid_schema")
+		return "", nil, fault("invalid_schema")
 	}
-	value, e := st.remoteTool(i, p.Name, p.Arguments, now)
+	return p.Name, p.Arguments, nil
+}
+
+// remoteCall runs tools/call params for installation i inside the caller's transaction.
+func (st *State) remoteCall(i *remoteInstall, params json.RawMessage, name string, now time.Time) (any, error) {
+	tool, args, e := remoteCallParams(params, name)
 	if e != nil {
 		return nil, e
 	}
+	value, e := st.remoteTool(i, tool, args, now)
+	if e != nil {
+		return nil, e
+	}
+	return remoteToolResult(value), nil
+}
+
+func remoteToolResult(value any) any {
 	raw, _ := json.Marshal(value)
 	_, refused := value.(remoteChoice)
-	return map[string]any{"content": []any{map[string]string{"type": "text", "text": string(raw)}}, "structuredContent": value, "isError": refused}, nil
+	return map[string]any{"content": []any{map[string]string{"type": "text", "text": string(raw)}}, "structuredContent": value, "isError": refused}
+}
+
+// afterCommit is tool work that must not hold the relay row lock. The transaction returning it has verified the token; a
+// revocation that commits later stops the next call, as it does for an answer already on the wire.
+type afterCommit func(context.Context) (any, error)
+
+func runAfterCommit(ctx context.Context, v any, err error) (any, error) {
+	if work, ok := v.(afterCommit); ok && err == nil {
+		return work(ctx)
+	}
+	return v, err
+}
+
+// remoteToolCall is remoteCall for every tool: memory tools use their own tables, so they run after the commit.
+func (s *Service) remoteToolCall(st *State, i *remoteInstall, params json.RawMessage, name string, now time.Time) (any, error) {
+	tool, args, e := remoteCallParams(params, name)
+	if e != nil || !strings.HasPrefix(tool, memoryToolPrefix) {
+		return st.remoteCall(i, params, name, now)
+	}
+	owner, agent := i.Owner, i.Agent
+	return afterCommit(func(ctx context.Context) (any, error) {
+		value, err := s.memoryTool(ctx, owner, agent, tool, args)
+		if err != nil {
+			return nil, err
+		}
+		return remoteToolResult(value), nil
+	}), nil
 }
 
 // remoteEventList: push is listed only through the internal API, since only the Rust /mcp serves events/stream.
