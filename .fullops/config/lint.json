@@ -19,7 +19,24 @@
         "scripts/make.py",
         "test"
       ],
-      "cwd": "."
+      "cwd": ".",
+      "paths": [
+        "Makefile",
+        "go.mod",
+        "go.sum",
+        "Dockerfile",
+        "compose.yaml",
+        "cmd/**",
+        "internal/**",
+        "adapters/**",
+        "web/**",
+        "mcp/**",
+        "orca-plugin/**",
+        "scripts/**",
+        "deploy/**",
+        "db/**",
+        "docs/hosts.md"
+      ]
     }
   ],
   "timeout_seconds": 600,
