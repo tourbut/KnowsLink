@@ -41,7 +41,7 @@ const (
 	fileToolPrefix   = "knowslink_file_"
 	fileLinkTTL      = 10 * time.Minute
 	fileTransferTime = 2 * time.Minute // the longest one upload or download may take
-	fileTransfers    = 8               // at once in one process, at most one per owner
+	fileTransfers    = 8               // at once in one process, at most one per owner, sending or receiving
 	fileChunk        = 256 << 10       // sealed one by one, so a transfer never holds a whole file in memory
 	// Waiting files per sending owner and in total, the same shares as undelivered messages; they bound the disk.
 	ownerFileLimit = ownerQueueLimit
@@ -60,14 +60,14 @@ var (
 
 // File is one file's record. Kid, Scope and Generation are the sender's key and relationship it was sent under.
 type File struct {
-	ID, From, To, Owner, Kid, Scope string
-	Generation                      int64
-	Name, MIME                      string
-	Size                            int64
-	Digest                          string // base64url SHA-256; what the sender claims until Ready
-	Ready, Acked                    bool
-	Link                            string // hash of the one address that works now
-	Exp                             time.Time
+	ID, From, To, Owner, ToOwner, Kid, Scope string // Owner is the sender's, ToOwner the recipient's
+	Generation                               int64
+	Name, MIME                               string
+	Size                                     int64
+	Digest                                   string // base64url SHA-256; what the sender claims until Ready
+	Ready, Acked                             bool
+	Link                                     string // hash of the one address that works now
+	Exp                                      time.Time
 }
 
 // fileDigest and fileInfo have the shape of the files extension draft (io.modelcontextprotocol/files, 2026-11-09).
@@ -122,7 +122,7 @@ func (st *State) admitFile(f *File) error {
 	if !st.fileLive(f) {
 		return fault("sender_not_allowed")
 	}
-	f.Owner = a.Owner
+	f.Owner, f.ToOwner = a.Owner, b.Owner
 	mine := 0
 	for _, other := range st.Files {
 		if other.Owner == f.Owner {
@@ -316,8 +316,8 @@ func (s *Service) fileAck(st *State, c fileCaller, args json.RawMessage, _ time.
 }
 
 type fileToken struct {
-	Op, ID, Owner string
-	Exp           int64
+	Op, ID, Owner string // Owner is whose one transfer it takes
+	At, Exp       int64  // At in microseconds, as the store's clock counts
 }
 
 // fileLink makes f's one working address, as the draft's upload or download target. The address is sealed, so a
@@ -327,7 +327,11 @@ func (s *Service) fileLink(f *File, op string, now time.Time, absolute bool) map
 	if f.Ready && f.Exp.Before(exp) {
 		exp = f.Exp
 	}
-	raw, _ := json.Marshal(fileToken{op, f.ID, f.Owner, exp.Unix()})
+	owner := f.Owner
+	if op == "get" {
+		owner = f.ToOwner // a slow recipient must not hold the sender's transfer
+	}
+	raw, _ := json.Marshal(fileToken{op, f.ID, owner, now.UnixMicro(), exp.Unix()})
 	token := base64.RawURLEncoding.EncodeToString([]byte(s.DataKeys.Seal(string(raw), "file-link")))
 	f.Link = hashToken(token)
 	target := map[string]any{"credentials": "omit", "expiresAt": exp.UTC().Format(time.RFC3339)}
@@ -351,19 +355,39 @@ func (s *Service) openFileLink(token, op string, now time.Time) (v fileToken, ok
 	return v, err == nil && json.Unmarshal([]byte(raw), &v) == nil && v.Op == op && now.Unix() < v.Exp
 }
 
+// fileAt is the file an address may move now.
+func (st *State) fileAt(link fileToken, token string, r *http.Request) (*File, error) {
+	f, upload := st.Files[link.ID], link.Op == "put"
+	if f == nil || f.Link != hashToken(token) || f.Ready == upload {
+		return nil, errFileLink
+	}
+	if upload && r.ContentLength >= 0 && r.ContentLength != f.Size {
+		return nil, errFileSize // before the address is spent
+	}
+	return f, nil
+}
+
 // fileTransfer serves the one-time addresses: PUT uploads and GET downloads. It runs outside boundedHTTP, whose body
-// and time limits fit messages; only a holder of an unused address gets past the first check.
+// and time limits fit messages; only a holder of an unused address gets past the two checks before the transaction.
 func (s *Service) fileTransfer(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox; frame-ancestors 'none'; base-uri 'none'")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	// A GET route also takes HEAD, which no address allows, so a HEAD never spends one.
-	token, upload := r.PathValue("token"), r.Method == "PUT"
+	token := r.PathValue("token")
 	link, ok := s.openFileLink(token, strings.ToLower(r.Method), time.Now())
 	if !ok {
 		respond(w, nil, errFileLink)
 		return
+	}
+	// Nothing limits how often an address is tried, so one the last commit already refuses takes no relay row lock. A
+	// snapshot older than the address (another process issued it) says nothing about it.
+	if c := s.live.Load(); c != nil && c.at.UnixMicro() >= link.At {
+		if _, err := c.st.fileAt(link, token, r); err != nil {
+			respond(w, nil, err)
+			return
+		}
 	}
 	if _, busy := s.transferring.LoadOrStore(link.Owner, nil); busy {
 		w.Header().Set("Retry-After", "1")
@@ -383,12 +407,9 @@ func (s *Service) fileTransfer(w http.ResponseWriter, r *http.Request) {
 	_ = control.SetReadDeadline(time.Now().Add(fileTransferTime))
 	_ = control.SetWriteDeadline(time.Now().Add(fileTransferTime + 10*time.Second))
 	v, err := s.transaction(ctx, func(st *State, _ time.Time) (any, error) {
-		f := st.Files[link.ID]
-		if f == nil || f.Link != hashToken(token) || f.Ready == upload {
-			return nil, errFileLink
-		}
-		if upload && r.ContentLength >= 0 && r.ContentLength != f.Size {
-			return nil, errFileSize // before the address is spent
+		f, err := st.fileAt(link, token, r)
+		if err != nil {
+			return nil, err
 		}
 		f.Link = ""
 		return *f, nil
@@ -398,7 +419,7 @@ func (s *Service) fileTransfer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	f := v.(File)
-	if upload {
+	if link.Op == "put" {
 		v, err = s.storeFile(ctx, f, r.Body)
 		respond(w, v, err)
 		return

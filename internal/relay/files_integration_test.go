@@ -122,6 +122,17 @@ func (f *memoryFixture) onDisk() int {
 	return len(entries)
 }
 
+// befriend connects the two owners.
+func (f *memoryFixture) befriend() *Friend {
+	f.t.Helper()
+	friend := &Friend{ID: "friend_" + randomToken()[:12], A: f.owner, B: f.otherOwner, Inviter: f.owner, State: "active", Generation: 1}
+	if friend.A > friend.B {
+		friend.A, friend.B = friend.B, friend.A
+	}
+	f.s.mutateState(f.t, func(st *State) { st.Friends[pairID(friend.A, friend.B)] = friend })
+	return friend
+}
+
 // F6, and what a transfer leaves behind (F4, F5): one small file in arguments, one large file through addresses.
 func TestFileRoundTrips(t *testing.T) {
 	f := newFileFixture(t)
@@ -233,13 +244,7 @@ func TestFileAccess(t *testing.T) {
 	same(f.otherAgentX, "human_invite_required")
 	same("nobody here", "peer_not_found")
 	f.fileRefused(f.a, "send", sendArgs(f.agentA, "a.txt", raw, true), "human_invite_required") // to itself
-	friend := &Friend{ID: "friend_" + randomToken()[:12], A: f.owner, B: f.otherOwner, Inviter: f.owner, State: "active", Generation: 1}
-	f.s.mutateState(t, func(st *State) {
-		if friend.A > friend.B {
-			friend.A, friend.B = friend.B, friend.A
-		}
-		st.Friends[pairID(friend.A, friend.B)] = friend
-	})
+	friend := f.befriend()
 	id := f.sendSmall(f.a, f.otherAgentX, "친구에게.txt", raw)
 	// Not the owner's other agent, and not the sender either.
 	for _, token := range []string{f.a, f.b} {
@@ -359,6 +364,76 @@ func TestFileLimitsAndExpiry(t *testing.T) {
 	f.fileRefused(f.a, "send", sendArgs(f.agentB, "a", raw, false), "file_quota")
 	f.s.Files.Dir = ""
 	f.fileRefused(f.b, "list", `{}`, "storage_unavailable")
+}
+
+// A slow recipient holds its own owner's one transfer, never the sender's.
+func TestFileTransferOwner(t *testing.T) {
+	f := newFileFixture(t)
+	f.befriend()
+	raw := []byte("x")
+	id := f.sendSmall(f.a, f.otherAgentX, "a.txt", raw)
+	v, _ := f.file(f.other, "receive", `{"id":"`+id+`"}`)
+	get := v["download"].(map[string]any)["url"].(string)
+	v, _ = f.file(f.a, "send", sendArgs(f.agentB, "b.txt", raw, false))
+	put := v["upload"].(map[string]any)["url"].(string)
+	// want tries one address while owner's transfer runs.
+	want := func(owner, method, url string, want int) {
+		t.Helper()
+		f.s.transferring.Store(owner, nil)
+		defer f.s.transferring.Delete(owner)
+		if status, _, body := f.transfer(method, url, raw); status != want {
+			t.Errorf("%s: %d %s, want %d", method, status, body, want)
+		}
+	}
+	want(f.otherOwner, "GET", get, 429)
+	want(f.owner, "PUT", put, 429)
+	want(f.owner, "GET", get, 200)
+	want(f.otherOwner, "PUT", put, 200)
+}
+
+// An address that no longer works, or is used wrongly, costs no transaction however often it is tried.
+func TestFileAddressRefusalsAreFree(t *testing.T) {
+	f := newFileFixture(t)
+	raw := []byte("0123456789")
+	v, _ := f.file(f.a, "send", sendArgs(f.agentB, "a.txt", raw, false))
+	put := v["upload"].(map[string]any)["url"].(string)
+	free := func(method, url string, body []byte, want int) {
+		t.Helper()
+		before := f.s.live.Load().epoch
+		for range 3 {
+			if status, _, _ := f.transfer(method, url, body); status != want {
+				t.Errorf("%s: %d, want %d", method, status, want)
+			}
+		}
+		if n := f.s.live.Load().epoch - before; n != 0 {
+			t.Errorf("%s answered %d after %d transactions", method, want, n)
+		}
+	}
+	free("PUT", put, raw[1:], 422)
+	if status, _, body := f.transfer("PUT", put, raw); status != 200 {
+		t.Fatal("upload", status, string(body))
+	}
+	free("PUT", put, raw, 404)
+	id := f.waiting(f.b)[0]
+	address := func() string {
+		v, _ := f.file(f.b, "receive", `{"id":"`+id+`"}`)
+		return v["download"].(map[string]any)["url"].(string)
+	}
+	replaced, get := address(), address()
+	free("GET", replaced, nil, 404)
+	// A snapshot from before the address, like another process's, refuses nothing.
+	now := f.s.live.Load()
+	old := *now
+	old.st, old.at = newState(), now.at.Add(-time.Minute)
+	f.s.live.Store(&old)
+	if status, _, got := f.transfer("GET", get, nil); status != 200 || !bytes.Equal(got, raw) {
+		t.Fatal("download", status)
+	}
+	free("GET", get, nil, 404)
+	before := f.s.live.Load().epoch
+	if f.usage(f.owner) == `[]` || f.s.live.Load().epoch != before {
+		t.Error("counting files took the relay row lock")
+	}
 }
 
 // The local adapter's routes: the same operations, with paths instead of absolute addresses and no server notice.

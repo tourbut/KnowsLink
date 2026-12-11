@@ -247,10 +247,17 @@ impl Shell {
         let (parts, body) = request.into_parts();
         let length = parts.headers.get(header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()).and_then(|v| v.parse().ok());
         let (_permit, limit) = match length {
-            Some(n) if n > BODY_LIMIT && n <= BODY_LIMIT + self.file_limit => match self.large.try_acquire() {
-                Ok(p) => (Some(p), n),
-                Err(_) => return unavailable(),
-            },
+            Some(n) if n > BODY_LIMIT && n <= BODY_LIMIT + self.file_limit => {
+                // The token comes first: a permit is held until the whole body arrives.
+                if let Err(r) = self.internal("/internal/mcp/auth".into(), &parts.headers, peer, None).await {
+                    discard(body, n).await;
+                    return r;
+                }
+                match self.large.try_acquire() {
+                    Ok(p) => (Some(p), n),
+                    Err(_) => return unavailable(),
+                }
+            }
             _ => (None, BODY_LIMIT),
         };
         // Too long, or not arrived in time: the relay answers a failed body read as invalid_json.
@@ -408,6 +415,13 @@ impl Shell {
             _ => Err(failed(path, "unexpected answer")),
         }
     }
+}
+
+/// Reads a refused body off the connection without keeping it: closing on unread data resets it before the client sees
+/// the answer.
+async fn discard(body: Body, limit: usize) {
+    let mut body = Limited::new(body, limit);
+    let _ = tokio::time::timeout(DEADLINE, async { while let Some(Ok(_)) = body.frame().await {} }).await;
 }
 
 fn failed(path: &str, why: &str) -> Response<Body> {

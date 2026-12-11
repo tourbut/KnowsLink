@@ -105,7 +105,8 @@ fn tool_paths_stay_one_segment() {
     }
 }
 
-/// A fake internal listener: echoes the forwarded headers, challenges /auth, refuses a wrong secret like the relay.
+/// A fake internal listener: echoes the forwarded headers, challenges /auth unless the token is "live", refuses a wrong
+/// secret like the relay.
 async fn fake_relay() -> String {
     use axum::extract::Request as Req;
     let app = axum::Router::new().fallback(|r: Req| async move {
@@ -131,6 +132,8 @@ async fn fake_relay() -> String {
         let mut res = Response::new(Body::empty());
         if h.get(SECRET_HEADER).map(HeaderValue::as_bytes) != Some(&[b's'; 32][..]) {
             *res.status_mut() = StatusCode::FORBIDDEN;
+        } else if r.uri().path() == "/internal/mcp/auth" && seen["auth"] == "Bearer live" {
+            *res.body_mut() = Body::from("{\"result\":{}}\n");
         } else if r.uri().path() == "/internal/mcp/auth" {
             *res.status_mut() = StatusCode::UNAUTHORIZED;
             res.headers_mut().insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer error=\"invalid_token\""));
@@ -184,13 +187,38 @@ async fn only_a_file_passes_the_body_limit() {
     let s = shell(fake_relay().await, &[b's'; 32]);
     let peer: IpAddr = "10.0.0.7".parse().unwrap();
     let call = |name: &str, n: usize| format!(r#"{{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{{"name":"{name}","arguments":{{"x":"{}"}}}}}}"#, "x".repeat(n));
-    let send = async |body: String| text(s.mcp(post(&body, &[("content-length", &body.len().to_string())]), peer).await).await.0;
+    let send = async |body: String| text(s.mcp(post(&body, &[("authorization", "Bearer live"), ("content-length", &body.len().to_string())]), peer).await).await.0;
     assert_eq!(send(call("knowslink_file_send", BODY_LIMIT)).await, 200);
     assert_eq!(send(call("knowslink_send", BODY_LIMIT)).await, 422);
     assert_eq!(send(call("knowslink_file_send", BODY_LIMIT + s.file_limit)).await, 422);
     let busy = s.large.try_acquire().unwrap();
     assert_eq!(send(call("knowslink_file_send", BODY_LIMIT)).await, 503);
     std::mem::forget(busy);
+}
+
+#[tokio::test]
+async fn an_unauthorized_large_body_takes_no_permit() {
+    let s = std::sync::Arc::new(shell(fake_relay().await, &[b's'; 32]));
+    let peer: IpAddr = "10.0.0.7".parse().unwrap();
+    let body = format!(r#"{{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{{"name":"knowslink_file_send","arguments":{{"x":"{}"}}}}}}"#, "x".repeat(BODY_LIMIT));
+    let large = || post(&body, &[("content-length", &body.len().to_string())]);
+    // With every permit taken the caller still gets the relay's challenge, not 503.
+    let busy = s.large.try_acquire().unwrap();
+    let r = s.mcp(large(), peer).await;
+    assert_eq!(r.status(), 401);
+    assert_eq!(r.headers()[header::WWW_AUTHENTICATE], "Bearer error=\"invalid_token\"");
+    drop(busy);
+    // The body is read off the connection before the answer, with the permit still free.
+    let (tx, rx) = std::sync::mpsc::channel();
+    let seen = s.clone();
+    let watched = large().map(|b| {
+        Body::new(b.map_frame(move |f| {
+            tx.send(seen.large.available_permits()).unwrap();
+            f
+        }))
+    });
+    assert_eq!(s.mcp(watched, peer).await.status(), 401);
+    assert_eq!(rx.try_iter().collect::<Vec<_>>(), [1]);
 }
 
 #[test]
