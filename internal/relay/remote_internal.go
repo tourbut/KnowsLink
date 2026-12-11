@@ -72,6 +72,7 @@ func (s *Service) internalRun(w http.ResponseWriter, r *http.Request, op func(*S
 		remoteDenied(w, o, err)
 		return
 	}
+	v, err = runAfterCommit(r.Context(), v, err)
 	internalReply(w, v, err)
 }
 
@@ -82,7 +83,7 @@ func (s *Service) internalAuth(w http.ResponseWriter, r *http.Request) {
 
 func (s *Service) internalTool(w http.ResponseWriter, r *http.Request) {
 	s.internalRun(w, r, func(st *State, _ string, i *remoteInstall, now time.Time) (any, error) {
-		return st.remoteCall(i, httpBody(r), r.PathValue("name"), now)
+		return s.remoteToolCall(st, i, httpBody(r), r.PathValue("name"), now)
 	})
 }
 

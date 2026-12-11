@@ -8,6 +8,21 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Memory struct {
+	ID      string
+	Owner   string
+	Agent   pgtype.Text
+	Sealed  string
+	Bytes   int32
+	Created pgtype.Timestamptz
+	Updated pgtype.Timestamptz
+}
+
+type OwnerKey struct {
+	Owner  string
+	Sealed string
+}
+
 type RelayState struct {
 	Singleton  bool
 	Epoch      int64

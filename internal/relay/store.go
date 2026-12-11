@@ -135,6 +135,9 @@ type Service struct {
 	InstallDir string
 	// Sealer encrypts stored webhook secrets; nil (no KNOWSLINK_SEAL_KEY) refuses new webhook subscriptions.
 	Sealer *Sealer
+	// DataKeys wraps each owner's data key (KNOWSLINK_DATA_KEYS); nil refuses stored memories. Memory limits them.
+	DataKeys *Sealer
+	Memory   MemoryLimits
 	// WebUI is the built web app (index.html, assets/); nil keeps the server-rendered pages (KNOWSLINK_WEB_UI).
 	WebUI fs.FS
 	// Stopping is cancelled on shutdown; it ends SSE streams so Shutdown can drain and their admissions are released.

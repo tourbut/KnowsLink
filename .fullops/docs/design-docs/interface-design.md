@@ -2,14 +2,33 @@
 id: D05
 title: 인터페이스설계서
 status: review
-updated: 2026-12-04
+updated: 2026-12-11
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, SAR-MCP-SKILLS-001-DEV, SAR-RECV-SENDER-NAME-001-DEV, SAR-PEER-NAME-EVENTS-FIX-001-DEV, SAR-PEER-NAME-EVENTS-FIX-002-DEV, SAR-ORCA-LINUX-BUNDLE-001-DEV]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, SAR-MCP-SKILLS-001-DEV, SAR-RECV-SENDER-NAME-001-DEV, SAR-PEER-NAME-EVENTS-FIX-001-DEV, SAR-PEER-NAME-EVENTS-FIX-002-DEV, SAR-ORCA-LINUX-BUNDLE-001-DEV, SAR-MEMORY-001-DEV]
 upstream: [D02]
 summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 ---
 
 # KnowsLink HTTP·adapter 계약
+
+## 원격 MCP 메모리 도구 — SAR-MEMORY-001-DEV
+
+원격 `/mcp`의 도구 다섯 개다. `scope`는 늘 필요하다. `user`는 유저 메모리, `agent`는 부르는 에이전트의 메모리다.
+
+| 도구 | 인자 | 결과 |
+|---|---|---|
+| `knowslink_memory_save` | `scope`, `text` | `{id, scope, bytes}` |
+| `knowslink_memory_search` | `scope`, `query`, `cursor?` | `{memories:[{id,text,created_at,updated_at}], next_cursor?, untrusted:true}`. 대소문자를 무시한 글자 대조, 최신순 |
+| `knowslink_memory_list` | `scope`, `cursor?` | search와 같다 |
+| `knowslink_memory_update` | `scope`, `id`, `text` | `{id, scope, bytes}`. 본문 전체를 바꾼다 |
+| `knowslink_memory_delete` | `scope`, `id` | `{id, state:"deleted"}` |
+
+- 한 답은 20개·본문 32 KB까지다. `next_cursor`를 `cursor`로 다시 보낸다.
+- 거절은 다른 도구와 같은 `-32602` + `data.reason`이다: `invalid_schema`, `memory_too_large`(하나의 상한), `memory_quota`(유저 합계·개수 상한), `memory_not_found`(없거나 그 scope에서 볼 수 없음, 둘을 구별하지 않는다), `storage_unavailable`(`KNOWSLINK_DATA_KEYS` 없음), `sealed_unreadable`(열쇠가 맞지 않음), `unavailable`(저장소 장애).
+- 주석: save는 `idempotentHint:false`, search·list는 `readOnlyHint:true`, update·delete는 `destructiveHint:true`다.
+- 토큰 검증은 지금과 같은 transaction에서 하고, 메모리 일은 그 commit 뒤 별도 transaction에서 한다. relay 행 잠금을 잡지 않기 위해서다.
+- 요청 본문 상한 32,768바이트는 그대로다. 호스트가 글자를 `\uXXXX`로 보내면 8 KB 안의 글도 `invalid_json`이 될 수 있다(제어 문자·`<>&`가 대부분인 글).
+- 웹 과제가 쓸 함수는 [모듈 설계](module-design.md)의 같은 과제 절에 있다. `/web/api` 경로와 화면은 SAR-MEMORY-001-WEB이 만든다.
 
 ## 웹 JSON API `/web/api` — SAR-WEB-ASTRYX-API-001-DEV
 
