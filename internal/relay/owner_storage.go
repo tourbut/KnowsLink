@@ -163,7 +163,9 @@ func (s *Service) Reseal(ctx context.Context) (moved, unreadable int, err error)
 				}
 			}
 			for agent, w := range st.Remote.Routines {
-				reseal(s.Sealer, &w.Key, agent)
+				if w.Key != "" { // else removed, kept only for its rate counters
+					reseal(s.Sealer, &w.Key, agent)
+				}
 			}
 			return nil, nil
 		}); err != nil {

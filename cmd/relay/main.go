@@ -11,7 +11,6 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"strings"
 	"syscall"
 	"time"
 	_ "time/tzdata" // the runtime image has no zoneinfo; schedule.commit validates IANA zones with LoadLocation
@@ -89,10 +88,6 @@ func run(ctx context.Context) error {
 		return err
 	}
 	service := &relay.Service{Pool: pool, Redis: rdb, Stopping: ctx, TestAgents: testAgents, SyntheticSignup: os.Getenv("KNOWSLINK_SYNTHETIC_SIGNUP") == "1", InstallDir: os.Getenv("KNOWSLINK_INSTALL_DIR")}
-	// A malformed key stops startup; an absent key only turns webhook Events subscriptions off.
-	if service.Sealer, err = relay.NewSealer(os.Getenv("KNOWSLINK_SEAL_KEY")); err != nil {
-		return fmt.Errorf("KNOWSLINK_SEAL_KEY: %w", err)
-	}
 	if err := ownerStorage(service); err != nil {
 		return err
 	}
@@ -156,14 +151,17 @@ func run(ctx context.Context) error {
 	}
 }
 
-// ownerStorage sets the owner storage keys and limits. Without keys stored memories are off; a malformed, unnumbered or
-// webhook key stops startup, because memories sealed under a wrong key would be lost with it.
+// ownerStorage sets the seal key, the owner storage keys and the limits. A malformed key stops startup. An absent seal key
+// turns webhook Events subscriptions off, and absent owner keys stored memories; an unnumbered owner key or one that is
+// also a seal key stops startup, because memories sealed under a wrong key would be lost with it.
 func ownerStorage(service *relay.Service) (err error) {
-	keys, sealKey := os.Getenv("KNOWSLINK_DATA_KEYS"), os.Getenv("KNOWSLINK_SEAL_KEY")
-	if service.DataKeys, err = relay.NewSealer(keys); err != nil {
+	if service.Sealer, err = relay.NewSealer(os.Getenv("KNOWSLINK_SEAL_KEY")); err != nil {
+		return fmt.Errorf("KNOWSLINK_SEAL_KEY: %w", err)
+	}
+	if service.DataKeys, err = relay.NewSealer(os.Getenv("KNOWSLINK_DATA_KEYS")); err != nil {
 		return fmt.Errorf("KNOWSLINK_DATA_KEYS: %w", err)
 	}
-	if service.DataKeys != nil && (!service.DataKeys.Numbered() || sealKey != "" && strings.Contains(keys, sealKey)) {
+	if service.DataKeys != nil && (!service.DataKeys.Numbered() || service.DataKeys.SharesKey(service.Sealer)) {
 		return errors.New("KNOWSLINK_DATA_KEYS must be numbered (<number>:<key>) and differ from KNOWSLINK_SEAL_KEY")
 	}
 	service.Memory = relay.DefaultMemoryLimits

@@ -391,3 +391,19 @@ func TestResealWebhookSecrets(t *testing.T) {
 		}
 	})
 }
+
+// A removed routine keeps only its counters, so it must not block dropping a replaced seal key (unreadable must be 0).
+func TestResealSkipsRemovedRoutine(t *testing.T) {
+	f := newMemoryFixture(t)
+	f.s.DataKeys = nil
+	f.s.mutateState(t, func(st *State) {
+		st.remote().Routines = map[string]*routineWake{f.agentA: {Key: f.s.Sealer.Seal("key", f.agentA), URL: "https://routine.example"}}
+		if err := st.removeRoutine(f.owner, f.agentA); err != nil {
+			t.Fatal(err)
+		}
+	})
+	f.s.Sealer = &Sealer{current: "2", aeads: map[string]cipher.AEAD{"": f.s.Sealer.aeads[""], "2": dataKeys(t, "2:", 9).aeads["2"]}}
+	if _, unreadable, err := f.s.Reseal(context.Background()); err != nil || unreadable != 0 {
+		t.Fatal("reseal", unreadable, err)
+	}
+}

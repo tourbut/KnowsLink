@@ -62,6 +62,23 @@ func NewSealer(keys string) (*Sealer, error) {
 // Numbered reports that new values name their key; owner data requires it, so its master key can always be replaced.
 func (s *Sealer) Numbered() bool { return s.current != "" }
 
+// SharesKey reports that some key is in both lists, whatever numbers or encoding they give it.
+func (s *Sealer) SharesKey(other *Sealer) bool {
+	if s == nil || other == nil {
+		return false
+	}
+	for _, a := range s.aeads {
+		nonce := make([]byte, a.NonceSize()) // the probe never leaves this function, so a fixed nonce gives nothing away
+		probe := a.Seal(nil, nonce, nil, nil)
+		for _, b := range other.aeads {
+			if _, err := b.Open(nil, nonce, probe, nil); err == nil {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (s *Sealer) prefix() string {
 	if !s.Numbered() {
 		return sealPrefix
