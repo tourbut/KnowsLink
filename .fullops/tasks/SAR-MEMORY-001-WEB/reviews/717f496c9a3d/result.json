@@ -1,0 +1,195 @@
+{
+  "v": 1,
+  "key": "SAR-MEMORY-001-WEB",
+  "base": "7159a50613d976491a2439054e85d9b3c99a77a3",
+  "head": "717f496c9a3d03b3ea2a89a712d59b376fc8c6de",
+  "reviewer_session": null,
+  "implementer_session": "b5741430-1d4f-4cc3-93a0-5855e38eb8f3",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-a2c0e81c",
+  "snapshot_head": "717f496c9a3d03b3ea2a89a712d59b376fc8c6de",
+  "read_only": true,
+  "conclusion": null,
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/mockups/service-member-ui.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/operations/user-guide.md",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-MEMORY-001-WEB/qa/memory-en-320.png",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-MEMORY-001-WEB/qa/memory-ko-1280.png",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-MEMORY-001-WEB/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-MEMORY-001-WEB/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "deploy/knowslink/tunnel/public-ingress.yml",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_http.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_pages.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_human.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_test.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member_pages.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/memory.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/memory_web.go",
+      "status": "A",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/memory_web_integration_test.go",
+      "status": "A",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy/privacy.en.html",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy/privacy.ko.html",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy/terms.en.html",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy/terms.ko.html",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy_pages_test.go",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "scripts/check_public_ingress.py",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/agents.jsx",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/index.js",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/memory.css",
+      "status": "A",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/memory.jsx",
+      "status": "A",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/start.jsx",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    },
+    {
+      "path": "web/src/ui.jsx",
+      "status": "M",
+      "review_status": null,
+      "reason": ""
+    }
+  ],
+  "findings": []
+}
