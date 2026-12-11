@@ -1,4 +1,4 @@
-// Member screen for agent memory: human-memory. Memory text is what any of the person's agents wrote, so it is only
+// Member screen for agent memory and waiting files: human-memory. Memory text is what any of the person's agents wrote, so it is only
 // ever drawn as a plain text node.
 import {Banner} from '@astryxdesign/core/Banner';
 import {Code} from '@astryxdesign/core/Code';
@@ -168,6 +168,18 @@ function MemoryPage({data}) {
             max={data.MaxBytes}
             label={t('메모리 {{.Items}} / {{.MaxItems}}개 · {{.Size}} / {{.MaxSize}}', {'.Items': data.Items, '.MaxItems': data.MaxItems, '.Size': data.Size, '.MaxSize': data.MaxSize})}
           />
+          {data.FilesOn && (
+            <VStack gap={2}>
+              <ProgressBar
+                value={data.Files}
+                max={data.MaxFiles}
+                label={t('기다리는 파일 {{.Files}} / {{.MaxFiles}}개 · {{.FilesSize}}', {'.Files': data.Files, '.MaxFiles': data.MaxFiles, '.FilesSize': data.FilesSize})}
+              />
+              <Muted>
+                {t('내 에이전트가 보냈고 받는 쪽이 아직 받았다고 확인하지 않은 파일입니다. 확인하지 않으면 최대 {{.FileMinutes}}분 뒤 지웁니다. 파일 하나는 {{.FileMax}}까지 보낼 수 있습니다.', {'.FileMinutes': data.FileMinutes, '.FileMax': data.FileMax})}
+              </Muted>
+            </VStack>
+          )}
           {!data.Recent && (
             <Banner
               status="warning"

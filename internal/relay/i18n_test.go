@@ -262,6 +262,7 @@ func TestEnglishScreensHaveNoKorean(t *testing.T) {
 		v := human()
 		v["Title"], v["Section"], v["Notice"] = "내 메모리", "memory", "메모리를 지웠습니다."
 		v["Items"], v["MaxItems"], v["Size"], v["MaxSize"] = 4, 1000, "2.1 KB", "1 MB"
+		v["FilesOn"], v["Files"], v["MaxFiles"], v["FilesSize"], v["FileMax"], v["FileMinutes"] = true, 1, ownerFileLimit, "5 MB", "10 MB", 60
 		v["User"], v["Agents"], v["Gone"] = memoryScope{Items: 2, Size: "1.1 KB"}, []memoryScope{live}, []memoryScope{gone}
 		v["Scope"], v["ScopeAgent"], v["Query"], v["Cursor"], v["Next"], v["Memories"] = "", scope, "", "m0", "m3", rows
 		if scope != nil {

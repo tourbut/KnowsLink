@@ -5,6 +5,7 @@ package relay
 import (
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"net/url"
 	"slices"
@@ -96,8 +97,12 @@ func (s *Service) memoryScreen(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var items, bytes int64
+	var files, fileBytes int64
 	user, kept := memoryScope{Size: sizeText(0)}, map[string]Usage{}
 	for _, u := range usage {
+		if u.Kind == "file" {
+			files, fileBytes = files+u.Items, fileBytes+u.Bytes
+		}
 		if u.Kind != "memory" {
 			continue
 		}
@@ -146,6 +151,10 @@ func (s *Service) memoryScreen(w http.ResponseWriter, r *http.Request) {
 	v := map[string]any{"Title": "내 메모리", "Section": "memory", "Recent": o.recent, "Attempt": randomToken(),
 		"Items": items, "MaxItems": s.Memory.OwnerItems, "Bytes": bytes, "MaxBytes": s.Memory.OwnerBytes, "Size": sizeText(bytes), "MaxSize": sizeText(s.Memory.OwnerBytes),
 		"User": user, "Agents": live, "Gone": gone, "Scope": agent, "ScopeAgent": selected, "Query": query, "Cursor": cursor}
+	if s.Files.Dir != "" {
+		v["FilesOn"], v["Files"], v["MaxFiles"], v["FilesSize"] = true, files, ownerFileLimit, sizeText(fileBytes)
+		v["FileMax"], v["FileMinutes"] = sizeText(s.Files.ItemBytes), int(math.Ceil(s.Files.TTL.Minutes()))
+	}
 	if q.Get("n") == "deleted" {
 		v["Notice"] = "메모리를 지웠습니다."
 	}
@@ -202,7 +211,7 @@ const memoryTemplates = `
 {{define "memory-scope"}}<li class="row"><a href="/home/memory?agent={{.ID}}">{{template "human-agent-label" .}}</a> <span class="muted">{{.Items}}개 · {{.Size}}</span></li>{{end}}
 {{define "human-memory"}}{{template "human-head" .}}<div class="shell">{{template "human-nav" .}}<main id="main" class="workspace"><h1>내 메모리</h1>{{template "human-alerts" .}}
 {{if .Off}}<p class="note" role="status">이 서버에서는 지금 메모리를 쓸 수 없습니다.</p>{{else}}<p>메모리는 내 에이전트가 저장한 글입니다. 내가 지울 때까지 보관합니다.</p><p class="muted">서버에 암호화해 저장하지만 열쇠도 서버에 있어 운영자가 기술적으로 열 수 있습니다. 비밀번호나 키는 저장하지 마세요.</p><p class="links"><a href="/privacy">개인정보처리방침</a></p>
-<p>메모리 {{.Items}} / {{.MaxItems}}개 · {{.Size}} / {{.MaxSize}}</p>{{if not .Recent}}<p class="note">메모리를 지우려면 5분 안에 로그인을 다시 확인하세요. 보기는 재확인이 필요 없습니다.</p><form method="post" action="/auth/reauth"><button aria-label="로그인 다시 확인 (메모리 지우기 전)">로그인 다시 확인</button></form>{{end}}
+<p>메모리 {{.Items}} / {{.MaxItems}}개 · {{.Size}} / {{.MaxSize}}</p>{{if .FilesOn}}<p>기다리는 파일 {{.Files}} / {{.MaxFiles}}개 · {{.FilesSize}}</p><p class="muted">내 에이전트가 보냈고 받는 쪽이 아직 받았다고 확인하지 않은 파일입니다. 확인하지 않으면 최대 {{.FileMinutes}}분 뒤 지웁니다. 파일 하나는 {{.FileMax}}까지 보낼 수 있습니다.</p>{{end}}{{if not .Recent}}<p class="note">메모리를 지우려면 5분 안에 로그인을 다시 확인하세요. 보기는 재확인이 필요 없습니다.</p><form method="post" action="/auth/reauth"><button aria-label="로그인 다시 확인 (메모리 지우기 전)">로그인 다시 확인</button></form>{{end}}
 <section aria-labelledby="scopes-h"><h2 id="scopes-h">볼 메모리</h2><h3>유저 메모리</h3><p class="muted">내 모든 에이전트가 함께 씁니다.</p><ul class="rows"><li class="row"><a href="/home/memory">유저 메모리</a> {{with .User}}<span class="muted">{{.Items}}개 · {{.Size}}</span>{{end}}</li></ul>
 {{if .Agents}}<h3>에이전트별 메모리</h3><p class="muted">그 에이전트만 씁니다.</p><ul class="rows">{{range .Agents}}{{template "memory-scope" .}}{{end}}</ul>{{end}}
 {{if .Gone}}<h3>철회된 에이전트</h3><p class="muted">철회해도 메모리는 지울 때까지 남고 사용량에 들어갑니다.</p><ul class="rows">{{range .Gone}}{{template "memory-scope" .}}{{end}}</ul>{{end}}</section>

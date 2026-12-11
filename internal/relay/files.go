@@ -533,7 +533,13 @@ func (st *State) fileReady(id, digest string, ttl time.Duration, now time.Time) 
 		if i.Agent != f.From || i.Kid != f.Kid {
 			continue
 		}
-		text := fmt.Sprintf("Sent the file \"%s\" (%d bytes). Get it before %s with the KnowsLink file receive tool. File ID: %s", f.Name, f.Size, f.Exp.UTC().Format(time.RFC3339), f.ID)
+		lang := "ko" // the recipient's saved language, else Korean (i18n.go)
+		if a := st.Agents[f.To]; a != nil {
+			if _, m := st.humanMember(a.Owner); m != nil {
+				lang = m.Locale
+			}
+		}
+		text := fmt.Sprintf(tr(lang, "파일을 보냈습니다: \"%s\" (%d바이트). %s 전에 KnowsLink 파일 받기 도구로 받으세요. 파일 ID: %s"), f.Name, f.Size, f.Exp.UTC().Format(time.RFC3339), f.ID)
 		if receipt, err := st.remoteText(i, f.To, text, "file-"+f.ID, "", "", now); err != nil {
 			out["notice"], out["notice_reason"] = "not_sent", err.Error()
 		} else {

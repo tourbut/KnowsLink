@@ -48,6 +48,11 @@ func TestPolicyPages(t *testing.T) {
 			}
 			// SAR-MEMORY-001: both pages say memories stay until deleted and that the operator can technically open them.
 			retention = append(retention, map[string][]string{"ko": {"지울 때까지", "운영자가 기술적으로"}, "en": {"until you delete them", "the operator can technically open"}}[lang]...)
+			// SAR-FILES-001: both pages say a confirmed file leaves at once and any other within 1 hour; the privacy policy also says backups hold none.
+			retention = append(retention, map[string][]string{"ko": {"받았다고 확인하면 바로 삭제", "확인하지 않은 파일은"}, "en": {"deleted as soon as the receiving agent confirms", "not confirmed"}}[lang]...)
+			if page == "privacy" {
+				retention = append(retention, map[string][]string{"ko": {"서버에 올라온 때부터 최대 1시간", "파일의 내용과 정보도 백업에 넣지 않습니다", "운영자가 기술적으로 파일을"}, "en": {"at most 1 hour after it reaches the server", "do not include file content or file information", "the operator can technically open files"}}[lang]...)
+			}
 			// A deleted memory stays in older backups, and prune-backups.sh always keeps the newest one, so no page may promise a hard 14-day limit.
 			if page == "privacy" {
 				retention = append(retention, map[string]string{"ko": "지운 메모리도 그 전에 만든 백업에는 남습니다. 백업은 만든 날부터 14일이 지나면 삭제하지만, 가장 최근 백업 1개는 14일이 지나도 다음 백업을 만들 때까지 남습니다", "en": "a deleted memory stays in backups made before you deleted it. We delete backups 14 days after they are made, except that we keep the most recent backup, even after 14 days, until we make the next one"}[lang])

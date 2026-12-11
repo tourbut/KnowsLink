@@ -204,3 +204,41 @@ func TestMemoryWebUnreadable(t *testing.T) {
 		t.Fatal("unreadable owner key", data)
 	}
 }
+
+// SAR-FILES-001-WEB: the screen counts waiting files apart from memories, and the notice speaks the recipient's language.
+func TestFileWeb(t *testing.T) {
+	f := newFileFixture(t)
+	me, stranger := f.session(f.owner, "192.0.2.75"), f.session(f.otherOwner, "192.0.2.76")
+	shows := func(b *browser, items float64, size string) {
+		t.Helper()
+		data, _, _ := web(b, "GET", "/home/memory", "")
+		if data["Files"] != items || data["FilesSize"] != size || data["MaxFiles"] != float64(ownerFileLimit) || data["FileMax"] != "10 MB" || data["FileMinutes"] != 60.0 || data["Items"] != 0.0 {
+			t.Fatal("files shown", data)
+		}
+	}
+	shows(me, 0, "0 B")
+	for locale, want := range map[string]string{"ko": "파일을 보냈습니다: ", "": "파일을 보냈습니다: ", "en": "Sent the file "} {
+		f.s.mutateState(t, func(st *State) {
+			st.Members[f.owner].Locale = locale
+			st.Rates = map[string][]time.Time{}
+			clear(st.Messages)
+			for _, i := range st.Remote.Installs {
+				clear(i.Inbox)
+			}
+		})
+		id := f.sendSmall(f.a, f.agentB, "%s글.txt", make([]byte, 2048))
+		notice, _, _ := f.named(f.b, "knowslink_receive", `{}`)
+		if text := string(mustJSON(notice)); !strings.Contains(text, want) || !strings.Contains(text, "%s글.txt") || !strings.Contains(text, "ID: "+id) || strings.Contains(text, "%!") {
+			t.Fatal("notice", locale, text)
+		}
+		shows(me, 1, "2 KB")
+		shows(stranger, 0, "0 B")
+		expect(t, me.do("GET", "/home/memory", nil), 200, "1 / 20", "2 KB")
+		f.file(f.b, "ack", `{"id":"`+id+`"}`)
+		shows(me, 0, "0 B")
+	}
+	f.s.Files.Dir = ""
+	if data, _, _ := web(me, "GET", "/home/memory", ""); data["FilesOn"] != nil {
+		t.Fatal("files off", data)
+	}
+}
