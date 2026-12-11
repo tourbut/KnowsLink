@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-FILES-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "승인된 의도 SAR-FILES-001 범위 1–6",
+  "request_file": ".fullops/tasks/SAR-FILES-001-DEV/request.md",
+  "request_sha256": "34611e050555de6499c6f376f1938d43bbddad0ef2ca1c860909920c2c7021f6",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796953205,
+  "history": []
+}

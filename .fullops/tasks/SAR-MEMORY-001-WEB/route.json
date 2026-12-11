@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-MEMORY-001-WEB",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "승인된 의도 SAR-MEMORY-001 범위 5(웹 화면·/web/api·안내 문구)",
+  "request_file": ".fullops/tasks/SAR-MEMORY-001-WEB/request.md",
+  "request_sha256": "5b2a37426be41bb37ec3786acb9e0374712b15a547d5645d910c4f70c24a054b",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796953205,
+  "history": []
+}
