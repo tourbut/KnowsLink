@@ -1,0 +1,106 @@
+{
+  "v": 1,
+  "base": "6eb12fb89b67991fa12cacd4ca84317e01f6fde3",
+  "merge_base": "6eb12fb89b67991fa12cacd4ca84317e01f6fde3",
+  "head": "c4b00b77c3e4a0ed01bb152505a9eefe885ecdc7",
+  "config_sha256": "7e6c86fd2bcb49281de7130467d63ac39ab774cc40341f7887fd870dad7cb5be",
+  "test_level": "lite",
+  "started_at": 1796954411,
+  "seconds": 99.9,
+  "commands": [
+    {
+      "name": "product-lint",
+      "kind": "lint",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "lint"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 20.6,
+      "reason": "",
+      "output_tail": "Compose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, web UI off by default, OPS override merges\npython3 scripts/check_public_ingress.py\nPublic ingress: Google/member and policy paths only; owner, administrative APIs and trial remain outside this rule\nbash deploy/knowslink/test_public_config.sh\nrendered public candidate; D12 review and edge app removal required before activation\nPublic config: render-only, private, default deny, no overwrite, validation failures propagated\nsh -n scripts/install_bot_mcp.sh\npython3 -m compileall -q -f scripts deploy\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/web'\nmake[1]: Entering directory 'C:/Users/shin/orca/workspaces/KnowsLink/web'\ngo vet ./cmd/... ./internal/...\ngo vet -tags=integration,approvalfixture,autosetupfixture,browser,connectfixture,landingfixture,langfixture,namesfixture,orcafixture,receiptfixture ./cmd/... ./internal/...\ngo mod verify\nall modules verified\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/web'\nmake[1]: Entering directory 'C:/Users/shin/orca/workspaces/KnowsLink/web'\nnpm run check --prefix adapters\n\n> @knowslink/adapters@0.0.0 check\n> npm run format:check && npm run lint && npm run typecheck\n\n\n> @knowslink/adapters@0.0.0 format:check\n> prettier --check src package.json tsconfig.json eslint.config.mjs mcp.json .cursor-plugin/plugin.json .mcp.json .grok-plugin/plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json config/local.mcp.json manifest.json hooks/hooks.json hooks/register.ts hooks/register.test.ts\n\nChecking formatting...\nAll matched files use Prettier code style!\n\n> @knowslink/adapters@0.0.0 lint\n> eslint src eslint.config.mjs\n\n\n> @knowslink/adapters@0.0.0 typecheck\n> tsc --noEmit\n\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/web'\n--- stderr ---\n/src/deploy/knowslink/beta.sh: line 83: /tmp/tmp.37h951m66G/state/tunnel/config.public.yml: cannot overwrite existing file\nERROR: candidate exists or cannot be written; live config unchanged\nERROR: invalid tunnel UUID",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/web/fullops/lint/logs/product-lint.log"
+    },
+    {
+      "name": "product-test",
+      "kind": "test",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "test"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 78.6,
+      "reason": "",
+      "output_tail": "  ---\n  duration_ms: 1.3386\n  type: 'test'\n  ...\n# Subtest: a refused connection logs the origin and the socket error code, never the credential\nok 9 - a refused connection logs the origin and the socket error code, never the credential\n  ---\n  duration_ms: 29.7486\n  type: 'test'\n  ...\n# Subtest: failure names a fetch-style TypeError cause\nok 10 - failure names a fetch-style TypeError cause\n  ---\n  duration_ms: 0.4768\n  type: 'test'\n  ...\n1..10\n# tests 10\n# suites 0\n# pass 10\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3242.7783\n............\n----------------------------------------------------------------------\nRan 12 tests in 8.857s\n\nOK\nshell guard evidence workspace (kept): C:\\Users\\shin\\AppData\\Local\\Temp\\shell-guard-ws-3tb3h26y\n....\n----------------------------------------------------------------------\nRan 4 tests in 59.190s\n\nOK\n\n  dist\\plugin.js  1.5mb\n\nDone in 154ms",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/web/fullops/lint/logs/product-test.log"
+    }
+  ],
+  "findings": [
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "line": null,
+      "message": "578줄(이전 563, 상한 500).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": ".fullops/docs/design-docs/mockups/service-member-ui.md",
+      "line": null,
+      "message": "1031줄(이전 1024, 상한 500).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/human_http.go",
+      "line": null,
+      "message": "623줄(이전 620, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/i18n_en_human.go",
+      "line": null,
+      "message": "354줄(이전 318, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "web/src/pages/agents.jsx",
+      "line": null,
+      "message": "652줄(이전 647, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "web/src/pages/start.jsx",
+      "line": null,
+      "message": "347줄(이전 346, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-002",
+      "severity": "WARNING",
+      "path": "",
+      "line": null,
+      "message": "변경 추가 829줄 > 상한 400줄.",
+      "suggestion": "지시서의 예상 변경 규모와 차이·분할하지 않은 이유를 검토한다"
+    }
+  ],
+  "errors": 0,
+  "warnings": 7,
+  "unrunnable": 0,
+  "passed": true
+}
