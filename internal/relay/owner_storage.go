@@ -1,4 +1,4 @@
-// What an owner keeps on the server (memories; for files see files.go) lives in its own tables, never in the relay_state row, so it
+// What an owner keeps on the server (memories; files are in files.go) lives in its own tables, never in the relay_state row, so it
 // holds no relay row lock. Each owner's data is sealed with a random key of its own, and Service.DataKeys only wraps
 // those keys: replacing the master key rewraps one short row per owner, and deleting that row erases the owner's data.
 package relay
@@ -117,10 +117,11 @@ func (s *Service) storageUsage(ctx context.Context, owner string) ([]Usage, erro
 	if err != nil {
 		return out, err
 	}
-	// A file counts for the agent that sent it until it is acknowledged or expires (files.go).
-	_, err = s.transaction(ctx, func(st *State, _ time.Time) (any, error) {
-		files := map[string]*Usage{}
-		for _, f := range st.Files {
+	// A file counts for the agent that sent it until it is acknowledged or expires (files.go). The last commit, at most
+	// a cleanup tick old, is exact enough for a count.
+	files := map[string]*Usage{}
+	if c := s.live.Load(); c != nil {
+		for _, f := range c.st.Files {
 			if f.Owner != owner || !f.Ready {
 				continue
 			}
@@ -130,12 +131,11 @@ func (s *Service) storageUsage(ctx context.Context, owner string) ([]Usage, erro
 			files[f.From].Items++
 			files[f.From].Bytes += f.Size
 		}
-		for _, agent := range slices.Sorted(maps.Keys(files)) {
-			out = append(out, *files[agent])
-		}
-		return nil, nil
-	})
-	return out, err
+	}
+	for _, agent := range slices.Sorted(maps.Keys(files)) {
+		out = append(out, *files[agent])
+	}
+	return out, nil
 }
 
 // Reseal moves every stored value that an older key sealed to the current key, at startup: webhook secrets in the relay
