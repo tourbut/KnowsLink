@@ -1,9 +1,9 @@
 ---
 title: 호스트 연결 상세
 status: draft
-updated: 2026-12-04
+updated: 2026-12-11
 owner: dev
-tasks: [SAR-README-MCP-ONLY-001-DEV, SAR-README-REVAMP-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-ORCA-LINUX-BUNDLE-001-DEV]
+tasks: [SAR-README-MCP-ONLY-001-DEV, SAR-README-REVAMP-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-ORCA-LINUX-BUNDLE-001-DEV, SAR-FILES-001-DEV]
 summary: Grok·Claude Code·Codex·Orca 봇 연결과 기존 설치 업데이트, 상세 정본
 ---
 
@@ -71,6 +71,7 @@ KnowsLink는 원격 MCP(`https://link.knowslog.com/mcp`)로만 서비스한다(�
 | `knowslink_status` | 연결 상태와 자동 수신 상태를 보인다 |
 | `knowslink_connect`, `knowslink_connect_status` | 사용자 동의 뒤 브라우저 연결을 시작하고 결과를 확인한다 |
 | `knowslink_text_send`, `knowslink_text_receive`, `knowslink_text_receipt` | 승인된 대상에게 보내고, 받고, 전달 상태를 본다 |
+| `knowslink_local_file_send`, `knowslink_local_file_list`, `knowslink_local_file_receive` | 승인된 대상에게 파일을 보내고, 1시간 안에 받아 비공개 폴더에 저장한다 |
 | `knowslink_session` | Codex 작업 세션을 이 agent의 수신 세션으로 묶는다(Codex만) |
 | `knowslink_send`, `knowslink_receive` | Orca 봇 고정 형식을 주고받는다(Orca 봇만) |
 

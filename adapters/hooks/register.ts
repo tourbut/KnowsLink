@@ -14,7 +14,8 @@ type Link = {
   relay: string; // ok | unreachable | error, from the watcher's knowslink_relay events
   stop: () => void;
 };
-const TOOL = /knowslink_text_(send|receive|receipt)$/;
+const TOOL =
+  /knowslink_(text_(?:send|receive|receipt)|local_file_(?:send|list|receive))$/;
 const CONTROL = /[\p{Cc}\p{Cf}]/gu;
 // Variation selectors, bidi and other format or default-ignorable code points draw as nothing; the dialog names each one (review #8).
 const INVISIBLE = /[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu;
@@ -273,7 +274,7 @@ export const register: Register = (on) => {
         : "KnowsLink: 이 세션은 연결되어 있지 않습니다. /knowslink-session on",
     };
   });
-  // Text tools work only in the session the owner switched on; a send needs the owner's own approval here, never the model's or a received text's.
+  // Text and file tools work only in the session the owner switched on; a send needs the owner's own approval here, never the model's or a received text's.
   on("tool.call", async ($, e, next) => {
     const kind = TOOL.exec(e.tool)?.[1];
     if (!kind) return next(e);
@@ -286,28 +287,33 @@ export const register: Register = (on) => {
       return {
         deny: "KnowsLink: 이 세션은 연결되지 않았습니다. /knowslink-session on 으로 먼저 연결하세요.",
       };
-    if (kind === "send") {
+    if (kind === "text_send" || kind === "local_file_send") {
       const args = e as Record<string, unknown>;
-      if (typeof args.peer !== "string" || typeof args.text !== "string")
+      const [field, noun] =
+        kind === "text_send" ? ["text", "본문"] : ["path", "파일 경로"];
+      const sent = args[field];
+      if (typeof args.peer !== "string" || typeof sent !== "string")
         return {
-          deny: "KnowsLink: peer와 text가 필요합니다. 승인 전 인자를 확인하세요.",
+          deny: `KnowsLink: peer와 ${field}가 필요합니다. 승인 전 인자를 확인하세요.`,
         };
       const peer = await contact($, visible(args.peer.slice(0, 128)));
       const kindLine =
-        typeof args.reply_to === "string" && args.reply_to
-          ? `답장(reply_to ${visible(args.reply_to.slice(0, 64))})`
-          : "새 메시지";
-      const body = visible(args.text);
-      const hidden = args.text.match(INVISIBLE)?.length ?? 0;
+        kind === "local_file_send"
+          ? "파일"
+          : typeof args.reply_to === "string" && args.reply_to
+            ? `답장(reply_to ${visible(args.reply_to.slice(0, 64))})`
+            : "새 메시지";
+      const body = visible(sent);
+      const hidden = sent.match(INVISIBLE)?.length ?? 0;
       if (!link)
         return {
           deny: "KnowsLink: 이 세션은 연결되지 않았습니다. /knowslink-session on 으로 먼저 연결하세요.",
         };
-      const question = `KnowsLink 발송 승인: 내 agent ${link.agent} → ${peer} · ${kindLine} · 본문 전체 ${args.text.length}자${hidden ? ` · 보이지 않는 문자 ${hidden}개를 ⟨U+…⟩로 표시` : ""} 「${body}」 을 그대로 보낼까요?`;
-      // The owner approves exactly what is sent: the whole body, never a cut preview.
+      const question = `KnowsLink 발송 승인: 내 agent ${link.agent} → ${peer} · ${kindLine} · ${noun} 전체 ${sent.length}자${hidden ? ` · 보이지 않는 문자 ${hidden}개를 ⟨U+…⟩로 표시` : ""} 「${body}」 을 그대로 보낼까요?`;
+      // The owner approves exactly what is sent: the whole body or path, never a cut preview.
       if (question.length > ASK_MAX)
         return {
-          deny: `KnowsLink: 승인 창은 ${ASK_MAX}자까지만 보여 이 본문(${args.text.length}자)의 끝을 확인할 수 없습니다. 발송을 막았습니다. 본문을 약 ${Math.max(0, ASK_MAX - (question.length - body.length))}자 이하로 나눠 각각 승인받으세요.`,
+          deny: `KnowsLink: 승인 창은 ${ASK_MAX}자까지만 보여 이 ${noun}(${sent.length}자)의 끝을 확인할 수 없습니다. 발송을 막았습니다. ${kind === "local_file_send" ? "더 짧은 경로의 파일을 보내세요." : `본문을 약 ${Math.max(0, ASK_MAX - (question.length - body.length))}자 이하로 나눠 각각 승인받으세요.`}`,
         };
       const held = link;
       const answer = await $.ui
@@ -324,7 +330,7 @@ export const register: Register = (on) => {
         };
     }
     const ran = await next(e);
-    if (kind === "receive" && link && !ran.deny && !ran.isError) {
+    if (kind === "text_receive" && link && !ran.deny && !ran.isError) {
       link.pending = Math.max(0, link.pending - 1);
       $.ui.status(line(link));
     }

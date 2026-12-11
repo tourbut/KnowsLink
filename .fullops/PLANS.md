@@ -206,7 +206,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | RSI-98 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | ops |
 | RSI-102 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | web |
 | SAR-MEMORY-001-WEB | 완료(47f8c48) | web |
-| SAR-FILES-001-DEV | 대기 선행: SAR-MEMORY-001-DEV | dev |
+| SAR-FILES-001-DEV | 완료(fb291e8) | dev |
 | SAR-REMOTE-KEY-SEAL-001-DEV | 대기 선행: SAR-MEMORY-001-DEV | dev |
 | SAR-MEMORY-001-WEB-LOW | 완료(dc1787c) | web |
 | SAR-FILES-001-WEB | 대기 선행: SAR-FILES-001-DEV | web |
@@ -276,6 +276,8 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - [x] SAR-MSG-EPHEMERAL-001 → coor: 리뷰 수정 `12cbf840` 포함 main 병합 (완료 보고 2026-11-12, D055, main 84214efd)
 - [ ] SAR-RELEASE-004-OPS → tester: tester 실계정 QA (완료 보고 자동 등재 2026-11-14) — 보류: 사용자 지시 대기
 - [ ] SAR-RELEASE-004-OPS → dev: dev 리뷰 medium 2 축소 경로 설계 (완료 보고 자동 등재 2026-11-14) — 보류: 사용자 지시 대기, Redis used_memory 64 MiB 접근 시 앞당김
+- [ ] web: 개인정보 문구(policy_pages.go)에 파일 최대 1시간 봉인 보관을 넣고 사용량 화면에 kind file을 보인다 (SAR-FILES-001-DEV)
+- [ ] ops: 메모리 배포와 함께 relay-files 볼륨·ingress 규칙·relay와 mcp 이미지를 올리고 실제 호스트로 왕복을 확인한다 (SAR-FILES-001-DEV)
 
 ## 배정 기록
 
@@ -443,3 +445,5 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-11 10:57 SAR-MEMORY-001-WEB → web | fix | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
 - 2026-12-11 11:02 SAR-MEMORY-001-WEB → web | review | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
 - 2026-12-11 11:10 SAR-MEMORY-001-WEB-LOW → web | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
+- 2026-12-11 10:41 SAR-FILES-001-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
+- 2026-12-11 11:14 SAR-FILES-001-DEV → dev | review | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -

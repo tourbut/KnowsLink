@@ -11,7 +11,7 @@ import {
 import { join } from "node:path";
 import type { WakeResult } from "./grok-wake.js";
 import { MESSAGE_ID } from "./core.js";
-import { exists, privateDirectory, privatePath } from "./private-files.js";
+import { exists, reopenPrivateDirectory, writeWhole } from "./private-files.js";
 import type { ReceivedText, TextTransport } from "./text.js";
 
 const KEEP_READ_MS = 24 * 3600 * 1000; // Relay TTL is at most 1 hour, so a read marker only needs to outlive any re-lease of the same ID.
@@ -20,12 +20,7 @@ export class Inbox {
   private constructor(private readonly dir: string) {}
   static async open(folder: string): Promise<Inbox> {
     const dir = join(folder, "inbox");
-    try {
-      await privateDirectory(dir);
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
-      await privatePath(dir, true);
-    }
+    await reopenPrivateDirectory(dir);
     return new Inbox(dir);
   }
   // Returns false for an ID already stored or already read, so a re-leased message is ACKed again but never re-announced (the first notice follows this store, not the ACK).
@@ -34,21 +29,8 @@ export class Inbox {
     const file = join(this.dir, `${m.id}.json`);
     if ((await exists(file)) || (await exists(join(this.dir, `${m.id}.read`))))
       return false;
-    const tmp = `${file}.${process.pid}.tmp`;
-    const handle = await open(tmp, "wx", 0o600);
-    try {
-      try {
-        await handle.writeFile(JSON.stringify(m));
-        await handle.sync();
-      } finally {
-        await handle.close();
-      }
-      await rename(tmp, file);
-    } catch (e) {
-      // A leftover tmp would make every re-lease fail on open(wx) until prune, so the relay would drop the message.
-      await rm(tmp, { force: true }).catch(() => {});
-      throw e;
-    }
+    // A leftover tmp would make every re-lease fail on open(wx) until prune, so the relay would drop the message; writeWhole removes it.
+    await writeWhole(file, `${file}.${process.pid}.tmp`, JSON.stringify(m));
     return true;
   }
   // Wake marker: exclusive creation is the claim, so MCP and watcher processes never ring the same ID twice.

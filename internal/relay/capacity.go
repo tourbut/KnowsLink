@@ -4,6 +4,7 @@ package relay
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"io"
 	"net/http"
 	"strings"
@@ -204,6 +205,9 @@ func (s *Service) boundedHTTP(next http.Handler) http.Handler {
 		}
 		if form && r.URL.Path == "/home/conversation/send" {
 			limit = 16384 // 4096 UTF-8 text bytes percent-encode to ~12 KB; matches humanAction's reader (HP-10)
+		}
+		if s.fileBody(r) {
+			limit += int64(base64.StdEncoding.EncodedLen(int(s.Files.InlineBytes)))
 		}
 		var raw []byte
 		var readErr error

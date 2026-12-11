@@ -14,6 +14,7 @@ import { registerSessionTool, startAuto } from "./mcp-receive.js";
 import { registerConnectTools } from "./mcp-connect.js";
 import { registerTrialTools } from "./mcp-trial.js";
 import { registerTextTools } from "./mcp-text.js";
+import { registerFileTools } from "./mcp-files.js";
 
 // The connection ends with stdin, not with an instance: a discarded era probe must not stop receive.
 const ended = () => {
@@ -37,6 +38,7 @@ function build(modern: boolean): McpServer {
   registerConnectTools(s, info.version);
   registerTrialTools(s);
   registerTextTools(s);
+  if (process.env.KNOWSLINK_MODE === "public-node") registerFileTools(s);
   // The Orca host also gets the remote /mcp fixed-form send and the doorbell inbox receive (SAR-ORCA-HOST-001).
   if (
     process.env.KNOWSLINK_HOST === "orca" &&

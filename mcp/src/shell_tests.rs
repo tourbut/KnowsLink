@@ -148,7 +148,7 @@ async fn fake_relay() -> String {
 
 fn shell(internal: String, secret: &[u8]) -> Shell {
     let client = Client::builder(hyper_util::rt::TokioExecutor::new()).build_http();
-    Shell { client, internal, secret: HeaderValue::from_bytes(secret).unwrap() }
+    Shell { client, internal, secret: HeaderValue::from_bytes(secret).unwrap(), file_limit: 4096, large: Semaphore::new(1) }
 }
 
 fn post(body: &str, h: &[(&'static str, &str)]) -> Request<Body> {
@@ -177,6 +177,20 @@ async fn forwards_token_and_client_address_and_relays_refusals() {
     // Too long a body is refused before any internal call.
     let long = format!("{{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"ping\",\"params\":{{\"p\":\"{}\"}}}}", "x".repeat(BODY_LIMIT));
     assert_eq!(text(s.mcp(post(&long, &[]), peer).await).await, (422, "{\"error\":\"invalid_json\"}\n".to_string()));
+}
+
+#[tokio::test]
+async fn only_a_file_passes_the_body_limit() {
+    let s = shell(fake_relay().await, &[b's'; 32]);
+    let peer: IpAddr = "10.0.0.7".parse().unwrap();
+    let call = |name: &str, n: usize| format!(r#"{{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{{"name":"{name}","arguments":{{"x":"{}"}}}}}}"#, "x".repeat(n));
+    let send = async |body: String| text(s.mcp(post(&body, &[("content-length", &body.len().to_string())]), peer).await).await.0;
+    assert_eq!(send(call("knowslink_file_send", BODY_LIMIT)).await, 200);
+    assert_eq!(send(call("knowslink_send", BODY_LIMIT)).await, 422);
+    assert_eq!(send(call("knowslink_file_send", BODY_LIMIT + s.file_limit)).await, 422);
+    let busy = s.large.try_acquire().unwrap();
+    assert_eq!(send(call("knowslink_file_send", BODY_LIMIT)).await, 503);
+    std::mem::forget(busy);
 }
 
 #[test]

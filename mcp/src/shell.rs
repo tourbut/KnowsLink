@@ -16,9 +16,12 @@ use serde_json::value::RawValue;
 use serde_json::{Value, json};
 use std::net::IpAddr;
 use std::time::Duration;
+use tokio::sync::Semaphore;
 
 /// Go rawEnvelopeLimit: the largest /mcp body (a 4096-byte text JSON-escaped as \uXXXX still fits).
 pub const BODY_LIMIT: usize = 32768;
+/// Larger bodies, which only knowslink_file_send may have, read at once; they bound this process's memory.
+pub const LARGE_BODIES: usize = 8;
 /// The relay gives each request 10 seconds; an internal answer is never larger than this.
 pub const DEADLINE: Duration = Duration::from_secs(10);
 const ANSWER_LIMIT: usize = 4 << 20;
@@ -39,6 +42,9 @@ pub struct Shell {
     /// Base URL of the relay's internal listener, e.g. http://relay-internal:8081.
     pub internal: String,
     pub secret: HeaderValue,
+    /// What a file argument adds to BODY_LIMIT (the relay's KNOWSLINK_FILE_INLINE_BYTES as base64).
+    pub file_limit: usize,
+    pub large: Semaphore,
 }
 
 #[derive(Deserialize)]
@@ -239,8 +245,16 @@ struct Initialize<'a> {
 impl Shell {
     pub async fn mcp(&self, request: Request<Body>, peer: IpAddr) -> Response<Body> {
         let (parts, body) = request.into_parts();
+        let length = parts.headers.get(header::CONTENT_LENGTH).and_then(|v| v.to_str().ok()).and_then(|v| v.parse().ok());
+        let (_permit, limit) = match length {
+            Some(n) if n > BODY_LIMIT && n <= BODY_LIMIT + self.file_limit => match self.large.try_acquire() {
+                Ok(p) => (Some(p), n),
+                Err(_) => return unavailable(),
+            },
+            _ => (None, BODY_LIMIT),
+        };
         // Too long, or not arrived in time: the relay answers a failed body read as invalid_json.
-        let body = match tokio::time::timeout(DEADLINE, axum::body::to_bytes(body, BODY_LIMIT)).await {
+        let body = match tokio::time::timeout(DEADLINE, axum::body::to_bytes(body, limit)).await {
             Ok(Ok(b)) => b,
             _ => return invalid_json(),
         };
@@ -252,6 +266,9 @@ impl Shell {
             return invalid_request();
         }
         let (id, params) = (env.id.0, env.params.0);
+        if body.len() > BODY_LIMIT && (method != "tools/call" || tool_path(params) != "/internal/mcp/tools/knowslink_file_send") {
+            return invalid_json();
+        }
         let (modern, skills) = match era(&parts.headers, &method, id, params) {
             Ok(m) => m,
             Err(r) => return r,

@@ -24,5 +24,7 @@ RUN apk add --no-cache ca-certificates
 WORKDIR /app
 COPY --from=build /out/relay /out/migrate ./
 COPY db/migrations ./db/migrations
+# A new files volume takes this folder's owner.
+RUN install -d -o 65532 -g 65532 -m 0700 /data/files
 USER 65532:65532
 CMD ["/app/relay"]
