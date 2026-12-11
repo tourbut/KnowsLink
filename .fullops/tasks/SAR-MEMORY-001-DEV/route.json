@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "key": "SAR-MEMORY-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "승인된 의도 SAR-MEMORY-001의 relay·DB·원격 MCP 구현",
+  "request_file": ".fullops/tasks/SAR-MEMORY-001-DEV/request.md",
+  "request_sha256": "f1874a04811b69ef8a5699458f0ae84298ec9940678f914a79f81eaca284acf6",
+  "probabilities": {},
+  "thresholds": {
+    "deliverable": 0.5,
+    "role": 0.6,
+    "scope": 0.8
+  },
+  "tuples": {},
+  "created_at": 1796951610,
+  "history": []
+}
