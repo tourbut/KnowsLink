@@ -4,7 +4,7 @@ title: 데이터베이스설계서
 status: review
 updated: 2026-12-11
 owner: dev
-tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV, SAR-REMOTE-KEY-SEAL-001-DEV]
+tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV, SAR-REMOTE-KEY-SEAL-001-DEV, SAR-REMOTE-KEY-ROTATE-001-DEV]
 upstream: [D02]
 summary: singleton Postgres 상태와 epoch CAS 및 처리량 한계를 정의한다
 ---
@@ -126,9 +126,16 @@ Remote와 Streams는 기존 relay_state JSON의 additive optional field다. 신�
 
 **원격 설치 개인키 봉인(SAR-REMOTE-KEY-SEAL-001-DEV).** `Remote.Installs[id].Private`는 봉인 값(`sealed:…`) 문자열이다. 열쇠는 `KNOWSLINK_SEAL_KEY`, AAD는 설치 ID다. SQL migration은 없다.
 - **이행:** base64 평문과 봉인 값을 둘 다 읽는다. 상태를 저장하는 모든 transaction이 평문과 옛 열쇠의 값을 지금 열쇠로 옮긴다(`State.sealInstalls`). 열쇠 교체도 같은 경로다.
-- **여는 곳:** 보낼 때의 서명과 refresh token 계산뿐이다(`State.signingKey`). 정리 주기는 열지 않는다. 그래서 열쇠가 틀려도 설치를 지우거나 에이전트를 철회하지 않고, 그 요청만 503으로 거절한다.
+- **여는 곳:** 보낼 때의 서명, refresh token 계산, 아래 교체 전의 확인이다(`State.signingKey`). 설치가 살아 있는지 볼 때는 열지 않는다. 그래서 열쇠가 틀려도 설치를 지우거나 에이전트를 철회하지 않고, 그 요청만 503으로 거절한다.
 - **옛 relay:** 봉인 값은 base64가 아니라서 이 과제 전의 relay는 상태 전체를 거절한다(503). 설치를 죽은 것으로 보고 철회하는 것보다 안전하다.
 - **기동:** Google 로그인(원격 MCP)을 켰는데 열쇠가 없으면 기동하지 않는다(`Service.CheckSealKey`).
+
+**원격 설치 서명 키 교체(SAR-REMOTE-KEY-ROTATE-001-DEV).** 봉인 전에 만든 키는 옛 백업에 평문으로 남아 있을 수 있어, 살아 있는 설치마다 한 번 새 키로 바꾼다(`State.rotateInstalls`). SQL migration은 없다.
+- **표시:** kid 앞부분이다. 예전 키는 `remote_`, 새 키는 `remote2_`로 시작한다. 예전 판으로 되돌려 그 판이 상태를 다시 써도 표시가 남는다. 되돌린 판이 만든 설치는 `remote_`라서 이 판을 다시 올리면 바뀐다.
+- **시점:** 상태를 저장하는 transaction 안이다. 실패하면 아무것도 바뀌지 않고 다음 저장이 다시 한다.
+- **바뀌는 것:** 새 개인키(봉인)와 kid, 옛 kid `Revoked`. 새 kid를 사전 승인의 키 목록, 기다리는 파일, 보낸 메시지에 옮기고 전송 중인 원문은 새 키로 다시 서명한다(digest와 ID는 그대로다). 죽은 사전 승인은 되살아나지 않는다.
+- **토큰:** access·refresh token은 hash로 찾으므로 그대로 쓴다. 교체 순간의 refresh token hash를 `Installs[id].Replaced`에 두어, 그 토큰이 다시 쓰이면 전처럼 설치를 끝낸다. 옛 개인키로 만든 refresh token은 그냥 거절하고 설치를 끝내지 않는다.
+- **기다리는 경우:** 봉인 열쇠가 없거나 개인키가 열리지 않으면 바꾸지 않는다. 틀린 열쇠로 새 키를 봉인하지 않기 위해서다.
 
 **Grok routine wake 등록(SAR-GROK-WAKE-002-DEV).** `Remote.Routines`는 agent ID → `routineWake` map이다(JSON additive optional, 이전 상태에서는 없음). SQL migration은 없다. 원격 agent당 등록 하나이고 값은 다음과 같다.
 - `URL`(평문, 화면에는 끝 4자만), `Key`(`sealed:v1:`, AAD는 agent ID), `Broken`(다시 등록 필요), `LastOK`(마지막 2xx).

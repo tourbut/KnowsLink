@@ -4,12 +4,55 @@ title: 운영자설명서
 status: draft
 updated: 2026-12-11
 owner: dev
-tasks: [SAR-MCP-SKILLS-DEPLOY-001-OPS, SAR-WEB-ASTRYX-DEPLOY-001-OPS, SAR-MCP-RUST-DEPLOY-001-OPS, SAR-PUBLISH-001-OPS, SAR-DEPLOY-001-OPS, SAR-BETA-001-OPS, SAR-MVP-002-BOT-CATALOG-DEV, SAR-MVP-002-BOT-CATALOG-DEV-FIX, SAR-MVP-003-BIDIRECTIONAL, SAR-MVP-003-BIDIRECTIONAL-OPS, SAR-MVP-003-BIDIRECTIONAL-OPS-RENEW, SAR-PUBLIC-SERVICE-OPS-READINESS, SAR-PUBLIC-SERVICE-OPEN-PREP, SAR-GOOGLE-CONNECT-001-DEV, SAR-GOOGLE-CONNECT-002-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-TESTER, SAR-SSE-INSTALL-001-OPS, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS, SAR-GROK-WEBHOOK-001-DEV, SAR-SERVICE-UI-001-OPS, SAR-HUMAN-PEER-001-DEV, SAR-HUMAN-PEER-001-OPS, SAR-REFACTOR-001-OPS, SAR-REFACTOR-002-OPS, SAR-RELEASE-001-OPS, SAR-RELEASE-002-OPS, SAR-RELEASE-003-OPS, SAR-PUBLISH-001-DEV, SAR-PUBLISH-001-RETENTION, SAR-PUBLISH-001-P03-DEPLOY, SAR-CONNECT-SIMPLE-001-DEV, SAR-CONNECT-SIMPLE-001-FIX-DEV, SAR-CONNECT-SIMPLE-001-OPS, SAR-CONNECT-SIMPLE-001-FOLLOWUP-DEV, SAR-AUTOSETUP-001-O04-DEV, SAR-AUTOSETUP-001-OPS, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-VULTR-MIGRATE-001, SAR-RELEASE-004-OPS, SAR-ORCA-BOT-001-OPS, SAR-ORCA-HOST-001-OPS, SAR-MCP-DEPLOY-001-OPS, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-EVENTS-DEPLOY-001-OPS, SAR-GROK-WAKE-002-DEV, SAR-GROK-WAKE-DEPLOY-001-OPS, SAR-ORCA-BOT-002-DEPLOY-OPS, SAR-GRANT-UX-DEPLOY-001-OPS, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, RSI-18, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV, SAR-FILES-001-FIX-DEV, SAR-REMOTE-KEY-SEAL-001-DEV]
+tasks: [SAR-MCP-SKILLS-DEPLOY-001-OPS, SAR-WEB-ASTRYX-DEPLOY-001-OPS, SAR-MCP-RUST-DEPLOY-001-OPS, SAR-PUBLISH-001-OPS, SAR-DEPLOY-001-OPS, SAR-BETA-001-OPS, SAR-MVP-002-BOT-CATALOG-DEV, SAR-MVP-002-BOT-CATALOG-DEV-FIX, SAR-MVP-003-BIDIRECTIONAL, SAR-MVP-003-BIDIRECTIONAL-OPS, SAR-MVP-003-BIDIRECTIONAL-OPS-RENEW, SAR-PUBLIC-SERVICE-OPS-READINESS, SAR-PUBLIC-SERVICE-OPEN-PREP, SAR-GOOGLE-CONNECT-001-DEV, SAR-GOOGLE-CONNECT-002-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-TESTER, SAR-SSE-INSTALL-001-OPS, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS, SAR-GROK-WEBHOOK-001-DEV, SAR-SERVICE-UI-001-OPS, SAR-HUMAN-PEER-001-DEV, SAR-HUMAN-PEER-001-OPS, SAR-REFACTOR-001-OPS, SAR-REFACTOR-002-OPS, SAR-RELEASE-001-OPS, SAR-RELEASE-002-OPS, SAR-RELEASE-003-OPS, SAR-PUBLISH-001-DEV, SAR-PUBLISH-001-RETENTION, SAR-PUBLISH-001-P03-DEPLOY, SAR-CONNECT-SIMPLE-001-DEV, SAR-CONNECT-SIMPLE-001-FIX-DEV, SAR-CONNECT-SIMPLE-001-OPS, SAR-CONNECT-SIMPLE-001-FOLLOWUP-DEV, SAR-AUTOSETUP-001-O04-DEV, SAR-AUTOSETUP-001-OPS, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-VULTR-MIGRATE-001, SAR-RELEASE-004-OPS, SAR-ORCA-BOT-001-OPS, SAR-ORCA-HOST-001-OPS, SAR-MCP-DEPLOY-001-OPS, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-EVENTS-DEPLOY-001-OPS, SAR-GROK-WAKE-002-DEV, SAR-GROK-WAKE-DEPLOY-001-OPS, SAR-ORCA-BOT-002-DEPLOY-OPS, SAR-GRANT-UX-DEPLOY-001-OPS, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, RSI-18, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV, SAR-FILES-001-FIX-DEV, SAR-REMOTE-KEY-SEAL-001-DEV, SAR-REMOTE-KEY-ROTATE-001-DEV]
 upstream: [D02, D03]
 summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검증·복귀 절차 및 held 항목을 기록한다
 ---
 
 # KnowsLink 운영자설명서 (D12) — 현재 서버 배포 계획
+
+## 원격 설치 서명 키 교체 배포 — SAR-REMOTE-KEY-ROTATE-001-DEV (배포 준비, 미실행)
+
+살아 있는 원격 연결마다 서명 키를 새로 만들고 옛 키를 철회한다. 봉인 전 백업에 평문으로 남은 개인키를 쓸모없게 만드는 배포다. 사용자는 다시 로그인하거나 다시 연결하지 않는다. 새 환경 변수와 migration은 없다.
+
+**배포 순서**
+
+| 단계 | 올리는 것 | 되돌리기 |
+|---|---|---|
+| 1 | `KNOWSLINK_SEAL_KEY` 확인·백업(아래 봉인 절 1번) | 해당 없음 |
+| 2 | 읽기 판 `2b740e4f` | 그 전 판으로 되돌릴 수 있다 |
+| 3 | 봉인 판 `1a898cdd` | 2단계 판으로 되돌린다. `2b740e4f`보다 이전 판에서는 모든 요청이 503이다 |
+| 4 | **교체 판(이 과제의 병합 커밋). 되돌릴 수 없는 지점이다** | 코드는 2·3단계 판으로 되돌릴 수 있다. 철회한 옛 키는 돌아오지 않는다 |
+
+- 3단계를 건너뛰고 4단계를 바로 올려도 된다. 교체 판이 봉인과 교체를 한 번의 저장으로 한다. 나누면 문제가 생겼을 때 원인을 가리기 쉽다.
+- 교체는 4단계 판이 뜨고 처음 상태를 저장할 때(1초 안팎) 모든 연결에 한 번에 일어난다. 저장이 실패하면 아무것도 바뀌지 않고 다음 저장이 다시 한다.
+
+**4단계 뒤 되돌리기**
+
+- 코드를 3단계나 2단계 판으로 되돌려도 새 키와 연결이 그대로 동작한다. 되돌린 동안 새로 연결한 설치는 교체 판을 다시 올릴 때 바뀐다.
+- **DB 백업을 복원하는 방법으로 되돌리지 않는다.** 4단계 전의 백업을 복원하면 옛 키가 다시 유효해지고, 백업 뒤에 갱신된 토큰을 쓰는 호스트는 다시 로그인해야 한다. 재해로 복원해야 하면 반드시 교체 판으로 올린다. 첫 저장 때 다시 바꾼다.
+
+**확인**
+
+1. relay 로그에 `remote installation keys replaced: N`이 한 번 나온다. N은 살아 있는 원격 연결 수다.
+2. 첫 번째 쿼리의 두 수가 같고 두 번째 쿼리가 0이어야 한다.
+
+   ```sql
+   SELECT count(*) FILTER (WHERE value->>'Kid' LIKE 'remote2\_%') AS replaced, count(*) AS total
+   FROM relay_state, jsonb_each(state::jsonb->'Remote'->'Installs');
+
+   SELECT count(*) FROM relay_state, jsonb_each(state::jsonb->'Agents') a, jsonb_each(a.value->'Keys') k
+   WHERE k.key LIKE 'remote\_%' AND NOT (k.value->>'Revoked')::boolean;
+   ```
+
+   `replaced`가 `total`보다 작으면 그 연결의 개인키가 지금 `KNOWSLINK_SEAL_KEY`로 열리지 않는 것이다. 옛 열쇠를 되돌려 넣으면 다음 저장 때 바뀐다.
+3. 이미 연결된 원격 앱에서 로그인 없이 메시지를 한 번 보내고 받는다.
+4. 새 백업을 하나 만든다(아래 봉인 절 5번과 같은 이유).
+
+**알아 둘 것**
+
+- 전송 중이던 메시지와 파일은 새 키로 이어진다. 로컬 상대가 재시작 직전에 받아 서명을 확인하던 메시지 하나는 그 수신만 실패할 수 있고, 30초 뒤 다시 받는다.
+- 에이전트마다 키 기록이 하나 늘어난다. 기록이 이미 19개인 에이전트는 상한 20에 닿아 그 뒤의 키 추가와 이어 쓰기가 `capacity`로 거절된다. 지금 연결은 계속 쓴다.
 
 ## 원격 설치 개인키 봉인 배포 — SAR-REMOTE-KEY-SEAL-001-DEV (배포 준비, 미실행)
 
@@ -37,9 +80,9 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 
 **열쇠를 잃으면** 원격 설치의 보내기와 토큰 갱신이 503이 된다. 설치와 에이전트는 지워지지 않는다. 옛 열쇠를 되돌려 넣으면 바로 낫는다. 열쇠를 찾을 수 없으면 유저마다 원격 앱을 다시 연결해야 한다(이어 쓰기로 같은 에이전트를 쓸 수 있다). 전에는 열쇠를 잃어도 webhook만 최대 1시간 쉬었으므로 1번의 백업이 중요해졌다.
 
-**옛 백업에는 평문이 남는다.** 이 판 전에 만든 백업에는 개인키가 평문으로 들어 있다. 백업은 14일 뒤 정리되지만 가장 최근 1개는 다음 백업이 생길 때까지 남는다. 봉인은 개인키 자체를 바꾸지 않으므로, 옛 백업에서 나온 개인키는 그 연결이 살아 있는 동안 계속 유효하다(연결은 쓸 때마다 30일씩 늘어난다). 옛 백업을 복원하면 평문을 읽고 다음 저장 때 봉인한다.
+**옛 백업에는 평문이 남는다.** 이 판 전에 만든 백업에는 개인키가 평문으로 들어 있다. 백업은 14일 뒤 정리되지만 가장 최근 1개는 다음 백업이 생길 때까지 남는다. 봉인은 개인키 자체를 바꾸지 않으므로, 옛 백업에서 나온 개인키는 위의 교체 배포 전까지 계속 유효하다. 옛 백업을 복원하면 평문을 읽고 다음 저장 때 봉인한다.
 
-**범위 밖(배포 때 주인이 정한다):** 개인키 교체(새 kid 발급·재연결)와 옛 백업의 즉시 삭제.
+**범위 밖(배포 때 주인이 정한다):** 옛 백업의 즉시 삭제. 개인키 교체는 위 절이다.
 
 **`KNOWSLINK_SEAL_KEY` 교체**는 아래 메모리 절의 열쇠 교체 절차와 같다. 로그의 `unreadable`에는 설치 개인키도 들어가지만 `moved`에는 들어가지 않는다(모든 저장이 옮기므로). 4번 쿼리의 조건을 `LIKE 'sealed:v2:a256gcm:<새 번호>:%'`로 바꿔 두 수가 같은지 본 뒤 옛 열쇠를 뺀다.
 

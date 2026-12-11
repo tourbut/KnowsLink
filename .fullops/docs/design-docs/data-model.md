@@ -4,7 +4,7 @@ title: 엔티티정의서
 status: review
 updated: 2026-12-11
 owner: dev
-tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV]
+tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV, SAR-REMOTE-KEY-ROTATE-001-DEV]
 upstream: [D02]
 summary: shared JSON 업무 엔티티와 권한 및 보존 경계를 정의한다
 ---
@@ -69,7 +69,7 @@ summary: shared JSON 업무 엔티티와 권한 및 보존 경계를 정의한�
 
 ### Remote OAuth·Cloud 설치
 
-선택 JSON `Remote`는 Clients/Attempts/Codes/Tokens/Installs/Subscriptions를 보유한다. token/code는 hash 인덱스다. 설치는 owner/별도agent/key/봉인한 개인키/만료/private Inbox를 보유하며 기존 local private key를 복사하지 않는다. subscription은 installation binding, callback/secret/회전secret, 만료, pending/Seen, 안정 event ID, lease/attempt/next 시간을 보유한다. 철회·만료는 현재 owner/agent/key를 검사하고 설치 비밀·Inbox·구독을 제거한다. 관계 자동 생성은 없다.
+선택 JSON `Remote`는 Clients/Attempts/Codes/Tokens/Installs/Subscriptions를 보유한다. token/code는 hash 인덱스다. 설치는 owner/별도agent/key/봉인한 개인키/만료/private Inbox와, 키를 교체했으면 그때의 refresh token hash(`Replaced`)를 보유하며 기존 local private key를 복사하지 않는다. subscription은 installation binding, callback/secret/회전secret, 만료, pending/Seen, 안정 event ID, lease/attempt/next 시간을 보유한다. 철회·만료는 현재 owner/agent/key를 검사하고 설치 비밀·Inbox·구독을 제거한다. 관계 자동 생성은 없다.
 
 ## 엔티티 — D06
 
