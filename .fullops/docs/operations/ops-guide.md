@@ -11,6 +11,24 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 
 # KnowsLink 운영자설명서 (D12) — 현재 서버 배포 계획
 
+## 메모리·파일·개인키 봉인 운영 배포 기록 — 2026-12-11 (실행됨)
+
+주인 승인(쿠어 항목 68 "지금 바로 배포", lead 터미널 확인). 운영 SHA는 `3bfb41916b71eb5f731060a879e6f35193101734`다(1a898cdd + 정책 시행일 2026-12-11 한 줄, main에 병합).
+
+| 시각(UTC) | 단계 | 결과 |
+|---|---|---|
+| 03:08 | `.env`에 `KNOWSLINK_DATA_KEYS=1:…` 추가(서버에서 생성, 값은 출력하지 않음). `KNOWSLINK_SEAL_KEY`는 그대로. 직전 `.env`는 `knowslink-state/env.pre-memory001`(0600) | 0600, 두 열쇠 다름 |
+| 03:09 | 백업 `b3da2426-20261211T030903Z.dump`, rollback 태그 `knowslink-{relay,mcp}:rollback-b3da2426` | 성공 |
+| 03:18 | 읽기 판 `91b319f1`(2b740e4f + 시행일) 배포. `beta.sh deploy`가 migration 차이에서 멈추므로 같은 단계를 `knowslink-state/deploy-read-91b319f1.sh`로 실행 | migration 5, `memories=true files=true`, verify local 통과 |
+| 03:20–03:32 | 봉인 판 `3bfb4191` `beta.sh deploy`(rollback 태그 `…:rollback-91b319f1`) | `sealed=5 total=5` |
+| 03:20:38–약 03:24 | **`/mcp` 중단.** `beta.sh up`이 mcp를 멈추는 분기로 가서 빌드 동안 mcp가 꺼져 있었다. `up -d --no-build --no-deps --wait mcp`로 복구 | 후속 수정 과제 |
+| 03:24 | ingress 적용(`knowslink-state/ingress-memfiles.sh`, 백업 `memfiles-ops-20261211/config.yml.pre-memfiles`) | 토큰 없는 파일·메모리 API 401, 모르는 경로 404 |
+| 03:28 | 봉인 뒤 백업 `3bfb4191-20261211T032814Z.dump` | 성공 |
+
+- **실제 클라이언트 확인(쿠어, claude.ai 기존 연결):** 다시 로그인 없이 동작, 새 도구 9개 보임, 메모리 user·agent 저장·찾기·목록·수정·삭제(시험 데이터 삭제), 파일 10바이트 인자 보내기, `../evil.txt` 거절. 백업 정리 cron 등록·오늘 03:17 실행 확인.
+- **확인하지 못함:** 파일 받기·ack, 큰 파일 주소, 웹 '내 메모리' 화면, 운영에서 다른 유저에게 안 보이는지.
+- **되돌리기:** `beta.sh deploy 91b319f16081a5eba9f4fa47fe6481b7d91fa0b9`까지(봉인 값을 읽는 판). 그보다 앞은 503이 된다. 메모리를 끄려면 `.env`의 `KNOWSLINK_DATA_KEYS`를 빼면 되지만 열쇠는 지우지 않는다. ingress는 `bash ~/deploy/knowslink-state/ingress-memfiles.sh revert`.
+
 ## 원격 설치 서명 키 교체 배포 — SAR-REMOTE-KEY-ROTATE-001-DEV (배포 준비, 미실행)
 
 살아 있는 원격 연결마다 서명 키를 새로 만들고 옛 키를 철회한다. 봉인 전 백업에 평문으로 남은 개인키를 쓸모없게 만드는 배포다. 사용자는 다시 로그인하거나 다시 연결하지 않는다. 새 환경 변수와 migration은 없다.
