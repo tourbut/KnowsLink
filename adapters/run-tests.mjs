@@ -18,6 +18,7 @@ const files = [
   "grok-wake",
   "owner-text",
   "session-lock",
+  "channel",
   "orca",
   "orca-bin",
   "orca-tools-add",

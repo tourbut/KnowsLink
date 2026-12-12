@@ -77,6 +77,26 @@ Claude Code 패키지에는 MCP 서버와 함께 함수 hook 모드(`hooks/regis
 
 한계: 모드 파일이 바뀌어 플러그인이 다시 로드되면 자식 프로세스가 함께 끝나므로 `/knowslink-session on`을 다시 실행한다. Windows에서 `off`나 세션 종료는 lock 파일을 지우지 않고 pid만 죽는다. 다음 `on`이 죽은 pid의 lock을 회수한다. 슬래시 명령 이름이 `knowslink-session`인 이유는 `/knowslink`가 패키지 skill의 명령이기 때문이다. 지원 수준은 '기존 세션 수신'(도착 toast·세션 결속 로컬 사본, 작업 중·대기 양쪽 관측)이며 본문 표시는 '다음 조회'다. 실제 왕복 근거는 [DEV QA 보고](../.fullops/archive/qa-reports/SAR-SESSION-PEER-001-DEV-test/report.md)다. 플러그인 자체 검사는 `claude plugin validate adapters`와 `claude plugin test <설치 폴더>/knowslink`다.
 
+### Claude Code channels (연구 미리보기)
+
+[channels](https://code.claude.com/docs/en/channels)를 켜면 세션에 도착 알림이 직접 들어온다. toast와 달리 모델도 알림을 본다. Claude 패키지에는 두 번째 MCP 서버 `knowslink-channel`(`plugin.js channel`)이 들어 있다. 이 서버는 `claude/channel`을 선언한다. Claude Code는 2026-07-28로 협상한 서버를 채널로 받지 않으므로 이 서버는 2025 `initialize`로만 응답한다.
+
+- 이 세션이 `/knowslink-session on`으로 agent를 받고 있을 때만 알린다. 세션 구분값은 `CLAUDE_CODE_SESSION_ID` 앞 8자이고 mod와 같다. 알림 대상은 watcher가 private Inbox에 저장한 새 메시지이고, id마다 한 번만 알린다. relay 연결·pull·ACK를 새로 하지 않는다. 그래서 재연결 중복과 동시 도착은 Inbox의 메시지 id로 정리된다.
+- 알림은 `<channel source="plugin:knowslink:knowslink-channel" id=… from=… sender_name=… pending=…>`이고 본문은 싣지 않는다. 본문은 `knowslink_text_receive`가 신뢰하지 않는 데이터로 보인다. 발송은 기존처럼 소유자 승인 대화상자를 거친다.
+- 세션 시작: 개인 Pro·Max는 `claude --channels plugin:knowslink@knowslink-plugins`로 시작한 뒤 `/knowslink-session on`을 실행한다. 허용 목록 밖 개발 시험은 `--dangerously-load-development-channels plugin:knowslink@knowslink-plugins`다.
+- Team·Enterprise: Owner가 [관리 콘솔](https://claude.ai/admin-settings/claude-code)의 조직 설정 > Claude Code > Channels를 켠다. 그리고 관리 설정에 아래 값을 넣는다. `allowedChannelPlugins`를 두면 Anthropic 기본 목록을 대신하므로 계속 쓸 공식 채널도 같이 적는다.
+
+```json
+{
+  "channelsEnabled": true,
+  "allowedChannelPlugins": [
+    { "marketplace": "knowslink-plugins", "plugin": "knowslink" }
+  ]
+}
+```
+
+한계: Bedrock·Vertex·Foundry에서는 채널이 동작하지 않는다. 원격 MCP(`https://link.knowslog.com/mcp`) 연결에는 아직 쓸 수 없다. relay 도착 스트림이 로컬 agent 자격만 받기 때문이다.
+
 ### Codex 작업 세션 연결 — SAR-CODEX-RECV-001-DEV
 
 Codex 설치(`--host codex --connect`)의 MCP 서버는 `KNOWSLINK_SESSION_HOST=codex`로 실행된다. Codex에는 Claude Code 모드 같은 확장이 없으므로 Codex가 세션마다 띄우는 MCP 프로세스가 그 세션의 연결을 맡는다. 설치만으로는 수신하지 않는다(SP-01). 검증한 호스트는 Codex CLI `0.163.0`(Windows 11)이다.

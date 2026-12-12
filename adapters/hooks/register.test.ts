@@ -71,6 +71,7 @@ function connected(
     sent: 0,
     bash: 0,
     spawns: 0,
+    stopped: 0,
     toasts: [] as string[],
     statuses: [] as (string | undefined)[],
   };
@@ -97,9 +98,16 @@ function connected(
       return { value: { code: 0, signal: null } };
     }
     seen.spawns += 1;
-    for (const event of events)
-      yield { stream: "stdout" as const, text: `${JSON.stringify(event)}\n` };
-    await alive;
+    let ended = false;
+    try {
+      for (const event of events)
+        yield { stream: "stdout" as const, text: `${JSON.stringify(event)}\n` };
+      await alive;
+      yield { stream: "stderr" as const, text: "\n" }; // A child the mod stopped meanwhile ends here.
+      ended = true;
+    } finally {
+      if (!ended) seen.stopped += 1;
+    }
     return { value: { code: 0, signal: null } };
   });
   on("tool.call", { tool: "AskUserQuestion" }, async (_$, e) => {
@@ -345,6 +353,23 @@ test("a watcher that never binds does not lock out a later on", async ($, on) =>
   release();
   await clock.advance(20000);
   await again;
+});
+
+test("a bound session stays connected past the 20 s start deadline", async ($, on) => {
+  const { seen, release, clock } = connected(on, () => "보내기", [
+    { event: "knowslink_session_bound", agent: "claude_a" },
+  ]);
+  await $.command.run({ command: "knowslink-session", args: "on" });
+  await clock.settle();
+  await clock.advance(60000);
+  const status = await $.command.run({
+    command: "knowslink-session",
+    args: "status",
+  });
+  expect(status.text).toMatch(/연결됨/);
+  release();
+  await clock.settle();
+  expect(seen.stopped).toBe(0);
 });
 
 test("a replaced session is released at once and its text tools are denied", async ($, on) => {

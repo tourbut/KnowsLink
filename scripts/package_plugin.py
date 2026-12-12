@@ -106,7 +106,13 @@ def package(host, verify):
             add(archive, ".agents/plugins/marketplace.json", json.dumps(marketplace, indent=2) + "\n")
         prefix = "" if host == "claude-desktop" else "knowslink/"
         for name, path in sources:
-            add(archive, prefix + name, path.read_bytes())
+            content = path.read_bytes()
+            if host == "codex" and name == ".mcp.json":
+                # The channel server is a Claude Code research-preview feature; Codex gets only the MCP server.
+                config = json.loads(content)
+                config["mcpServers"].pop("knowslink-channel")
+                content = json.dumps(config, indent=2) + "\n"
+            add(archive, prefix + name, content)
         add(archive, prefix + "package.json", package_json())
         add(archive, prefix + "THIRD_PARTY_NOTICES.txt", third_party_notices())
     print(f"Plugin: {output.relative_to(ROOT)}; sha256: {sha256(output.read_bytes()).hexdigest()}")
@@ -125,6 +131,8 @@ def package(host, verify):
                 assert Path(configured["args"][0]).is_file()
                 assert configured["env"]["KNOWSLINK_AGENT_FOLDER"] == str(private)
                 assert configured["env"]["KNOWSLINK_HOST"] == host
+                channel = json.loads((destination / "knowslink" / config_name).read_text(encoding="utf-8"))["mcpServers"].get("knowslink-channel")
+                assert (channel is not None) == (host == "claude") and (channel is None or channel["args"] == [*configured["args"], "channel"])
                 (Path(temporary) / "other-private").mkdir()
                 for target in (destination, Path(temporary) / "other"):
                     try:
@@ -169,6 +177,9 @@ def install(output, host, destination, connect):
             if host == "codex":
                 # Codex has no host mod: the MCP process binds only after the owner accepts knowslink_session on in that session.
                 server["env"]["KNOWSLINK_SESSION_HOST"] = "codex"
+        if "knowslink-channel" in config["mcpServers"]:
+            # Same runtime and connection as the MCP server; `channel` serves the Claude Code channel (channel.ts).
+            config["mcpServers"]["knowslink-channel"] = {**server, "args": [*server["args"], "channel"]}
         path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     print(f"Prepared {host} plugin at {destination}; host registration and Google consent have not run", flush=True)
     if connect:
