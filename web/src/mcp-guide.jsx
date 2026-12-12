@@ -12,7 +12,7 @@ export const MCP_URL = 'https://link.knowslog.com/mcp';
 // [id, tab label, steps, note]; a step is template text, optionally with a block to copy, and note is an optional
 // caveat under the list. The ids claude, codex, grok and other match the member guide's use= values.
 export const clients = [
-  ['claude', 'Claude Code', [['터미널에서 실행하세요.', `claude mcp add --scope user --transport http knowslink ${MCP_URL}`], ['Claude Code에서 {{code "/mcp"}}를 열고 knowslink를 골라 로그인하세요.']]],
+  ['claude', 'Claude Code', [['터미널에서 실행하세요.', `claude mcp add --scope user --transport http knowslink ${MCP_URL}`], ['Claude Code에서 {{code "/mcp"}}를 열고 knowslink를 골라 로그인하세요.']], '새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.'],
   [
     'claude-app',
     'Claude 웹·데스크톱',

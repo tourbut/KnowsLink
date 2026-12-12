@@ -6,13 +6,6 @@
       "env": {
         "KNOWSLINK_MODE": "held"
       }
-    },
-    "knowslink-channel": {
-      "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/plugin.js", "channel"],
-      "env": {
-        "KNOWSLINK_MODE": "held"
-      }
     }
   }
 }

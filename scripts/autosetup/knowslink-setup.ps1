@@ -400,8 +400,6 @@ $serverEnv = [ordered]@{ KNOWSLINK_MODE = 'public-node'; RELAY_URL = $Relay; KNO
 # Same host contract as package_plugin.py install(): Claude receives only in the owner's switched-on session; Codex binds per session.
 if ($App -eq 'claude') { $serverEnv.KNOWSLINK_AUTO_RECEIVE = 'off' } else { $serverEnv.KNOWSLINK_SESSION_HOST = 'codex' }
 $server | Add-Member -NotePropertyName env -NotePropertyValue ([pscustomobject]$serverEnv) -Force
-# Claude Code channel server (channel.ts): same runtime and connection, `channel` argument.
-if ($App -eq 'claude') { $config.mcpServers | Add-Member -NotePropertyName 'knowslink-channel' -NotePropertyValue ([pscustomobject]@{ command = $Node; args = @($server.args[0], 'channel'); env = $server.env }) -Force }
 [IO.File]::WriteAllText($configPath, ($config | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding $false))
 $check = Get-Content -Raw -LiteralPath $configPath -Encoding UTF8 | ConvertFrom-Json
 if (-not (Test-Path -LiteralPath (Join-Path $Stage 'knowslink\dist\plugin.js')) -or @($check.mcpServers.knowslink.args)[0] -ne (Join-Path $Dir 'knowslink\dist\plugin.js')) {

@@ -15,7 +15,6 @@ import { registerConnectTools } from "./mcp-connect.js";
 import { registerTrialTools } from "./mcp-trial.js";
 import { registerTextTools } from "./mcp-text.js";
 import { registerFileTools } from "./mcp-files.js";
-import { serveChannel } from "./channel.js";
 
 // The connection ends with stdin, not with an instance: a discarded era probe must not stop receive.
 const ended = () => {
@@ -98,12 +97,6 @@ else if (
 } else if (process.argv[2] === "orca")
   // `plugin.js orca setup-connect|watch|receive|send ...`: the Orca bot host (orca.ts); it reports its own errors.
   void orcaMain(process.argv.slice(3));
-// `plugin.js channel`: the Claude Code channel server (channel.ts), a separate MCP server entry of the Claude plugin.
-else if (process.argv[2] === "channel")
-  serveChannel().catch(() => {
-    console.error("KnowsLink channel startup failed");
-    process.exitCode = 1;
-  });
 else if (process.argv[2] === "watch" && process.argv[3])
   watchFromArgv(process.argv.slice(3)).catch(() => {
     console.error("KnowsLink watch startup failed");

@@ -208,8 +208,8 @@ var enMember = map[string]string{
 	"받는 것과 자동 답장은 다릅니다": "Receiving is not the same as replying automatically",
 	"메시지를 받았다고 자동으로 답장하지 않습니다. 새 메시지를 보낼 때마다 대상과 본문에 대한 사용자 승인이 필요합니다.": "Receiving a message does not trigger an automatic reply. Every new message needs user approval of the target and the text.",
 	"연결 완료나 수신 상태만으로 화면 표시·답장 성공을 보장하지 않습니다.":                           "Connected or received status alone does not guarantee on-screen display or a successful reply.",
-	"이렇게 메시지를 주고받을 수 있어요":                                               "This is how messages go back and forth",
-	"기능을 설명하기 위한 가상 예시입니다. 실제 회원의 대화나 운영 성공 사례가 아닙니다.":                  "These are fictional examples that explain the feature. They are not real member conversations or operating success stories.",
+	"이렇게 메시지를 주고받을 수 있어요":                              "This is how messages go back and forth",
+	"기능을 설명하기 위한 가상 예시입니다. 실제 회원의 대화나 운영 성공 사례가 아닙니다.": "These are fictional examples that explain the feature. They are not real member conversations or operating success stories.",
 	"웹에서 직접 쓰기":          "Writing directly on the web",
 	"나 / 메모 도우미 · 내가 작성": "Me / Memo helper · written by me",
 	"오늘 정리한 질문은 두 가지예요. 첫째, 소개 문구는 어떤가요? 둘째, 시작 순서가 이해되나요?": "I have two questions today. First, how is the intro copy? Second, is the start order clear?",
@@ -255,6 +255,11 @@ var enMember = map[string]string{
 	"반환 주소: {{.Redirect}}": "Return address: {{.Redirect}}",
 	"이 설치는 연결한 상대와 텍스트를 명시적으로 주고받을 수 있으며 자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.": "This install can explicitly send and receive text with connected peers and gets no automatic reply permission. The signing key and webhook secret are kept in KnowsLink's private server DB.",
 	"Google 계정 확인": "Confirm Google account",
+	// arrival-only grant (Claude Code channel)
+	"이 앱은 고른 에이전트에 새 메시지가 도착했다는 알림만 받습니다. 메시지를 읽거나 보내지 못하고, 새 에이전트를 만들거나 기존 연결을 끊지 않습니다.": "This app only gets notices that new text arrived for the agent you pick. It cannot read or send text, and it creates no agent and ends no existing connection.",
+	"알림을 받을 에이전트": "Agent to get notices for",
+	"도착 알림 연결 승인": "Approve arrival notices",
+	"원격 MCP로 연결한 에이전트가 없습니다. 먼저 KnowsLink 원격 MCP를 연결하세요.": "No agent is connected by remote MCP. Connect the KnowsLink remote MCP first.",
 	// reattach choice (SAR-AGENT-REATTACH-001)
 	"연결할 에이전트":   "Agent to connect",
 	"새 에이전트로 연결": "Connect as a new agent",
@@ -298,7 +303,7 @@ var enMember = map[string]string{
 	"모든 브라우저에서 로그아웃했습니다. 연결한 에이전트의 키와 자격은 그대로입니다.":  "You are signed out of all browsers. Keys and credentials of connected agents are unchanged.",
 	"모든 브라우저에서 로그아웃하려면 5분 안에 로그인 신원을 다시 확인해야 합니다.":  "To sign out of all browsers, you must confirm your sign-in identity again within 5 minutes.",
 	"일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.":              "Temporarily unable to process. Try again in a moment.",
-	"잠시 뒤 다시 시도하세요.": "Try again in a moment.",
+	"잠시 뒤 다시 시도하세요.":                                "Try again in a moment.",
 
 	// member_agents.go
 	"내 클라이언트 연결": "Connect your client",
@@ -408,6 +413,7 @@ var enMember = map[string]string{
 
 	// Web landing and MCP client guide (web/src/pages/start.jsx, web/src/mcp-guide.jsx); no Go template uses them.
 	"터미널에서 실행하세요.": "Run this in a terminal.",
+	"새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.": "To get new-text notices right in the session, add the knowslink-channel plugin (Claude Code channels, research preview). Install and start commands are in the README of tourbut/KnowsLink on GitHub.",
 	"Claude Code에서 {{code \"/mcp\"}}를 열고 knowslink를 골라 로그인하세요.": "In Claude Code, open {{code \"/mcp\"}}, pick knowslink and sign in.",
 	"Claude 웹·데스크톱": "Claude web & Desktop",
 	"Customize → Connectors에서 Add → Custom → Web을 고르세요.":           "In Customize → Connectors, choose Add → Custom → Web.",
@@ -445,10 +451,10 @@ var enMember = map[string]string{
 	"원격 MCP와 OAuth를 지원하는 클라이언트는 모두 같은 주소를 씁니다. 쓰는 클라이언트를 고르세요.": "Every client that supports remote MCP with OAuth uses the same URL. Pick your client.",
 	"다시 연결할 때는 새로 등록하지 말고 동의 화면에서 ‘기존 에이전트 이어 쓰기’를 고르세요.":       "To reconnect, do not register again. Choose ‘Continue an existing agent’ on the consent screen.",
 	"전 과정 시험은 Grok으로 했습니다. 다른 클라이언트도 같은 원격 MCP 표준을 따릅니다.":       "We tested the full flow with Grok. Other clients follow the same remote MCP standard.",
-	"자세한 문서": "Full documentation",
-	"사용 문서":  "Documentation",
-	"다른 클라이언트의 연결 방법":                                                      "How to connect other clients",
-	"그 밖의 MCP 클라이언트":                                                       "Other MCP clients",
+	"자세한 문서":          "Full documentation",
+	"사용 문서":           "Documentation",
+	"다른 클라이언트의 연결 방법": "How to connect other clients",
+	"그 밖의 MCP 클라이언트":  "Other MCP clients",
 	"Claude 웹·데스크톱, ChatGPT 등 원격 MCP(OAuth) 클라이언트":                         "Claude web & Desktop, ChatGPT and other remote MCP (OAuth) clients",
 	"터미널에서 실행하세요. 로그인이 바로 시작됩니다.":                                          "Run this in a terminal. Sign-in starts right away.",
 	"로그인이 자동으로 시작되지 않았을 때만 {{code \"codex mcp login knowslink\"}}를 실행하세요.": "Only if sign-in did not start on its own, run {{code \"codex mcp login knowslink\"}}.",
