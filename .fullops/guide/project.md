@@ -3,7 +3,7 @@ title: KnowsLink 프로젝트 기준
 status: review
 updated: 2026-11-19
 owner: coor
-tasks: [SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.10, SAR-MVP-001-DEV, SAR-MVP-002-INSTALL-FIX-DEV, SAR-MVP-002-BOT-CATALOG-DEV, SAR-PUBLIC-IDENTITY-001-DEV, FULLOPS-UPDATE-0.9.14, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV, SAR-HUMAN-PEER-001-DEV, FULLOPS-UPDATE-1.4.4, SAR-SESSION-PEER-001-DEV, FULLOPS-UPDATE-1.24.0]
+tasks: [SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.10, SAR-MVP-001-DEV, SAR-MVP-002-INSTALL-FIX-DEV, SAR-MVP-002-BOT-CATALOG-DEV, SAR-PUBLIC-IDENTITY-001-DEV, FULLOPS-UPDATE-0.9.14, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV, SAR-HUMAN-PEER-001-DEV, FULLOPS-UPDATE-1.4.4, SAR-SESSION-PEER-001-DEV, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.9.24]
 summary: 프로젝트 정본과 실제 lint·테스트 및 UI 검사 한계
 ---
 
@@ -21,6 +21,8 @@ summary: 프로젝트 정본과 실제 lint·테스트 및 UI 검사 한계
 | 보안·코딩 규칙 | [코딩](rules/common/coding-style.md), [테스트](rules/common/testing.md), [보안](rules/common/security.md) |
 | 문서 언어 | 한국어 |
 | 이슈 트래커 | 로컬 `PLANS.md`·역할 인박스. GitHub Issues/Projects 연동은 미설정 |
+
+용어집은 `.fullops/docs/design-docs/context.md`, ADR은 `.fullops/docs/design-docs/adr/`에 둔다. 기존 도메인 문서가 있으면 그 경로를 이 표에 적고 재사용한다. 루트에 CONTEXT.md를 따로 만들지 않는다.
 
 ## 사람 친구 후보의 재개 조건
 

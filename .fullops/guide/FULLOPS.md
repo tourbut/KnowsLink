@@ -40,7 +40,6 @@ dev 주 담당자는 제품 범위 판단을 사용자/기획 담당과 확인�
 | 플러그인 설치·레포 적용 갱신 | `update-fullops` 스킬 · `docs/exec-plans/phases/FULLOPS-UPDATE-<버전>.md` |
 | 과거 결정·교훈 | `contexts/<role>.md` |
 | 산출물과 원천 매핑 | `docs/deliverables/README.md` |
-| 외부 스킬 설정 | `docs/agents/{issue-tracker,triage-labels,domain}.md` |
 
 작업의 흐름은 요구사항 → 설계 → 역할별 핸드오버 → worker 구현·검증 → 직접 회신 → 검토·병합이다.
 문서에 적힌 코드·API·브랜치·도구의 존재는 작업 전에 직접 확인한다.
