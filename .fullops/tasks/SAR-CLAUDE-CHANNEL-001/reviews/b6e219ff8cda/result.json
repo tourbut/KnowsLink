@@ -1,0 +1,160 @@
+{
+  "v": 1,
+  "key": "SAR-CLAUDE-CHANNEL-001",
+  "base": "e36897d62f1ef521af51181bf011301ea5fd126a",
+  "head": "b6e219ff8cda9a4920675bd0f9e67ed692c3f7fa",
+  "reviewer_session": "orca_session_id:6cdf0c60-4cd7-4201-a5f3-623e2569ec4d",
+  "implementer_session": "structworker_81936de5-0902-4a4a-a1e0-427b1344e0ad",
+  "snapshot_path": "C:/Users/shin/orca/workspaces/KnowsLink/.fullops-review-6b68f946",
+  "snapshot_head": "b6e219ff8cda9a4920675bd0f9e67ed692c3f7fa",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".claude-plugin/marketplace.json",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "Makefile",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/hooks/register.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/hooks/register.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "claude-channel/.claude-plugin/plugin.json",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "claude-channel/.mcp.json",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "claude-channel/README.md",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "claude-channel/server.mjs",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "claude-channel/server.test.mjs",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/development.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_browser_fixture_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_guide_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_events_scope_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/text_events.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/remote_auth.go",
+      "line_start": 866,
+      "line_end": 879,
+      "severity": "medium",
+      "resolved": false,
+      "content": "[버그] 롤백한 relay(eventsScope 이전)의 /remote/oauth/revoke는 Kind를 보지 않고 토큰의 설치를 i.Exp=now로 끝낸다. 롤백 뒤 사용자가 knowslink_channel_disconnect를 부르면 같은 에이전트의 원격 MCP 설치까지 끊긴다. /mcp·refresh는 Kind로 거절되므로 위험은 명시적 disconnect 한 경로뿐이고 재연결로 복구된다. 처분: 롤백 절차에 '롤백 중 channel disconnect 금지' 주의로 적고 후속(PLANS)으로 둔다."
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "line_start": 804,
+      "line_end": 834,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] 도착 grant의 refresh는 이전 events-access를 지우지 않아, 반복 refresh하는 클라이언트는 1시간짜리 access 토큰을 계속 쌓아 relay 상태(jsonb) 크기를 키운다. 소유자가 승인한 클라이언트만 가능하고 기존 요청 한도 안이다. 후속: grant당 access 수 상한."
+    },
+    {
+      "path": "claude-channel/server.mjs",
+      "line_start": 96,
+      "line_end": 106,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] 두 --channels 세션이 같은 순간 refresh하면 쓴 refresh 토큰 재사용으로 그 도착 grant만 끝난다(MCP 설치는 영향 없음). shortcut 주석으로 한계가 적혀 있다. 발생하면 lock 파일 후속."
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "v": 1,
+  "base": "9e2a8ca02f7b6f188010e7d58ac8144a7db827a6",
+  "merge_base": "e36897d62f1ef521af51181bf011301ea5fd126a",
+  "head": "b6e219ff8cda9a4920675bd0f9e67ed692c3f7fa",
+  "config_sha256": "2cf7a7a4dd8569053c1870640bfef84c486a2dd1d0df66a0ae0b3c924ba70206",
+  "test_level": "lite",
+  "started_at": 1797089986,
+  "seconds": 118.1,
+  "commands": [
+    {
+      "name": "product-lint",
+      "kind": "lint",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "lint"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 12.5,
+      "reason": "",
+      "output_tail": "npm exec --prefix adapters -- prettier --check compose.yaml sqlc.yaml\nChecking formatting...\nAll matched files use Prettier code style!\npython3 scripts/check_compose.py\nCompose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, web UI off by default, OPS override merges\npython3 scripts/check_public_ingress.py\nPublic ingress: Google/member and policy paths only; owner, administrative APIs and trial remain outside this rule\nbash deploy/knowslink/test_public_config.sh\nrendered public candidate; D12 review and edge app removal required before activation\nPublic config: render-only, private, default deny, no overwrite, validation failures propagated\nbash deploy/knowslink/test_beta_up.sh\nbeta.sh up: mcp kept when defined, stopped only after a rollback is up, nothing touched when the list fails\nsh -n scripts/install_bot_mcp.sh\npython3 -m compileall -q -f scripts deploy\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/coor'\nmake[1]: Entering directory 'C:/Users/shin/orca/workspaces/KnowsLink/coor'\nnpm run check --prefix adapters\n\n> @knowslink/adapters@0.0.0 check\n> npm run format:check && npm run lint && npm run typecheck\n\n\n> @knowslink/adapters@0.0.0 format:check\n> prettier --check src package.json tsconfig.json eslint.config.mjs mcp.json .cursor-plugin/plugin.json .mcp.json .grok-plugin/plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json config/local.mcp.json manifest.json hooks/hooks.json hooks/register.ts hooks/register.test.ts\n\nChecking formatting...\nAll matched files use Prettier code style!\n\n> @knowslink/adapters@0.0.0 lint\n> eslint src eslint.config.mjs\n\n\n> @knowslink/adapters@0.0.0 typecheck\n> tsc --noEmit\n\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/coor'\n--- stderr ---\n/src/deploy/knowslink/beta.sh: line 91: /tmp/tmp.UVjXFCwx7y/state/tunnel/config.public.yml: cannot overwrite existing file\nERROR: candidate exists or cannot be written; live config unchanged\nERROR: invalid tunnel UUID",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/coor/fullops/lint/logs/product-lint.log"
+    },
+    {
+      "name": "product-test",
+      "kind": "test",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "test"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 105.4,
+      "reason": "",
+      "output_tail": "  ---\n  duration_ms: 0.7838\n  type: 'test'\n  ...\n# Subtest: a refused connection logs the origin and the socket error code, never the credential\nok 9 - a refused connection logs the origin and the socket error code, never the credential\n  ---\n  duration_ms: 13.5211\n  type: 'test'\n  ...\n# Subtest: failure names a fetch-style TypeError cause\nok 10 - failure names a fetch-style TypeError cause\n  ---\n  duration_ms: 0.4493\n  type: 'test'\n  ...\n1..10\n# tests 10\n# suites 0\n# pass 10\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3119.4862\n............\n----------------------------------------------------------------------\nRan 12 tests in 8.516s\n\nOK\nshell guard evidence workspace (kept): C:\\Users\\shin\\AppData\\Local\\Temp\\shell-guard-ws-21gfkh3o\n....\n----------------------------------------------------------------------\nRan 4 tests in 42.069s\n\nOK\n\n  dist\\plugin.js  1.5mb\n\nDone in 133ms",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/coor/fullops/lint/logs/product-test.log"
+    }
+  ],
+  "findings": [
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "adapters/hooks/register.test.ts",
+      "line": null,
+      "message": "370줄(이전 346, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "adapters/hooks/register.ts",
+      "line": null,
+      "message": "323줄(이전 321, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "claude-channel/server.mjs",
+      "line": null,
+      "message": "390줄(이전 0, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SEC-001",
+      "severity": "WARNING",
+      "path": "claude-channel/server.test.mjs",
+      "line": 148,
+      "message": "하드코딩 비밀값 의심.",
+      "suggestion": "환경변수·설정으로 옮긴다"
+    },
+    {
+      "code": "SEC-001",
+      "severity": "WARNING",
+      "path": "claude-channel/server.test.mjs",
+      "line": 177,
+      "message": "하드코딩 비밀값 의심.",
+      "suggestion": "환경변수·설정으로 옮긴다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/i18n_en_member.go",
+      "line": null,
+      "message": "425줄(이전 420, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-001",
+      "severity": "WARNING",
+      "path": "internal/relay/remote_auth.go",
+      "line": null,
+      "message": "813줄(이전 711, 상한 300).",
+      "suggestion": "① 삭제 → ② 압축 → ③ 분할 순으로 처리하고 docstring·헤더를 깎지 않는다"
+    },
+    {
+      "code": "SIZE-002",
+      "severity": "WARNING",
+      "path": "",
+      "line": null,
+      "message": "변경 추가 1144줄 > 상한 400줄.",
+      "suggestion": "지시서의 예상 변경 규모와 차이·분할하지 않은 이유를 검토한다"
+    }
+  ],
+  "errors": 0,
+  "warnings": 8,
+  "unrunnable": 0,
+  "passed": true
+}
