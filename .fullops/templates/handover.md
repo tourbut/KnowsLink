@@ -3,7 +3,7 @@ title: <과제 키> — <목표>
 status: draft
 updated: 2026-12-10
 owner: coor
-tasks: [FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.8.3, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.7.1, FULLOPS-UPDATE-2.9.1, FULLOPS-UPDATE-2.9.5, FULLOPS-UPDATE-2.9.13]
+tasks: [FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.8.3, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.7.1, FULLOPS-UPDATE-2.9.1, FULLOPS-UPDATE-2.9.5, FULLOPS-UPDATE-2.9.13, FULLOPS-UPDATE-2.9.26]
 summary: 역할 인박스의 범위·검증·고정 SHA·attempt·탐색 패킷 양식
 ---
 
@@ -65,7 +65,7 @@ UI가 없는 작업은 해당 없음과 이유를 적는다. UI 작업은 아래
 
 ### 운영 배포 작업
 
-없으면 해당 없음. worker는 운영 서버에 직접 닿지 않는다(호스트 auto mode 분류기가 운영 ssh·scp를 막고, 운영 배포는 사람 승인 대상이다). 배포 스크립트를 쓰고 운영 밖 검증(문법 검사·dry-run)까지 한 뒤 스크립트 경로와 `sha256`을 완료 보고에 적는다. lead가 병합 뒤 `sha256`을 대조하고 결정 기록으로 사람에게 실행을 맡긴다.
+없으면 해당 없음. worker는 운영 서버에 직접 닿지 않는다(호스트 auto mode 분류기가 운영 ssh·scp를 막고, 운영 배포는 사람 승인 대상이다). 배포 스크립트를 쓰고 운영 밖 검증(문법 검사·dry-run)까지 한 뒤 스크립트 경로와 `sha256`을 완료 보고에 적는다. lead가 병합 뒤 `sha256`을 대조하고 결정 기록으로 사람에게 실행을 맡긴다. 사람이 여러 단계를 따라야 하면 배포 스크립트를 `fullops-work` 스킬의 `human-steps.md` 양식(단계별 bash 마법사)으로 쓴다.
 
 #### 배포 뒤 확인
 
