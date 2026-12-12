@@ -81,3 +81,9 @@ enabled = true
 lead = "term_954533e4-87fb-4300-9ed4-37874fa37860"
 autonomy = "agent"
 release = ".fullops/docs/operations/plugin-release.md"
+
+[wiki]
+servers = ["myknows", "knowslog"]  # 앞에서부터 그 세션에 연결된 것을 쓴다
+search = "wiki_search"
+read = "wiki_get_page"
+write = "wiki_ingest"  # 사용자가 그 세션에서 요청할 때만 쓴다
