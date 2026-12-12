@@ -65,6 +65,12 @@ func TestEventsGrantReadsArrivalsOnly(t *testing.T) {
 	if _, err := st.eventsPrincipal(text, resource, now); err == nil {
 		t.Fatal("MCP token read as an arrival grant")
 	}
+	// A relay from before the scope ignores Scope: the kind alone must keep these tokens off /mcp and refresh.
+	for _, tok := range st.Remote.Tokens {
+		if tok.Scope == eventsScope && (tok.Kind == "access" || tok.Kind == "refresh") {
+			t.Fatal("arrival token with an /mcp kind", tok.Kind)
+		}
+	}
 	if _, err := st.eventsPrincipal(access, "https://foreign.example/mcp", now); err == nil {
 		t.Fatal("wrong audience")
 	}

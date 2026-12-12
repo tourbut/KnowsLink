@@ -271,7 +271,7 @@ func (st *State) eventsPrincipal(token, resource string, now time.Time) (string,
 		return "", fault("invalid_auth")
 	}
 	t := st.Remote.Tokens[hashToken(token)]
-	if t == nil || t.Kind != "access" || t.Scope != eventsScope || t.Resource != resource || !now.Before(t.Exp) {
+	if t == nil || t.Kind != "events-access" || t.Scope != eventsScope || t.Resource != resource || !now.Before(t.Exp) {
 		return "", fault("invalid_auth")
 	}
 	i, err := st.remoteInstall(t.Install, now)
@@ -396,7 +396,7 @@ func (st *State) remoteCredentials(live map[string]honored) {
 		return
 	}
 	for id, t := range st.Remote.Tokens {
-		if t.Kind == "access" {
+		if t.Kind == "access" || t.Kind == "events-access" {
 			if i, e := st.remoteInstall(t.Install, time.Time{}); e == nil {
 				live[id] = honored{kind: "remote", id: i.Agent}
 			}
@@ -794,7 +794,7 @@ func (st *State) exchangeRemote(form url.Values, resource string, now time.Time)
 				return remoteGrantRefusal{}, nil
 			}
 		}
-		if t == nil || t.Kind != "refresh" || !now.Before(t.Exp) || t.Client != client || t.Resource != resource {
+		if t == nil || t.Kind != tokenKind(t.Scope, "refresh") || !now.Before(t.Exp) || t.Client != client || t.Resource != resource {
 			return nil, fault("invalid_auth")
 		}
 		install, scope = t.Install, t.Scope
@@ -804,7 +804,7 @@ func (st *State) exchangeRemote(form url.Values, resource string, now time.Time)
 		// One live text token pair per installation; refresh rotates both atomically. An arrival grant rotates only its
 		// refresh token: Claude sessions sharing it keep their access tokens (1 hour at most) while one refreshes.
 		for id, old := range r.Tokens {
-			if old.Install == install && old.Scope == scope && (scope == "" || old.Client == client && old.Kind == "refresh") {
+			if old.Install == install && old.Scope == scope && (scope == "" || old.Client == client && old.Kind == "events-refresh") {
 				delete(r.Tokens, id)
 			}
 		}
@@ -830,8 +830,8 @@ func (st *State) exchangeRemote(form url.Values, resource string, now time.Time)
 		i.Exp = now.Add(remoteLifetime)
 	}
 	refresh := remoteRefreshToken(install, client, mac, randomToken(), private)
-	r.Tokens[hashToken(access)] = &remoteToken{install, client, resource, "access", accessExp, scope}
-	r.Tokens[hashToken(refresh)] = &remoteToken{install, client, resource, "refresh", refreshExp, scope}
+	r.Tokens[hashToken(access)] = &remoteToken{install, client, resource, tokenKind(scope, "access"), accessExp, scope}
+	r.Tokens[hashToken(refresh)] = &remoteToken{install, client, resource, tokenKind(scope, "refresh"), refreshExp, scope}
 	return map[string]any{"access_token": access, "token_type": "Bearer", "expires_in": int(accessExp.Sub(now) / time.Second), "refresh_token": refresh, "scope": granted, "resource": resource}, nil
 }
 
@@ -883,6 +883,15 @@ func (s *Service) remoteRevoke(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(200)
+}
+
+// tokenKind gives arrival tokens their own kinds, so a relay from before eventsScope, which ignores Scope, still refuses
+// them as /mcp access or refresh tokens after a rollback.
+func tokenKind(scope, kind string) string {
+	if scope == eventsScope {
+		return "events-" + kind
+	}
+	return kind
 }
 
 // scopeFits: an asked scope, if any, must name the grant's own ("" is remoteScope); a grant never widens.
