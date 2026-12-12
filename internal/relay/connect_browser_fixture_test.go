@@ -65,7 +65,7 @@ func TestConnectBrowserFixture(t *testing.T) {
 				delete(st.Remote.Codes, hashToken(code))
 			}
 			if label == "remote_exchanged" {
-				st.Remote.Tokens[hashToken(randomToken())] = &remoteToken{c.Install, "fixture-client", "fixture", "refresh", now.Add(life)}
+				st.Remote.Tokens[hashToken(randomToken())] = &remoteToken{c.Install, "fixture-client", "fixture", "refresh", now.Add(life), ""}
 			}
 		}
 		// A: one open local stage per agent plus a registered key; a fifth agent slot stays free to try create twice.
