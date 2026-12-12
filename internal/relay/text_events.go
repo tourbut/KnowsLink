@@ -63,6 +63,15 @@ func (st *State) eventVersion(now time.Time) [32]byte {
 	return sha256.Sum256(raw)
 }
 
+// streamPrincipal is the agent of a local agent credential or of a remote arrival grant (eventsScope); remote says which.
+func (st *State) streamPrincipal(token, resource string, now time.Time) (string, bool, error) {
+	if a, err := st.principal(token, "agent"); err == nil {
+		return a, false, nil
+	}
+	a, err := st.eventsPrincipal(token, resource, now)
+	return a, err == nil, err
+}
+
 // enterStream admits one stream of agent for life; expiry recovers an admission whose cleanup never ran.
 func (st *State) enterStream(id, agent string, now time.Time, life time.Duration, remote bool) error {
 	count, remotes := 0, 0
@@ -148,18 +157,18 @@ func (s *Service) textEvents(w http.ResponseWriter, r *http.Request) {
 	if queue && r.Header.Get(arrivalMarksHeader) == "1" {
 		frame = markedArrivalFrame
 	}
-	id, agent := randomToken(), ""
+	id, agent, resource := randomToken(), "", s.remoteOrigin()+"/mcp"
 	// Spend the existing rate/HTTP budget only during admission, then release it before streaming.
 	s.boundedHTTP(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		value, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
-			a, err := st.principal(bearer(r), "agent")
+			a, remote, err := st.streamPrincipal(bearer(r), resource, now)
 			if err != nil {
 				return nil, err
 			}
 			if !st.publicOwner(st.Agents[a].Owner) {
 				return nil, fault("sender_not_allowed")
 			}
-			if err = st.enterStream(id, a, now, eventLifetime, false); err != nil {
+			if err = st.enterStream(id, a, now, eventLifetime, remote); err != nil {
 				return nil, err
 			}
 			return a, nil
@@ -205,7 +214,7 @@ func (s *Service) textEvents(w http.ResponseWriter, r *http.Request) {
 		if err != nil || st.HumanModel > 1 || st.HumanModel < 0 {
 			return
 		}
-		current, authErr := st.principal(bearer(r), "agent")
+		current, _, authErr := st.streamPrincipal(bearer(r), resource, now)
 		if authErr != nil || current != agent || !st.publicOwner(st.Agents[agent].Owner) {
 			return
 		}

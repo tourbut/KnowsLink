@@ -1,0 +1,7 @@
+{
+  "name": "knowslink-channel",
+  "version": "0.1.0",
+  "description": "Arrival notices from KnowsLink into a Claude Code session (channels research preview). Read and send through the KnowsLink remote MCP connector.",
+  "author": { "name": "KnowsLink" },
+  "mcpServers": "./.mcp.json"
+}

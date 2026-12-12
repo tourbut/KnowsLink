@@ -240,7 +240,7 @@ func TestConnectionResumeAndCodeTail(t *testing.T) {
 		s.mutateState(t, func(st *State) {
 			for id, in := range st.Remote.Installs {
 				if in.Agent == remote[0] {
-					st.Remote.Tokens["guide-token"] = &remoteToken{id, "guide-client", "synthetic", "refresh", time.Now().Add(time.Hour)}
+					st.Remote.Tokens["guide-token"] = &remoteToken{id, "guide-client", "synthetic", "refresh", time.Now().Add(time.Hour), ""}
 				}
 			}
 		})

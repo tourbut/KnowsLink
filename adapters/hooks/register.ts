@@ -170,6 +170,7 @@ async function turnOn($: Engine, take: boolean): Promise<string> {
           if (!event) continue;
           switch (event.event) {
             case "knowslink_session_bound":
+              timer.cancel(); // The start deadline covers binding only; a bound watcher lives until off or replaced.
               current.agent = String(event.agent ?? "");
               current.pending = Number(event.pending ?? 0);
               link = current;
@@ -180,6 +181,7 @@ async function turnOn($: Engine, take: boolean): Promise<string> {
               );
               break;
             case "knowslink_session_busy":
+              timer.cancel();
               if (starting === first) starting = null;
               resolveFirst(
                 `KnowsLink 연결 보류: 다른 세션 ${String(event.session)} 이(가) ${String(event.since)} 부터 이 agent를 받고 있습니다. 전환하려면 /knowslink-session on --take`,

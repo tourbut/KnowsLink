@@ -1,0 +1,11 @@
+{
+  "name": "knowslink",
+  "owner": { "name": "KnowsLink" },
+  "plugins": [
+    {
+      "name": "knowslink-channel",
+      "source": "./claude-channel",
+      "description": "Arrival notices from KnowsLink into a Claude Code session (channels research preview)"
+    }
+  ]
+}

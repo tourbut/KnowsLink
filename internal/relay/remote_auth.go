@@ -20,6 +20,10 @@ import (
 )
 
 const remoteScope = "knowslink.text"
+
+// eventsScope grants only the arrival stream of an agent an owner already connected by remote MCP (Claude Code channel):
+// no agent, key or connection is made or replaced, and the token never reaches /mcp.
+const eventsScope = "knowslink.events"
 const remoteLifetime = 30 * 24 * time.Hour
 const remoteAccessLifetime = time.Hour
 
@@ -35,14 +39,17 @@ type remoteClient struct {
 type remoteAttempt struct {
 	Client, Redirect, Challenge, State, Resource, Owner string
 	Exp                                                 time.Time
+	Scope                                               string `json:",omitempty"` // "" is remoteScope
 }
 type remoteCode struct {
 	Install, Client, Redirect, Challenge, Resource string
 	Exp                                            time.Time
+	Scope                                          string `json:",omitempty"`
 }
 type remoteToken struct {
 	Install, Client, Resource, Kind string
 	Exp                             time.Time
+	Scope                           string `json:",omitempty"`
 }
 type remoteInstall struct {
 	Owner, Agent, Kid string
@@ -192,7 +199,7 @@ func (st *State) rotateInstalls(now time.Time) {
 		a.Keys[kid] = key
 		i.Kid, i.Private = kid, installKey(st.Sealer.Seal(string(private), id))
 		for hash, t := range st.Remote.Tokens {
-			if t.Install == id && t.Kind == "refresh" {
+			if t.Install == id && t.Kind == "refresh" && t.Scope == "" {
 				i.Replaced = hash
 			}
 		}
@@ -251,11 +258,38 @@ func (st *State) remotePrincipal(token, resource string, now time.Time) (string,
 		return "", nil, fault("invalid_auth")
 	}
 	t := st.Remote.Tokens[hashToken(token)]
-	if t == nil || t.Kind != "access" || t.Resource != resource || !now.Before(t.Exp) {
+	if t == nil || t.Kind != "access" || t.Scope != "" || t.Resource != resource || !now.Before(t.Exp) {
 		return "", nil, fault("invalid_auth")
 	}
 	i, err := st.remoteInstall(t.Install, now)
 	return t.Install, i, err
+}
+
+// eventsPrincipal is the agent whose arrival stream an eventsScope access token reads; nothing else accepts it.
+func (st *State) eventsPrincipal(token, resource string, now time.Time) (string, error) {
+	if st.Remote == nil || len(token) != 43 {
+		return "", fault("invalid_auth")
+	}
+	t := st.Remote.Tokens[hashToken(token)]
+	if t == nil || t.Kind != "events-access" || t.Scope != eventsScope || t.Resource != resource || !now.Before(t.Exp) {
+		return "", fault("invalid_auth")
+	}
+	i, err := st.remoteInstall(t.Install, now)
+	if err != nil {
+		return "", err
+	}
+	return i.Agent, nil
+}
+
+// eventsInstall is the owner's newest live remote installation of agent, or "".
+func (st *State) eventsInstall(owner, agent string, now time.Time) string {
+	best := ""
+	for id, i := range st.remote().Installs {
+		if _, err := st.remoteInstall(id, now); err == nil && i.Owner == owner && i.Agent == agent && (best == "" || i.Exp.After(st.Remote.Installs[best].Exp)) {
+			best = id
+		}
+	}
+	return best
 }
 
 // dropInstalls ends every remote installation of agent with its codes, tokens and subscriptions, without revoking the
@@ -362,7 +396,7 @@ func (st *State) remoteCredentials(live map[string]honored) {
 		return
 	}
 	for id, t := range st.Remote.Tokens {
-		if t.Kind == "access" {
+		if t.Kind == "access" || t.Kind == "events-access" {
 			if i, e := st.remoteInstall(t.Install, time.Time{}); e == nil {
 				live[id] = honored{kind: "remote", id: i.Agent}
 			}
@@ -404,9 +438,9 @@ func (s *Service) remoteMetadata(auth bool) http.HandlerFunc {
 			writeJSON(w, 503, map[string]string{"error": "temporarily_unavailable"})
 			return
 		}
-		v := map[string]any{"resource": o + "/mcp", "authorization_servers": []string{o}, "scopes_supported": []string{remoteScope}, "bearer_methods_supported": []string{"header"}}
+		v := map[string]any{"resource": o + "/mcp", "authorization_servers": []string{o}, "scopes_supported": []string{remoteScope, eventsScope}, "bearer_methods_supported": []string{"header"}}
 		if auth {
-			v = map[string]any{"issuer": o, "authorization_response_iss_parameter_supported": true, "authorization_endpoint": o + "/remote/oauth/authorize", "token_endpoint": o + "/remote/oauth/token", "registration_endpoint": o + "/remote/oauth/register", "revocation_endpoint": o + "/remote/oauth/revoke", "token_endpoint_auth_methods_supported": []string{"none"}, "revocation_endpoint_auth_methods_supported": []string{"none"}, "response_types_supported": []string{"code"}, "grant_types_supported": []string{"authorization_code", "refresh_token"}, "code_challenge_methods_supported": []string{"S256"}, "scopes_supported": []string{remoteScope}}
+			v = map[string]any{"issuer": o, "authorization_response_iss_parameter_supported": true, "authorization_endpoint": o + "/remote/oauth/authorize", "token_endpoint": o + "/remote/oauth/token", "registration_endpoint": o + "/remote/oauth/register", "revocation_endpoint": o + "/remote/oauth/revoke", "token_endpoint_auth_methods_supported": []string{"none"}, "revocation_endpoint_auth_methods_supported": []string{"none"}, "response_types_supported": []string{"code"}, "grant_types_supported": []string{"authorization_code", "refresh_token"}, "code_challenge_methods_supported": []string{"S256"}, "scopes_supported": []string{remoteScope, eventsScope}}
 		}
 		writeJSON(w, 200, v)
 	}
@@ -432,7 +466,7 @@ func (s *Service) remoteRegister(w http.ResponseWriter, r *http.Request) {
 		// MCP 2026-07-28 clients MUST send it during DCR; RFC 7591 has the server ignore metadata it does not act on.
 		ApplicationType string `json:"application_type,omitempty"`
 	}
-	if decodeCommand(w, r, &in) != nil || len(in.Name) > 128 || len(in.Redirects) == 0 || len(in.Redirects) > 5 || (in.Method != "" && in.Method != "none") || (in.Scope != "" && in.Scope != remoteScope) {
+	if decodeCommand(w, r, &in) != nil || len(in.Name) > 128 || len(in.Redirects) == 0 || len(in.Redirects) > 5 || (in.Method != "" && in.Method != "none") || (in.Scope != "" && in.Scope != remoteScope && in.Scope != eventsScope) {
 		writeJSON(w, 400, map[string]string{"error": "invalid_client_metadata"})
 		return
 	}
@@ -464,7 +498,7 @@ func (s *Service) remoteAuthorize(w http.ResponseWriter, r *http.Request) {
 	o := s.remoteOrigin()
 	q := r.URL.Query()
 	challenge, e := base64.RawURLEncoding.DecodeString(q.Get("code_challenge"))
-	if o == "" || q.Get("response_type") != "code" || q.Get("code_challenge_method") != "S256" || e != nil || len(challenge) != 32 || q.Get("resource") != o+"/mcp" || (q.Get("scope") != "" && q.Get("scope") != remoteScope) || len(q.Get("state")) > 2048 {
+	if o == "" || q.Get("response_type") != "code" || q.Get("code_challenge_method") != "S256" || e != nil || len(challenge) != 32 || q.Get("resource") != o+"/mcp" || (q.Get("scope") != "" && q.Get("scope") != remoteScope && q.Get("scope") != eventsScope) || len(q.Get("state")) > 2048 {
 		writeJSON(w, 400, map[string]string{"error": "invalid_request"})
 		return
 	}
@@ -478,7 +512,11 @@ func (s *Service) remoteAuthorize(w http.ResponseWriter, r *http.Request) {
 		if len(rs.Attempts) >= 1000 {
 			return nil, fault("capacity")
 		}
-		rs.Attempts[id] = &remoteAttempt{Client: q.Get("client_id"), Redirect: q.Get("redirect_uri"), Challenge: q.Get("code_challenge"), State: q.Get("state"), Resource: o + "/mcp", Exp: now.Add(codeTTL)}
+		a := &remoteAttempt{Client: q.Get("client_id"), Redirect: q.Get("redirect_uri"), Challenge: q.Get("code_challenge"), State: q.Get("state"), Resource: o + "/mcp", Exp: now.Add(codeTTL)}
+		if q.Get("scope") == eventsScope {
+			a.Scope = eventsScope
+		}
+		rs.Attempts[id] = a
 		return nil, nil
 	})
 	if err != nil {
@@ -490,7 +528,7 @@ func (s *Service) remoteAuthorize(w http.ResponseWriter, r *http.Request) {
 
 // remoteTemplates join the member set so the consent and return screens follow the same language choice.
 const remoteTemplates = `
-{{define "remote"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span>{{template "lang-nav" .}}</header><main id="main" class="page"><h1>원격 호스트 연결</h1>{{if .Problem}}<p class="problem" role="alert" id="name-error">{{.Problem}}</p>{{end}}{{if .Notice}}<p class="note" role="status">{{.Notice}}</p>{{end}}<section aria-label="연결 요청"><p>클라이언트: {{.Name}}</p><p>반환 주소: {{.Redirect}}</p><p>이 설치는 연결한 상대와 텍스트를 명시적으로 주고받을 수 있으며 자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.</p>{{if .Login}}<form method="post" action="/auth/google"><input type="hidden" name="remote" value="{{.ID}}"><button class="primary">Google 계정 확인</button></form>{{else}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">{{template "reattach" .}}<label for="remote-agent-name">에이전트 이름</label><input id="remote-agent-name" name="name" required maxlength="80" value="{{.AgentName}}" aria-describedby="remote-name-help{{if .Problem}} name-error{{end}}"><p id="remote-name-help">친구에게도 이 이름이 보입니다.</p><button class="primary" name="decision" value="approve">이 설치 연결 승인</button><button name="decision" value="deny" formnovalidate>취소</button></form>{{end}}<p><a href="/home/agents">내 에이전트 관리</a></p></section></main></html>{{end}}
+{{define "remote"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span>{{template "lang-nav" .}}</header><main id="main" class="page"><h1>원격 호스트 연결</h1>{{if .Problem}}<p class="problem" role="alert" id="name-error">{{.Problem}}</p>{{end}}{{if .Notice}}<p class="note" role="status">{{.Notice}}</p>{{end}}<section aria-label="연결 요청"><p>클라이언트: {{.Name}}</p><p>반환 주소: {{.Redirect}}</p>{{if .Events}}<p>이 앱은 고른 에이전트에 새 메시지가 도착했다는 알림만 받습니다. 메시지를 읽거나 보내지 못하고, 새 에이전트를 만들거나 기존 연결을 끊지 않습니다.</p>{{else}}<p>이 설치는 연결한 상대와 텍스트를 명시적으로 주고받을 수 있으며 자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.</p>{{end}}{{if .Login}}<form method="post" action="/auth/google"><input type="hidden" name="remote" value="{{.ID}}"><button class="primary">Google 계정 확인</button></form>{{else if .Events}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">{{if .Own}}<fieldset role="radiogroup"><legend>알림을 받을 에이전트</legend>{{range $i, $a := .Own}}<label class="choice"><input type="radio" name="agent" value="{{$a.ID}}" required{{if eq $i 0}} checked{{end}}><span>{{template "human-agent-label" $a}}</span></label>{{end}}</fieldset><button class="primary" name="decision" value="approve">도착 알림 연결 승인</button>{{else}}<p class="note" role="status">원격 MCP로 연결한 에이전트가 없습니다. 먼저 KnowsLink 원격 MCP를 연결하세요.</p>{{end}}<button name="decision" value="deny" formnovalidate>취소</button></form>{{else}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">{{template "reattach" .}}<label for="remote-agent-name">에이전트 이름</label><input id="remote-agent-name" name="name" required maxlength="80" value="{{.AgentName}}" aria-describedby="remote-name-help{{if .Problem}} name-error{{end}}"><p id="remote-name-help">친구에게도 이 이름이 보입니다.</p><button class="primary" name="decision" value="approve">이 설치 연결 승인</button><button name="decision" value="deny" formnovalidate>취소</button></form>{{end}}<p><a href="/home/agents">내 에이전트 관리</a></p></section></main></html>{{end}}
 {{define "reattach"}}{{if .Own}}<fieldset role="radiogroup" aria-describedby="reattach-help"><legend>연결할 에이전트</legend><label class="choice"><input type="radio" name="reattach" value=""{{if not .Reattach}} checked{{end}}><span>새 에이전트로 연결</span></label>{{range .Own}}<label class="choice"><input type="radio" name="reattach" value="{{.ID}}"{{if eq $.Reattach .ID}} checked{{end}}><span>기존 에이전트 이어 쓰기: {{template "human-agent-label" .}}</span></label>{{end}}<p id="reattach-help" class="muted">이어 쓰면 에이전트 ID·이름·친구·사전 승인은 그대로이고 키만 바뀝니다. 이름 칸은 새 에이전트에만 씁니다.</p><p class="note reattach-warn" role="note">이 연결 요청을 직접 시작한 경우에만 이어 쓰세요. 기존 연결은 끊깁니다.</p></fieldset>{{end}}{{end}}
 {{define "remote-return"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="0;url={{.Target}}"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span></header><main id="main" class="page"><h1>앱으로 돌아가는 중</h1><section aria-label="다음 동작"><p>이 화면은 연결 완료를 뜻하지 않습니다. 앱에서 연결 결과를 확인하세요.</p><p>자동으로 이동하지 않으면 1분 안에 아래 링크를 누르세요.</p><p><a href="{{.Target}}">연결을 시작한 앱으로 돌아가기</a></p><p class="muted">1분이 지나 링크가 만료되면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.</p></section></main></html>{{end}}
 `
@@ -518,7 +556,9 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 		}
 		login := e != nil || a.Owner == "" || st.Members[member].Owner != a.Owner || st.Members[member].Issuer != googleIssuer || now.Sub(session.Verified) >= reauthWindow
 		view := map[string]any{"Name": c.Name, "Redirect": a.Redirect, "ID": id, "CSRF": csrf(token, id)}
-		if !login {
+		if !login && a.Scope == eventsScope {
+			view["Events"], view["Own"] = true, slices.DeleteFunc(st.humanAgents(a.Owner), func(h humanAgent) bool { return st.eventsInstall(a.Owner, h.ID, now) == "" })
+		} else if !login {
 			view["Own"] = st.humanAgents(a.Owner)
 		}
 		if r.Method == "GET" {
@@ -551,6 +591,16 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 		}
 		if r.PostForm.Get("decision") != "approve" {
 			return nil, fault("invalid_schema")
+		}
+		if a.Scope == eventsScope {
+			code, e := st.approveEvents(a, r.PostForm.Get("agent"), now)
+			if e != nil {
+				return nil, e
+			}
+			delete(rs.Attempts, id)
+			q.Set("code", code)
+			u.RawQuery = q.Encode()
+			return u.String(), nil
 		}
 		reattach := r.PostForm.Get("reattach")
 		view["Reattach"] = reattach
@@ -624,7 +674,22 @@ func (st *State) approveRemote(a *remoteAttempt, name, reattach string, verified
 	}
 	r.Installs[id] = &remoteInstall{Owner: a.Owner, Agent: agent, Kid: kid, Private: installKey(private), Exp: now.Add(remoteLifetime)}
 	code := randomToken()
-	r.Codes[hashToken(code)] = &remoteCode{id, a.Client, a.Redirect, a.Challenge, a.Resource, now.Add(time.Minute)}
+	r.Codes[hashToken(code)] = &remoteCode{id, a.Client, a.Redirect, a.Challenge, a.Resource, now.Add(time.Minute), ""}
+	return code, nil
+}
+
+// approveEvents grants an arrival-only code on the owner's live remote installation of agent; no agent, key or
+// connection is made or replaced.
+func (st *State) approveEvents(a *remoteAttempt, agent string, now time.Time) (string, error) {
+	if a.Owner == "" || !now.Before(a.Exp) || !st.publicOwner(a.Owner) {
+		return "", fault("invalid_auth")
+	}
+	install := st.eventsInstall(a.Owner, agent, now)
+	if install == "" {
+		return "", fault("sender_not_allowed") // the server re-checks the submitted ID; the form list is not trusted
+	}
+	code := randomToken()
+	st.remote().Codes[hashToken(code)] = &remoteCode{install, a.Client, a.Redirect, a.Challenge, a.Resource, now.Add(time.Minute), eventsScope}
 	return code, nil
 }
 
@@ -650,35 +715,52 @@ func remoteRefreshToken(install, client, resource, nonce string, private []byte)
 }
 
 // A verified old refresh token identifies its family without retaining an unbounded history of token hashes.
-func (st *State) remoteRefreshFamily(raw, client, resource string, now time.Time) (string, error) {
+// The scope is the family's: an eventsScope refresh token is a MAC over the resource with eventsMark, so its replay ends
+// only that client's arrival grant, never the installation.
+func (st *State) remoteRefreshFamily(raw, client, resource string, now time.Time) (string, string, error) {
 	parts := strings.Split(raw, ".")
 	if len(parts) != 3 || !strings.HasPrefix(parts[0], "r_") || len(parts[0]) != 45 || len(parts[1]) != 43 || len(parts[2]) != 43 {
-		return "", nil
+		return "", "", nil
 	}
 	install := strings.TrimPrefix(parts[0], "r_")
 	i, err := st.remoteInstall(install, now)
 	if err != nil {
-		return "", nil
+		return "", "", nil
 	}
 	private, err := st.signingKey(i)
 	if err != nil {
-		return "", err
+		return "", "", err
+	}
+	if hmac.Equal([]byte(raw), []byte(remoteRefreshToken(install, client, resource+eventsMark, parts[1], private))) {
+		return install, eventsScope, nil
 	}
 	expected := remoteRefreshToken(install, client, resource, parts[1], private)
 	if !hmac.Equal([]byte(raw), []byte(expected)) && hashToken(raw) != i.Replaced {
-		return "", nil
+		return "", "", nil
 	}
-	return install, nil
+	return install, "", nil
+}
+
+const eventsMark = "#events"
+
+// dropEvents ends one client's arrival grant on an installation.
+func (st *State) dropEvents(install, client string) {
+	for id, t := range st.Remote.Tokens {
+		if t.Install == install && t.Client == client && t.Scope == eventsScope {
+			delete(st.Remote.Tokens, id)
+		}
+	}
 }
 
 func (st *State) exchangeRemote(form url.Values, resource string, now time.Time) (any, error) {
 	r := st.remote()
 	client := form.Get("client_id")
 	c := r.Clients[client]
-	if c == nil || !now.Before(c.Exp) || form.Get("resource") != resource || (form.Get("scope") != "" && form.Get("scope") != remoteScope) {
+	asked := form.Get("scope")
+	if c == nil || !now.Before(c.Exp) || form.Get("resource") != resource || (asked != "" && asked != remoteScope && asked != eventsScope) {
 		return nil, fault("invalid_auth")
 	}
-	install := ""
+	install, scope := "", ""
 	switch form.Get("grant_type") {
 	case "authorization_code":
 		code := r.Codes[hashToken(form.Get("code"))]
@@ -689,14 +771,21 @@ func (st *State) exchangeRemote(form url.Values, resource string, now time.Time)
 		if !hmac.Equal([]byte(code.Challenge), []byte(base64.RawURLEncoding.EncodeToString(sum[:]))) {
 			return nil, fault("invalid_auth")
 		}
-		install = code.Install
+		install, scope = code.Install, code.Scope
+		if !scopeFits(asked, scope) {
+			return nil, fault("invalid_auth")
+		}
 		delete(r.Codes, hashToken(form.Get("code")))
 	case "refresh_token":
 		t := r.Tokens[hashToken(form.Get("refresh_token"))]
 		if t == nil {
-			family, err := st.remoteRefreshFamily(form.Get("refresh_token"), client, resource, now)
+			family, events, err := st.remoteRefreshFamily(form.Get("refresh_token"), client, resource, now)
 			if err != nil {
 				return nil, err
+			}
+			if family != "" && events != "" {
+				st.dropEvents(family, client)
+				return remoteGrantRefusal{}, nil
 			}
 			if family != "" {
 				r.Installs[family].Exp = now
@@ -705,13 +794,17 @@ func (st *State) exchangeRemote(form url.Values, resource string, now time.Time)
 				return remoteGrantRefusal{}, nil
 			}
 		}
-		if t == nil || t.Kind != "refresh" || !now.Before(t.Exp) || t.Client != client || t.Resource != resource {
+		if t == nil || t.Kind != tokenKind(t.Scope, "refresh") || !now.Before(t.Exp) || t.Client != client || t.Resource != resource {
 			return nil, fault("invalid_auth")
 		}
-		install = t.Install
-		// One live token pair per installation; refresh rotates both credentials atomically.
+		install, scope = t.Install, t.Scope
+		if !scopeFits(asked, scope) {
+			return nil, fault("invalid_auth")
+		}
+		// One live text token pair per installation; refresh rotates both atomically. An arrival grant rotates only its
+		// refresh token: Claude sessions sharing it keep their access tokens (1 hour at most) while one refreshes.
 		for id, old := range r.Tokens {
-			if old.Install == install {
+			if old.Install == install && old.Scope == scope && (scope == "" || old.Client == client && old.Kind == "events-refresh") {
 				delete(r.Tokens, id)
 			}
 		}
@@ -726,13 +819,20 @@ func (st *State) exchangeRemote(form url.Values, resource string, now time.Time)
 	if e != nil {
 		return nil, e
 	}
-	i.Exp = now.Add(remoteLifetime)
 	c.Exp = now.Add(remoteLifetime)
-	access := randomToken()
-	refresh := remoteRefreshToken(install, client, resource, randomToken(), private)
-	r.Tokens[hashToken(access)] = &remoteToken{install, client, resource, "access", now.Add(remoteAccessLifetime)}
-	r.Tokens[hashToken(refresh)] = &remoteToken{install, client, resource, "refresh", now.Add(remoteLifetime)}
-	return map[string]any{"access_token": access, "token_type": "Bearer", "expires_in": int(remoteAccessLifetime / time.Second), "refresh_token": refresh, "scope": remoteScope, "resource": resource}, nil
+	access, granted, mac := randomToken(), remoteScope, resource
+	accessExp, refreshExp := now.Add(remoteAccessLifetime), now.Add(remoteLifetime)
+	if scope == eventsScope {
+		// An arrival grant never keeps its installation alive: only the MCP connection's own use does.
+		granted, mac = eventsScope, resource+eventsMark
+		accessExp, refreshExp = earlier(accessExp, i.Exp), i.Exp
+	} else {
+		i.Exp = now.Add(remoteLifetime)
+	}
+	refresh := remoteRefreshToken(install, client, mac, randomToken(), private)
+	r.Tokens[hashToken(access)] = &remoteToken{install, client, resource, tokenKind(scope, "access"), accessExp, scope}
+	r.Tokens[hashToken(refresh)] = &remoteToken{install, client, resource, tokenKind(scope, "refresh"), refreshExp, scope}
+	return map[string]any{"access_token": access, "token_type": "Bearer", "expires_in": int(accessExp.Sub(now) / time.Second), "refresh_token": refresh, "scope": granted, "resource": resource}, nil
 }
 
 func (s *Service) remoteToken(w http.ResponseWriter, r *http.Request) {
@@ -768,6 +868,10 @@ func (s *Service) remoteRevoke(w http.ResponseWriter, r *http.Request) {
 		if t == nil || t.Client != r.PostForm.Get("client_id") {
 			return nil, nil
 		}
+		if t.Scope == eventsScope {
+			st.dropEvents(t.Install, t.Client)
+			return nil, nil
+		}
 		if i := rs.Installs[t.Install]; i != nil {
 			i.Exp = now
 		}
@@ -779,4 +883,25 @@ func (s *Service) remoteRevoke(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(200)
+}
+
+// tokenKind gives arrival tokens their own kinds, so a relay from before eventsScope, which ignores Scope, still refuses
+// them as /mcp access or refresh tokens after a rollback.
+func tokenKind(scope, kind string) string {
+	if scope == eventsScope {
+		return "events-" + kind
+	}
+	return kind
+}
+
+// scopeFits: an asked scope, if any, must name the grant's own ("" is remoteScope); a grant never widens.
+func scopeFits(asked, scope string) bool {
+	return asked == "" || asked == scope || asked == remoteScope && scope == ""
+}
+
+func earlier(a, b time.Time) time.Time {
+	if b.Before(a) {
+		return b
+	}
+	return a
 }

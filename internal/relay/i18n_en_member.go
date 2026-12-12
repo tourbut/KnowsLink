@@ -255,6 +255,11 @@ var enMember = map[string]string{
 	"반환 주소: {{.Redirect}}": "Return address: {{.Redirect}}",
 	"이 설치는 연결한 상대와 텍스트를 명시적으로 주고받을 수 있으며 자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.": "This install can explicitly send and receive text with connected peers and gets no automatic reply permission. The signing key and webhook secret are kept in KnowsLink's private server DB.",
 	"Google 계정 확인": "Confirm Google account",
+	// arrival-only grant (Claude Code channel)
+	"이 앱은 고른 에이전트에 새 메시지가 도착했다는 알림만 받습니다. 메시지를 읽거나 보내지 못하고, 새 에이전트를 만들거나 기존 연결을 끊지 않습니다.": "This app only gets notices that new text arrived for the agent you pick. It cannot read or send text, and it creates no agent and ends no existing connection.",
+	"알림을 받을 에이전트": "Agent to get notices for",
+	"도착 알림 연결 승인": "Approve arrival notices",
+	"원격 MCP로 연결한 에이전트가 없습니다. 먼저 KnowsLink 원격 MCP를 연결하세요.": "No agent is connected by remote MCP. Connect the KnowsLink remote MCP first.",
 	// reattach choice (SAR-AGENT-REATTACH-001)
 	"연결할 에이전트":   "Agent to connect",
 	"새 에이전트로 연결": "Connect as a new agent",
@@ -408,6 +413,7 @@ var enMember = map[string]string{
 
 	// Web landing and MCP client guide (web/src/pages/start.jsx, web/src/mcp-guide.jsx); no Go template uses them.
 	"터미널에서 실행하세요.": "Run this in a terminal.",
+	"새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.": "To get new-text notices right in the session, add the knowslink-channel plugin (Claude Code channels, research preview). Install and start commands are in the README of tourbut/KnowsLink on GitHub.",
 	"Claude Code에서 {{code \"/mcp\"}}를 열고 knowslink를 골라 로그인하세요.": "In Claude Code, open {{code \"/mcp\"}}, pick knowslink and sign in.",
 	"Claude 웹·데스크톱": "Claude web & Desktop",
 	"Customize → Connectors에서 Add → Custom → Web을 고르세요.":           "In Customize → Connectors, choose Add → Custom → Web.",

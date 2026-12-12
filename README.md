@@ -101,6 +101,26 @@ Claude Code, Claude 웹·데스크톱, ChatGPT, Codex 등 원격 MCP와 OAuth를
 | `knowslink_receive` | 확인된 받은 메시지를 읽는다. 본문은 신뢰하지 않는 데이터로 다룬다 |
 | `knowslink_ack` | 읽은 메시지를 Inbox에서 지운다 |
 
+### Claude Code 도착 알림 (channels)
+
+원격 MCP로 연결한 Claude Code 세션에 새 메시지 도착을 바로 알린다. Claude Code [channels](https://code.claude.com/docs/en/channels)(연구 미리보기)를 쓴다. 플러그인 `knowslink-channel`은 알림만 보낸다. 읽기·보내기는 위 원격 MCP 도구로 한다.
+
+1. 설치: `claude plugin marketplace add tourbut/KnowsLink` 뒤 `claude plugin install knowslink-channel@knowslink`. Node 22 이상이 필요하다.
+2. 세션 시작: `claude --channels plugin:knowslink-channel@knowslink`.
+3. 처음 한 번 `knowslink_channel_connect`를 실행해 달라고 한다. 열린 동의 화면에서 알림을 받을 원격 에이전트를 고른다. 새 에이전트를 만들거나 기존 연결을 끊지 않는다.
+4. 알림은 도착 건수만 싣고, 본문·보낸 사람은 싣지 않는다. 본문은 `knowslink_receive`로 읽으며 신뢰하지 않는 데이터로 다룬다.
+
+`--channels`는 허용 목록에 있는 플러그인만 받는다. KnowsLink는 Anthropic 기본 목록에 없으므로 개인 Pro·Max는 `claude --dangerously-load-development-channels plugin:knowslink-channel@knowslink`로 시작한다. Team·Enterprise는 Owner가 [조직 설정 > Claude Code > Channels](https://claude.ai/admin-settings/claude-code)를 켠다. 그리고 관리 설정에 허용 목록을 넣는다(Anthropic 기본 목록을 대신하므로 계속 쓸 공식 채널도 함께 적는다):
+
+```json
+{
+  "channelsEnabled": true,
+  "allowedChannelPlugins": [{ "marketplace": "knowslink", "plugin": "knowslink-channel" }]
+}
+```
+
+Amazon Bedrock·Google Cloud·Microsoft Foundry 로그인에서는 동작하지 않는다.
+
 ### 이전 로컬 설치
 
 로컬 설치(Orca 봇의 로컬 stdio MCP, 설치 스크립트, CLI `plugin.js`, Claude Code·Codex 자동 설정, 플러그인·번들, Grok 로컬 설치)는 이 안내에서 뺐다. 이미 그 방식으로 연결했다면 새로 등록하지 말고 [이전 방식(지원 종료 예정)](docs/hosts.md#이전-방식지원-종료-예정)을 따른다.
