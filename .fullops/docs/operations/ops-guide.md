@@ -42,6 +42,7 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 | 02:16–02:18 | 채널 시험: 듀엣에 `knowslink.events` grant, 쿠어가 기존 원격 연결로 듀엣에게 보냄(재로그인 없음), 같은 초에 채널 알림 `new=1 pending=1` | 통과. 시험 뒤 grant 철회(events 토큰 0, 듀엣 설치 유지) |
 
 - **결함:** 웹 앱이 동의 보기의 `Events`를 무시해 일반 설치 화면이 떴다. 시험은 `/web/api/remote/consent/<id>` POST(`agent`)로 했다. 수정은 PR #17(`422973f4`)로 병합했고 운영 배포는 주인 승인을 다시 받는다.
+- **동의 화면 수정 배포(02:26–02:29, 주인 승인 "배포"):** 운영 SHA `563cc6700f72bad4c9af67780b7ab5c6ac5bf6fd`(PR #17 + 운영 문서). 배포 전 백업 `7f14dfab-20261213T022608Z.dump`, 교체 뒤 `563cc670-20261213T023032Z.dump`, 롤백 태그 `rollback-7f14dfab`, `/mcp` 96회 측정 실패 0(`knowslink-state/deploy-consent-563cc670.sh`). 시험 클라이언트로 `knowslink.events` 시도를 열어 "도착 알림 연결 승인" 화면과 에이전트 목록을 확인하고, 그 버튼으로 듀엣 grant를 만들어 토큰 교환 뒤 바로 철회했다(events 토큰 0, 원격 설치 6개 유지). 쿠어→듀엣 기존 원격 연결 보내기는 재로그인 없이 성공했다.
 - **되돌리기:** `beta.sh deploy 53703ffa7ff6e093ffd0d84258d182c7a9fbff12`(태그 `rollback-53703ffa`). 되돌리는 동안 `knowslink_channel_disconnect`를 쓰지 않는다(쿠어 지시: 같은 에이전트의 MCP 설치까지 끊긴다).
 
 ## 서명 키 교체 운영 배포 기록 — 2026-12-11 (실행됨)
