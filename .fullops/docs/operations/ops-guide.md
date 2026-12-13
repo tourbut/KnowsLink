@@ -30,6 +30,20 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 - **`/mcp` 중단 수정(SAR-DEPLOY-BETA-MCP-FIX-001-DEV):** 원인은 `dc config --services | grep -qx mcp`였다. `grep`이 먼저 끝나면 compose가 쓰기 오류(255)로 실패하고 `pipefail`이 그것을 "mcp 없음"으로 읽었다. 이제 목록을 변수로 받아 비교하고, 목록을 못 읽으면 컨테이너를 건드리지 않고 멈춘다. `deploy`는 시작할 때 읽은 `beta.sh`로 끝까지 돌므로 **다음 배포 한 번은 새 파일로 시작한다:** `cd ~/deploy/knowslink && git fetch -q origin && git show <SHA>:deploy/knowslink/beta.sh >../knowslink-state/beta-next.sh && KNOWSLINK_SRC=$PWD bash ../knowslink-state/beta-next.sh deploy <SHA>`. 서버의 `beta.sh`가 이 수정 전 판으로 되돌아간 뒤에도 같다.
 - **되돌리기:** `beta.sh deploy 91b319f16081a5eba9f4fa47fe6481b7d91fa0b9`까지(봉인 값을 읽는 판). 그보다 앞은 503이 된다. 메모리를 끄려면 `.env`의 `KNOWSLINK_DATA_KEYS`를 빼면 되지만 열쇠는 지우지 않는다. ingress는 `bash ~/deploy/knowslink-state/ingress-memfiles.sh revert`.
 
+## Claude Code 채널(도착 알림 grant) 운영 배포 기록 — 2026-12-13 (실행됨)
+
+주인 승인(쿠어 항목 "KnowsLink 메시지 수신 이벤트 방식 추가", "배포"). 운영 SHA는 `7f14dfab91cb9a5cdf8ab03a54fc2008277f7d63`다(PR #16 채널 병합 `8dffc479` + fullops 버전 한 줄). relay만 바뀌고 migration·환경 변수·compose 변경은 없다.
+
+| 시각(UTC) | 단계 | 결과 |
+|---|---|---|
+| 02:07 | 사전 확인: 운영 `53703ffa`, relay·mcp healthy, 디스크 23G 남음 | 통과 |
+| 02:08–02:12 | rollback 태그 `knowslink-{relay,mcp}:rollback-53703ffa`, `beta.sh deploy`(`knowslink-state/deploy-channel-7f14dfab.sh`), 배포 전 백업 `53703ffa-20261213T020805Z.dump`, 교체 뒤 백업 `7f14dfab-20261213T021204Z.dump` | 성공. `verify.py local` 통과 |
+| 02:08–02:12 | `/mcp` 2초 간격 106회 측정, 실패 0(mcp 컨테이너는 그대로) | `knowslink-state/mcp-probe-7f14dfab.log` |
+| 02:16–02:18 | 채널 시험: 듀엣에 `knowslink.events` grant, 쿠어가 기존 원격 연결로 듀엣에게 보냄(재로그인 없음), 같은 초에 채널 알림 `new=1 pending=1` | 통과. 시험 뒤 grant 철회(events 토큰 0, 듀엣 설치 유지) |
+
+- **결함:** 웹 앱이 동의 보기의 `Events`를 무시해 일반 설치 화면이 떴다. 시험은 `/web/api/remote/consent/<id>` POST(`agent`)로 했다. 수정은 PR #17(`422973f4`)로 병합했고 운영 배포는 주인 승인을 다시 받는다.
+- **되돌리기:** `beta.sh deploy 53703ffa7ff6e093ffd0d84258d182c7a9fbff12`(태그 `rollback-53703ffa`). 되돌리는 동안 `knowslink_channel_disconnect`를 쓰지 않는다(쿠어 지시: 같은 에이전트의 MCP 설치까지 끊긴다).
+
 ## 서명 키 교체 운영 배포 기록 — 2026-12-11 (실행됨)
 
 주인 승인(쿠어 항목 70 "지금 배포", D137 1번). 운영 SHA는 `53703ffa7ff6e093ffd0d84258d182c7a9fbff12`다(키 교체, 메모리·파일 응답 개선, `beta.sh` 수정 포함).
