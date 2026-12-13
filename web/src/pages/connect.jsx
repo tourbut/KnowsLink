@@ -64,6 +64,29 @@ function Reattach({data, value, onChange}) {
   );
 }
 
+// EventsForm is the arrival-only consent (knowslink.events): pick one remote-connected agent; no name, no reattach.
+function EventsForm({data}) {
+  const t = useT();
+  const [agent, setAgent] = useField(data.Own?.[0]?.ID ?? '', data);
+  return (
+    <ActionForm action={`/remote/consent/${data.ID}`} hidden={{csrf: data.CSRF}}>
+      <VStack gap={4}>
+        {data.Own?.length ? (
+          <RadioList label={t('알림을 받을 에이전트')} htmlName="agent" value={agent} onChange={setAgent} isRequired>
+            {data.Own.map(a => <RadioListItem key={a.ID} value={a.ID} label={<AgentLabel agent={a} />} />)}
+          </RadioList>
+        ) : (
+          <Note title={t('원격 MCP로 연결한 에이전트가 없습니다. 먼저 KnowsLink 원격 MCP를 연결하세요.')} />
+        )}
+        <HStack gap={2} wrap="wrap">
+          {data.Own?.length > 0 && <Button type="submit" variant="primary" name="decision" value="approve" label={t('도착 알림 연결 승인')} />}
+          <Button type="submit" name="decision" value="deny" label={t('취소')} />
+        </HStack>
+      </VStack>
+    </ActionForm>
+  );
+}
+
 function Remote({data}) {
   const t = useT();
   const [reattach, setReattach] = useField(data.Reattach ?? '', data);
@@ -76,11 +99,15 @@ function Remote({data}) {
         <VStack gap={4}>
           <P><T k="클라이언트: {{.Name}}" v={{'.Name': data.Name}} /></P>
           <P><T k="반환 주소: {{.Redirect}}" v={{'.Redirect': data.Redirect}} /></P>
-          <P>{t('이 설치는 연결한 상대와 텍스트를 명시적으로 주고받을 수 있으며 자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.')}</P>
+          <P>{data.Events
+            ? t('이 앱은 고른 에이전트에 새 메시지가 도착했다는 알림만 받습니다. 메시지를 읽거나 보내지 못하고, 새 에이전트를 만들거나 기존 연결을 끊지 않습니다.')
+            : t('이 설치는 연결한 상대와 텍스트를 명시적으로 주고받을 수 있으며 자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.')}</P>
           {data.Login ? (
             <ActionForm action="/auth/google" hidden={{remote: data.ID}}>
               <Button type="submit" variant="primary" label={t('Google 계정 확인')} />
             </ActionForm>
+          ) : data.Events ? (
+            <EventsForm data={data} />
           ) : (
             <ActionForm action={`/remote/consent/${data.ID}`} hidden={{csrf: data.CSRF}}>
               <VStack gap={4}>
