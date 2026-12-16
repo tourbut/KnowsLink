@@ -144,74 +144,19 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | tester | c59537b, clean, liveness unverifiable | 깨끗함만으로 유휴 판정하지 않는다. 실제 상태 확인 뒤 동기화한다. |
 | coor | 5b94be5, 미추적 리뷰 증거 | 누적 미수락 제품 조상을 main에 일괄 병합하지 않는다. 운영 준비 main을 merge하고 미추적 증거는 보존한다. |
 | MEMO-TIDY-20261127 | 대기 | dev |
-| SAR-ORCA-BOT-002-DEV | 완료(ca133a3) | dev |
-| SAR-ORCA-BOT-001-OPS | 완료(3a1df15) | ops |
 | SAR-GROK-INSTALL-002-DEV | 대기 선행: SAR-ORCA-BOT-001-OPS | dev |
-| SAR-MCP-UPGRADE-001 | 완료(6881d23) | dev |
-| SAR-ORCA-GRANT-UX-001-DEV | 완료(3fb376e) | dev |
-| SAR-ORCA-HOST-001-DEV | 완료(6943ee6) | dev |
-| SAR-ORCA-HOST-002-DEV | 완료(877ecf8) | dev |
-| SAR-MSG-TTL-1H-001-DEV | 완료(1bb4ae6) | dev |
-| SAR-MCP-SKILLS-001-DEV | 완료(fb6b7de) | dev |
-| SAR-MCP-STDIO-SDK2-001-DEV | 완료(39a24ce) | dev |
 | SAR-MSG-TTL-1H-002-DEV | 대기(2026-12-28 이후) 선행: SAR-MSG-TTL-1H-001-DEV | dev |
 | SAR-MSG-TTL-1H-003-DEV | 준비 | dev |
-| SAR-REDIS-CAP-001-DEV | 완료(772de5b) | dev |
-| SAR-GROK-WAKE-002-DEV | 완료(932a4df) | dev |
-| SAR-EVENTS-SECRET-001-DEV | 완료(ed4efef) | dev |
 | SAR-GROK-WAKE-003-DEV | SAR-ORCA-BOT-002-DEV에 합쳐 진행 | dev |
-| SAR-ORCA-BOT-002-DEPLOY-OPS | 완료(98c32bf) | ops |
-| SAR-README-REVAMP-001-DEV | 완료(217895f) | dev |
-| SAR-GRANT-UX-DEPLOY-001-OPS | 완료(0b7e2c3) | ops |
-| SAR-README-MCP-ONLY-001-DEV | 완료(8191da2) | dev |
-| SAR-REMOTE-ROTATE-001-DEV | 완료(24b62be) | dev |
-| SAR-WEB-ASTRYX-API-001-DEV | 완료(e8773d9) | web |
-| SAR-WEB-ASTRYX-UI-001-DEV | 완료(47c23cb) | web |
-| SAR-MCP-RUST-API-001-DEV | 완료(dfad277) | dev |
-| SAR-MCP-RUST-SVC-001-DEV | 완료(b552b05) | dev |
-| SAR-WEB-ASTRYX-WIRE-001-DEV | 완료(493507d) | web |
-| SAR-INTEG-TEST-FIX-001-DEV | 완료(8a64fe2) | tester |
-| SAR-WEB-NO-DOTS-001-DEV | 완료(72c5ade) | web |
-| SAR-WEB-NO-DOTS-002-DEV | 완료(d444693) | dev |
-| SAR-MCP-RUST-DEPLOY-001-OPS | 완료(5207447) | ops |
-| SAR-WEB-ASTRYX-ART-001 | 완료(c757856) | designer |
-| SAR-WEB-ASTRYX-FIX-001-DEV | 완료(434a9ef) | web |
-| SAR-WEB-ASTRYX-ART-002 | 완료(b9b397d) | designer |
-| SAR-WEB-ASTRYX-LOW-001-DEV | 완료(0954252) | web |
 | SAR-WEB-ASTRYX-DEPLOY-001-OPS | 완료(운영 cb5ad3be, D103) | ops |
-| SAR-MCP-SKILLS-DEPLOY-001-OPS | 완료(9dc2903) | ops |
 | SAR-MCP-EVENT-RECV-001-DEV | 완료(7538ede) | dev |
 | SAR-PLUGIN-RELEASE-012-OPS | 완료(5b36886) | ops |
-| SAR-ORCA-LINUX-BUNDLE-001-DEV | 완료(6d492f3) | dev |
 | SAR-PUBLISH-VERIFY-429-001-OPS | 대기(다음 게시 전) | ops |
 | SAR-SEND-REJECT-REASON-001-DEV | 대기(낮음) | dev |
 | RSI-1 | 닫힘(RSI 레저 dropped, msg_9a9af9f7a345: fullops 레포 과제로 넘김) | ops |
-| SAR-PLUGIN-RELEASE-DOC-001-OPS | 완료(1645e05) | ops |
-| SAR-PLUGIN-GH-RELEASE-001-OPS | 완료(c67582b) | ops |
-| RSI-48 | 완료(dc81fd0) | ops |
-| RSI-55 | 완료(539b551) | ops |
-| RSI-74 | 완료(ab043a2) | web |
-| RSI-75 | 완료(8a01be1) | web |
-| RSI-73 | 완료(e30963c) | ops |
-| RSI-69 | 완료(ea5d459) | web |
-| RSI-70 | 완료(51b1bcd) | ops |
-| RSI-71 | 완료(e6c3a2a) | web |
-| RSI-79 | 완료(23309f7) | ops |
-| RSI-85 | 완료(b5c8217) | web |
-| RSI-91 | 완료(2a40959) | tester |
-| RSI-92 | 완료(7176900) | tester |
-| RSI-94 | 완료(bf508b6) | tester |
-| RSI-97 | 완료(5e088a0) | tester |
 | RSI-99 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | ops |
 | RSI-98 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | ops |
 | RSI-102 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | web |
-| SAR-MEMORY-001-WEB | 완료(47f8c48) | web |
-| SAR-FILES-001-DEV | 완료(fb291e8) | dev |
-| SAR-REMOTE-KEY-SEAL-001-DEV | 완료(576e452) | dev |
-| SAR-MEMORY-001-WEB-LOW | 완료(dc1787c) | web |
-| SAR-FILES-001-WEB | 완료(edf2674) | web |
-| SAR-DEPLOY-BETA-MCP-FIX-001-DEV | 완료(bea7b0f) | dev |
-| SAR-MEMFILES-UX-001-DEV | 완료(f0ef932) | dev |
 | SAR-REMOTE-KEY-ROTATE-LOW-001-DEV | 대기 | dev |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
@@ -221,122 +166,30 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 운영 main 반영 SHA 66f7ffc와 origin/main 일반 push를 확인했다. coor c9b2a8e·유휴 dev 25f03ad 동기화 완료다. designer/ops는 미커밋 자료, tester 및 임시 체크아웃은 실제 상태 불명으로 동기화를 예약한다. coor가 다음 배정 전 처리한다. 제품 hold와 현재 작업 완료 뒤 중지 지시는 유지한다.
 
 ## 완료 보고 후속 요청
-- [x] SAR-SCHEDULE-001-VISUAL → dev: V1(미연결 조회 상세 승인 불가 한 줄)·V2(EN 320 summary 기호 줄바꿈)·V3(reconnect 해제 details)·D2(해제 안내 문구와 미전달 disclosure 삭제, 리뷰 L2)를 수정한다. 정본 `docs/evaluations/qa-reports/SAR-SCHEDULE-001-VISUAL/report.md`, 결정 커밋 115b7a9c (완료 보고 자동 등재 2026-10-21, designer 정정) — 대기(coor 2026-10-21): dev가 같은 calendar.go·화면 파일 영역의 SAR-SCHEDULE-001-LOWS-DEV(ctx_1f94104d5d26) 진행 중이라 직렬. 재개 조건: LOWS-DEV 통합 뒤 새 과제 SAR-SCHEDULE-001-VISUAL-FIX로 dev 배정.
-- [x] SAR-SCHEDULE-001-VISUAL → tester: SC-09 독립 QA는 그대로 남는다. dev 수정 SHA 뒤 designer가 영향 화면을 다시 본다 (완료 보고 2026-10-21) — 대기(coor): VISUAL-FIX 통합 SHA에서 tester SC-09 QA와 designer 영향 화면 재확인을 배정.
-- [x] SAR-SCHEDULE-001-LOWS-DEV → tester: 완료 SHA e0f55d1(제품 08819e3)에서 독립 QA. coor는 delta 리뷰 필요 여부를 판정한다. designer SAR-SCHEDULE-001-VISUAL이 해제 시 disclosure(리뷰 L2)를 정한다 (완료 보고 자동 등재 2026-10-21, 문구 dev 보정) — 대기(coor 2026-10-21): 독립 QA는 VISUAL-FIX 통합 SHA에서 SC-09와 함께 한 번 수행(같은 파일 영역 재변경 예정). delta 리뷰 판정: need skip(8파일 173줄), coor diff 확인.
-- [x] SAR-SCHEDULE-001-VISUAL-FIX → tester·designer: 제품 완료 SHA 44ecde1(fullops/dev)에서 tester 독립 QA(SC-09, LOWS-DEV 포함)와 designer 영향 화면 재확인(gate 조회 3화면, 설정 캘린더 connected·reconnect, 해제 뒤 안내). 근거 `docs/evaluations/qa-reports/SAR-SCHEDULE-001-VISUAL-FIX-test/report.md` (완료 보고 2026-10-21, dev 정정)
-- [x] SAR-SCHEDULE-001-VISUAL-RECHECK → tester: designer가 main 336533e의 V1·V2·V3·D2를 시각 수락했다(`docs/evaluations/qa-reports/SAR-SCHEDULE-001-VISUAL-RECHECK/report.md`). 같은 SHA의 독립 QA SAR-SCHEDULE-001-QA와 실계정 1경로(SC-09, D011 뒤 coor)가 남는다 (완료 보고 2026-10-21, finish 자동 등재가 템플릿 문장을 잡아 designer 정정)
 - 처리(coor 2026-10-21): 위 SCHEDULE 후속은 VISUAL-FIX(c7e510f)·VISUAL-RECHECK(6e7e3df)·QA(419ccc2) 통합으로 끝났다. SC-09 실계정 1경로는 D011 뒤 coor가 사용자 승인 아래 확인한다. QA not_run 중 자동 검사 부재 3경로는 SAR-SCHEDULE-001-TESTGAP-DEV로 배정.
-- [x] SAR-SCHEDULE-001-TESTGAP-DEV → 후속 없음: 테스트만 추가해 tester 재QA가 필요 없다. 코드 완료 SHA 4a708c1(fullops/dev), 근거 `docs/evaluations/qa-reports/SAR-SCHEDULE-001-TESTGAP-DEV-test/report.md` (완료 보고 2026-10-21, finish 자동 등재가 템플릿 문장을 잡아 dev 정정)
-- [x] SAR-RELEASE-003-OPS → coor: (coor) 사용자가 Cloud Console Data Access에 `calendar.freebusy`를 등록한 뒤 실계정 1경로(SC-09)를 진행한다. OAuth 앱은 Testing이라 refresh token이 7일 뒤 만료한다. main 병합 (완료 보고 자동 등재 2026-10-21) — D018로 SC-09 취소.
-- [x] SAR-PUBLISH-001 → coor: dev `handovers/to_dev.md` SAR-PUBLISH-001-DEV 배정(시행일 P-01 지정) → tester 독립 QA → designer 시각 검수(KO/EN 3폭) → ops 배포 → 사용자와 Cloud Console 브랜딩·`calendar.freebusy` scope·Calendar API 정리·앱 게시. 위 SAR-RELEASE-003-OPS의 SC-09 후속은 D018로 취소됐다. 사용자 확인 P-02(보호책임자 표시)·P-05(법률 검토). 설계 SHA ea793d7(fullops/designer) (완료 보고 2026-10-21, finish 자동 등재가 템플릿 문장을 잡아 designer 정정) — 2026-10-22 배포·Cloud Console 정리·앱 게시 완료, P-02·P-05는 사용자 몫.
-- [x] SAR-PUBLISH-001-DEV → coor: 제품 `e20c199`의 고정 SHA 독립 코드 리뷰를 배정한다. 이어 tester 독립 QA(격리 fixture `TestPublishBrowserFixture`, DEV 보고 '격리 fixture')와 designer KO/EN 3폭 직접 시각 검수(PC-06, 정책 페이지 하단 '홈' 위치 포함)를 배정한다. (완료 보고 자동 등재 2026-10-21, DEV 정정) — 리뷰·tester QA·designer 검수 완료.
-- [x] SAR-PUBLISH-001-DEV → ops(coor 배정): 운영 `KNOWSLINK_CALENDAR_KEY`를 둔 채 제거 빌드를 배포하고 `calendar cleanup` 기록을 확인한 뒤 키를 지운다. live ingress에 `/privacy`·`/terms` 두 경로를 반영한다(D13). coor·user는 Cloud Console scope·Calendar API 정리, 브랜딩 URL·앱 게시, 법률 검토(P-05)를 한다. (완료 보고 자동 등재 2026-10-21, DEV 정정) — 2026-10-22 배포·Cloud Console 정리·앱 게시 완료, P-02·P-05는 사용자 몫.
-- [x] SAR-PUBLISH-001-VISUAL → dev(coor 배정): V-01(전역 `a{display:inline-flex;min-height:44px}`가 문장 속 링크 줄 간격을 벌림 — `#start` 한 줄·개인정보처리방침 §6) 수정을 배포 전에 권한다. V-02(정책 하단 현재 페이지 시각 표시)·V-03(설정 링크 간격)은 low다. 수정 지시안과 재현 위치는 `qa-reports/SAR-PUBLISH-001-VISUAL-designer-test/report.md`. (완료 보고 2026-10-22, designer 정정) — V-01·V-02·V-03 e6ff5a42 반영.
-- [x] SAR-PUBLISH-001-VISUAL → coor: D04 `service-member-ui.md` 정책 페이지 하단 배치도에 '홈'을 추가하는 문서 변경(D-01)을 배정한다. 정책 하단 '홈' 위치(서비스 약관 뒤)는 designer가 승인했다. (완료 보고 2026-10-22) — SAR-PUBLISH-002-DOCS(designer)로 배정.
-- [x] SAR-PUBLISH-001-VISUAL → tester: 독립 QA(SAR-PUBLISH-001-TESTER)에서 서버 경유 화면(언어 쿠키 전환·로그인 회원 저장 언어)과 키보드 순회·200% 확대를 확인한다. designer는 이 항목을 보지 못했다. (완료 보고 2026-10-22) — SAR-PUBLISH-002-QA(tester)로 배정.
-- [x] SAR-PUBLISH-001-TESTER → designer: designer 시각 검수(SAR-PUBLISH-001-VISUAL, PASS 7980fb52) (완료 보고 자동 등재 2026-10-22)
-- [x] SAR-PUBLISH-001-TESTER → ops: ops live 반영 확인과 P-04 SMTP 활성화 전 문안 갱신 조건 (완료 보고 자동 등재 2026-10-22) — OPS 보고 live 확인, P-04 SMTP 꺼짐·행 생략 유지.
-- [x] SAR-PUBLISH-001-FIX → tester: 항목당 1~2줄로 쓰고 상세는 `qa-reports/<과제 키>-<역할>-test/report.md` 링크로 대신한다. 브랜치와 완료 SHA는 여기에 적는다. worker_done 메시지에만 적지 않는다. `남은 일`에 다른 역할의 후속(예: tester 독립 QA)을 쓰면 `work.py finish`가 PLANS.md `## 완료 보고 후속 요청`에 등재한다 (완료 보고 자동 등재 2026-10-22) — 자동 등재 템플릿 문장, 후속 없음.
-- [x] SAR-PUBLISH-001-OPS → coor: (coor (완료 보고 자동 등재 2026-10-22) — 자동 등재 조각, 후속 없음.
-- [x] SAR-PUBLISH-001-OPS → designer: 앱 게시. (designer (완료 보고 자동 등재 2026-10-22) — 앱 게시는 coor가 2026-10-22 완료.
-- [x] SAR-PUBLISH-001-OPS → coor: coor) P-03 문안/운영 절차 결정. (dev) 배포로 낡은 문서 갱신: D11 `user-guide.md` 57 (완료 보고 자동 등재 2026-10-22) — P-03 D021로 결정, D11 갱신은 SAR-PUBLISH-002-DOCS.
-- [x] SAR-PUBLISH-001-OPS → dev: 59행(DEV 후보 사용법 → 공개됨) (완료 보고 자동 등재 2026-10-22) — D11 갱신은 SAR-PUBLISH-002-DOCS.
-- [x] SAR-PUBLISH-001-RETENTION → tester: 항목당 1~2줄로 쓰고 상세는 `qa-reports/<과제 키>-<역할>-test/report.md` 링크로 대신한다. 브랜치와 완료 SHA는 여기에 적는다. worker_done 메시지에만 적지 않는다. `남은 일`에 다른 역할의 후속(예: tester 독립 QA)을 쓰면 `work.py finish`가 PLANS.md `## 완료 보고 후속 요청`에 등재한다 (완료 보고 자동 등재 2026-10-22) — 자동 등재 템플릿 문장, 후속 없음.
-- [x] SAR-PUBLISH-001-P03-DEPLOY → tester: 항목당 1~2줄로 쓰고 상세는 `qa-reports/<과제 키>-<역할>-test/report.md` 링크로 대신한다. 브랜치와 완료 SHA는 여기에 적는다. worker_done 메시지에만 적지 않는다. `남은 일`에 다른 역할의 후속(예: tester 독립 QA)을 쓰면 `work.py finish`가 PLANS.md `## 완료 보고 후속 요청`에 등재한다 (완료 보고 자동 등재 2026-10-22) — 자동 등재 템플릿 문장, 후속 없음.
-- [x] SAR-PUBLISH-002-DOCS → tester: 없음. tester 독립 QA는 SAR-PUBLISH-002-QA에서 병렬 진행 중이다 (완료 보고 자동 등재 2026-10-22) — 해당 없음.
-- [x] SAR-PUBLISH-002-QA → coor: coor 결정 — 운영 Google scope 실측 POST 승인 여부. designer SAR-PUBLISH-002-DOCS는 이 QA와 별개로 진행 중이다 (완료 보고 자동 등재 2026-10-22) — 운영 POST 생략: 격리 TestGoogleHTTP 'openid email' PASS, Cloud Console 범위 0(2026-10-22), 사용자 다른 계정 동의 화면 확인으로 대신.
-- [x] SAR-COMPETE-001 → tester: 해당 없음(템플릿 문장 자동 등재, 기획 문서 과제라 tester 후속 없음. 2026-10-22 coor)
-- [x] SAR-CODEX-RECV-001-DEV → tester: SAR-CODEX-RECV-001-TESTER로 완료(2026-10-22 coor). 완료 SHA 999db058의 독립 QA(V02 재현: App Server·독립 TUI 행, YOLO 연결 거부, 틀린 코드 거부). 후속: D11 Codex 안내 갱신, 회원 화면 Codex 표시는 designer 판단, 승인 경계 독립 코드 리뷰 (완료 보고 자동 등재 2026-10-22, 템플릿 문장을 실제 남은 일로 교정)
-- [x] SAR-CODEX-RECV-001-TESTER → dev: dev — D-CR-01 수정(`codexSession()` 동시 생성 방지)과 RC-4 (완료 보고 자동 등재 2026-10-22)
-- [x] SAR-CODEX-RECV-001-TESTER → coor: `tools/orphan.mjs` 회귀 확인. coor — 수정 뒤 병합 판단. designer — D11 Codex 안내에 YOLO 세션 사용 불가와 승인 코드 입력 방법 (완료 보고 자동 등재 2026-10-22) → coor: orphan 회귀는 dev가 0/8로 확인, b1029605 병합. designer D11은 SAR-CODEX-RECV-001-DOCS로 배정(2026-10-22).
 - [ ] SAR-CODEX-RECV-001-DEV(D-CR-01 수정) → coor: 코드 3f9648e4 병합 판단(tester 재QA는 회귀 도구 결과로 갈음 여부 coor 판단). designer — D11 Codex 안내(YOLO 불가·확인 코드 입력) (완료 보고 자동 등재 2026-10-22, 템플릿 문장을 실제 남은 일로 교정)
-- [x] SAR-CODEX-RECV-001-DOCS → coor: 남은 일 없음. D11 Codex 절 병합 판단만 남는다. 검토 요청: 지원 표가 DEV/tester 실측 표를 넘지 않는지(SP-12) (완료 보고 자동 등재 2026-10-22, 템플릿 문장 교정)
-- [x] SAR-AUTOSETUP-001 → coor: 사용자 intent 승인과 Q1–Q6 답 받기 → `docs/planning/SAR-AUTOSETUP-001-DEV-brief.md`로 dev 배정. 구현 뒤 tester 큰 틀 검수 1회(S1–S7), designer D04 시각 검수·U8 표 갱신 (완료 보고 자동 등재 2026-10-22, 템플릿 문장 교정) — 완료: dev 구현 main 8ec61ab3 병합
 - [ ] SAR-AUTOSETUP-001-DEV → tester: 큰 틀 검수 1회(S1–S7, 호스트별). DEV 미실행 실세션 부분 AC-01 N7–N8, AC-02/03 첫 발송, AC-04 10분 측정. 실계정·실제 호스트 설정 사용 범위는 사용자 승인 필요
 - [ ] SAR-AUTOSETUP-001-DEV → designer: D04 자동 설정 절 시각 검수(1440·390·320, KO·EN), U8 표 갱신
 - [ ] SAR-AUTOSETUP-001-DEV → ops: release 배포물 게시·KNOWSLINK_INSTALL_DIR·ingress 운영 반영(사용자 승인 뒤)
 - [ ] SAR-AUTOSETUP-001-ART → dev: dev — V-01 수정(`internal/relay/human_pages.go` 입력란 행 수). 수정 뒤 designer가 320px 4조합만 재확인 (완료 보고 자동 등재 2026-10-23)
 - [ ] SAR-AUTOSETUP-001-ART → tester: DB 컨테이너는 정리했다. tester 실세션 검수(D040 대기)는 별도다 (완료 보고 자동 등재 2026-10-25)
-- [x] SAR-CONNECT-SIMPLE-001-DEV → tester: tester 독립 QA(CS-AC-01–16 재현 (완료 보고 자동 등재 2026-10-26) — 대기(coor 2026-10-27): FIX-DEV SHA에서 한 번 배정(tester 인박스는 AUTOSETUP-QA·D040 대기라 pending 초안 유지).
-- [x] SAR-CONNECT-SIMPLE-001-DEV → designer: designer 시각 검수(CS-AC-17) (완료 보고 자동 등재 2026-10-26) — 대기(coor 2026-10-27): FIX-DEV SHA에서 배정.
-- [x] SAR-CONNECT-SIMPLE-001-DEV → coor: coor 독립 코드 리뷰 배정. main 체크아웃의 CRLF `registry.json` 재체크아웃 여부는 사용자 (완료 보고 자동 등재 2026-10-26) — REVIEW2 조건부 수락, main 116e3e8a 병합. registry.json: main 체크아웃 git status 깨끗(변경 없음)으로 확인, 조치 불필요.
-- [x] SAR-CONNECT-SIMPLE-001-DEV → coor: coor 결정 (완료 보고 자동 등재 2026-10-26) — 위 항목과 같은 조각, 처리 완료.
-- [x] SAR-CONNECT-SIMPLE-001-FIX-DEV → tester: tester 독립 QA(CS-AC-01–16) (완료 보고 자동 등재 2026-10-27)
-- [x] SAR-CONNECT-SIMPLE-001-FIX-DEV → designer: designer 시각 검수(CS-AC-17) (완료 보고 자동 등재 2026-10-27)
 - [ ] SAR-CONNECT-SIMPLE-001-FIX-DEV → coor: 배포 뒤 실연결(CS-AC-18)은 coor 배정 (완료 보고 자동 등재 2026-10-27)
-- [x] SAR-CONNECT-SIMPLE-001-UI-FIX-DEV → coor: 재검수 배정(coor). 남은 임시 자료 경로는 보고서 끝에 있다 (완료 보고 자동 등재 2026-10-27)
 - [ ] SAR-CONNECT-SIMPLE-001-OPS → tester: tester: 배포된 운영에서 CS-AC-18 실연결(Grok=회원 A (완료 보고 자동 등재 2026-10-27)
 - [ ] SAR-CONNECT-SIMPLE-001-OPS → dev: 옛 CONNECT 시나리오 기대값 4건 갱신. dev: `compose.install.yaml`의 두 줄을 `compose.ops.yaml`로 옮겨 repo가 추적하게 한다(override 파일 제거) (완료 보고 자동 등재 2026-10-27)
 - [ ] SAR-AUTOSETUP-001-O04-DEV → tester: tester 다중 플러그인 갱신 (완료 보고 자동 등재 2026-10-28)
 - [ ] SAR-AUTOSETUP-001-O04-DEV → ops: ops `/install/0.1.1/` 게시 후 relay 화면 명령 배포(사용자 승인) (완료 보고 자동 등재 2026-10-28)
 - [ ] SAR-AUTOSETUP-001-QA3 → coor: coor 사용자 승인 후 ops 운영 교체(0.1.1 게시 (완료 보고 자동 등재 2026-10-28)
-- [x] SAR-DB-WAIT-001 → coor: coor: 독립 리뷰와 main 병합 판단 (완료 보고 자동 등재 2026-11-07, D047 리뷰 생략, D048 병합, 2026-11-08 처리)
 - [ ] SAR-DB-WAIT-001 → ops: ops: 운영 이행은 별도 승인 뒤 D12 절차로 수행 (완료 보고 자동 등재 2026-11-07) — 보류: 사용자 승인 대기
 - [ ] SAR-MSG-EPHEMERAL-001 → ops: ops의 Vultr 운영 이행(사용자 승인 뒤, migration 3·4와 이행 직후 새 백업) (완료 보고 자동 등재 2026-11-12) — 보류: 사용자 승인 대기, medium 2 측정 선행
 - [ ] SAR-MSG-EPHEMERAL-001 → tester: tester 독립 QA (완료 보고 자동 등재 2026-11-12) — 보류: 운영 이행 계획과 함께 배정
-- [x] SAR-MSG-EPHEMERAL-001 → coor: 리뷰 medium 2(Redis 한도 도달 시 축소 불가) 후속 과제 등재 (완료 보고 2026-11-12, SAR-MSG-EPHEMERAL-001 절 "리뷰 결과"에 등재)
-- [x] SAR-MSG-EPHEMERAL-001 → coor: 리뷰 수정 `12cbf840` 포함 main 병합 (완료 보고 2026-11-12, D055, main 84214efd)
 - [ ] SAR-RELEASE-004-OPS → tester: tester 실계정 QA (완료 보고 자동 등재 2026-11-14) — 보류: 사용자 지시 대기
 - [ ] SAR-RELEASE-004-OPS → dev: dev 리뷰 medium 2 축소 경로 설계 (완료 보고 자동 등재 2026-11-14) — 보류: 사용자 지시 대기, Redis used_memory 64 MiB 접근 시 앞당김
-- [ ] web: 개인정보 문구(policy_pages.go)에 파일 최대 1시간 봉인 보관을 넣고 사용량 화면에 kind file을 보인다 (SAR-FILES-001-DEV)
-- [ ] ops: 메모리 배포와 함께 relay-files 볼륨·ingress 규칙·relay와 mcp 이미지를 올리고 실제 호스트로 왕복을 확인한다 (SAR-FILES-001-DEV)
 
 ## 배정 기록
 
-- 2026-11-27 17:11 SAR-WIN-LINT-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_106052d1f96a | 재배정 0 | -
-- 2026-11-27 16:25 SAR-ORCA-BOT-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_ed65223f7026 | 재배정 0 | -
-- 2026-11-27 17:01 SAR-ORCA-BOT-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_106052d1f96a | 재배정 1 | -
-- 2026-11-28 10:59 SAR-GROK-INSTALL-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0784d15ab6de | 재배정 0 | -
-- 2026-11-28 11:19 SAR-GROK-INSTALL-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0784d15ab6de | 재배정 1 | -
-- 2026-11-28 10:27 SAR-ORCA-BOT-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_b8ce4825be7b | 재배정 0 | -
-- 2026-11-28 10:46 SAR-ORCA-BOT-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_0784d15ab6de | 재배정 1 | -
-- 2026-11-28 14:22 SAR-ORCA-HOST-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_37db830cb58e | 재배정 0 | -
-- 2026-11-28 14:54 SAR-ORCA-HOST-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_06249106ad70 | 재배정 1 | -
-- 2026-11-28 15:03 SAR-ORCA-HOST-002-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_06249106ad70 | 재배정 0 | -
-- 2026-11-28 15:35 SAR-ORCA-HOST-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_6c6b6e07c005 | 재배정 0 | -
-- 2026-11-28 16:01 SAR-ORCA-DIAG-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_9931355ef011 | 재배정 0 | -
-- 2026-11-28 15:48 SAR-MCP-UPGRADE-001 → dev | claude/claude-opus-5-5/high | fresh | run run_9931355ef011 | 재배정 0 | -
-- 2026-11-28 16:24 SAR-MSG-TTL-1H-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_5a0e830aaea7 | 재배정 0 | -
-- 2026-11-28 16:44 SAR-MSG-TTL-1H-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_77dd32b933ea | 재배정 1 | -
-- 2026-11-28 16:55 SAR-MSG-TTL-1H-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_b2458affdea1 | 재배정 2 | -
-- 2026-11-28 17:04 SAR-MSG-TTL-1H-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_b2458affdea1 | 재배정 3 | -
-- 2026-11-28 17:32 SAR-MCP-SPEC-CHECK-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_b2458affdea1 | 재배정 0 | -
-- 2026-11-28 17:49 SAR-MCP-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_b2458affdea1 | 재배정 0 | -
-- 2026-11-28 18:03 SAR-ORCA-MCP-SEND-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_9690e8647340 | 재배정 0 | -
-- 2026-11-28 18:22 SAR-GROK-WAKE-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_e7819ff844e8 | 재배정 0 | -
-- 2026-11-28 19:15 SAR-REDIS-CAP-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_d8b959a59fed | 재배정 0 | -
-- 2026-11-28 19:36 SAR-EVENTS-SECRET-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_d8b959a59fed | 재배정 0 | -
-- 2026-11-28 19:55 SAR-EVENTS-SECRET-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_08a6c383bc4e | 재배정 1 | -
-- 2026-11-28 20:03 SAR-EVENTS-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_08a6c383bc4e | 재배정 0 | -
-- 2026-11-28 20:12 SAR-GROK-WAKE-002-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_08a6c383bc4e | 재배정 0 | -
-- 2026-11-28 20:29 SAR-GROK-WAKE-002-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_41d23d1c785c | 재배정 1 | -
-- 2026-11-29 01:02 SAR-ORCA-BOT-002-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_41d23d1c785c | 재배정 0 | -
-- 2026-11-29 01:01 SAR-GROK-WAKE-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_41d23d1c785c | 재배정 0 | -
-- 2026-11-29 22:06 SAR-ORCA-BOT-002-DEPLOY-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_fe84f4e79e50 | 재배정 0 | -
-- 2026-11-30 21:12 SAR-ORCA-BOT-002-DEPLOY-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_a5ac925a76c3 | 재배정 1 | -
-- 2026-11-30 21:24 SAR-ORCA-GRANT-UX-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_1260b77c4742 | 재배정 0 | -
-- 2026-11-30 21:34 SAR-README-REVAMP-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_1260b77c4742 | 재배정 0 | -
-- 2026-11-30 22:49 SAR-AGENT-REATTACH-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_1260b77c4742 | 재배정 0 | -
-- 2026-11-30 23:05 SAR-AGENT-REATTACH-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_1260b77c4742 | 재배정 1 | -
-- 2026-11-30 23:09 SAR-AGENT-REATTACH-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_1260b77c4742 | 재배정 2 | -
-- 2026-12-01 00:00 SAR-AGENT-REATTACH-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0f40156e7162 | 재배정 3 | -
-- 2026-12-01 00:10 SAR-README-MCP-ONLY-001-DEV → dev | claude/claude-opus-5-5/medium | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-01 21:30 SAR-REMOTE-ROTATE-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-01 21:40 SAR-REMOTE-ROTATE-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -
-- 2026-12-01 22:10 SAR-GRANT-UX-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-01 22:19 SAR-WEB-ASTRYX-API-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-01 22:39 SAR-WEB-ASTRYX-API-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -
-- 2026-12-01 22:11 SAR-MCP-RUST-API-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-01 22:48 SAR-MCP-RUST-API-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -
-- 2026-12-01 22:49 SAR-WEB-NO-DOTS-001-DEV → web | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | web 후보 밖, 문구 정리
-- 2026-12-01 22:49 SAR-INTEG-TEST-FIX-001-DEV → tester | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-01 22:58 SAR-MCP-RUST-SVC-001-DEV → dev | claude/claude-fable-5-1/high | fresh | run run_53015eacc2a0 | 재배정 0 | Fable은 사용 크레딧이 필요해 worker가 시작 화면에서 멈춤(크레딧 없음). 큰 기능 구현 후보 중 다음 모델
-- 2026-12-01 23:08 SAR-MCP-RUST-SVC-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | Fable은 사용 크레딧이 필요해 worker가 시작 화면에서 멈춤(크레딧 없음). 큰 기능 구현 후보 중 다음 모델
 - 2026-12-02 01:03 SAR-MCP-RUST-SVC-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 2 | Fable은 사용 크레딧이 필요해 worker가 시작 화면에서 멈춤(크레딧 없음). 큰 기능 구현 후보 중 다음 모델
 - 2026-12-02 01:13 SAR-WEB-NO-DOTS-002-DEV → dev | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
 - 2026-12-02 01:12 SAR-MCP-RUST-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-01 23:09 SAR-WEB-ASTRYX-UI-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
 - 2026-12-02 01:12 SAR-WEB-ASTRYX-UI-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -
 - 2026-12-02 01:19 SAR-WEB-ASTRYX-UI-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 2 | -
 - 2026-12-02 01:36 SAR-WEB-ASTRYX-UI-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 3 | -
