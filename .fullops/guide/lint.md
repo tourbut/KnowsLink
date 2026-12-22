@@ -1,9 +1,9 @@
 ---
 title: KnowsLink lint 게이트
 status: draft
-updated: 2026-11-19
+updated: 2026-12-22
 owner: coor
-tasks: [FULLOPS-UPDATE-098, SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.4.4, FULLOPS-UPDATE-1.24.0]
+tasks: [FULLOPS-UPDATE-098, SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.4.4, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.11.0]
 summary: lint 명령과 변경 규모·의존성·디자인·테스트 증거 기준
 ---
 
@@ -36,7 +36,7 @@ summary: lint 명령과 변경 규모·의존성·디자인·테스트 증거 �
 | ANTI-004 | ERROR | 테스트 파일에 skip·only 표식 추가(`.skip(`, `.only(`, `xit(`, `@pytest.mark.skip`, `t.Skip(`, `#[ignore]`, `@Disabled` 등) |
 | ANTI-005 | WARNING | 테스트 케이스 수 감소 또는 테스트 파일 삭제. 대체 테스트나 삭제 이유를 검토자가 확인한다 |
 | SEC-001 | ERROR (테스트·`.md`는 WARNING) | 하드코딩 비밀값 의심. `test`·`example`·`dummy` 등 더미 값과 환경변수 참조는 예외다. |
-| DOC-001 | WARNING | 새 코드 파일에 무엇을 하는지 적은 헤더 설명(docstring·주석 1~3줄)이 없음. 이 설명이 `fullops find`의 코드 지도가 된다 |
+| DOC-001 | WARNING | 새 코드 파일에 무엇을 하는지 적은 헤더 설명(docstring·주석 1~3줄)이 없음 |
 | DOC-002 | ERROR | 바뀐 산출물 원천 문서의 front matter가 없거나, 필수 필드·id·상태·날짜가 틀리거나, 인덱스 상태와 다르거나, `fullops doc stamp` 출력 형식과 다름. `fullops doc stamp`로 다시 쓴다 |
 | DOC-003 | ERROR | 바뀐 FullOps 일반 Markdown의 front matter가 없거나 필수 필드·상태·날짜·형식이 틀림. `fullops doc stamp --path <경로>`로 쓴다. 빈 인박스·템플릿·외부 공통 규칙은 제외한다. 문서 검사는 코드 lint의 exclude와 별도로 적용한다 |
 | LINT-000 | WARNING | 프로젝트 lint 명령이 등록되지 않음 |

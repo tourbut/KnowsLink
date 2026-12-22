@@ -3,7 +3,7 @@ title: Orca 역할 배정
 status: draft
 updated: 2026-12-22
 owner: coor
-tasks: [SAR-SETUP-001, FULLOPS-UPDATE-099, SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.3.0, FULLOPS-UPDATE-2.10.0]
+tasks: [SAR-SETUP-001, FULLOPS-UPDATE-099, SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.3.0, FULLOPS-UPDATE-2.10.0, FULLOPS-UPDATE-2.11.0]
 summary: 기존 역할과 제품·기술 책임 분리 및 고정 기준 인계·완료 계약
 ---
 
@@ -127,7 +127,7 @@ coor는 worker_done을 받으면 고정 SHA의 필수 검토·검증을 확인�
 
 1. 새 지시서는 `fullops task new --role <역할> --key <KEY> --goal "<목표>" --base <40자리 고정 SHA>`로 만든다. 같은 과제 재작업은 `fullops task reopen --role <역할> --key <KEY>`로 attempt를 갱신하고 최초 보고·SHA를 보존한다.
 2. spec에는 `Task key`와 `Purpose`를 명시한다. 지시서 작성 전에 `fullops route <과제 키> --request "<요청>" --class <분류> --role <역할> --reason "<근거>"`로 직접 분류해 두어야 `fullops task new`가 인박스를 만든다.
-3. 탐색 패킷의 direct_edit/impact_check/document_read/document_update 경로·근거·partial/unknown과 남은 확인 목록을 worker에게 전달한다. 같은 입력의 탐색은 재사용한다. worker SHA·원천·지시가 바뀌면 find/packet을 force 갱신하고 이전 결과를 보존한다.
+3. 탐색 패킷의 direct_edit/impact_check/document_read/document_update 경로·근거·partial/unknown과 남은 확인 목록을 worker에게 전달한다. 같은 입력의 탐색은 재사용한다. worker SHA·원천·지시가 바뀌면 평소 검색 도구로 다시 찾아 패킷을 갱신하고 이전 결과를 보존한다.
 4. worker는 완료 전에 path/category별 completed/no_change와 사유를 packet-outcomes.json에 기록한다. unknown·누락은 완료로 처리하지 않는다. 동적 호출과 지원하지 않는 Markdown anchor는 직접 확인한다.
 5. lint는 같은 checkout에서 직렬 실행한다. 중단 후 lock이 남으면 실제 lint 종료를 확인하고 해당 checkout의 Git 디렉터리 안 fullops-lint.lock만 제거한 뒤 재검사한다. 현재 HEAD와 지시서 기준 SHA의 통과 근거를 확인한다.
 6. 완료 전송은 현재 task/dispatch로 `orchestration send --json`을 사용한다. 실제 성공 전달 receipt를 확인한다. failed 완료와 전송 실패를 구분한다. ask는 완료가 아니다. 전송 실패는 같은 dispatch에서 재시도한다.
