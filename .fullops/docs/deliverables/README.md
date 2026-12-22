@@ -1,9 +1,9 @@
 ---
 title: 산출물 인덱스
 status: draft
-updated: 2026-10-21
+updated: 2026-12-22
 owner: coor
-tasks: [SAR-SETUP-001, SAR-PREP-002, SAR-PUBLISH-001-DEV]
+tasks: [SAR-SETUP-001, SAR-PREP-002, SAR-PUBLISH-001-DEV, FULLOPS-UPDATE-2.10.0]
 summary: 산출물 원천과 현재 MVP 정본 및 초기 구성 보존 이력을 관리한다
 ---
 
@@ -65,7 +65,7 @@ summary: 한 줄 요약
 ---
 ```
 
-필수 필드는 `id`·`title`·`status`·`updated`·`owner`·`summary`다. 현황판과 Jev 산출물 라우팅이 `title`·`summary`를 읽는다. 개정이력은 본문에 기록한다.
+필수 필드는 `id`·`title`·`status`·`updated`·`owner`·`summary`다. 현황판과 문서 탐색(`fullops find --scope documents`)이 `title`·`summary`를 읽는다. 개정이력은 본문에 기록한다.
 산출물 `DNN_<slug>.md`는 원천 절 링크와 상태를 조립하는 인덱스다. 원문 수정은 원천에서 한다.
 목업 승인이 필요한 프로젝트는 구현 전에 승인 근거를 확인한다. 미승인·미확정 내용은 그대로 표시한다.
 요구사항 → 화면/API/CRUD → 모듈 → QA 결과의 추적성을 확인한다. 테스트 결과는 `docs/evaluations/qa-reports/`에 기록한다.

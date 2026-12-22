@@ -1,9 +1,9 @@
 ---
 title: FullOps Squad 하네스 지도
 status: draft
-updated: 2026-11-19
+updated: 2026-12-22
 owner: coor
-tasks: [FULLOPS-UPDATE-098, FULLOPS-UPDATE-099, FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.3.0, FULLOPS-UPDATE-1.4.2, FULLOPS-UPDATE-1.4.4, FULLOPS-UPDATE-1.24.0]
+tasks: [FULLOPS-UPDATE-098, FULLOPS-UPDATE-099, FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.3.0, FULLOPS-UPDATE-1.4.2, FULLOPS-UPDATE-1.4.4, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.10.0]
 summary: FullOps 규약 지도와 coor/lite 및 1.2.0 운영 계약
 ---
 
@@ -58,7 +58,7 @@ ponytail full을 적용하되 검증·산출물·핸드오버 기록은 생략�
 designer는 제품 목표·규칙·수치·방향·우선순위·사용자 완료 조건을 결정한다.
 dev는 기존 제품 요구 안의 기술 계획·구조/API·버그 분석·구현·테스트·기술 문서 갱신을 같은 과제에서 수행한다.
 coor는 요청 분류·인계·질문 전달·진행 관리·병합을 조정한다. 제품 판단이나 기술 판단을 대신하지 않는다.
-신규 개발 요청은 `fullops route`의 direct/design/product/unresolved 분류를 적용한다. setup 갱신·동기화·현황판 정리는 직접 처리한다.
+신규 개발 요청은 `fullops route <KEY> --request "<요청>" --class <direct|design|product|unresolved> --role <역할> --reason "<근거>"`로 직접 분류해 적는다. setup 갱신·동기화·현황판 정리는 직접 처리한다.
 독립 코드 리뷰는 구현자와 다른 검토자의 별도 세션과 고정 SHA의 깨끗한 detached snapshot을 사용한다.
 snapshot은 읽기 전용으로 유지한다. 리뷰 결과는 별도 기록 체크아웃에 작성한다.
 tester의 독립 동작 QA와 필요한 직접 시각 검수를 유지한다. 미해결 critical/high는 수락·병합을 차단한다.
@@ -88,7 +88,7 @@ coor는 worker_done을 받으면 고정 SHA의 필수 검토·검증을 확인�
 ## FullOps 1.4.0 적용
 
 UI 작업은 fullops-frontend와 docs/agents/frontend.json의 기존 디자인 정본을 따른다. 1.4.0 업데이트 당시에는 UI 작업이 없어 프런트엔드 실행을 비활성으로 보존했다. 후속 UI 과제에서 정한 현재 설정은 frontend.json을 따른다. 다음 UI 과제에서 기존 역할의 host/model/effort를 인박스에 고정한 뒤 준비 상태를 검사한다. 선택형 도구는 설치하지 않는다.
-웹 실행은 fullops-test/web-engine.md와 docs/evaluations/scenarios/README.md를 따른다. covers와 독립 checks, 격리 fixture와 정확한 origin/동작/요청을 선언한다. 현재 탭은 --page로 지정하며 루트 Jev 환경은 --env-file .env로 지정한다. 탐색·shadow·CUAWright는 기본 OFF다.
+웹 실행은 fullops-test/web-engine.md와 docs/evaluations/scenarios/README.md를 따른다. covers와 독립 checks, 격리 fixture와 정확한 origin/동작/요청을 선언한다.
 
 ## FullOps 1.4.3·1.4.4 적용
 
