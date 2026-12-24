@@ -26,6 +26,9 @@ deploy = [
 publish = ["ssh * bash *publish-*.sh publish"]
 delete = [
   "ssh * docker volume rm",
+  "ssh * docker volume prune",
+  "ssh * docker compose down -v",
+  "ssh * docker compose down --volumes",
   "ssh * docker exec psql 'delete from'",
   "ssh * docker compose exec psql 'delete from'",
 ]
