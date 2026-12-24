@@ -1,5 +1,5 @@
 schema = 2
-applied_version = "2.13.0"
+applied_version = "2.14.0"
 mode = "coor"
 routing = "split"
 tech_plan_role = "dev"
@@ -13,6 +13,23 @@ remote = "origin"
 [decision]
 # 쿠어(주인 대리 조율자) Orca 발신자. 쿠어 채팅이 바뀌면 갱신한다.
 relay = ["orca_session_id:eb5565d9-1743-4597-8909-ef7e3600a454"]
+
+[approval]
+# 주인 결정 2026-12-24: 배포·공개·삭제는 승인 없이는 막는다. 운영 배포는 매번 묻고 상시 승인을 만들지 않는다.
+# gh release create처럼 뻔한 것은 적지 않아도 막힌다. 서버 상태 보기와 스크립트의 check는 걸리지 않게 좁게 적는다.
+deploy = [
+  "ssh * bash *deploy-*.sh",
+  "ssh * bash *beta*.sh deploy",
+  "ssh * bash *beta*.sh up",
+  "ssh * docker compose up",
+]
+publish = ["ssh * bash *publish-*.sh publish"]
+delete = [
+  "ssh * docker volume rm",
+  "ssh * docker exec psql 'delete from'",
+  "ssh * docker compose exec psql 'delete from'",
+]
+pass = ["ssh * bash /tmp/deploy-*.sh check *"]
 
 [roles.coor]
 branch = "fullops/coor"

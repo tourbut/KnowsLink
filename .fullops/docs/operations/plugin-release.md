@@ -1,9 +1,9 @@
 ---
 title: plugin-release
 status: approved
-updated: 2026-12-10
+updated: 2026-12-25
 owner: ops
-tasks: [SAR-PLUGIN-RELEASE-DOC-001-OPS, SAR-PLUGIN-GH-RELEASE-001-OPS, RSI-68, SAR-FASTSHIP-001-OPS]
+tasks: [SAR-PLUGIN-RELEASE-DOC-001-OPS, SAR-PLUGIN-GH-RELEASE-001-OPS, RSI-68, SAR-FASTSHIP-001-OPS, FULLOPS-UPDATE-2.14.0]
 summary: "플러그인(로컬 adapter 설치 묶음) 릴리스 절차 정본: 버전·묶음·검증·GitHub 릴리스 게시·서버 가져오기 확인·기록·되돌리기(운영 배포 제외)"
 ---
 
@@ -13,7 +13,7 @@ summary: "플러그인(로컬 adapter 설치 묶음) 릴리스 절차 정본: �
 
 - **운영 배포(relay·mcp·ingress·DB·`.env`)는 이 절차에 없다.** 릴리스에 서버 변경이 필요하면 멈춘다.
 - 릴리스 = 버전 올림 → 묶음 5파일 생성·검증 → 해시 기록을 `main`에 커밋 → 태그 `plugin-v<판>`와 GitHub 릴리스 → 서버가 가져가 `install/<판>/`으로 게시 → 공개 확인·기록.
-- **게시 = GitHub 릴리스 생성**이다. `[rsi] autonomy = "agent"`에서는 에이전트가 묻지 않고 진행한다. 그 밖에는 lead가 질문 카드로 묻는다.
+- **게시 = GitHub 릴리스 생성**이다. `[rsi] autonomy = "agent"`여도 사람 승인을 받는다(`fullops.toml`의 `[approval]`, 주인 결정 2026-12-24). 막힌 `gh release create` 명령을 그대로 `fullops decision add --approve '<명령>'`에 주고 그 결정 ID로 묻는다. 질문 카드의 답은 승인으로 세지 않는다.
 - **사람 승인이 필요한 것**: 서버 쪽 가져오기(`deploy/knowslink/pull_plugin.py`와 compose 서비스 `plugin-puller`)의 첫 운영 배포와 이후 갱신 배포, 게시한 판 내리기(7절).
 - 가져오기가 운영에 배포되기 전에는 서버가 릴리스를 받지 않는다. 그때의 게시는 [부록 A](#부록-a-가져오기-배포-전의-게시-sshscp-사람-승인-필요)를 쓴다.
 - 게시된 판은 바꾸지 않는다. 고칠 것이 있으면 다음 판을 낸다.
@@ -235,7 +235,7 @@ sha256sum "$S"
 
 ### A.2 승인 받기
 
-lead가 질문 카드(`AskUserQuestion`, 카드가 없으면 `fullops decision add`)로 묻는다. 카드에는 새 판, `main` SHA, 해시 5개, 스크립트 sha256, 되돌리는 방법을 적는다. 승인 없이는 아래를 실행하지 않는다(`[rsi] autonomy = "agent"`여도). `ssh` 접속 확인도 하지 않는다.
+lead가 A.3의 게시 명령을 변수 없이 실제 값으로 적어 `fullops decision add --approve '<명령>'`에 주고 그 결정 ID로 묻는다(질문 카드의 답은 승인으로 세지 않는다). 물을 때 새 판, `main` SHA, 해시 5개, 스크립트 sha256, 되돌리는 방법을 적는다. 승인 없이는 아래를 실행하지 않는다(`[rsi] autonomy = "agent"`여도). `ssh` 접속 확인도 하지 않는다.
 
 ### A.3 실행 (승인 뒤)
 

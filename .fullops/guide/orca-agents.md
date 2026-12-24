@@ -1,9 +1,9 @@
 ---
 title: Orca 역할 배정
 status: draft
-updated: 2026-12-22
+updated: 2026-12-25
 owner: coor
-tasks: [SAR-SETUP-001, FULLOPS-UPDATE-099, SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.3.0, FULLOPS-UPDATE-2.10.0, FULLOPS-UPDATE-2.11.0]
+tasks: [SAR-SETUP-001, FULLOPS-UPDATE-099, SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.3.0, FULLOPS-UPDATE-2.10.0, FULLOPS-UPDATE-2.11.0, FULLOPS-UPDATE-2.14.0]
 summary: 기존 역할과 제품·기술 책임 분리 및 고정 기준 인계·완료 계약
 ---
 
@@ -46,7 +46,7 @@ Orca 계층은 `coor` 아래 `designer`, `dev`, `ops`, `tester`다. 기본 브�
 각 체크아웃은 기존 `fullops/<역할>` 브랜치를 사용한다. 기존 역할·모델 후보·coor 모드·테스트 lite를 유지한다.
 coor와 dev의 Google 연결 WIP 및 역할 인박스는 보존한다. 기능 개발·검증·배포는 사용자 재개 지시까지 중지한다.
 새 에이전트 세션은 시작하지 않았다. 기본 PowerShell 터미널의 실제 작업 경로를 확인했다.
-원본에는 비공개 `.fullops/.env*`가 없다. Python판 `env_link.py --all`은 변경 없이 종료했다(2.x는 `fullops env link`). 운영 자격과 DB는 별도 이전 대상이다.
+원본에는 비공개 `.fullops/.env*`가 없다. Python판 `env_link.py --all`은 변경 없이 종료했다(지금은 `fullops dispatch`가 환경 파일을 잇고, 배정 전에 필요하면 `fullops sync --role <역할>`). 운영 자격과 DB는 별도 이전 대상이다.
 사용자 승인으로 Grok 신뢰 폴더에 `D:/workspace/KnowsLink`를 등록했다. tester 워크트리에서 신뢰 검사 exit 0을 확인했다.
 과거 Linux 경로·Run·터미널 핸들은 재사용하지 않는다. 다음 배정 전에 현재 경로와 새 런타임 주소를 확인한다.
 
