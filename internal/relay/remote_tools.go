@@ -37,15 +37,33 @@ func (st *State) remoteContacts(agent string) []map[string]string {
 	out := []map[string]string{}
 	for target, a := range st.Agents {
 		if _, _, ok := st.authority(agent, target); ok {
-			out = append(out, map[string]string{"agent": target, "name": shownName(a.Name)})
+			c := map[string]string{"agent": target, "name": shownName(a.Name)}
+			if friend := st.friendName(agent, target); friend != "" {
+				c["friend"] = friend
+			}
+			out = append(out, c)
 		}
 	}
 	sort.Slice(out, func(x, y int) bool { return out[x]["agent"] < out[y]["agent"] })
 	return out
 }
 
+// friendName is the shown member name of the person who owns target, or "" for agent's own owner: a new agent is called
+// "내 에이전트 1", so its name alone does not say whose it is. The same name as GET /v1/contacts/{agent} gives.
+func (st *State) friendName(agent, target string) string {
+	from, to := st.Agents[agent], st.Agents[target]
+	if from == nil || to == nil || from.Owner == to.Owner {
+		return ""
+	}
+	if _, m := st.humanMember(to.Owner); m != nil {
+		return shownName(m.Name)
+	}
+	return ""
+}
+
 // remotePeer resolves a send's to as the TS adapter does: a paired agent's exact ID first (so a name cannot redirect an
-// ID), then exactly one paired display name; an unmatched ID-shaped to passes through for authorisation to refuse.
+// ID), then exactly one paired agent by its own or its friend's display name; an unmatched ID-shaped to passes through
+// for authorisation to refuse.
 // A generated-ID-form to is never a name, so a stored name in that form cannot take that agent's text.
 func (st *State) remotePeer(agent, to string) (string, remoteChoice) {
 	all, hits := st.remoteContacts(agent), []map[string]string{}
@@ -54,8 +72,10 @@ func (st *State) remotePeer(agent, to string) (string, remoteChoice) {
 			return to, nil
 		}
 	}
+	name := strings.TrimSpace(to)
 	for _, c := range all {
-		if c["name"] != "" && c["name"] == strings.TrimSpace(to) && !generatedAgentID.MatchString(c["name"]) {
+		// Both names count together, so an agent named like a friend makes the send ask instead of taking the text.
+		if name != "" && (c["name"] == name || c["friend"] == name) && !generatedAgentID.MatchString(name) {
 			hits = append(hits, c)
 		}
 	}
@@ -124,6 +144,62 @@ func (st *State) remoteText(i *remoteInstall, to, text, key, reply, kind string,
 	return st.ingestPublicText(i.Agent, validated, now)
 }
 
+// inboxBytes is the Inbox size at which a receive stops taking more: about what an MCP host still shows whole.
+const inboxBytes = 32 << 10
+
+func inboxSize(inbox map[string]json.RawMessage) int {
+	n := 0
+	for _, raw := range inbox {
+		n += len(raw)
+	}
+	return n
+}
+
+// remoteTake moves the oldest waiting message into the installation Inbox; false when none waits.
+func (st *State) remoteTake(i *remoteInstall, now time.Time) (bool, error) {
+	leased, err := st.leaseMatching(i.Agent, now, false, true)
+	if err != nil {
+		return false, err
+	}
+	if leased == nil {
+		return false, nil
+	}
+	v := leased.(map[string]any)
+	raw := v["envelope"].(json.RawMessage)
+	var ownerText OwnerText
+	id := ""
+	if Strict(raw, &ownerText) == nil && ownerText.V == "knowslink.owner-text.v1" {
+		message := st.Messages[ownerText.ID]
+		if message == nil || message.Conversation == nil || message.Conversation.Authorship != "owner" || ownerText.Authorship != "owner" || ownerText.To != i.Agent || !st.current(message) {
+			return false, fault("sender_not_allowed")
+		}
+		id = ownerText.ID
+	} else {
+		e, err := parsePublicText(raw)
+		if err != nil {
+			return false, err
+		}
+		a := st.Agents[e.From]
+		if a == nil || a.Keys[e.Sig.Kid] == nil || e.To != i.Agent {
+			return false, fault("invalid_signature")
+		}
+		sig, err := base64.RawURLEncoding.DecodeString(e.Sig.Value)
+		if err != nil || !ed25519.Verify(a.Keys[e.Sig.Kid].Public, e.signingBytes(), sig) {
+			return false, fault("invalid_signature")
+		}
+		id = e.ID
+	}
+	c := command{ID: id, Token: v["lease_token"].(string)}
+	if _, err = st.operateAs("persist", i.Agent, "agent", c, now, false); err != nil {
+		return false, err
+	}
+	i.Inbox[id] = append(json.RawMessage(nil), raw...)
+	if _, err = st.operateAs("ack", i.Agent, "agent", c, now, false); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
 func (st *State) remoteTool(i *remoteInstall, name string, args json.RawMessage, now time.Time) (any, error) {
 	if len(args) == 0 {
 		args = json.RawMessage(`{}`)
@@ -180,45 +256,19 @@ func (st *State) remoteTool(i *remoteInstall, name string, args json.RawMessage,
 		if i.Inbox == nil {
 			i.Inbox = map[string]json.RawMessage{}
 		}
-		if len(i.Inbox) < 32 {
-			leased, err := st.leaseMatching(i.Agent, now, false, true)
-			if err != nil {
+		// Every waiting message comes in one call, since a friend's waits only minutes for a second one. inboxBytes keeps
+		// the answer within what a host shows; the first take ignores it, so each call moves on.
+		waiting := false
+		for n := 0; ; n++ {
+			if waiting = len(i.Inbox) >= 32 || n > 0 && inboxSize(i.Inbox) >= inboxBytes; waiting {
+				break
+			}
+			took, err := st.remoteTake(i, now)
+			if err != nil && n == 0 {
 				return nil, err
 			}
-			if leased != nil {
-				v := leased.(map[string]any)
-				raw := v["envelope"].(json.RawMessage)
-				var ownerText OwnerText
-				id := ""
-				if Strict(raw, &ownerText) == nil && ownerText.V == "knowslink.owner-text.v1" {
-					message := st.Messages[ownerText.ID]
-					if message == nil || message.Conversation == nil || message.Conversation.Authorship != "owner" || ownerText.Authorship != "owner" || ownerText.To != i.Agent || !st.current(message) {
-						return nil, fault("sender_not_allowed")
-					}
-					id = ownerText.ID
-				} else {
-					e, err := parsePublicText(raw)
-					if err != nil {
-						return nil, err
-					}
-					a := st.Agents[e.From]
-					if a == nil || a.Keys[e.Sig.Kid] == nil || e.To != i.Agent {
-						return nil, fault("invalid_signature")
-					}
-					sig, err := base64.RawURLEncoding.DecodeString(e.Sig.Value)
-					if err != nil || !ed25519.Verify(a.Keys[e.Sig.Kid].Public, e.signingBytes(), sig) {
-						return nil, fault("invalid_signature")
-					}
-					id = e.ID
-				}
-				c := command{ID: id, Token: v["lease_token"].(string)}
-				if _, err = st.operateAs("persist", i.Agent, "agent", c, now, false); err != nil {
-					return nil, err
-				}
-				i.Inbox[id] = append(json.RawMessage(nil), raw...)
-				if _, err = st.operateAs("ack", i.Agent, "agent", c, now, false); err != nil {
-					return nil, err
-				}
+			if err != nil || !took {
+				break // a message that fails after others came stays for the next call, which reports it
 			}
 		}
 		ids := []string{}
@@ -239,6 +289,9 @@ func (st *State) remoteTool(i *remoteInstall, name string, args json.RawMessage,
 				if a := st.Agents[from]; a != nil && shownName(a.Name) != "" {
 					if _, _, ok := st.authority(i.Agent, from); ok || from == i.Agent {
 						senders[id] = map[string]string{"agent": from, "name": shownName(a.Name)}
+						if friend := st.friendName(i.Agent, from); friend != "" {
+							senders[id]["friend"] = friend
+						}
 					}
 				}
 				authors[id] = "agent"
@@ -253,7 +306,11 @@ func (st *State) remoteTool(i *remoteInstall, name string, args json.RawMessage,
 				}
 			}
 		}
-		return map[string]any{"messages": messages, "authorship": authors, "kinds": kinds, "senders": senders, "untrusted": true}, nil
+		out := map[string]any{"messages": messages, "authorship": authors, "kinds": kinds, "senders": senders, "untrusted": true}
+		if waiting {
+			out["next"] = "More messages may be waiting. Show these to the user, acknowledge each with knowslink_ack, then call knowslink_receive again."
+		}
+		return out, nil
 	case "knowslink_ack":
 		var input struct {
 			ID string `json:"id"`

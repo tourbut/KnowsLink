@@ -22,6 +22,7 @@ const text = {
   '고급 설정 보기': 'Show advanced settings',
   '자동 승인 (Orca)': 'Auto-approval (Orca)',
   '도착 알림 (Grok)': 'Arrival alerts (Grok)',
+  '복사해 친구에게 직접 공유하세요. 친구 요청에만 쓰이며 로그인이나 연결 권한이 아닙니다.': 'Copy it and share it with your friend directly. It is only for friend requests, not a sign-in or connection permission.',
   '내 친구 코드는 친구 화면에 있습니다': 'Your friend code is on the Friends page',
 };
 
