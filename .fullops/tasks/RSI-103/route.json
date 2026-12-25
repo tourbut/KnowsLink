@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "key": "RSI-103",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "bot",
+  "decided_by": "manual",
+  "reason": "",
+  "request_file": ".devtools/rsi-1225/request.txt",
+  "request_sha256": "d916f32b8068686170bdd31720ec00c08a4796454dc5c69e4db0fb36b326c8bc",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "why": "이 RSI 세션이 직접 구현한다. 세션 모델 그대로"
+    }
+  },
+  "created_at": 1798174829,
+  "history": []
+}
