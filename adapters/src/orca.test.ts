@@ -143,6 +143,7 @@ try {
     ...(kind ? { kind } : {}),
   });
   const task = msg(orcaBody("orca.task.v1", { text: secret }), "orca.task.v1");
+  await new Promise((r) => setTimeout(r, 5)); // IDs made in the same millisecond have no order
   const answer = msg(
     orcaBody("orca.answer.v1", { item: 42, answer: secret, by: "owner" }),
     "orca.answer.v1",
