@@ -1,3 +1,4 @@
+// Refused remote tool calls: the message carries the next step, the code and data.reason stay.
 package relay
 
 import (
