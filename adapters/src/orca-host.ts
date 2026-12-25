@@ -75,8 +75,16 @@ export function orcaDefaults(folder: string, bot: string, relay: string) {
     KNOWSLINK_AUTO_RECEIVE: "off",
   };
 }
-// Orca 1.4.301 splits the command at unquoted spaces; ' and " both quote and a backslash is literal on win32.
-const quote = (p: string) => (/[\s'&$]/.test(p) ? `"${p}"` : p);
+// Orca 1.4.301 splits the command at unquoted spaces; ' and " both quote. A backslash is literal on win32; elsewhere
+// (a folder such as /home/DOMAIN\user) it escapes, except inside single quotes.
+const quote = (p: string) =>
+  process.platform !== "win32" && p.includes("\\")
+    ? p.includes("'")
+      ? `"${p.replaceAll("\\", "\\\\")}"`
+      : `'${p}'`
+    : /[\s'&$]/.test(p)
+      ? `"${p}"`
+      : p;
 // The one line for the bot chat. Single quotes inside double quotes survive Windows PowerShell 5.1, which drops
 // embedded double quotes. A path with ' or $ needs the reverse form: right in PowerShell 7 (win32) and sh only.
 export const toolsAdd = (mcp: string, platform = process.platform) => {
