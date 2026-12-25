@@ -154,10 +154,14 @@ agent 자격(Bearer)으로 grant를 만들거나 끄는 경로는 없다. 모델
 | 로컬 Orca `knowslink_receive`·`orca receive` | `message.peer {agent,name}` | `peer` 없음. `from` id는 그대로. 이름 없는 agent는 relay 자리표시 `이름 없는 에이전트 (<short>)`(`GET /v1/contacts/{agent}`)가 이름으로 나온다(doorbell·MCP 알림도 같다) |
 | 로컬 Orca doorbell 본문 | `From: "<이름>" (<id>), ….` 한 줄. 이름은 JSON 문자열로 따옴표·escape | 그 보낸 쪽은 줄에서 빠지고, 모두 모르면 줄이 없다 |
 | 로컬 MCP 수신 알림(logging notice) | `name` | `name` 없음 |
-| 원격 `/mcp` `knowslink_receive` | `senders {<message id>: {agent,name}}` (`authorship`·`kinds`와 같은 id 키 맵) | 그 id 항목 없음 |
-| `knowslink_status`(로컬·원격) | `contacts [{agent,name}]`: 보낼 수 있는 승인된 짝. 원격은 기존 `connections`도 유지, 이름 없는 agent는 `name:""` | 로컬은 relay 조회 실패 시 `contacts` 없음 |
+| 원격 `/mcp` `knowslink_receive` | `senders {<message id>: {agent,name,friend?}}` (`authorship`·`kinds`와 같은 id 키 맵) | 그 id 항목 없음 |
+| `knowslink_status`(로컬·원격) | `contacts [{agent,name}]`: 보낼 수 있는 승인된 짝. 원격은 기존 `connections`도 유지, 이름 없는 agent는 `name:""`, 친구의 agent에는 `friend`(상대 회원 표시 이름)를 더한다 | 로컬은 relay 조회 실패 시 `contacts` 없음 |
 
 보내기(`knowslink_send`·`knowslink_text_send`·`orca_send`의 `to`/`peer`)는 세 단계로 푼다(SAR-PEER-NAME-EVENTS-FIX-001-DEV). ① 승인된 짝의 agent id와 정확히 같으면 그 id다. id를 이름보다 먼저 보므로 짝이 이름을 다른 짝의 id 문자열로 바꿔도 그 id로 가는 글을 가로채지 못한다. ② 아니면 승인된 짝 안에서 표시 이름이 앞뒤 공백을 뺀 값과 정확히 같은 것을 찾는다. 소문자 ASCII 이름(예: `events-test-a`)도 여기서 풀린다. 하나면 그 id로 바꾼 뒤 기존 승인·서명·발송을 한다. ③ 맞는 이름이 없고 입력이 agent id 모양(`^[a-z][a-z0-9_:-]*$`)이면 그대로 보내 relay가 판단한다(승인되지 않은 상대는 403 `sender_not_allowed`). 로컬 contacts와 relay 인가가 어긋나는 순간에도 기존 id 발송을 막지 않기 위해서다. 이름이 여럿이면 `peer_ambiguous`(후보 = 같은 이름의 짝), 그 밖에는 `peer_not_found`(후보 = 모든 승인된 짝)로 거절하고 `candidates [{agent,name}]`을 준다(isError true, 발송 없음). 승인되지 않은 agent의 이름은 찾지 않고 후보에도 나오지 않는다. 생성 id 형식(`^agent_[0-9a-f]{22}$`) 입력은 ②에서 이름으로 풀지 않는다. 그런 이름이 이미 저장돼 있어도 그 id로 보낸 글을 가로채지 못한다(이름 설정 거부와 이중 방어, SAR-PEER-NAME-EVENTS-FIX-002-DEV). 로컬에서 contacts 조회가 실패하면 생성 id 형식 입력은 그대로 보내고(relay가 판단), 그 밖의 입력은 조회 실패를 알린다. 로컬은 `GET /v1/contacts?names=1` 한 번(`[{agent,name}]`, 이름 없으면 `""`)으로 찾고, 원격은 relay 상태에서 같은 `authority` 규칙으로 찾는다.
+
+원격 `/mcp`의 보내기와 `knowslink_file_send`는 ②에서 agent 이름과 `friend`를 함께 본다. 새 회원의 agent는 모두 `내 에이전트 1`이라 이름만으로는 누구인지 알 수 없다. 두 이름에 맞는 짝을 합쳐 하나일 때만 보내므로, 친구 이름을 단 다른 agent가 있으면 `peer_ambiguous`다. 후보에도 `friend`가 나온다. 자기 agent에는 `friend`가 없다. 로컬 adapter는 이전처럼 agent 이름만 본다.
+
+원격 `knowslink_receive`는 기다리는 글을 한 번에 모두 가져온다(친구 글은 180초 뒤 만료된다). 확인하지 않은 글이 32개이거나 합이 32 KiB에 이르면 멈추고 `next`로 확인 뒤 다시 받으라고 알린다. 첫 글을 가져오다 난 오류는 그대로 돌려주고, 뒤 글의 오류는 다음 호출이 알린다.
 
 ## 원격 `/mcp` 2026-07-28 dual-era — SAR-MCP-UPGRADE-001
 
@@ -355,7 +359,7 @@ JSON 오류는 `{error: code}`다. 내부 경로·DB 오류·비밀값을 노출
 | POST /v1/invites | A-agent 또는 A-owner | `{agent,target}`; pending 또는 현재 active pair |
 | POST /v1/invite-decision | B-owner | `{agent,target,decision:accept|deny}` |
 | POST /v1/unpair | pair의 owner | `{agent,target}`; revoke |
-| GET /v1/contacts | agent | active 상대 AgentID 목록. `?names=1`이면 `[{agent,name}]`(정리한 표시 이름, 없으면 `""`) |
+| GET /v1/contacts | agent | active 상대 AgentID 목록. `?names=1`이면 `[{agent,name,friend?}]`(정리한 표시 이름, `name`은 없으면 `""`, `friend`는 친구의 agent에만) |
 | GET /v1/contacts/{agent} | 친구·자기 연결·active pair 권한이 있는 agent | `{agent,name,client,friend}`. HP-05의 agent 이름·종류와 상대 회원 표시 이름만. 이메일·키·credential 없음. 권한 없으면 403 sender_not_allowed (SAR-SESSION-PEER-002, O-03) |
 | GET /v1/keys/{agent}/{kid} | 자기 또는 active pair agent | 등록 공개키; URL/path kid lookup 없음 |
 
