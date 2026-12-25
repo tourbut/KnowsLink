@@ -2,7 +2,7 @@
 name: test
 on:
   push:
-    branches: [main, ci/rsi-99]
+    branches: [main]
     # The last match wins: documents alone do not start a run, the skill texts built into the product do.
     paths:
       - "**"
