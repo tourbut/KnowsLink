@@ -333,21 +333,31 @@ try {
     JSON.stringify(d),
     /credential|private|pem|key|token|secret/i,
   );
+  // Outside win32 a path with a backslash comes in single quotes, or Orca drops the backslash (RSI-99).
+  const win32 = process.platform === "win32";
   assert.equal(
     installedCommand("C:\\K\\orca", "orca", "start"),
-    `${join("C:\\K\\orca", NODE_BIN)} ${join("C:\\K\\orca", "dist", "plugin.js")} orca start`,
+    win32
+      ? `${join("C:\\K\\orca", NODE_BIN)} ${join("C:\\K\\orca", "dist", "plugin.js")} orca start`
+      : `'${join("C:\\K\\orca", NODE_BIN)}' '${join("C:\\K\\orca", "dist", "plugin.js")}' orca start`,
   );
   assert.equal(
     installedCommand("C:\\Program Files\\K"),
-    `"${join("C:\\Program Files\\K", NODE_BIN)}" "${join("C:\\Program Files\\K", "dist", "plugin.js")}"`,
+    win32
+      ? `"${join("C:\\Program Files\\K", NODE_BIN)}" "${join("C:\\Program Files\\K", "dist", "plugin.js")}"`
+      : `'${join("C:\\Program Files\\K", NODE_BIN)}' '${join("C:\\Program Files\\K", "dist", "plugin.js")}'`,
   );
   assert.equal(
     toolsAdd(installedCommand("C:\\K\\orca")),
-    `orca bot tools add "${join("C:\\K\\orca", NODE_BIN)} ${join("C:\\K\\orca", "dist", "plugin.js")}" --name knowslink`,
+    win32
+      ? `orca bot tools add "${join("C:\\K\\orca", NODE_BIN)} ${join("C:\\K\\orca", "dist", "plugin.js")}" --name knowslink`
+      : `orca bot tools add ''\\''${join("C:\\K\\orca", NODE_BIN)}'\\'' '\\''${join("C:\\K\\orca", "dist", "plugin.js")}'\\''' --name knowslink`,
   );
   assert.equal(
     toolsAdd(installedCommand("C:\\Program Files\\K")),
-    `orca bot tools add "'${join("C:\\Program Files\\K", NODE_BIN)}' '${join("C:\\Program Files\\K", "dist", "plugin.js")}'" --name knowslink`,
+    win32
+      ? `orca bot tools add "'${join("C:\\Program Files\\K", NODE_BIN)}' '${join("C:\\Program Files\\K", "dist", "plugin.js")}'" --name knowslink`
+      : `orca bot tools add ''\\''${join("C:\\Program Files\\K", NODE_BIN)}'\\'' '\\''${join("C:\\Program Files\\K", "dist", "plugin.js")}'\\''' --name knowslink`,
   );
   // 5b. node.exe replace (SAR-ORCA-INSTALL-ERR-001): the same node or an installed node within engines stays;
   // a failed copy restarts the stopped watch and names only a short code.
