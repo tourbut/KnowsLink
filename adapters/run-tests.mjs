@@ -1,5 +1,6 @@
 // Runs the built dist/*.test.js files in parallel (longest first); output is printed per file, any failure exits 1.
 import { spawn } from "node:child_process";
+import { readdirSync } from "node:fs";
 import { availableParallelism } from "node:os";
 
 const files = [
@@ -33,6 +34,11 @@ const files = [
   "private-recheck",
   "development-test-targets",
 ];
+// A test missing from the list still runs, last. src decides, so a stale dist file of a deleted test does not run.
+for (const file of readdirSync("src")) {
+  const name = file.replace(/\.test\.ts$/, "");
+  if (name !== file && !files.includes(name)) files.push(name);
+}
 const limit = Math.min(
   Number(process.env.TEST_JOBS) || 4,
   availableParallelism(),
