@@ -34,6 +34,8 @@ func remoteErrorObject(err error) map[string]any {
 	code, message := -32602, "Request refused"
 	if r, ok := err.(remoteRefusal); ok {
 		code, message = r.code, r.message
+	} else if err.Error() == "unavailable" { // a failed commit is ambiguous, so a repeat must be recognisable
+		message += ": a temporary server problem. Try again shortly; repeat a send with the same idempotency_key and content."
 	}
 	return map[string]any{"code": code, "message": message, "data": map[string]string{"reason": err.Error()}}
 }
@@ -195,9 +197,9 @@ func runAfterCommit(ctx context.Context, v any, err error) (any, error) {
 	return v, err
 }
 
-// remoteToolCall is remoteCall for every tool: memory tools use their own tables and file tools the disk, so that work
+// remoteToolRun is remoteCall for every tool: memory tools use their own tables and file tools the disk, so that work
 // runs after the commit.
-func (s *Service) remoteToolCall(st *State, i *remoteInstall, params json.RawMessage, name string, now time.Time) (any, error) {
+func (s *Service) remoteToolRun(st *State, i *remoteInstall, params json.RawMessage, name string, now time.Time) (any, error) {
 	tool, args, e := remoteCallParams(params, name)
 	if op, ok := strings.CutPrefix(tool, fileToolPrefix); ok {
 		v, err := s.fileCall(st, fileCaller{i.Agent, i.Kid, true}, op, args, now)
