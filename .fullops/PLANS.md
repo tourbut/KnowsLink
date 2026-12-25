@@ -146,18 +146,18 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | MEMO-TIDY-20261127 | 대기 | dev |
 | SAR-GROK-INSTALL-002-DEV | 대기 선행: SAR-ORCA-BOT-001-OPS | dev |
 | SAR-MSG-TTL-1H-002-DEV | 대기(2026-12-28 이후) 선행: SAR-MSG-TTL-1H-001-DEV | dev |
-| SAR-MSG-TTL-1H-003-DEV | 준비 | dev |
+| SAR-MSG-TTL-1H-003-DEV | 닫힘(이미 됨: SAR-MSG-TTL-1H-001-DEV 재작업 2차 1bb4ae6) | dev |
 | SAR-GROK-WAKE-003-DEV | SAR-ORCA-BOT-002-DEV에 합쳐 진행 | dev |
 | SAR-WEB-ASTRYX-DEPLOY-001-OPS | 완료(운영 cb5ad3be, D103) | ops |
 | SAR-MCP-EVENT-RECV-001-DEV | 완료(7538ede) | dev |
 | SAR-PLUGIN-RELEASE-012-OPS | 완료(5b36886) | ops |
 | SAR-PUBLISH-VERIFY-429-001-OPS | 대기(다음 게시 전) | ops |
-| SAR-SEND-REJECT-REASON-001-DEV | 대기(낮음) | dev |
+| SAR-SEND-REJECT-REASON-001-DEV | 닫힘(RSI-103 8067ee99와 겹침, 2026-12-25 운영 반영) | dev |
 | RSI-1 | 닫힘(RSI 레저 dropped, msg_9a9af9f7a345: fullops 레포 과제로 넘김) | ops |
-| RSI-99 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | ops |
-| RSI-98 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | ops |
-| RSI-102 | 보류: 12-11 주인 RSI 중지, 새 RSI 배정 안 함 | web |
-| SAR-REMOTE-KEY-ROTATE-LOW-001-DEV | 대기 | dev |
+| RSI-99 | 대기(사람: GitHub Actions에 Linux 시험 워크플로를 둘지 주인 결정) | ops |
+| RSI-98 | 진행(주인 2026-12-25 재개, 배정받은 세션이 직접 구현) | ops |
+| RSI-102 | 닫힘(필요 없음: 도착 스트림 오류를 받는 inbox.ts·mcp-events.ts가 오류를 버려 안내가 달라지지 않음) | web |
+| SAR-REMOTE-KEY-ROTATE-LOW-001-DEV | 닫힘(필요 없음: 12-11 운영 교체 끝, 살아 있는 옛 키 0이라 교체 코드가 다시 돌지 않음) | dev |
 | RSI-103 | 완료(8067ee99, RSI 세션이 직접 구현, 2026-12-25 운영 배포 c426e4ab) | dev |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
