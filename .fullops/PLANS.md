@@ -155,7 +155,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-SEND-REJECT-REASON-001-DEV | 닫힘(RSI-103 8067ee99와 겹침, 2026-12-25 운영 반영) | dev |
 | RSI-1 | 닫힘(RSI 레저 dropped, msg_9a9af9f7a345: fullops 레포 과제로 넘김) | ops |
 | RSI-99 | 대기(사람: GitHub Actions에 Linux 시험 워크플로를 둘지 주인 결정) | ops |
-| RSI-98 | 진행(주인 2026-12-25 재개, 배정받은 세션이 직접 구현) | ops |
+| RSI-98 | 완료(8b4c5b34, 주인 2026-12-25 재개, 배정받은 세션이 직접 구현, 배포할 것 없음) | ops |
 | RSI-102 | 닫힘(필요 없음: 도착 스트림 오류를 받는 inbox.ts·mcp-events.ts가 오류를 버려 안내가 달라지지 않음) | web |
 | SAR-REMOTE-KEY-ROTATE-LOW-001-DEV | 닫힘(필요 없음: 12-11 운영 교체 끝, 살아 있는 옛 키 0이라 교체 코드가 다시 돌지 않음) | dev |
 | RSI-103 | 완료(8067ee99, RSI 세션이 직접 구현, 2026-12-25 운영 배포 c426e4ab) | dev |
