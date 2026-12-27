@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Deploy the claude.ai scheduled-task call on arrival (CLAUDE-ROUTINE-WAKE-001, CLAUDE-ROUTINE-GUARD-001) on top of a0dabb97
 # with beta.sh. Relay and its embedded web app only: no migration, new key, compose or mcp change.
-# check <sha>: reads only (git fetch aside). deploy <sha>: check, deploy, verify. A failure stops and reports; this script
-# never rolls back, because the owner's approval does not cover it.
+# check <sha>: reads only (git fetch aside). deploy <sha>: check, deploy, verify. A failed deploy, an unhealthy relay or mcp
+# or a failed smoke puts the a0dabb97 images back; any other mismatch stops and reports with the new version running.
 set -euo pipefail
 FROM=a0dabb97786fa7d4f4b9527e4dd2a1ecec41e68d
 TO=b9854948aedbcbf7f1b2bb11f94b95055b673c94
@@ -10,7 +10,7 @@ NEW_TEXT='mcp__claude-code-remote__*'
 D=$HOME/deploy/knowslink; S=$HOME/deploy/knowslink-state
 URL=https://link.knowslog.com
 PING='{"jsonrpc":"2.0","id":1,"method":"ping"}'
-die() { echo "ERROR: $*" >&2; echo "STOPPED, not rolled back. checkout=$(git -C "$D" rev-parse HEAD)" >&2; exit 1; }
+die() { echo "ERROR: $*" >&2; echo "STOPPED. checkout=$(git -C "$D" rev-parse HEAD)" >&2; exit 1; }
 [ "$#" = 2 ] && [ "$2" = "$TO" ] || { echo "usage: claude-routine-deploy.sh check|deploy $TO" >&2; exit 2; }
 
 running() { docker inspect -f '{{.Image}}' "knowslink-$1-1"; }
@@ -32,6 +32,19 @@ has_new_text() { # the page needs a login, so look in the running relay's own bi
 }
 restarts() { docker inspect -f '{{.RestartCount}}' "knowslink-$1-1"; }
 healthy() { [ "$(docker inspect -f '{{.State.Health.Status}}' "knowslink-$1-1")" = healthy ]; }
+both_healthy() { for _ in 1 2 3; do healthy relay && healthy mcp && return 0; sleep 5; done; return 1; }
+back() { # the previous images, no build; then stop with what failed
+  echo "ROLLBACK to $FROM: $1"
+  if docker tag knowslink-relay:rollback-a0dabb97 knowslink-relay:latest && docker tag knowslink-mcp:rollback-a0dabb97 knowslink-mcp:latest \
+    && git -C "$D" checkout -q --detach "$FROM" \
+    && (cd "$D" && KNOWSLINK_STATE_DIR=$S KNOWSLINK_UID=$(id -u) KNOWSLINK_GID=$(id -g) docker compose -p knowslink -f compose.yaml -f deploy/knowslink/compose.ops.yaml --env-file "$S/.env" up -d --no-build --no-deps --wait relay mcp) \
+    && both_healthy && smoke; then
+    echo "$(date -u +%FT%TZ) $TO -> $FROM (rollback)" >>"$S/deploy-history.log"
+    echo "ROLLED BACK relay=$(running relay | cut -c8-19) mcp=$(running mcp | cut -c8-19)"
+    die "$1; rolled back to $FROM"
+  fi
+  die "$1; ROLLBACK FAILED, the service may be down"
+}
 check() {
   cd "$D"
   [ "$(git rev-parse HEAD)" = "$FROM" ] || die "HEAD is not $FROM"
@@ -64,15 +77,18 @@ deploy() {
   probe=$!
   trap 'kill $probe 2>/dev/null || true' EXIT
   START=$(date -u +%FT%TZ)
-  bash "$D/deploy/knowslink/beta.sh" deploy "$TO" || die "beta.sh deploy failed"
+  bash "$D/deploy/knowslink/beta.sh" deploy "$TO" || back "beta.sh deploy failed"
+  both_healthy || back "relay or mcp is not healthy"
+  smoke || back "smoke failed"
   echo "waiting for arrival streams"
   for _ in $(seq 18); do again=$(back_again); [ "${again%/*}" = "${again#*/}" ] && break; sleep 5; done
   kill $probe 2>/dev/null || true
   echo "relay /healthz: checks=$(wc -l <"$HEALTH") failed=$(awk '$2 != 200' "$HEALTH" | wc -l); first and last failure:"
   awk '$2 != 200' "$HEALTH" | sed -n '1p;$p'
   [ "$(git -C "$D" rev-parse HEAD)" = "$TO" ] || die "checkout is not $TO"
-  healthy relay && healthy mcp && [ "$(restarts relay)" = 0 ] && [ "$(restarts mcp)" -le "$MCP_RESTARTS" ] || die "relay or mcp is unhealthy or restarted"
-  smoke || die "smoke failed"
+  both_healthy || back "relay or mcp is not healthy" # again, after the wait for the streams
+  smoke || back "smoke failed"
+  [ "$(restarts relay)" = 0 ] && [ "$(restarts mcp)" -le "$MCP_RESTARTS" ] || die "relay or mcp restarted"
   has_new_text || die "the running relay is not the new build"
   after=$(grok); [ "$after" = "$GROK" ] || die "grok routines changed: before $GROK, after $after"
   # mcp keeps running through the relay's restart and may log the refused calls of those seconds, so only relay lines stop.
