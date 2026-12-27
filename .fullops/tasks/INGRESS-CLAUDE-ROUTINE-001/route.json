@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "key": "INGRESS-CLAUDE-ROUTINE-001",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "설정 한 줄, 기존 검사에 붙이는 시험, 적용 스크립트로 한 역할 안에서 끝난다",
+  "request_file": ".devtools/req-ingress.md",
+  "request_sha256": "018ece01c18342785124ec7ba836456f497d8face362e2310483818f2a7edb2d",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "why": ""
+    }
+  },
+  "created_at": 1798380488,
+  "history": []
+}
