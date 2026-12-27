@@ -66,9 +66,10 @@ export const orcaRoot = (env: NodeJS.ProcessEnv = process.env) =>
 export const DOORBELL_FROM = "knowslink-watch";
 // A chat's shell carries its identity in many variables (session, terminal, pane, bot, launch token, another server's
 // address), and Orca 1.4.323 refuses the name above beside one (consumer_fenced). So of Orca's own only what finds this
-// computer's Orca stays, as at logon. Orca also reads a Hermes chat's ID as a caller.
+// computer's Orca stays, as at logon. The agent program's own session variables go too: Orca reads some as a caller, and
+// a watch that runs for weeks has no use for a chat's token.
 const CALLER =
-  /^(ORCA_(?!(USER_DATA_PATH|HELM_BIN)$)|HERMES_SESSION_(CHAT_)?ID$)/i;
+  /^(ORCA_(?!(USER_DATA_PATH|HELM_BIN)$)|CLAUDE|CODEX_|(HERMES_SESSION|HERMES_SESSION_CHAT|ANTIGRAVITY_CONVERSATION)_ID$)/i;
 // For every Orca call and for the watch, which outlives the chat that started it.
 export function orcaEnv(env: NodeJS.ProcessEnv = process.env) {
   const out = Object.fromEntries(
@@ -89,8 +90,8 @@ export const orcaError = (e: unknown) =>
   /error: ([a-z_]{1,64}):/.exec(
     String((e as { stderr?: unknown }).stderr ?? ""),
   )?.[1];
-// "ok" when Orca answers and takes the doorbell's sender name, else its error code. A peek at that name's own mailbox
-// sends and marks nothing, and Orca checks the caller as it does for a send. It does not show that the bot exists.
+// "ok" when Orca answers and its CLI does not refuse this caller (consumer_fenced), else the error code. A peek at the
+// sender name's own mailbox sends and marks nothing. Only a real send shows that Orca delivers and that the bot exists.
 export const doorbellCheck = (bin: string, run: Exec = execAsync) =>
   run(bin, ["orchestration", "check", "--terminal", DOORBELL_FROM, "--peek"], {
     shell: false,
@@ -357,7 +358,11 @@ export async function install(folder: string, argv: string[], bin: string) {
   if (resolve(process.argv[1]!) !== resolve(plugin))
     copies.push([process.argv[1]!, plugin]);
   await replaceFiles(copies, async () => {
-    if (stopped) await execAsync(node, [plugin, "orca", "start"], quiet);
+    if (stopped)
+      await execAsync(node, [plugin, "orca", "start"], {
+        ...quiet,
+        env: orcaEnv(), // The installed version may be one that does not clean its own.
+      });
   });
   await writeFile(
     join(dir, "defaults.json"),

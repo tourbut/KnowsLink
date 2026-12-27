@@ -250,6 +250,9 @@ try {
     ORCA_STRUCTURED_SESSION: "1",
     ORCA_PAIRING_CODE: "s",
     HERMES_SESSION_ID: "s",
+    CLAUDECODE: "1",
+    CLAUDE_CODE_MESSAGING_TOKEN: "s",
+    CODEX_THREAD_ID: "s",
   };
   const kept = { ORCA_USER_DATA_PATH: root, ORCA_HELM_BIN: "orca" };
   const saved = { ...process.env };
