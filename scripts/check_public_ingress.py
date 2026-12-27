@@ -44,6 +44,27 @@ for path in ("/owner", "/owner/gates/x", "/v1/owners", "/v1/agents", "/v1/keys",
              "/install/0.1.0/knowslink-claude-plugin.ps1", "/install/0.1.0/knowslink-grok-plugin.zip", "/install/0.1.0/knowslink-orca-linux.zip",
              "/install/0.1.0/knowslink-orca-linux.sh", "/install/0.1.0/knowslink-orca-linux.tar.gz.sig", "/install/0.1.0/evil.sh", "/install/0.1.4/knowslink-setup.SH"):
     assert not public.fullmatch(path), f"protected path exposed: {path}"
+# Every POST /home route the relay registers must reach it through /web/api (INGRESS-CLAUDE-ROUTINE-001).
+routes, unread = [], []
+for go in sorted((Path(__file__).resolve().parents[1] / "internal/relay").glob("*.go")):
+    if go.name.endswith("_test.go"):
+        continue
+    text = go.read_text(encoding="utf-8")
+    for hit in re.finditer(r'"POST (/home[^"]*)"(\+(\w+))?', text):
+        if not hit.group(2):
+            routes.append(re.sub(r"\{\w+\}", "g_1", hit.group(1)))
+            continue
+        loops = list(re.finditer(r"for _, (\w+) := range \[\]string\{([^}]*)\} \{", text[:hit.start()]))
+        if loops and loops[-1].group(1) == hit.group(3) and "}" not in text[loops[-1].end():hit.start()]:
+            routes += [hit.group(1) + name for name in re.findall(r'"([^"]+)"', loops[-1].group(2))]
+        else:
+            unread.append(f"{go.name}:{text.count(chr(10), 0, hit.start()) + 1}")
+assert not unread, f"POST /home registration this check cannot read: {unread}"
+assert len(routes) > 20, f"too few POST /home routes found: {len(routes)}"
+missing = [r for r in routes if not public.fullmatch("/web/api" + r)]
+assert not missing, f"web paths the relay registers but the ingress blocks: {missing}"
+for path in ("/web/api/home/claude-routine-x", "/web/api/home/claude-routine-set/x", "/web/api/home/routine-setx"):
+    assert not public.fullmatch(path), f"protected path exposed: {path}"
 assert "hostname: link.knowslog.com" in source and "service: http://relay:8080" in source
 assert "required: false" in source
 print("Public ingress: Google/member and policy paths only; owner, administrative APIs and trial remain outside this rule")
