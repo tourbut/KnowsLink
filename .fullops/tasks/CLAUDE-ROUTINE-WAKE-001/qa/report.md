@@ -1,6 +1,6 @@
 ---
 title: "CLAUDE-ROUTINE-WAKE-001 검증 보고"
-status: done
+status: review
 updated: 2026-12-27
 owner: dev
 tasks: [CLAUDE-ROUTINE-WAKE-001]
@@ -60,3 +60,7 @@ migration 없음. 새 키 없음(`KNOWSLINK_SEAL_KEY`가 이미 있음). 멈춤�
 - 실제 claude.ai가 예약 작업 세션에 저장소 `deny` 규칙을 적용하는지. 공식 cloud-environments의 "What carries over" 절은 저장소 하나로 시작한 세션에 적용된다고만 하고, 예약 작업을 따로 말하지 않는다. 배포 뒤 주인이 "지금 실행"으로 확인한다.
 - 실제 `api.anthropic.com` fire 호출과 응답 모양. 가짜 서버로만 시험했다.
 - 내장 도구 이름은 tools-reference 표에서 골랐다. 문서가 바뀌면 목록도 고쳐야 한다.
+
+## lint 경고
+
+SIZE-001·SIZE-002는 경고다. 추가 줄의 절반 넘게가 시험(단위 280줄, 통합 약 170줄), ko/en 문구, 생성된 `dict.json`이다. 화면·라우트·엔진은 한 기능이라 나누지 않았다. 이미 상한을 넘던 파일(`human_http.go`, `remote_auth.go`, `agents.jsx` 등)을 나누는 일은 이 과제 범위 밖이다.

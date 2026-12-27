@@ -138,7 +138,7 @@ func TestClaudeRoutineResultHandling(t *testing.T) {
 	}{
 		{"started", []int{200}, "", 1, "ok", "", false},
 		{"paused task", []int{400}, "", 1, "stopped", "paused", false},
-		{"token mismatch", []int{401}, "", 1, "stopped", "token", false},
+		{"token mismatch", []int{401}, "", 1, "stopped", "mismatch", false},
 		{"no permission", []int{403}, "", 1, "stopped", "forbidden", false},
 		{"missing task", []int{404}, "", 1, "stopped", "missing", false},
 		{"redirect", []int{302}, "", 1, "stopped", "redirect", false},

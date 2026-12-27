@@ -164,7 +164,7 @@ func claudeCause(status int) string {
 	case status == 400:
 		return "paused"
 	case status == 401:
-		return "token"
+		return "mismatch"
 	case status == 403:
 		return "forbidden"
 	case status == 404 || status == 410:
