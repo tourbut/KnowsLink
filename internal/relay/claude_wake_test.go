@@ -270,7 +270,9 @@ func TestClaudeGuardDeniesEveryToolButReading(t *testing.T) {
 		}
 	}
 	// Compare as Claude Code does, with globs in the tool-name position.
-	denied := func(name string) bool { return slices.ContainsFunc(deny, func(r string) bool { ok, _ := path.Match(r, name); return ok }) }
+	denied := func(name string) bool {
+		return slices.ContainsFunc(deny, func(r string) bool { ok, _ := path.Match(r, name); return ok })
+	}
 	for _, name := range []string{"Bash", "Edit", "Write", "WebFetch", "WebSearch", "Agent", "PushNotification", "SavePlugin", "CronDelete", "EnterWorktree", "ExitWorktree", "SuggestConnectors", "SuggestPluginInstall", "SuggestSkills", "mcp__claude-code-remote__add_repo", "mcp__claude-code-remote__subscribe_pr_activity", "mcp__KnowsLink__knowslink_send", "mcp__claude_ai_KnowsLink__knowslink_file_send"} {
 		if !denied(name) {
 			t.Errorf("%s is not denied", name)
