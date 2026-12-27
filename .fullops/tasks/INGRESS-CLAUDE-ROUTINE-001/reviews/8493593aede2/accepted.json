@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "key": "INGRESS-CLAUDE-ROUTINE-001",
+  "base": "d6d2aa8b0ca1e55a1b30fcb19963377365758de3",
+  "head": "8493593aede2c15ad41c835a99158042a897fda0",
+  "result_sha256": "eb7f7f863725de9158a9f8fa3f74f0d1927435ca063152bac6f9a2eb6701d791",
+  "lint_sha256": "68f4a5b465d6c960c5c3a8e42d35403bba84bbd88fcac976b8066ab5142149ef",
+  "reviewer_session": "d0969c6d-11f3-4434-9987-2ddff5b687da",
+  "implementer_session": "14ad26e7-a33b-4f69-b856-73d8a9686c67",
+  "at": 1798381268
+}

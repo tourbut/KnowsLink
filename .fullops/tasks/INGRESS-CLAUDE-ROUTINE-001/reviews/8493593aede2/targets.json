@@ -1,0 +1,52 @@
+{
+  "v": 1,
+  "key": "INGRESS-CLAUDE-ROUTINE-001",
+  "base": "d6d2aa8b0ca1e55a1b30fcb19963377365758de3",
+  "merge_base": "d6d2aa8b0ca1e55a1b30fcb19963377365758de3",
+  "head": "8493593aede2c15ad41c835a99158042a897fda0",
+  "policy_sha256": "cdce7f68e775893271409647f184d2fdc2e6f2e7bdcbe51998428cfa188c65ad",
+  "files": [
+    {
+      "path": ".fullops/tasks/INGRESS-CLAUDE-ROUTINE-001/dev.r1.md",
+      "status": "R",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/INGRESS-CLAUDE-ROUTINE-001/qa/ingress-claude-routine.sh",
+      "status": "A",
+      "rule": null,
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/INGRESS-CLAUDE-ROUTINE-001/qa/report.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "deploy/knowslink/tunnel/public-ingress.yml",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "docs/operations.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "scripts/check_public_ingress.py",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    }
+  ]
+}

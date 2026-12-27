@@ -1,0 +1,51 @@
+{
+  "v": 1,
+  "key": "INGRESS-CLAUDE-ROUTINE-001",
+  "base": "d6d2aa8b0ca1e55a1b30fcb19963377365758de3",
+  "head": "8493593aede2c15ad41c835a99158042a897fda0",
+  "reviewer_session": null,
+  "implementer_session": "14ad26e7-a33b-4f69-b856-73d8a9686c67",
+  "snapshot_path": "D:/workspace/.fullops-review-295939c9",
+  "snapshot_head": "8493593aede2c15ad41c835a99158042a897fda0",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/INGRESS-CLAUDE-ROUTINE-001/dev.r1.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/INGRESS-CLAUDE-ROUTINE-001/qa/ingress-claude-routine.sh",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/INGRESS-CLAUDE-ROUTINE-001/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "deploy/knowslink/tunnel/public-ingress.yml",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/operations.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "scripts/check_public_ingress.py",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": []
+}
