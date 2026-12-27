@@ -16,7 +16,7 @@ summary: "쿠어 도착 알림, 멱등 키 규칙, 보낸 글 상태, watch 고�
 - **`delivered`를 따로 둔 까닭:** 로컬 클라이언트의 확인은 저장했다는 뜻이고 읽었다는 뜻이 아니다. 원격 커넥터는 읽을 때 바로 `read`가 된다.
 - **기대 값 변경:** `mcp/testdata/catalog.json`만 다시 만들었다(주인 승인 e2958). 다른 기존 시험은 바꾸지 않았다.
 
-## 1. 서버 배포 (항목 2·3, 주인 승인 뒤)
+## 1. 서버 배포 (항목 2·3, 2026-12-27 실행됨, 기록은 ops-guide)
 
 1. 서버에 `msg-notice-state-deploy.sh`를 올리고 `check a0dabb97786fa7d4f4b9527e4dd2a1ecec41e68d`를 실행한다. 읽기만 한다.
 2. `deploy a0dabb97786fa7d4f4b9527e4dd2a1ecec41e68d`를 실행한다. relay와 mcp를 함께 바꾼다. 실패하면 `e8a37cf4` 이미지로 스스로 되돌린다.
