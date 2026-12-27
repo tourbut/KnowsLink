@@ -1,3 +1,11 @@
+---
+title: CLAUDE-ROUTINE-GUARD-001 QA
+status: draft
+updated: 2026-12-27
+owner: dev
+summary: CLAUDE-ROUTINE-GUARD-001 QA
+---
+
 # CLAUDE-ROUTINE-GUARD-001 QA
 
 - 변경: `claudeBuiltinDeny`에 `SavePlugin`(공식 표 밖, 실제 실행에서 본 이름), `mcp__claude-code-remote__*`, `CronDelete`, `EnterWorktree`, `ExitWorktree`, `SuggestConnectors`, `SuggestPluginInstall`, `SuggestSkills`를 더했다. 근거: code.claude.com/docs/en/tools-reference(2026-12-27 조회) — 세션 예약 취소, worktree 생성·삭제, 주인 계정에 커넥터·플러그인·스킬 추가 카드.
