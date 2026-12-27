@@ -257,12 +257,13 @@ export async function replaceFiles(
 }
 
 const installedFolder = (dir: string) =>
-  readFile(join(dir, "defaults.json"), "utf8").then(
-    (t) =>
-      (JSON.parse(t) as { KNOWSLINK_AGENT_FOLDER?: string })
-        .KNOWSLINK_AGENT_FOLDER,
-    () => undefined,
-  );
+  readFile(join(dir, "defaults.json"), "utf8")
+    .then(
+      (t) =>
+        (JSON.parse(t) as { KNOWSLINK_AGENT_FOLDER?: string })
+          .KNOWSLINK_AGENT_FOLDER,
+    )
+    .catch(() => undefined);
 
 export async function install(folder: string, argv: string[], bin: string) {
   if (process.platform !== "win32" && process.platform !== "linux")

@@ -343,6 +343,7 @@ export async function noticeConnect(
           );
         const page = (done: boolean, sent: () => void) =>
           res
+            .once("close", sent) // Also when the browser left before the page.
             .writeHead(done ? 200 : 400, {
               "content-type": "text/html; charset=utf-8",
               "cache-control": "no-store",
@@ -353,7 +354,6 @@ export async function noticeConnect(
                   ? "KnowsLink 알림 연결이 끝났습니다. 이 창을 닫으세요."
                   : "KnowsLink 알림 연결에 실패했습니다. 명령을 다시 실행하세요."
               }</p>`,
-              sent,
             );
       });
     });

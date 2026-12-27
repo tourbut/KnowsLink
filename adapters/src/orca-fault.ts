@@ -45,6 +45,7 @@ export class WatchFaults {
     if (kind === "auth" && s.since.offline) {
       delete s.since.offline;
       s.open = s.open.filter((k) => k !== "offline");
+      await this.save(s);
     }
     if (!s.since[kind]) {
       s.since[kind] = this.now();

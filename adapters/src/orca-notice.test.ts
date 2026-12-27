@@ -310,6 +310,10 @@ try {
   now += 3 * 86400000;
   await faults().failed("offline", "ENOTFOUND");
   assert.equal(sent, 4, "first network error after the refusal");
+  await faults().failed("auth", "invalid_grant");
+  now += 86400000;
+  await faults().failed("offline", "ENOTFOUND");
+  assert.equal(sent, 4, "and again after the next restart");
 
   // 7. The pulling watch reports each pull's health, so a refused key is no longer silent.
   const inboxFolder = join(root, "inbox");
