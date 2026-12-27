@@ -95,7 +95,7 @@ async function refresh(folder: string, g: Grant): Promise<Grant> {
     refresh_token: g.refresh_token,
   });
   // A connect that finished meanwhile stored a newer grant: keep that one.
-  const disk = await readGrant(folder);
+  const disk = await readGrant(folder).catch(() => g);
   if (disk.refresh_token !== g.refresh_token) return disk;
   // The old token is spent: a file another program holds for a moment (Windows) must not cost the grant.
   for (let i = 0; ; i++)
@@ -111,40 +111,44 @@ async function refresh(folder: string, g: Grant): Promise<Grant> {
 // mail(fresh, waiting) rings the bot; waiting 0 means the relay gave no count.
 export type Mail = (fresh: number, waiting: number) => Promise<boolean>;
 
-// Each stream repeats the whole waiting set as short per-message marks, so only a mark not rung before is new. Marks are
-// stored after a successful ring: a crash in between rings twice rather than never, and a failed ring is tried again on
-// the next stream, about a minute later.
-async function arrival(folder: string, frame: string, mail: Mail) {
+type Seen = Record<string, number>; // Mark to the time it rang.
+const readSeen = (folder: string): Promise<Seen> =>
+  readFile(join(folder, SEEN), "utf8")
+    .then((t) => JSON.parse(t) as Seen)
+    .catch(() => ({}));
+
+// Each stream repeats the whole waiting set as short per-message marks, so only a mark not rung before is new. Marks
+// count after a successful ring: a crash in between rings twice rather than never, and a failed ring is tried again on
+// the next stream, about a minute later. The file is for the next start only, so failing to write it does not ring again.
+async function arrival(folder: string, seen: Seen, frame: string, mail: Mail) {
   const line = /^queued: ?([0-9a-f]{8}(?:,[0-9a-f]{8})*)$/m.exec(frame)?.[1];
   // The relay leaves the marks out past 256 waiting messages: one ring then stands for all of them.
   const marks = line?.split(",") ?? ["many"];
   const now = Date.now();
-  const seen = await readFile(join(folder, SEEN), "utf8").then(
-    (t) => JSON.parse(t) as Record<string, number>,
-    () => ({}) as Record<string, number>,
-  );
   const fresh = marks.filter((m) => !(now - (seen[m] ?? 0) < SEEN_MS));
   if (!fresh.length || !(await mail(fresh.length, line ? marks.length : 0)))
     return;
   for (const m of fresh) seen[m] = now;
-  await save(
-    folder,
-    SEEN,
-    Object.fromEntries(
-      Object.entries(seen).filter(([, at]) => now - at < SEEN_MS),
-    ),
-  );
+  for (const m in seen) if (!(now - seen[m]! < SEEN_MS)) delete seen[m];
+  await save(folder, SEEN, seen).catch(() => undefined);
 }
 
 async function stream(
   g: Grant,
   signal: AbortSignal | undefined,
+  idleMs: number,
   onEvent: (kind: string, frame: string) => Promise<void>,
 ): Promise<number> {
   const c = new AbortController();
   const stop = () => c.abort();
+  // Raced with each read: fetch alone may not end a read that hangs on a dead connection (as in text-events.ts).
+  const aborted = new Promise<never>((_ok, no) =>
+    c.signal.addEventListener("abort", () => no(c.signal.reason as Error)),
+  );
+  aborted.catch(() => undefined);
   signal?.addEventListener("abort", stop, { once: true });
-  let idle = setTimeout(stop, IDLE_MS);
+  let idle = setTimeout(stop, idleMs);
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
     const r = await fetch(`${g.relay}/v1/text/events`, {
       headers: {
@@ -166,10 +170,13 @@ async function stream(
     }
     const decoder = new TextDecoder();
     let buffer = "";
-    for await (const chunk of r.body) {
+    reader = r.body.getReader();
+    while (true) {
+      const chunk = await Promise.race([reader.read(), aborted]);
+      if (chunk.done) return 200;
       clearTimeout(idle);
-      idle = setTimeout(stop, IDLE_MS);
-      buffer += decoder.decode(chunk, { stream: true });
+      idle = setTimeout(stop, idleMs);
+      buffer += decoder.decode(chunk.value, { stream: true });
       for (let i; (i = buffer.indexOf("\n\n")) >= 0; ) {
         const frame = buffer.slice(0, i);
         buffer = buffer.slice(i + 2);
@@ -177,9 +184,9 @@ async function stream(
       }
       if (buffer.length > 4096) throw new Error("arrival frame too large");
     }
-    return 200;
   } finally {
     clearTimeout(idle);
+    void reader?.cancel().catch(() => undefined);
     signal?.removeEventListener("abort", stop);
   }
 }
@@ -191,23 +198,24 @@ export async function noticeWatch(
   faults: WatchFaults,
   signal?: AbortSignal,
   waitMs = 1000,
+  idleMs = IDLE_MS,
 ): Promise<void> {
+  const seen = await readSeen(folder);
   let failures = 0;
   let ready: boolean;
   let dead = ""; // The refresh token the relay refused; sending it again cannot help.
   const onEvent = async (kind: string, frame: string) => {
     if (kind === "ready") {
       ready = true;
-      failures = 0;
-      await faults.ok();
-    } else if (kind === "arrival") await arrival(folder, frame, mail);
+      await faults.ok().catch(() => undefined);
+    } else if (kind === "arrival") await arrival(folder, seen, frame, mail);
   };
   while (!signal?.aborted) {
     ready = false;
     try {
       let g = await readGrant(folder);
       if (g.refresh_token === dead) throw new Refused("invalid_grant");
-      let status = await stream(g, signal, onEvent);
+      let status = await stream(g, signal, idleMs, onEvent);
       if (status === 401) {
         try {
           g = await refresh(folder, g);
@@ -215,21 +223,20 @@ export async function noticeWatch(
           if (e instanceof Refused) dead = g.refresh_token;
           throw e;
         }
-        status = await stream(g, signal, onEvent);
+        status = await stream(g, signal, idleMs, onEvent);
       }
       if (status === 401 || status === 403)
         throw new Refused(`stream HTTP ${status}`);
       if (status !== 200) throw new Error(`stream HTTP ${status}`);
       if (!ready) throw new Error("stream closed");
+      failures = 0;
     } catch (e) {
       if (signal?.aborted) return;
       failures++;
       const code = errorCode(e);
       await faults
         .failed(
-          e instanceof Refused || /^(no_grant|private_folder)$/.test(code)
-            ? "auth"
-            : "offline",
+          e instanceof Refused || code === "no_grant" ? "auth" : "offline",
           code,
         )
         .catch(() => undefined); // A full disk must not end the watch.
@@ -331,15 +338,14 @@ export async function noticeConnect(
             return g;
           })
           .then(
-            (g) => (page(true), ok(g)),
-            (e: Error) => (page(false), no(e)),
+            (g) => page(true, () => ok(g)),
+            (e: Error) => page(false, () => no(e)),
           );
-        const page = (done: boolean) =>
+        const page = (done: boolean, sent: () => void) =>
           res
             .writeHead(done ? 200 : 400, {
               "content-type": "text/html; charset=utf-8",
               "cache-control": "no-store",
-              connection: "close",
             })
             .end(
               `<!doctype html><meta charset="utf-8"><title>KnowsLink</title><p>${
@@ -347,6 +353,7 @@ export async function noticeConnect(
                   ? "KnowsLink 알림 연결이 끝났습니다. 이 창을 닫으세요."
                   : "KnowsLink 알림 연결에 실패했습니다. 명령을 다시 실행하세요."
               }</p>`,
+              sent,
             );
       });
     });
@@ -355,5 +362,6 @@ export async function noticeConnect(
     show({ event: "connected", scope: SCOPE });
   } finally {
     server.close();
+    server.closeAllConnections(); // A browser keeps spare sockets open.
   }
 }

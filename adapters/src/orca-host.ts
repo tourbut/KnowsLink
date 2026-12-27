@@ -288,8 +288,13 @@ export async function install(folder: string, argv: string[], bin: string) {
   const node = join(dir, NODE_BIN);
   const copyNode = await nodeNeedsCopy(process.execPath, node);
   let stopped = false;
-  // A watch this install replaces would pull the messages a notice bot reads itself, so it stops too.
-  const replaced = notice ? await installedFolder(dir) : undefined;
+  // Between a pulling and a notice install the replaced watch stops too: both would ring, and the old one could pull the
+  // messages a notice bot reads itself.
+  const previous = await installedFolder(dir);
+  const replaced =
+    previous && (notice || (await noticeFolder(previous)))
+      ? previous
+      : undefined;
   for (const f of new Set([
     folder,
     process.env.KNOWSLINK_AGENT_FOLDER,

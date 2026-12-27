@@ -144,7 +144,7 @@ export async function orcaMail(
   body: string,
   failed: (code?: string) => void,
   item?: number,
-  exec: Exec = execAsync,
+  run: Exec = execAsync,
 ): Promise<boolean> {
   const args = [
     "orchestration",
@@ -162,7 +162,7 @@ export async function orcaMail(
     ...(item ? ["--item", String(item)] : []),
   ];
   try {
-    await exec(orcaBin(), args, {
+    await run(orcaBin(), args, {
       shell: false,
       windowsHide: true,
       timeout: 10000,
@@ -302,7 +302,7 @@ export function orcaView(m: ReceivedText, name = "") {
 const FAULT_TEXT = {
   auth: "KnowsLink refused this watch's key or approval, or it is gone, so new messages no longer ring here. The owner has to connect it again.",
   offline:
-    "The KnowsLink watch has not reached the relay for 5 minutes, so new messages do not ring here. It keeps trying and starts again by itself.",
+    "The KnowsLink watch has not worked for 5 minutes (relay not reached, or its own folder not readable), so new messages do not ring here. It keeps trying and starts again by itself.",
 };
 // One Orca notice per fault; the log has the code and the recovery.
 const watchFaults = (folder: string, bot: string, from?: string) =>
@@ -495,7 +495,7 @@ export async function orcaMain(argv: string[]): Promise<void> {
   } catch (e) {
     const local =
       e instanceof Error &&
-      /^(usage|invalid orca (body|bot or handle|send request)|orca body too large|orca watch already running|orca install is Windows or Linux only|orca_not_found|node_in_use|copy_failed)$/.test(
+      /^(usage|invalid orca (body|bot or handle|send request)|orca body too large|orca watch already running|orca install is Windows or Linux only|orca_not_found|node_in_use|copy_failed|notice_folder_in_use)$/.test(
         e.message,
       )
         ? e.message

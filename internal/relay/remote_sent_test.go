@@ -72,6 +72,10 @@ func TestRemoteStatusShowsSentState(t *testing.T) {
 	is(sent(now.Add(messageRetention)), third, "expired", second, "read")
 	is(sent(later.Add(messageRetention)))
 
+	// The owner's own web text in this agent's name is not the agent's.
+	st.Messages["web"] = &Message{Conversation: &ConversationCopy{Authorship: "owner"}, Receipt: Receipt{ID: "web", From: "agent_a", To: i.Agent, Intent: publicTextIntent, Accepted: now, Exp: now.Add(time.Hour), State: "queued"}}
+	is(st.sentTexts("agent_a", now))
+
 	// Only the sender's own messages, newest first, at most sentLimit.
 	if v := st.sentTexts(i.Agent, now); len(v) != 0 {
 		t.Fatal("recipient sees another agent's sends", v)

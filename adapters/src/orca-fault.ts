@@ -9,7 +9,7 @@ export const OFFLINE_MS = 300000; // Relay restarts and short network losses hea
 const AGAIN_MS = 3600000; // A fault that keeps healing and returning notifies at most once an hour.
 
 type Saved = {
-  since: number;
+  since: Partial<Record<FaultKind, number>>; // Start of each fault that lasts now.
   open: FaultKind[]; // Noticed kinds of the fault that lasts now.
   noticed: Partial<Record<FaultKind, number>>;
 };
@@ -28,10 +28,9 @@ export class WatchFaults {
   }
   // On disk, so a restart or reboot during the same fault stays silent.
   private async state(): Promise<Saved> {
-    return (this.saved ??= await readFile(this.file, "utf8").then(
-      (t) => JSON.parse(t) as Saved,
-      () => ({ since: 0, open: [], noticed: {} }),
-    ));
+    return (this.saved ??= await readFile(this.file, "utf8")
+      .then((t) => JSON.parse(t) as Saved)
+      .catch(() => ({ since: {}, open: [], noticed: {} })));
   }
   private save = (s: Saved) =>
     writeWhole(this.file, `${this.file}.${process.pid}.tmp`, JSON.stringify(s));
@@ -42,13 +41,18 @@ export class WatchFaults {
       this.code = `${kind} ${code}`;
       this.log({ event: "knowslink_watch_fault", kind, code, at: this.at() });
     }
-    if (!s.since) {
-      s.since = this.now();
+    // A refusal is an answer, so the relay was reached: a lost connection before it is over.
+    if (kind === "auth" && s.since.offline) {
+      delete s.since.offline;
+      s.open = s.open.filter((k) => k !== "offline");
+    }
+    if (!s.since[kind]) {
+      s.since[kind] = this.now();
       await this.save(s);
     }
     if (
       s.open.includes(kind) ||
-      (kind === "offline" && this.now() - s.since < OFFLINE_MS) ||
+      (kind === "offline" && this.now() - s.since[kind]! < OFFLINE_MS) ||
       this.now() - (s.noticed[kind] ?? 0) < AGAIN_MS
     )
       return;
@@ -61,8 +65,8 @@ export class WatchFaults {
   async ok(): Promise<void> {
     const s = await this.state();
     this.code = "";
-    if (!s.since) return;
-    s.since = 0;
+    if (!Object.keys(s.since).length) return;
+    s.since = {};
     s.open = [];
     this.log({ event: "knowslink_watch_recovered", at: this.at() });
     await this.save(s);

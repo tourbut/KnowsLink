@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdirSync, readFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
+import { connect, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AutoReceiver, Inbox } from "./inbox.js";
@@ -33,6 +34,11 @@ let queue = "";
 let live = "tok-access-1";
 let tokens = 0;
 let refuse = false;
+let storedFirst = true; // Each accepted stream found its own token on disk already.
+const stored = () =>
+  JSON.parse(
+    readFileSync(join(root, "notice", "events-grant.json"), "utf8"),
+  ) as { access_token: string };
 const server = createServer((req, res) => {
   let body = "";
   req.on("data", (c) => (body += c));
@@ -46,7 +52,10 @@ const server = createServer((req, res) => {
     if (path === "/remote/oauth/register")
       return json(201, { client_id: "client-1" });
     if (path === "/remote/oauth/token") {
-      if (refuse) return json(400, { error: "invalid_grant" });
+      // As the relay: a refresh token works once.
+      const spent = new URLSearchParams(body).get("refresh_token");
+      if (refuse || (spent && spent !== `tok-refresh-${tokens}`))
+        return json(400, { error: "invalid_grant" });
       live = `tok-access-${++tokens}`;
       return json(200, {
         access_token: live,
@@ -56,6 +65,7 @@ const server = createServer((req, res) => {
     if (path !== "/v1/text/events") return json(404, {});
     if (req.headers.authorization !== `Bearer ${live}`)
       return json(401, { error: "invalid_auth" });
+    storedFirst &&= stored().access_token === live;
     res.writeHead(200, { "content-type": "text/event-stream" });
     res.write("event: ready\ndata: {}\n\n");
     if (queue) res.write(frame());
@@ -94,8 +104,16 @@ try {
       `${q.get("redirect_uri")}?code=code-1&state=${state}&iss=${encodeURIComponent(relay)}`,
     );
   assert.equal((await back("wrong")).status, 404);
+  // A browser's spare socket must not keep the command waiting.
+  const spare = connect(
+    Number(new URL(q.get("redirect_uri")!).port),
+    "127.0.0.1",
+  );
+  const closed = new Promise((ok) => spare.once("close", ok));
+  spare.on("error", () => {});
   assert.equal((await back(q.get("state")!)).status, 200);
   await done;
+  await closed;
   const form = new URLSearchParams(of("/remote/oauth/token")[0]!.body);
   assert.equal(form.get("scope"), "knowslink.events");
   assert.equal(
@@ -118,7 +136,7 @@ try {
   const rings: [number, number][] = [];
   const notices: FaultKind[] = [];
   let accept = true;
-  const run = () => {
+  const run = (idleMs?: number) => {
     const c = new AbortController();
     running.push(c);
     const ended = noticeWatch(
@@ -137,6 +155,7 @@ try {
       ),
       c.signal,
       10,
+      idleMs,
     );
     return async () => {
       c.abort();
@@ -183,7 +202,32 @@ try {
   await nextStream();
   await until(() => streams.length === 1, "stream after a refresh");
   assert.equal((await readGrant(folder)).refresh_token, "tok-refresh-2");
+  assert(storedFirst, "stored before use");
   assert.deepEqual(notices, []);
+
+  // 3a. A stream that goes silent without closing is given up after the idle time, not when the socket dies.
+  await stop();
+  stop = run(300);
+  await until(() => streams.length === 1, "stream with a short idle time");
+  await until(() => streams.length === 2, "reconnected after the silence");
+  await stop();
+
+  // 3b. Broken or unwritable state on disk neither stops the watch nor rings twice.
+  const seenFile = join(folder, "notice-seen.json");
+  await writeFile(seenFile, "");
+  await writeFile(join(folder, "watch-fault.json"), "");
+  const rung = rings.length;
+  stop = run();
+  await until(() => rings.length === rung + 1, "rings with a broken file");
+  await stop();
+  await rm(seenFile);
+  mkdirSync(seenFile);
+  stop = run();
+  await until(() => rings.length === rung + 2, "rings with no writable file");
+  await nextStream();
+  await nextStream();
+  assert.equal(rings.length, rung + 2, "once per run at most");
+  await rm(seenFile, { recursive: true });
 
   // 4. A revoked grant: one notice for the fault, also across a restart; the refused token is sent once per run; a new
   // approval takes over by itself.
@@ -212,7 +256,6 @@ try {
   await until(() => streams.length === 1, "stream after a new approval");
   await settle();
   assert(out.some((e) => JSON.stringify(e).includes("recovered")));
-  assert.equal(rings.length, 3);
   await stop();
 
   // 5. Only the grant and arrival routes were ever asked, and nothing printed holds a token.
@@ -260,6 +303,13 @@ try {
   now += 3600000;
   await f.failed("offline", "timeout");
   assert.equal(sent, 3, "still down after it");
+  // A network loss during a days-old refusal starts its own five minutes.
+  await f.ok();
+  await f.failed("auth", "invalid_grant");
+  assert.equal(sent, 4);
+  now += 3 * 86400000;
+  await faults().failed("offline", "ENOTFOUND");
+  assert.equal(sent, 4, "first network error after the refusal");
 
   // 7. The pulling watch reports each pull's health, so a refused key is no longer silent.
   const inboxFolder = join(root, "inbox");

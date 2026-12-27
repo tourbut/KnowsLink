@@ -61,6 +61,7 @@ async function windowsACL(paths: string[], create: boolean): Promise<void> {
     {
       env: { ...process.env, KNOWSLINK_PRIVATE_PATHS: paths.join("\n") },
       timeout: 10000,
+      windowsHide: true, // The Orca watch has no console: each check would flash one.
     },
   ).catch((e: { stdout?: unknown }) => {
     const failed = paths[Number(e.stdout)] ?? paths[0];
