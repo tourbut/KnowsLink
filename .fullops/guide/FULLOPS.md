@@ -1,9 +1,9 @@
 ---
 title: FullOps Squad 하네스 지도
 status: draft
-updated: 2026-12-25
+updated: 2026-12-27
 owner: coor
-tasks: [FULLOPS-UPDATE-098, FULLOPS-UPDATE-099, FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.3.0, FULLOPS-UPDATE-1.4.2, FULLOPS-UPDATE-1.4.4, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.10.0, FULLOPS-UPDATE-2.14.0]
+tasks: [FULLOPS-UPDATE-098, FULLOPS-UPDATE-099, FULLOPS-UPDATE-0.9.10, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.2.0, FULLOPS-UPDATE-1.3.0, FULLOPS-UPDATE-1.4.2, FULLOPS-UPDATE-1.4.4, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.10.0, FULLOPS-UPDATE-2.14.0, FULLOPS-UPDATE-2.15.0]
 summary: FullOps 규약 지도와 coor/lite 및 1.2.0 운영 계약
 ---
 
@@ -22,7 +22,7 @@ dev 주 담당자는 제품 범위 판단을 사용자/기획 담당과 확인�
 
 현재 레포 루트의 `.fullops/fullops.toml`이 있을 때만 이 규약을 적용한다.
 규약은 한국어로 관리하고 식별자·코드베이스의 기존 언어 규칙은 유지한다.
-세션을 시작하면 `fullops status`만 실행한다. 아래 표의 문서는 미리 읽지 않고 그 작업을 할 때 연다. 지켜야 할 조건은 hook·lint·리뷰 판정이 코드로 검사한다.
+아래 표의 문서는 미리 읽지 않고 그 작업을 할 때 연다. 지켜야 할 조건은 hook·lint·리뷰 판정이 코드로 검사한다.
 
 | 작업 | 그 작업을 할 때 읽을 문서 (`.fullops/` 기준) |
 |---|---|
