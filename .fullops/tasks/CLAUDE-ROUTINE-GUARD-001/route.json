@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "key": "CLAUDE-ROUTINE-GUARD-001",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "규칙 목록과 그 시험, 문서만 바꾸는 한 역할의 작은 수정이다",
+  "request_file": ".fullops/tasks/CLAUDE-ROUTINE-GUARD-001/request.md",
+  "request_sha256": "eb41de6af2ec4df5e11692bb18a74768f04d349176431fac08d19e66bd054f21",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "why": ""
+    }
+  },
+  "created_at": 1798379156,
+  "history": []
+}

@@ -1,0 +1,1 @@
+쿠어 중계 msg_cd5f85434f60(주인 항목 120 답 e3069, 2026-12-27): 실제 claude.ai에서 deny 규칙이 먹는 것을 확인했다. claudeGuard()에 SavePlugin과 mcp__claude-code-remote__*, 그리고 남은 도구 가운데 밖으로 보내거나 다음 실행에 영향을 남기는 것을 더한다. knowslink_receive, knowslink_status, ToolSearch는 남긴다. 바뀐 부분만 시험한다.
