@@ -284,7 +284,7 @@ coor 재검토로 같은 과제를 다시 열었다. 직전 기록의 “미공�
 
 ### relay의 원격 routine 부르기 — SAR-GROK-WAKE-002-DEV, CLAUDE-ROUTINE-WAKE-001
 
-원격 connector에는 watcher가 없으므로 relay(`internal/relay/routine_wake.go`)가 도착 때 주인이 등록한 routine을 부른다. Grok Bot은 webhook POST, claude.ai는 예약 작업 fire API(`api.anthropic.com/v1/claude_code/routines/…/fire`, 빈 body)다. 두 경로는 도착 판정·agent당 2분 간격·시간당 20회·lease·`KNOWSLINK_SEAL_KEY` 봉인을 함께 쓴다. HTTP 호출은 DB transaction과 Events 콜백 루프 밖에서 하므로 느린 호출이 Events 콜백이나 메시지 송수신을 늦추지 않는다. claude.ai는 부를 때마다 새 세션이고 서버는 예약 작업 호출과 일반 대화를 구별하지 못한다. 송신 차단은 주인의 비공개 레포 `.claude/settings.json` deny 규칙에 기댄다(예약 작업 세션 적용은 미검증). 계약은 [D05](interface-design.md#claude-예약-작업-부르기--claude-routine-wake-001)이다.
+원격 connector에는 watcher가 없으므로 relay(`internal/relay/routine_wake.go`)가 도착 때 주인이 등록한 routine을 부른다. Grok Bot은 webhook POST, claude.ai는 예약 작업 fire API(`api.anthropic.com/v1/claude_code/routines/…/fire`, 빈 body)다. 두 경로는 도착 판정·agent당 2분 간격·시간당 20회·lease·`KNOWSLINK_SEAL_KEY` 봉인을 함께 쓴다. HTTP 호출은 DB transaction과 Events 콜백 루프 밖에서 하므로 느린 호출이 Events 콜백이나 메시지 송수신을 늦추지 않는다. claude.ai는 부를 때마다 새 세션이고 서버는 예약 작업 호출과 일반 대화를 구별하지 못한다. 송신 차단은 주인의 비공개 레포 `.claude/settings.json` deny 규칙에 기댄다(예약 작업 세션 적용은 2026-12-27 실제 계정에서 확인, API 토큰 호출 경로는 미검증). 계약은 [D05](interface-design.md#claude-예약-작업-부르기--claude-routine-wake-001)이다.
 
 ## 서버 캘린더 연결 제거와 정책 페이지 — SAR-PUBLISH-001-DEV
 

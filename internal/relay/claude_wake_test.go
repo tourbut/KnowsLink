@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"path"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -268,9 +269,20 @@ func TestClaudeGuardDeniesEveryToolButReading(t *testing.T) {
 			t.Errorf("%s: denied=%v", name, slices.Contains(deny, "mcp__*__"+name))
 		}
 	}
-	for _, name := range []string{"Bash", "Edit", "Write", "WebFetch", "WebSearch", "Agent", "PushNotification"} {
-		if !slices.Contains(deny, name) {
-			t.Errorf("built-in %s is not denied", name)
+	// Compare as Claude Code does, with globs in the tool-name position.
+	denied := func(name string) bool {
+		return slices.ContainsFunc(deny, func(rule string) bool { ok, _ := path.Match(rule, name); return ok })
+	}
+	for _, name := range []string{"Bash", "Edit", "Write", "WebFetch", "WebSearch", "Agent", "PushNotification", "SavePlugin", "CronDelete", "EnterWorktree", "ExitWorktree",
+		"SuggestConnectors", "SuggestPluginInstall", "SuggestSkills", "mcp__claude-code-remote__add_repo", "mcp__claude-code-remote__subscribe_pr_activity",
+		"mcp__claude-code-remote__unsubscribe_pr_activity", "mcp__KnowsLink__knowslink_send", "mcp__claude_ai_KnowsLink__knowslink_file_send"} {
+		if !denied(name) {
+			t.Errorf("%s is not denied", name)
+		}
+	}
+	for _, name := range []string{"ToolSearch", "Read", "Glob", "Grep", "mcp__KnowsLink__knowslink_receive", "mcp__claude_ai_KnowsLink__knowslink_status"} {
+		if denied(name) {
+			t.Errorf("%s is denied", name)
 		}
 	}
 }

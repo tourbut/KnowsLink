@@ -34,8 +34,13 @@ const (
 )
 
 // claudeBuiltinDeny lists built-in tools (code.claude.com/docs/en/tools-reference) that write files, run commands or
-// send anything out of a called session, or let it keep waking itself (McpEvents, ScheduleWakeup) and spend usage.
-var claudeBuiltinDeny = []string{"Agent", "Artifact", "Bash", "CodeHost", "CronCreate", "Edit", "McpEvents", "Monitor", "NotebookEdit", "PowerShell", "PushNotification", "REPL", "RemoteTrigger", "ScheduleWakeup", "SendMessage", "SendUserFile", "ShareOnboardingGuide", "WebFetch", "WebSearch", "Workflow", "Write"}
+// send anything out of a called session, let it keep waking itself (McpEvents, ScheduleWakeup) and spend usage, or leave
+// a mark on the next run or the owner's account (worktrees, scheduled tasks, connector/plugin/skill suggestions).
+// mcp__claude-code-remote__* holds add_repo, which would add a repository whose rules no longer apply, and PR subscriptions.
+var claudeBuiltinDeny = []string{"Agent", "Artifact", "Bash", "CodeHost", "CronCreate", "CronDelete", "Edit", "EnterWorktree", "ExitWorktree", "McpEvents", "Monitor", "NotebookEdit", "PowerShell", "PushNotification", "REPL", "RemoteTrigger",
+	"SavePlugin", // not in the official table; seen in a real routine run on 2026-12-27
+	"ScheduleWakeup", "SendMessage", "SendUserFile", "ShareOnboardingGuide", "SuggestConnectors", "SuggestPluginInstall", "SuggestSkills", "WebFetch", "WebSearch", "Workflow", "Write",
+	"mcp__claude-code-remote__*"}
 
 // claudeReadable are the only KnowsLink tools a called session keeps; every other remote tool, new ones included, is denied.
 var claudeReadable = []string{"knowslink_receive", "knowslink_status"}
