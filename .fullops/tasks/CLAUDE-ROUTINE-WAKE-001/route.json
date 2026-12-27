@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "key": "CLAUDE-ROUTINE-WAKE-001",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "기존 routine_wake.go(Grok)를 넓히는 한 역할 작업이다. 파일 소유권, 완료 기준, 검증 명령이 분명하고 wire·DB schema·인증 범위를 바꾸지 않는다",
+  "request_file": ".fullops/tasks/CLAUDE-ROUTINE-WAKE-001/request.md",
+  "request_sha256": "efb15ce74f77b874f5f63f580120cd00ac644896b8553bd39e56238be5bb9f5a",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1798376653,
+  "history": []
+}
