@@ -512,6 +512,30 @@ node <빌드한 adapters\dist\plugin.js> orca install <연결 폴더> --bot <봇
 - 도어벨의 receive 명령은 설치된 `node.exe`의 전체 경로를 쓴다. 봇 셸의 PATH에 node가 없어도 된다.
 - 한계: macOS 자동 시작은 없다. `watch.log`는 순환하지 않는다. 생존 판정은 잠금의 pid가 다른 폴더의 watch면 살아 있다고 보지 않는다(명령줄의 폴더가 상대 경로이거나 읽히지 않으면 같은 폴더로 본다).
 
+##### 알림만 받는 watch — MSG-NOTICE-STATE-001
+
+원격 MCP 커넥터로 읽고 쓰는 봇에 쓴다. 이 PC는 도착만 듣고 봇에게 Orca 알림을 울린다. 메시지는 봇이 `knowslink_receive`로 직접 읽는다.
+
+```powershell
+node <빌드한 adapters\dist\plugin.js> orca notice-connect https://link.knowslog.com <새 폴더>
+node <빌드한 adapters\dist\plugin.js> orca install <새 폴더> --bot <봇 이름>
+```
+
+- `notice-connect`는 승인 주소 한 줄을 내고 10분 동안 기다린다. 주인이 이 PC의 브라우저에서 열고, 원격 커넥터로 이미 연결된 에이전트를 고른다. 새 에이전트나 키를 만들지 않고 기존 연결도 끊지 않는다.
+- 승인 범위는 `knowslink.events` 하나다. 도착 스트림만 열 수 있어서 메시지를 가져가거나 지울 수 없다. 승인 정보는 폴더의 `events-grant.json`(소유자만 읽기)에만 있다.
+- `install`은 위 고정 설치와 같은 자리와 자동 시작 값을 쓴다. 그 자리에 있던 이전 설치의 watch는 멈춘다. 봇 채팅에 붙일 로컬 MCP는 없으므로 `toolsAdd`를 내지 않는다.
+- 알림에는 새 메시지 수와 서버에서 기다리는 수만 있다. 같은 메시지는 스트림이 다시 열리거나 PC를 다시 켜도 한 번만 울린다(`notice-seen.json`, 메시지 ID의 짧은 해시만 2시간). Orca가 알림을 받지 못하면 다음 스트림에서 다시 울린다(약 1분).
+- 끊기면 1초에서 60초까지 간격을 늘리며 스스로 다시 붙는다. 다시 승인하면 watch를 다시 켜지 않아도 새 승인을 쓴다.
+- 한계: 승인 갱신 응답이 도중에 사라지면 서버가 그 승인을 끝내므로 다시 승인해야 한다. 주인이 원격 커넥터를 다시 연결해도 다시 승인해야 한다. 두 경우 모두 아래 고장 알림이 온다.
+
+##### watch 고장 알림 — MSG-NOTICE-STATE-001
+
+메시지를 가져오는 watch와 알림만 받는 watch 모두 고장을 `watch.log`와 Orca 알림으로 남긴다.
+
+- 키나 승인이 거절되면(401·403, `invalid_grant`, 승인 파일 없음) 바로 알린다. relay에 5분 넘게 닿지 못하면 알린다.
+- 같은 고장은 한 번만 알린다. PC를 다시 켜도 같다(`watch-fault.json`). 나았다가 되풀이되는 고장은 1시간에 한 번까지 알린다.
+- 로그는 `knowslink_watch_fault`(종류, 오류 코드, 시각)와 `knowslink_watch_recovered`다. 키·본문·보낸 사람은 적지 않는다.
+
 ##### Linux — SAR-ORCA-LINUX-BUNDLE-001-DEV
 
 설치 묶음과 설치 스크립트로 설치한다. 저장소 클론·root 권한은 쓰지 않는다. 절차는 [Orca 봇 연결 (Linux)](../docs/hosts.md#orca-봇-연결-linux-내-컴퓨터)다.

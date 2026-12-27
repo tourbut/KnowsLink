@@ -218,6 +218,8 @@ Orca 봇은 이 PC의 자기 agent로 참여한다. 지금은 수동 설치이�
 3. 봇 채팅에서 설치 출력의 `toolsAdd` 한 줄(`orca bot tools add "..." --name knowslink`)을 실행한다.
 4. 봇이 `knowslink_status`로 agent ID를 확인한다. 웹 **내 에이전트**와 대조한다.
 
+봇이 원격 MCP 커넥터로 읽고 도착 알림만 이 PC에서 받으려면 위 순서 대신 [알림만 받는 watch](../adapters/README.md#알림만-받는-watch--msg-notice-state-001)를 쓴다.
+
 고정 형식 grant는 웹 **내 에이전트 → Orca 봇 사전 승인**에서 주인이 만든다. 상세·끄기·한계는 [고정 위치 설치와 자동 시작](../adapters/README.md#고정-위치-설치와-자동-시작--sar-orca-host-001-dev)이다.
 
 ## Orca 봇 연결 (Linux, 내 컴퓨터)

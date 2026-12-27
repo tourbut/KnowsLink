@@ -28,6 +28,7 @@ import {
   sameAgentWatches,
   watchLock,
 } from "./orca-watch.js";
+import { noticeFolder, readGrant } from "./orca-notice.js";
 import { memberTransport } from "./text.js";
 
 export {
@@ -255,6 +256,14 @@ export async function replaceFiles(
     }
 }
 
+const installedFolder = (dir: string) =>
+  readFile(join(dir, "defaults.json"), "utf8").then(
+    (t) =>
+      (JSON.parse(t) as { KNOWSLINK_AGENT_FOLDER?: string })
+        .KNOWSLINK_AGENT_FOLDER,
+    () => undefined,
+  );
+
 export async function install(folder: string, argv: string[], bin: string) {
   if (process.platform !== "win32" && process.platform !== "linux")
     throw new Error("orca install is Windows or Linux only");
@@ -263,11 +272,15 @@ export async function install(folder: string, argv: string[], bin: string) {
   // Checked before anything stops or changes: a service without the Orca CLI would only log doorbell failures.
   const orca = process.platform === "linux" ? findExec(bin) : null;
   if (process.platform === "linux" && !orca) throw new Error("orca_not_found");
-  // A connected folder only: memberTransport checks the private files; the relay URL comes from the folder itself.
-  const t = await memberTransport(folder);
-  const { relay } = JSON.parse(
-    await readFile(join(folder, "agent.json"), "utf8"),
-  ) as { relay: string };
+  // A connected folder only: memberTransport and readGrant check the private files; the relay URL comes from the folder
+  // itself. A notice folder (orca-notice.ts) names no agent: its bot reads through the remote connector.
+  const notice = await noticeFolder(folder);
+  const agent = notice ? undefined : (await memberTransport(folder)).agentId;
+  const { relay } = notice
+    ? await readGrant(folder)
+    : (JSON.parse(await readFile(join(folder, "agent.json"), "utf8")) as {
+        relay: string;
+      });
   const base = orcaRoot();
   const dir = flag(argv, "--dir") ?? (base && join(base, "orca"));
   if (!dir) throw new Error("usage");
@@ -275,11 +288,17 @@ export async function install(folder: string, argv: string[], bin: string) {
   const node = join(dir, NODE_BIN);
   const copyNode = await nodeNeedsCopy(process.execPath, node);
   let stopped = false;
-  for (const f of new Set([folder, process.env.KNOWSLINK_AGENT_FOLDER]))
+  // A watch this install replaces would pull the messages a notice bot reads itself, so it stops too.
+  const replaced = notice ? await installedFolder(dir) : undefined;
+  for (const f of new Set([
+    folder,
+    process.env.KNOWSLINK_AGENT_FOLDER,
+    replaced,
+  ]))
     if (f && (await stop(f)) === "stopped") stopped = true;
   // An older folder's watch of this agent stops too; one it cannot stop (no live lock) is named for the owner.
   const old = { stopped: [] as string[], running: [] as string[] };
-  for (const f of await sameAgentWatches(folder, t.agentId))
+  for (const f of agent ? await sameAgentWatches(folder, agent) : [])
     old[(await stop(f)) === "stopped" ? "stopped" : "running"].push(f);
   await mkdir(join(dir, "dist"), { recursive: true });
   const copies: [string, string][] = [];
@@ -326,10 +345,13 @@ export async function install(folder: string, argv: string[], bin: string) {
     };
     watch = JSON.parse(started.stdout.trim()) as unknown;
   }
+  // A notice bot gets no local MCP: its tools are the remote connector's.
+  if (notice)
+    return say({ installed: dir, watches: "arrivals", ...auto, watch });
   const mcp = installedCommand(dir);
   say({
     installed: dir,
-    agent: t.agentId,
+    agent,
     ...auto,
     watch,
     ...(old.stopped.length || old.running.length ? { oldWatches: old } : {}),

@@ -138,6 +138,8 @@ export type AutoStatus = {
 
 export class AutoReceiver {
   readonly status: AutoStatus;
+  // Told after every pull: null once it worked, else the safeError text.
+  onHealth?: (error: string | null) => Promise<void>;
   private chain: Promise<unknown> = Promise.resolve();
   private failures = 0;
   private timer?: ReturnType<typeof setTimeout>;
@@ -253,6 +255,9 @@ export class AutoReceiver {
       if (retryAt)
         delay = Math.max(delay, Date.parse(retryAt) - Date.now() || 0);
     }
+    await this.onHealth?.(
+      this.status.state === "running" ? null : this.status.lastError!,
+    ).catch(() => {});
     // Announce a locally stored message even if persist/ACK failed; a re-lease finds it stored and stays silent.
     if (fresh.m) {
       this.status.lastReceivedId = fresh.m.id;
