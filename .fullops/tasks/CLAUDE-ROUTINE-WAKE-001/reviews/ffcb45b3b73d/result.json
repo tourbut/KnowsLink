@@ -1,0 +1,158 @@
+{
+  "v": 1,
+  "key": "CLAUDE-ROUTINE-WAKE-001",
+  "base": "b1f74d6d3c599da081448b5065515655de568a67",
+  "head": "ffcb45b3b73d22864a47519d917470201e3d582b",
+  "reviewer_session": null,
+  "implementer_session": "f03d9c0b-f14c-4598-84c9-9c7f6887c50c",
+  "snapshot_path": "D:/workspace/.fullops-review-6e506519",
+  "snapshot_head": "ffcb45b3b73d22864a47519d917470201e3d582b",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/architecture.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/database-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/CLAUDE-ROUTINE-WAKE-001/dev.r1.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/CLAUDE-ROUTINE-WAKE-001/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/hosts.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/claude_wake.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/claude_wake_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_http.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_human.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member_agents.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/owner_storage.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_events.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/routine_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/routine_wake.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/agents.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/claude_wake.go",
+      "line_start": 81,
+      "line_end": 82,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] switchClaudeRoutine이 호출 중(lease)인 작업의 lease를 지워, 끄기·켜기를 30초 안에 하면 그 호출의 결과(429 쉼, 400/403 멈춤, 마지막 성공)가 버려진다. 다음 도착에서 같은 거절을 한 번 더 받는 정도이고 시간당 횟수(Count)와 2분 간격은 그대로 지켜진다. 처분: 문서화된 선택으로 두고 후속 불필요."
+    },
+    {
+      "path": "internal/relay/human_pages.go",
+      "line_start": 38,
+      "line_end": 38,
+      "severity": "low",
+      "resolved": false,
+      "content": "[UX] 401·404·410·redirect로 멈춘 작업에도 '다시 켜기'가 보이지만 사유 문구는 '다시 등록하세요'라고 한다. 누르면 같은 토큰·주소로 한 번 더 불러 확실히 같은 거절을 받고 시간당 1회를 쓴다. 지시서(seal 분실만 제외)대로라 결함은 아니다. 후속 후보: 버튼을 400·403·그 밖 사유에만 보이기(agents.jsx 같은 조건)."
+    }
+  ]
+}

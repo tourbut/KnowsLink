@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "key": "CLAUDE-ROUTINE-WAKE-001",
+  "base": "b1f74d6d3c599da081448b5065515655de568a67",
+  "head": "ffcb45b3b73d22864a47519d917470201e3d582b",
+  "result_sha256": "ebd8008f207b95583365b28ca1e7f2e4ae11f720454140f1a486e9f851f15906",
+  "lint_sha256": "45c2a6dc91f7ac1bf2e54ac2de91f4f801d64032a9ff3e6242a2d318997b58fa",
+  "reviewer_session": "f318d131-6f50-43ea-934e-a38a2d8e1d2c",
+  "implementer_session": "f03d9c0b-f14c-4598-84c9-9c7f6887c50c",
+  "at": 1798378396
+}
