@@ -34,10 +34,10 @@ base_once() { # home 200, /mcp without a token 401
   h=$(code "$URL/"); m=$(code -X POST -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d "$PING" "$URL/mcp")
   echo "public: home=$h mcp_noauth=$m"; [ "$h" = 200 ] && [ "$m" = 401 ]
 }
-new_once() { # the three paths: 401 JSON without a login; an unknown path stays 404
+new_once() { # the three paths: 401 JSON without a login; an unknown path stays 404 (a POST without a JSON body is 422)
   local p got bad=0
   for p in $NEW_PATHS; do
-    got=$(curl -s -o /dev/null -m 10 -X POST -w '%{http_code} %{content_type}' "$URL$p" || true)
+    got=$(curl -s -o /dev/null -m 10 -X POST -H 'Content-Type: application/json' -d '{}' -w '%{http_code} %{content_type}' "$URL$p" || true)
     echo "public: POST ${p#/web/api/home/} -> $got"
     case "$got" in "401 application/json"*) ;; *) bad=1 ;; esac
   done

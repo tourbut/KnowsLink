@@ -74,3 +74,4 @@ AssertionError: web paths the relay registers but the ingress blocks: ['/home/cl
 - 리뷰 수락 SHA `8493593a`의 스크립트로 운영에서 `check`를 돌리니 `the changed line is not the path line`으로 멈췄다. 운영은 바뀌지 않았다.
 - 원인: `beta.sh`의 `render-public-config`가 규칙을 두 칸 더 들여쓰므로 live의 `path:` 앞은 네 칸이다. 점검은 두 칸만 받았다. 가짜 live를 레포 조각 그대로 만들어 시험에서 드러나지 않았다.
 - 고침: 그 정규식 한 곳만 들여쓰기 수를 묻지 않게 바꿨다(`^[<>] +path: '`). 독립 리뷰 뒤의 변경이다.
+- 두 번째 고침: 적용 뒤 확인(`new_once`)이 JSON 본문 없이 POST했다. 이미 열린 `routine-set`에 그렇게 부르면 401이 아니라 422라서, 맞게 적용해도 스스로 되돌렸을 것이다. `Content-Type: application/json`과 `{}`를 보내게 바꿨다. 가짜 `curl`이 401을 돌려줘 시험에서 드러나지 않았다. 이것도 독립 리뷰 뒤의 변경이다.
