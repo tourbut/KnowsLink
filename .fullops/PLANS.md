@@ -317,3 +317,4 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-27 22:05 CLAUDE-ROUTINE-WAKE-001 → dev | build | claude/claude-opus-5-5/high | fresh | run run_6d5dc9086093 | 재배정 0 | -
 - 2026-12-27 22:24 CLAUDE-ROUTINE-WAKE-001 → dev | fix | claude/claude-opus-5-5/high | retain | run run_6d5dc9086093 | 재배정 0 | -
 - 2026-12-27 22:30 CLAUDE-ROUTINE-WAKE-001 → dev | review | claude/claude-opus-5-5/high | fresh | run run_6d5dc9086093 | 재배정 0 | -
+- 2026-12-27 22:46 CLAUDE-ROUTINE-GUARD-001 → dev | build | claude/claude-opus-5-5/medium | fresh | run run_5962283f6e9b | 재배정 0 | -
