@@ -2,6 +2,7 @@
 // failure releases the marker for the next poll, answer item goes to --item, receive marks untrusted.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import {
   copyFile,
   mkdir,
@@ -17,20 +18,16 @@ import { AutoReceiver, Inbox } from "./inbox.js";
 import { privateDirectory } from "./private-files.js";
 import { registerOrcaTools } from "./orca-mcp.js";
 import { DEFAULT_KEYS } from "./defaults.js";
+import { OrcaWake, orcaBody, orcaMail, orcaView } from "./orca.js";
 import {
   DOORBELL_FROM,
-  OrcaWake,
-  orcaBody,
-  orcaView,
-  type Exec,
-} from "./orca.js";
-import {
   NODE_BIN,
   RUN_VALUE,
   SERVICE,
   WATCH_HELD,
   autostartArgs,
   claimWatch,
+  doorbellCheck,
   engineOk,
   findExec,
   installedCommand,
@@ -47,6 +44,7 @@ import {
   replaceFiles,
   toolsAdd,
   watchLock,
+  type Exec,
 } from "./orca-host.js";
 import {
   PeerChoice,
@@ -238,6 +236,86 @@ try {
       code: "no_active_sender_terminal",
     },
   ]);
+
+  // 3b. Run from a chat's shell, neither an Orca call nor the watch that outlives it carries that chat's identity.
+  const chat = {
+    ORCA_AGENT_SESSION_ID: "s",
+    ORCA_AGENT_SESSION_SPAWN_TOKEN: "s",
+    ORCA_AGENT_SESSION_TOOL_TOKEN: "s",
+    ORCA_TERMINAL_HANDLE: "s",
+    ORCA_PANE_KEY: "s",
+    ORCA_AGENT_PANE: "s",
+    ORCA_AGENT_LAUNCH_TOKEN: "s",
+    ORCA_BOT_TOOLS_TOKEN: "s",
+    ORCA_STRUCTURED_SESSION: "1",
+    ORCA_PAIRING_CODE: "s",
+    HERMES_SESSION_ID: "s",
+  };
+  const kept = { ORCA_USER_DATA_PATH: root, ORCA_HELM_BIN: "orca" };
+  const saved = { ...process.env };
+  const clean = (env: NodeJS.ProcessEnv, what: string) => {
+    for (const k in chat) assert(!(k in env), `${what} inherits ${k}`);
+    for (const [k, v] of Object.entries(kept)) assert.equal(env[k], v, what);
+    assert.equal(env.PATH ?? env.Path, saved.PATH ?? saved.Path);
+  };
+  Object.assign(process.env, chat, kept);
+  try {
+    const envs: NodeJS.ProcessEnv[] = [];
+    let refusal = "";
+    const seen: string[][] = [];
+    const orca: Exec = async (_bin, args, options) => {
+      seen.push(args);
+      envs.push(options.env!);
+      if (refusal)
+        throw Object.assign(new Error("exit 1"), { stderr: refusal });
+    };
+    // Doorbells and fault notices both go through orcaMail.
+    assert(await orcaMail("coor", undefined, "s", "b", () => {}, 0, orca));
+    assert.equal(await doorbellCheck("orca", orca), "ok");
+    refusal = "error: consumer_fenced: This command runs as agent session";
+    assert.equal(await doorbellCheck("orca", orca), "consumer_fenced");
+    refusal = "no code";
+    assert.equal(await doorbellCheck("orca", orca), "failed");
+    // The install's check only peeks: no send, and nothing that marks mail as read.
+    for (const args of seen.slice(1))
+      assert.deepEqual(args, [
+        "orchestration",
+        "check",
+        "--terminal",
+        DOORBELL_FROM,
+        "--peek",
+      ]);
+    for (const env of envs) clean(env, "an Orca call");
+
+    // The real start(), with a script that writes its environment in the watch's place.
+    const script = join(root, "started", "dist", "plugin.mjs");
+    const dump = join(root, "started", "env.json");
+    await mkdir(join(root, "started", "dist"), { recursive: true });
+    await writeFile(
+      script,
+      `import { renameSync, writeFileSync } from "node:fs";
+if (process.argv[3] === "start") await (await import(${JSON.stringify(new URL("./orca-host.js", import.meta.url).href)})).start();
+else { writeFileSync(${JSON.stringify(`${dump}.tmp`)}, JSON.stringify(process.env)); renameSync(${JSON.stringify(`${dump}.tmp`)}, ${JSON.stringify(dump)}); }`,
+    );
+    const starter = spawn(process.execPath, [script, "orca", "start"], {
+      stdio: "ignore",
+      env: {
+        ...process.env,
+        KNOWSLINK_AGENT_FOLDER: folder,
+        KNOWSLINK_ORCA_BOT: "coor",
+      },
+    });
+    assert.equal(await new Promise((r) => starter.once("exit", r)), 0);
+    await wait(() => existsSync(dump), "watch environment");
+    clean(
+      JSON.parse(await readFile(dump, "utf8")) as NodeJS.ProcessEnv,
+      "the watch",
+    );
+  } finally {
+    for (const k of Object.keys({ ...chat, ...kept }))
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+  }
 
   // 4. Receive view: parsed body, item, untrusted.
   const taken = (await inbox.take())!;

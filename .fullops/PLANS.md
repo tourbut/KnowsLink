@@ -159,6 +159,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | RSI-102 | 닫힘(필요 없음: 도착 스트림 오류를 받는 inbox.ts·mcp-events.ts가 오류를 버려 안내가 달라지지 않음) | web |
 | SAR-REMOTE-KEY-ROTATE-LOW-001-DEV | 닫힘(필요 없음: 12-11 운영 교체 끝, 살아 있는 옛 키 0이라 교체 코드가 다시 돌지 않음) | dev |
 | RSI-103 | 완료(8067ee99, RSI 세션이 직접 구현, 2026-12-25 운영 배포 c426e4ab) | dev |
+| ORCA-DOORBELL-ENV-001 | 진행(배정받은 세션이 직접 구현, 독립 리뷰 중) | dev |
 | MSG-NOTICE-STATE-001 | 완료(a0dabb97, 배정받은 세션이 직접 구현, 독립 리뷰 수락, 2026-12-27 운영 배포 a0dabb97, 이 PC의 watch 교체는 쿠어가 따로 함) | dev |
 | FIRST-MESSAGE-UX-001 | 완료(459fb7ca, 배정받은 세션이 직접 구현, 2026-12-25 운영 배포 e8a37cf4) | dev |
 

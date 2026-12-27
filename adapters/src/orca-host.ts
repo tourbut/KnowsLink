@@ -1,6 +1,6 @@
 // Orca bot host on this PC (SAR-ORCA-HOST-001/002): one watch per agent folder, fixed install and per-user autostart.
 // Nothing here prints keys or message text: only paths, IDs, pids and states.
-import { spawn } from "node:child_process";
+import { spawn, type ExecFileOptions } from "node:child_process";
 import { accessSync, constants, statSync } from "node:fs";
 import {
   copyFile,
@@ -61,6 +61,46 @@ export const orcaRoot = (env: NodeJS.ProcessEnv = process.env) =>
   (process.platform === "linux"
     ? join(env.XDG_DATA_HOME || join(homedir(), ".local", "share"), "knowslink")
     : undefined);
+// Orca 1.4 refuses a send with no sender (no_active_sender_terminal), and an autostarted watch has no terminal.
+// A fixed name no pane owns: a real pane handle would act on that pane's mailbox, and an "orca:" name is Orca's own.
+export const DOORBELL_FROM = "knowslink-watch";
+// A chat's shell carries its identity in many variables (session, terminal, pane, bot, launch token, another server's
+// address), and Orca 1.4.323 refuses the name above beside one (consumer_fenced). So of Orca's own only what finds this
+// computer's Orca stays, as at logon. Orca also reads a Hermes chat's ID as a caller.
+const CALLER =
+  /^(ORCA_(?!(USER_DATA_PATH|HELM_BIN)$)|HERMES_SESSION_(CHAT_)?ID$)/i;
+// For every Orca call and for the watch, which outlives the chat that started it.
+export function orcaEnv(env: NodeJS.ProcessEnv = process.env) {
+  const out = Object.fromEntries(
+    Object.entries(env).filter(([k]) => !CALLER.test(k)),
+  );
+  // An Orca plugin worker runs without APPDATA, and orca on Windows needs it to find its runtime.
+  if (process.platform === "win32" && !env.APPDATA)
+    out.APPDATA = join(homedir(), "AppData", "Roaming");
+  return out;
+}
+export type Exec = (
+  bin: string,
+  args: string[],
+  options: ExecFileOptions,
+) => Promise<unknown>;
+// Only Orca's error code (e.g. no_active_sender_terminal): its stderr also echoes the command, body included.
+export const orcaError = (e: unknown) =>
+  /error: ([a-z_]{1,64}):/.exec(
+    String((e as { stderr?: unknown }).stderr ?? ""),
+  )?.[1];
+// "ok" when Orca answers and takes the doorbell's sender name, else its error code. A peek at that name's own mailbox
+// sends and marks nothing, and Orca checks the caller as it does for a send. It does not show that the bot exists.
+export const doorbellCheck = (bin: string, run: Exec = execAsync) =>
+  run(bin, ["orchestration", "check", "--terminal", DOORBELL_FROM, "--peek"], {
+    shell: false,
+    windowsHide: true,
+    timeout: 10000,
+    env: orcaEnv(),
+  }).then(
+    () => "ok",
+    (e: unknown) => orcaError(e) ?? "failed",
+  );
 export const NODE_BIN = process.platform === "win32" ? "node.exe" : "node";
 
 // Fixed install (SAR-ORCA-HOST-001): bundle, node and defaults.json under <root>\orca, so nothing depends on a worktree.
@@ -192,7 +232,12 @@ export async function start() {
     const child = spawn(
       process.execPath,
       [process.argv[1]!, "orca", "watch", folder, "--bot", bot],
-      { detached: true, windowsHide: true, stdio: ["ignore", log.fd, log.fd] },
+      {
+        detached: true,
+        windowsHide: true,
+        stdio: ["ignore", log.fd, log.fd],
+        env: orcaEnv(),
+      },
     );
     child.unref();
     say({ state: "started", pid: child.pid });
@@ -351,15 +396,24 @@ export async function install(folder: string, argv: string[], bin: string) {
     };
     watch = JSON.parse(started.stdout.trim()) as unknown;
   }
+  // Orca may be closed now and open later: a failed check is shown, and the install stands.
+  const doorbell = await doorbellCheck(bin);
   // A notice bot gets no local MCP: its tools are the remote connector's.
   if (notice)
-    return say({ installed: dir, watches: "arrivals", ...auto, watch });
+    return say({
+      installed: dir,
+      watches: "arrivals",
+      ...auto,
+      watch,
+      doorbell,
+    });
   const mcp = installedCommand(dir);
   say({
     installed: dir,
     agent,
     ...auto,
     watch,
+    doorbell,
     ...(old.stopped.length || old.running.length ? { oldWatches: old } : {}),
     mcp,
     toolsAdd: toolsAdd(mcp),

@@ -1,16 +1,15 @@
 // Orca bot host (SAR-ORCA-BOT-001): watcher with a local Orca mail doorbell, receive as untrusted data, and send of the
 // three owner-granted fixed forms. Doorbells carry IDs, counts and quoted sender display names; stdout and logs only IDs, kind,
 // size and counts. Never text.
-import type { ExecFileOptions } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
-import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import { MESSAGE_ID, canonical } from "./core.js";
 import type { WakeResult } from "./grok-wake.js";
 import { AutoReceiver, Inbox, safeError } from "./inbox.js";
 import {
+  DOORBELL_FROM,
   argValue,
   autostart,
   claimWatch,
@@ -18,11 +17,14 @@ import {
   execAsync,
   flag,
   install,
+  orcaEnv,
+  orcaError,
   orcaRoot,
   say,
   start,
   stop,
   WATCH_HELD,
+  type Exec,
 } from "./orca-host.js";
 import { WatchFaults } from "./orca-fault.js";
 import { noticeConnect, noticeFolder, noticeWatch } from "./orca-notice.js";
@@ -91,7 +93,7 @@ export function orcaBody(kind: string, body: unknown): string {
   return text;
 }
 
-// Platform-specific Orca CLI details live here (orcaBin, orcaEnv) so a Linux service reuses the doorbell unchanged.
+// Platform-specific Orca CLI details live here (orcaBin) and in orcaEnv, so a Linux service reuses the doorbell unchanged.
 export function orcaBin(
   env: NodeJS.ProcessEnv = process.env,
   platform: NodeJS.Platform = process.platform,
@@ -119,22 +121,6 @@ export function orcaBin(
     "orca.exe",
   );
 }
-
-// An Orca plugin worker runs without APPDATA, and orca on Windows needs it to find its runtime.
-export function orcaEnv(env: NodeJS.ProcessEnv = process.env) {
-  return process.platform === "win32" && !env.APPDATA
-    ? { ...env, APPDATA: join(homedir(), "AppData", "Roaming") }
-    : env;
-}
-// Orca 1.4 refuses a send with no sender (no_active_sender_terminal), and an autostarted watch has no terminal.
-// A fixed name no pane owns: a real pane handle would act on that pane's mailbox, and an "orca:" name is Orca's own.
-export const DOORBELL_FROM = "knowslink-watch";
-
-export type Exec = (
-  bin: string,
-  args: string[],
-  options: ExecFileOptions,
-) => Promise<unknown>;
 
 // One local Orca mail to a bot. Any failure (spawn error, non-zero exit, timeout) counts as not sent.
 export async function orcaMail(
@@ -170,12 +156,7 @@ export async function orcaMail(
     });
     return true;
   } catch (e) {
-    // Only Orca's error code (e.g. no_active_sender_terminal): its stderr also echoes the command, body included.
-    failed(
-      /error: ([a-z_]{1,64}):/.exec(
-        String((e as { stderr?: unknown }).stderr ?? ""),
-      )?.[1],
-    );
+    failed(orcaError(e));
     return false;
   }
 }
