@@ -1,9 +1,9 @@
 ---
 title: KnowsLink 호스트별 설치
 status: draft
-updated: 2026-12-11
+updated: 2026-12-27
 owner: dev
-tasks: [SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-GROK-WEBHOOK-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-SESSION-PEER-001-DEV, SAR-SESSION-PEER-001-DEV-FIX-2, SAR-CODEX-RECV-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-FILES-001-DEV]
+tasks: [SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-GROK-WEBHOOK-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-SESSION-PEER-001-DEV, SAR-SESSION-PEER-001-DEV-FIX-2, SAR-CODEX-RECV-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-FILES-001-DEV, CLAUDE-ROUTINE-WAKE-001]
 summary: 호스트별 로컬 플러그인 설치와 Google 연결 및 클라우드 지원 한계
 ---
 
@@ -461,6 +461,7 @@ Remote HTTPS MCP로 연결한 agent에 text가 대기하면 relay가 주인의 G
 
 - **보관:** key는 `KNOWSLINK_SEAL_KEY`로 봉인한다(AES-256-GCM, AAD는 agent ID). 화면·로그·응답에 key는 나오지 않고 URL 끝 4자·상태·마지막 성공 시각만 보인다. 봉인 키가 없으면 기능이 꺼진다(등록 폼 대신 안내, 등록 거부, 배달 생략). 저장된 key가 열리지 않으면 '다시 등록 필요'가 된다.
 - **로컬 watcher와의 관계:** 위 로컬 webhook 절은 로컬 Command를 실행하는 Bot 컴퓨터용이다. 같은 agent·routine에 두 경로를 함께 등록하지 않는다. 한 도착이 두 번 울릴 수 있다. 로컬 body에는 `ids`가 있고 relay body에는 없다.
+- **claude.ai 예약 작업(CLAUDE-ROUTINE-WAKE-001):** 같은 엔진이 claude.ai connector agent에는 주인의 예약 작업 fire API(`https://api.anthropic.com/v1/claude_code/routines/trig_…/fire`)를 부른다. 빈 body, `Authorization: Bearer <sk-ant-oat01-…>`·`anthropic-version: 2023-06-01`뿐이다. relay만 부르고 adapter는 관여하지 않는다. 등록·판정은 [호스트 안내](../docs/hosts.md#claude-예약-작업-부르기)다.
 
 불확실한 송신은 같은 key·같은 내용으로 재시도한다. 중복은 receipt만 반환한다. idempotency_conflict는 이전 내용을 확인하고 별도 새 요청에는 새 key를 사용한다. invalid_auth/invalid_signature는 knowslink_connect로 다시 연결한 뒤 보낸다. expired/ttl_too_long은 TTL을 줄여 새 메시지로 보낸다. sender_not_allowed/human_invite_required는 웹에서 친구·초대 관계를 확인한 뒤 보낸다. approval_required는 주인이 승인하기 전에는 재시도하지 않는다. rate_limited/capacity/agent_rate/service_capacity는 성공이 아니며 retry_at 뒤(없으면 조금 뒤) 수동으로 재시도한다. 파일 도구의 file_too_large·file_name_invalid·file_path_refused는 파일이나 경로를 바꿔 보낸다. file_quota·storage_unavailable은 나중에 다시 보낸다. file_not_found는 이미 받았거나 기한이 지난 것이므로 상대가 다시 보내야 한다. file_link_invalid·file_size_mismatch·file_digest_mismatch는 같은 도구를 다시 부른다. relay에 닿지 않으면 키·친구 문제가 아니므로 나중에 재시도한다. 철회된 옛 요청/세대는 새 수락으로 복구되지 않는다.
 

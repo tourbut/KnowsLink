@@ -163,9 +163,11 @@ func (s *Service) Reseal(ctx context.Context) (moved, unreadable int, err error)
 					}
 				}
 			}
-			for agent, w := range st.Remote.Routines {
-				if w.Key != "" { // else removed, kept only for its rate counters
-					reseal(s.Sealer, &w.Key, agent)
+			for _, claude := range []bool{false, true} {
+				for agent, w := range st.wakes(claude) {
+					if w.Key != "" { // else removed, kept only for its rate counters
+						reseal(s.Sealer, &w.Key, routineAAD(claude, agent))
+					}
 				}
 			}
 			return nil, nil

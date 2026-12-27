@@ -90,7 +90,7 @@ func (s *Service) humanRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /home/memory", s.memoryScreen)
 	mux.HandleFunc("POST /home/memory/delete", s.memoryAction(false))
 	mux.HandleFunc("POST /home/memory/clear", s.memoryAction(true))
-	for _, path := range []string{"profile", "agent-name", "friends/request", "friends/decision", "friend-code", "self-connect", "conversation/send", "language", "grant-create", "grant-revoke", "routine-set", "routine-remove"} {
+	for _, path := range []string{"profile", "agent-name", "friends/request", "friends/decision", "friend-code", "self-connect", "conversation/send", "language", "grant-create", "grant-revoke", "routine-set", "routine-remove", "claude-routine-set", "claude-routine-switch", "claude-routine-remove"} {
 		mux.HandleFunc("POST /home/"+path, s.humanAction(path))
 	}
 }
@@ -259,6 +259,7 @@ func (st *State) humanView(id string, session *Session, path string, r *http.Req
 		v["Attempts"], v["Unnamed"], v["NewName"] = st.ownAttempts(m.Owner), unnamed, st.defaultName(m.Owner, "", pageLang(r, m))
 		v["Grants"], v["GrantKinds"] = st.ownGrants(m.Owner, now, lang), grantKinds
 		v["Routines"] = st.routineViews(own, now, lang)
+		v["ClaudeRoutines"], v["ClaudeGuard"] = st.claudeViews(own, now, lang), claudeGuard()
 	case "friends":
 		v["Title"], v["Section"] = "친구", "friends"
 	case "friend", "new":
@@ -532,20 +533,33 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 				view["Advanced"] = true    // the web app opens its collapsed advanced area, where this form lives
 				view["GrantFrom"], view["GrantTo"], view["GrantKind"] = r.FormValue("from"), r.FormValue("to"), r.FormValue("kind")
 				return view, nil
-			case "routine-set", "routine-remove":
-				// Only this owner session changes a routine, within the 5-minute re-check. A refusal re-renders this
-				// screen with the reason at the top, so a missed re-check never looks like a silent success.
-				agent := r.FormValue("agent")
+			case "routine-set", "routine-remove", "claude-routine-set", "claude-routine-switch", "claude-routine-remove":
+				// Only this owner session changes a routine, within the 5-minute re-check; switching a claude.ai task off
+				// needs none. A refusal re-renders this screen with the reason at the top, so a missed re-check never
+				// looks like a silent success.
+				agent, off := r.FormValue("agent"), path == "claude-routine-switch" && r.FormValue("on") != "yes"
 				var e error
 				switch {
-				case now.Sub(session.Verified) >= reauthWindow:
+				case !off && now.Sub(session.Verified) >= reauthWindow:
 					e = fault("reauth_required")
 				case path == "routine-remove":
 					e = st.removeRoutine(m.Owner, agent)
+				case path == "claude-routine-remove":
+					e = st.removeClaudeRoutine(m.Owner, agent)
+				case path == "claude-routine-switch":
+					e = st.switchClaudeRoutine(m.Owner, agent, !off, now)
 				case r.FormValue("consent") != "yes":
 					e = fault("routine_consent")
+				case path == "claude-routine-set" && r.FormValue("guard") != "yes":
+					// The server cannot see the task's repository; it only insists the owner confirmed choosing it.
+					e = fault("claude_guard")
+				case path == "claude-routine-set":
+					e = st.setClaudeRoutine(s.Sealer, m.Owner, agent, r.FormValue("url"), r.FormValue("key"), now)
 				default:
 					e = st.setRoutine(s.Sealer, m.Owner, agent, r.FormValue("url"), r.FormValue("key"), now)
+				}
+				if e == nil && strings.HasPrefix(path, "claude-") {
+					return "/home/agents?n=routine#claude-routines", nil
 				}
 				if e == nil {
 					return "/home/agents?n=routine#routines", nil

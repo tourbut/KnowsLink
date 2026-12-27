@@ -92,11 +92,14 @@ type remoteState struct {
 	Subscriptions map[string]*remoteSubscription
 	// Routines maps an agent ID to its Grok Bot routine wake (routine_wake.go); absent in state written before it.
 	Routines map[string]*routineWake `json:",omitempty"`
+	// Claude maps an agent ID to its claude.ai scheduled task (claude_wake.go). A separate field so an older relay drops
+	// it on its next save instead of sending a Grok webhook request to the Anthropic address.
+	Claude map[string]*routineWake `json:",omitempty"`
 }
 
 func (st *State) remote() *remoteState {
 	if st.Remote == nil {
-		st.Remote = &remoteState{map[string]*remoteClient{}, map[string]*remoteAttempt{}, map[string]*remoteCode{}, map[string]*remoteToken{}, map[string]*remoteInstall{}, map[string]*remoteSubscription{}, map[string]*routineWake{}}
+		st.Remote = &remoteState{map[string]*remoteClient{}, map[string]*remoteAttempt{}, map[string]*remoteCode{}, map[string]*remoteToken{}, map[string]*remoteInstall{}, map[string]*remoteSubscription{}, map[string]*routineWake{}, map[string]*routineWake{}}
 	}
 	return st.Remote
 }
@@ -373,9 +376,11 @@ func (st *State) sweepRemote(now time.Time) {
 			delete(r.Installs, id)
 		}
 	}
-	for agent := range r.Routines {
-		if !st.remoteAgent(agent, now) {
-			delete(r.Routines, agent)
+	for _, set := range []map[string]*routineWake{r.Routines, r.Claude} {
+		for agent := range set {
+			if !st.remoteAgent(agent, now) {
+				delete(set, agent)
+			}
 		}
 	}
 }

@@ -2,9 +2,9 @@
 id: D03
 title: 아키텍처설계서
 status: review
-updated: 2026-11-28
+updated: 2026-12-27
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-GOOGLE-CONNECT-002-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-GROK-WEBHOOK-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-SESSION-PEER-001-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-ORCA-HOST-001-DEV]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-GOOGLE-CONNECT-002-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-GROK-WEBHOOK-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-SESSION-PEER-001-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-ORCA-HOST-001-DEV, CLAUDE-ROUTINE-WAKE-001]
 upstream: [D02]
 summary: 로컬 합성 relay와 shared 상태 및 owner gate의 인가 경계를 정의한다
 ---
@@ -281,6 +281,10 @@ coor 재검토로 같은 과제를 다시 열었다. 직전 기록의 “미공�
 - 결과 분류·ID marker·재시도 규칙은 loopback 경로와 같다. 설정 파일 불량은 `retry`(`webhook_config_unavailable`)로 아무것도 보내지 않는다.
 - `wake-check`는 webhook 모드에서 파일만 검사한다. POST는 routine 턴을 시작하므로 무해한 probe는 owner·coor가 수동으로 실행한다.
 - 실제 routine 생성·키 발급·턴 표시는 미검증이다. 대체 검증 전에는 기존 `sendPrompt` 설정을 유지한다.
+
+### relay의 원격 routine 부르기 — SAR-GROK-WAKE-002-DEV, CLAUDE-ROUTINE-WAKE-001
+
+원격 connector에는 watcher가 없으므로 relay(`internal/relay/routine_wake.go`)가 도착 때 주인이 등록한 routine을 부른다. Grok Bot은 webhook POST, claude.ai는 예약 작업 fire API(`api.anthropic.com/v1/claude_code/routines/…/fire`, 빈 body)다. 두 경로는 도착 판정·agent당 2분 간격·시간당 20회·lease·`KNOWSLINK_SEAL_KEY` 봉인을 함께 쓴다. HTTP 호출은 DB transaction과 Events 콜백 루프 밖에서 하므로 느린 호출이 Events 콜백이나 메시지 송수신을 늦추지 않는다. claude.ai는 부를 때마다 새 세션이고 서버는 예약 작업 호출과 일반 대화를 구별하지 못한다. 송신 차단은 주인의 비공개 레포 `.claude/settings.json` deny 규칙에 기댄다(예약 작업 세션 적용은 미검증). 계약은 [D05](interface-design.md#claude-예약-작업-부르기--claude-routine-wake-001)이다.
 
 ## 서버 캘린더 연결 제거와 정책 페이지 — SAR-PUBLISH-001-DEV
 
