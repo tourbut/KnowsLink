@@ -98,3 +98,15 @@ UI 파일을 바꿨으면 `디자인 스킬: <스킬>(<단계>), …`나 `디자
 결함을 고쳤으면 `같은 꼴: <찾은 명령> → <결과>` 한 줄로 같은 결함이 다른 자리에도 있는지 찾은 것을 적는다. 찾지 않았으면 `같은 꼴: 없음(<사유>)`이다.
 lint DEP-001이 있으면 파일별 의존성 변경 여부·필요성·표준 라이브러리 대안을 적는다. 의존성 변경이 없으면 그 근거를 적는다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+- 브랜치 / SHA: `fullops/dev` / 270c7ba8 (기능 9488c156 + report 머리글 복원)
+- 변경 이유: relay는 `claude-routine-(set|switch|remove)`를 등록하는데 공개 relay 규칙에 빠져 웹에서 404 → `bad_response`. 규칙에 한 조각만 더했다.
+- 검사: `check_public_ingress.py`가 `internal/relay`의 `POST /home…` 등록(리터럴, `range []string{…}` 펼침, `{id}` 표본)을 모두 읽어 `/web/api` 주소를 규칙과 대조한다. 못 읽는 꼴은 실패. 고치기 전 실패 출력은 정확히 이 셋이었다(다른 누락 없음).
+- 적용 스크립트: `.fullops/tasks/INGRESS-CLAUDE-ROUTINE-001/qa/ingress-claude-routine.sh` sha256 `b8fbb70c838957c03e0ac5c30f966dea8aed150d43a66f5524fc86279ce89acf`. `check|apply <sha>`, `revert`.
+- 검토 필요: 스크립트의 운영 실행(lead가 대조 뒤 주인 승인).
+- 검증한 것: `check_public_ingress.py`, `test_public_config.sh`, `fullops lint` 통과. 가짜 docker·curl로 정상 적용, revert 두 번, 공개 확인 실패 자동 되돌리기, 터널 미연결 자동 되돌리기, check만 실행. 못 한 것: 실제 cloudflared validate/rule과 운영 공개 호출.
+- 스스로 정한 선택: 공개 홈 측정 간격을 0.5초가 아니라 1초로 했다(docs/operations.md의 초당 약 2회 → 429 기록, 429가 멀쩡한 적용을 되돌릴 수 있음). 되돌리려면 스크립트의 `sleep 1`을 `sleep 0.5`로.
+- 산출물: [qa/report.md](../tasks/INGRESS-CLAUDE-ROUTINE-001/qa/report.md)
+- 같은 꼴: 새 검사가 모든 `POST /home…` 등록을 대조 → 셋 외 누락 없음.
+- 의존성 변경 없음. UI 파일 변경 없음.
+- 남은 일: lead 병합, 운영 적용과 ops-guide 기록.
