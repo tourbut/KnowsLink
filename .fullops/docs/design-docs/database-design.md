@@ -2,9 +2,9 @@
 id: D07
 title: 데이터베이스설계서
 status: review
-updated: 2026-12-11
+updated: 2026-12-27
 owner: dev
-tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV, SAR-REMOTE-KEY-SEAL-001-DEV, SAR-REMOTE-KEY-ROTATE-001-DEV]
+tasks: [SAR-MVP-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-SSE-INSTALL-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV, SAR-REMOTE-KEY-SEAL-001-DEV, SAR-REMOTE-KEY-ROTATE-001-DEV, CLAUDE-ROUTINE-WAKE-001]
 upstream: [D02]
 summary: singleton Postgres 상태와 epoch CAS 및 처리량 한계를 정의한다
 ---
@@ -143,6 +143,9 @@ Remote와 Streams는 기존 relay_state JSON의 additive optional field다. 신�
 - 원격 설치가 사라진 agent의 등록은 정리 때 지운다. 해제(`routine-remove`)는 항목을 지운다.
 - **키 분실·교체:** 봉인 key가 열리지 않으면 배달 때 `Broken`이 된다. 주인이 다시 등록해야 한다. 키가 없으면 등록·배달을 하지 않는다.
 - **되돌리기:** 이전 코드는 `Routines`를 모르는 필드로 버리고 저장한다. 등록이 사라지므로 다시 배포한 뒤 주인이 다시 등록한다.
+
+**Claude 예약 작업 등록(CLAUDE-ROUTINE-WAKE-001).** `remoteState`에 JSON 필드 `Claude`(agent ID → `Routines`와 같은 모양의 기록 map)를 더한다. SQL migration·새 table·새 키는 없다. 토큰은 같은 `KNOWSLINK_SEAL_KEY`로 봉인하고 AAD는 `claude:<agent>`다(Grok 봉인값과 바꿔 열 수 없다). 끄기는 토큰을 남기고 제거는 봉인 토큰을 지운다.
+- **되돌리기:** 운영 중인 a0dabb97은 상태를 평범한 `json.Unmarshal`로 읽어 모르는 `Claude`를 무시하고 다음 저장 때 버린다. Claude 등록이 사라지므로 다시 올린 뒤 주인이 다시 등록한다. 옛 코드는 Anthropic URL에 Grok 형식 요청을 보내지 않는다.
 
 ## SAR-PUBLIC-AGENTS-001 저장 변경
 

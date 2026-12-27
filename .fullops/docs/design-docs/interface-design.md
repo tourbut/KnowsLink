@@ -2,9 +2,9 @@
 id: D05
 title: 인터페이스설계서
 status: review
-updated: 2026-12-25
+updated: 2026-12-27
 owner: dev
-tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, SAR-MCP-SKILLS-001-DEV, SAR-RECV-SENDER-NAME-001-DEV, SAR-PEER-NAME-EVENTS-FIX-001-DEV, SAR-PEER-NAME-EVENTS-FIX-002-DEV, SAR-ORCA-LINUX-BUNDLE-001-DEV, SAR-MEMORY-001-DEV, SAR-MEMORY-001-WEB, SAR-FILES-001-DEV, SAR-FILES-001-FIX-DEV, SAR-MEMFILES-UX-001-DEV, RSI-103]
+tasks: [SAR-AUTOSETUP-001-DEV, SAR-CODEX-RECV-001-DEV, SAR-MVP-001-DEV, SAR-MVP-002-DEV, SAR-MVP-003-BIDIRECTIONAL, SAR-PUBLIC-IDENTITY-001-DEV, SAR-PUBLIC-IDENTITY-001-DEV-RATE-FIX, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-AGENTS-001-DEV-FIX, SAR-PUBLIC-AGENTS-001-DEV-POLICY-FIX, SAR-PUBLIC-MESSAGES-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV-FIX, SAR-PUBLIC-MESSAGES-001-DEV-FIX-2, SAR-PUBLIC-MESSAGES-001-DEV-FIX-3, SAR-GOOGLE-CONNECT-001-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SERVICE-UI-001-DEV, SAR-HUMAN-PEER-001-DEV, SAR-REFACTOR-002-DEV, SAR-LANDING-GUIDE-001-DEV, SAR-UX-ISSUES-002-RECEIPT-DEV, SAR-UX-ISSUES-002-NAMES-DEV, SAR-UX-ISSUES-002-APPROVAL-DEV, SAR-UX-ISSUES-002-CONNECT-DEV, SAR-UX-ISSUES-002-LANG-DEV, SAR-SCHEDULE-001-DEV, SAR-PUBLISH-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-MSG-EPHEMERAL-001, SAR-ORCA-BOT-001-DEV, SAR-MCP-UPGRADE-001, SAR-EVENTS-SECRET-001-DEV, SAR-GROK-WAKE-002-DEV, SAR-AGENT-REATTACH-001-DEV, SAR-WEB-ASTRYX-API-001-DEV, SAR-MCP-RUST-API-001-DEV, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, SAR-MCP-SKILLS-001-DEV, SAR-RECV-SENDER-NAME-001-DEV, SAR-PEER-NAME-EVENTS-FIX-001-DEV, SAR-PEER-NAME-EVENTS-FIX-002-DEV, SAR-ORCA-LINUX-BUNDLE-001-DEV, SAR-MEMORY-001-DEV, SAR-MEMORY-001-WEB, SAR-FILES-001-DEV, SAR-FILES-001-FIX-DEV, SAR-MEMFILES-UX-001-DEV, RSI-103, CLAUDE-ROUTINE-WAKE-001]
 upstream: [D02]
 summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 ---
@@ -122,6 +122,20 @@ React 웹 앱([intent](../planning/intents/SAR-WEB-ASTRYX-001.md))이 쓰는 JSO
 - **판정:** 2xx 시작(마지막 성공 기록). 연결 실패(보내지 못함)·5xx는 30초 뒤 1회 재시도. 보냈지만 응답 없음은 재시도 안 함. POST 뒤 결과 기록(finish 트랜잭션)이 실패하거나 프로세스가 멈춰 15초 lease가 끝나면 POST가 나갔을 수 있으므로 그 집합은 다시 POST하지 않는다(중복 run 없음, 대신 그 알림 하나를 잃을 수 있고 다음 새 도착이 다시 울린다). 429는 시간 창 끝까지 멈춤. 401·403·404·410과 열리지 않는 key는 '다시 등록 필요'로 멈춤. 그 밖의 4xx는 이 집합을 버린다.
 - **비밀:** key는 화면·로그·응답에 나오지 않는다. `KNOWSLINK_SEAL_KEY`가 없으면 폼 대신 안내를 보이고 등록을 거부하며 배달 루프가 routine을 건너뛴다.
 - **로컬 watcher:** Bot 컴퓨터의 `adapters/src/grok-wake.ts`는 로컬 Command용 별도 경로다. 같은 agent·routine에 둘 다 등록하면 한 도착이 두 번 울릴 수 있다.
+
+### Claude 예약 작업 부르기 — CLAUDE-ROUTINE-WAKE-001
+
+같은 엔진(`routine_wake.go`)이 claude.ai connector agent에는 주인의 예약 작업 fire API를 부른다. 도착 판정·2분 간격·시간 창당 20회·봉인은 위와 같다. 화면은 내 에이전트 고급 영역의 **Claude 예약 작업 부르기**다.
+
+| 경로 | 입력과 결과 | 경계 |
+|---|---|---|
+| POST `/home/claude-routine-set` | 회원 세션, `agent`·URL·토큰·사용량 동의·송신 차단 레포 확인 → 303 내 에이전트 | 5분 재확인 필요. 자기 원격 agent만. 레포 확인이 없으면 서버가 거부한다 |
+| POST `/home/claude-routine-switch` | 회원 세션, `agent`·켜기/끄기 → 303 | 끄기는 재확인 없이 토큰을 남긴다. 켜기는 5분 재확인이 필요하고 꺼진 동안 온 메시지로 몰아 부르지 않는다. 멈춘 작업도 저장된 토큰으로 다시 켠다(토큰을 열 수 없으면 `claude_reregister` 거부). 429 쉼은 남는다 |
+| POST `/home/claude-routine-remove` | 회원 세션, `agent` → 303 | 봉인 토큰을 지운다 |
+
+- **형식:** URL은 정확히 `https://api.anthropic.com/v1/claude_code/routines/trig_…/fire`(다른 host·path·query·port·userinfo 거부), 토큰은 `sk-ant-oat01-…`.
+- **발신:** POST, 빈 body, 헤더는 `Authorization: Bearer <token>`·`anthropic-version: 2023-06-01`뿐이다. `X-Automation-Key`·본문·발신자·이름·ID는 없다. redirect 거부, 30초 timeout(세션 생성이 5초를 넘을 수 있다), lease 45초. DB transaction과 Events 콜백 루프 밖에서 부른다.
+- **판정(Claude만, Grok은 그대로):** 2xx 시작(마지막 성공 기록). 연결 실패·503은 30초 뒤 1회 재시도. 보냈지만 응답 없음·500·그 밖의 5xx는 반복하지 않고 '결과 모름'으로 보인다. 429는 Retry-After(초 또는 HTTP 날짜)까지 쉬고, 없거나 틀리면 다음 시간 창까지, 최대 1시간. 400(작업 일시정지)·401·403·404·410·3xx·열리지 않는 토큰은 멈춘다. 주인이 고친 뒤 "다시 켜기"로 저장된 토큰을 다시 쓰고, 열리지 않는 토큰만 다시 등록한다. 쉼(429)은 기다리던 글이 읽히거나 새 글이 와도 끝까지 지킨다. 호출이 끝나면 그 호출이 알린 집합만 알린 것으로 적어, 호출 중 온 글은 다음에 부른다(Grok도 같다).
 
 ## Orca 봇 사전 승인 — SAR-ORCA-BOT-001-DEV
 

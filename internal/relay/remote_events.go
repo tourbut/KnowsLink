@@ -17,6 +17,7 @@ import (
 	"net/netip"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -509,15 +510,27 @@ func (s *Service) RemoteEvents(ctx context.Context) {
 	if s.remoteOrigin() == "" {
 		return
 	}
+	// Routine calls run beside the loop, so a slow claude.ai session start never holds back Events callbacks.
+	calls := routineCalls{slots: make(chan struct{}, routineParallel)}
+	defer calls.wait.Wait()
 	for ctx.Err() == nil {
-		s.remoteListen(ctx)
+		s.remoteListen(ctx, &calls)
 		select {
 		case <-ctx.Done():
 		case <-time.After(5 * time.Second):
 		}
 	}
 }
-func (s *Service) remoteListen(ctx context.Context) {
+
+// routineCalls bounds the routine calls running beside remoteListen; only that loop takes a slot, so a free one stays free.
+type routineCalls struct {
+	slots chan struct{}
+	wait  sync.WaitGroup
+}
+
+const routineParallel = 4
+
+func (s *Service) remoteListen(ctx context.Context, calls *routineCalls) {
 	conn, release, err := s.listen(ctx)
 	defer release()
 	if err != nil {
@@ -525,10 +538,12 @@ func (s *Service) remoteListen(ctx context.Context) {
 	}
 	for ctx.Err() == nil {
 		read, done := context.WithTimeout(ctx, 3*time.Second)
+		free := len(calls.slots) < cap(calls.slots)
 		v, err := s.transaction(read, func(st *State, now time.Time) (any, error) {
 			work := st.claimRemote(now)
-			// Without a seal key no routine key can be opened, so routine wake stays off.
-			if work.Delivery == nil && s.Sealer != nil {
+			// Without a seal key no routine key can be opened, so routine wake stays off. With every slot busy the
+			// finishing call's notify wakes this loop.
+			if work.Delivery == nil && s.Sealer != nil && free {
 				var next time.Time
 				work.Routine, next = st.claimRoutine(now)
 				if !next.IsZero() && (work.Next.IsZero() || next.Before(work.Next)) {
@@ -547,7 +562,13 @@ func (s *Service) remoteListen(ctx context.Context) {
 			continue
 		}
 		if work.Routine != nil {
-			s.deliverRoutine(ctx, *work.Routine)
+			calls.slots <- struct{}{}
+			calls.wait.Add(1)
+			go func(job routineJob) {
+				defer func() { <-calls.slots; calls.wait.Done() }()
+				s.deliverRoutine(ctx, job)
+				s.remoteNotify(ctx)
+			}(*work.Routine)
 			continue
 		}
 		wait := ctx

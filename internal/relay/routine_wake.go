@@ -1,4 +1,5 @@
-// Routine wake POSTs the owner's Grok Bot routine webhook when text waits for a remote agent; the body carries only a count.
+// Routine wake calls the owner's routine when text waits for a remote agent: a Grok Bot webhook (the body carries only a
+// count) or a claude.ai scheduled task's fire API (claude_wake.go, no body).
 package relay
 
 import (
@@ -46,12 +47,16 @@ type routineWake struct {
 	Attempts   int
 	Lease      string
 	LeaseUntil time.Time
+	Off        bool // the owner switched it off and the sealed key stays (claude.ai only)
+	Result     int  // the last call's judged status, for the owner's page
 }
 
 type routineJob struct {
 	Agent   string
 	Wake    routineWake
 	Pending int
+	Claude  bool
+	Retry   string // the answer's Retry-After, read by finishRoutine for a claude.ai 429
 }
 
 type routineView struct {
@@ -60,12 +65,34 @@ type routineView struct {
 	Tail, LastOK       string
 }
 
-func (st *State) routines() map[string]*routineWake {
+// wakes is the Grok (false) or claude.ai (true) registration map; nil when no remote state exists yet.
+func (st *State) wakes(claude bool) map[string]*routineWake {
+	if st.Remote == nil {
+		return nil
+	}
+	if claude {
+		return st.Remote.Claude
+	}
+	return st.Remote.Routines
+}
+
+func (st *State) routines(claude bool) map[string]*routineWake {
 	r := st.remote()
 	if r.Routines == nil {
 		r.Routines = map[string]*routineWake{}
 	}
-	return r.Routines
+	if r.Claude == nil {
+		r.Claude = map[string]*routineWake{}
+	}
+	return st.wakes(claude)
+}
+
+// routineAAD binds a sealed key to its agent and kind, so a Grok key cannot be replayed as a claude.ai token.
+func routineAAD(claude bool, agent string) string {
+	if claude {
+		return "claude:" + agent
+	}
+	return agent
 }
 
 // remoteAgent reports whether a current remote installation speaks for agent.
@@ -83,8 +110,12 @@ func (st *State) remoteAgent(agent string, now time.Time) bool {
 	return false
 }
 
-// setRoutine stores a routine for the owner's remote agent; the caller has already checked the owner session and re-authentication.
 func (st *State) setRoutine(sealer *Sealer, owner, agent, target, key string, now time.Time) error {
+	return st.storeRoutine(sealer, owner, agent, target, key, false, now)
+}
+
+// storeRoutine stores a routine for the owner's remote agent; the caller has already checked the owner session and re-authentication.
+func (st *State) storeRoutine(sealer *Sealer, owner, agent, target, key string, claude bool, now time.Time) error {
 	if sealer == nil {
 		return fault("routine_unavailable")
 	}
@@ -93,30 +124,36 @@ func (st *State) setRoutine(sealer *Sealer, owner, agent, target, key string, no
 		return fault("sender_not_allowed")
 	}
 	target, key = strings.TrimSpace(target), strings.TrimSpace(key)
-	if !routineURLPattern.MatchString(target) {
-		return fault("routine_url")
+	urls, keys, prefix := routineURLPattern, routineKeyPattern, "routine_"
+	if claude {
+		urls, keys, prefix = claudeURLPattern, claudeKeyPattern, "claude_"
 	}
-	if !routineKeyPattern.MatchString(key) {
-		return fault("routine_key")
+	if !urls.MatchString(target) {
+		return fault(prefix + "url")
 	}
-	w := st.routines()[agent]
+	if !keys.MatchString(key) {
+		return fault(prefix + "key")
+	}
+	set := st.routines(claude)
+	w := set[agent]
 	if w == nil {
 		w = &routineWake{}
-		st.Remote.Routines[agent] = w
+		set[agent] = w
 	}
 	// Rate counters survive re-registration so a new URL cannot reset the hourly cap.
-	*w = routineWake{URL: target, Key: sealer.Seal(key, agent), Last: w.Last, Window: w.Window, Count: w.Count}
+	*w = routineWake{URL: target, Key: sealer.Seal(key, routineAAD(claude, agent)), Last: w.Last, Window: w.Window, Count: w.Count}
 	return nil
 }
 
-func (st *State) removeRoutine(owner, agent string) error {
-	a := st.Agents[agent]
-	if a == nil || a.Owner != owner || st.Remote == nil || st.Remote.Routines[agent] == nil || st.Remote.Routines[agent].URL == "" {
+func (st *State) removeRoutine(owner, agent string) error { return st.dropRoutine(owner, agent, false) }
+
+func (st *State) dropRoutine(owner, agent string, claude bool) error {
+	a, w := st.Agents[agent], st.wakes(claude)[agent]
+	if a == nil || a.Owner != owner || w == nil || w.URL == "" {
 		return fault("sender_not_allowed")
 	}
 	// Keep only the rate counters (URL empty means removed) so remove-then-register cannot reset the hourly cap;
 	// the remote sweep drops the entry with the agent's installation.
-	w := st.Remote.Routines[agent]
 	*w = routineWake{Last: w.Last, Window: w.Window, Count: w.Count}
 	return nil
 }
@@ -165,72 +202,92 @@ func (st *State) claimRoutine(now time.Time) (*routineJob, time.Time) {
 	if st.Remote == nil {
 		return nil, next
 	}
-	agents := []string{}
-	for agent := range st.Remote.Routines {
-		agents = append(agents, agent)
-	}
-	sort.Strings(agents)
-	for _, agent := range agents {
-		w := st.Remote.Routines[agent]
-		if w.URL == "" || w.Broken || !st.remoteAgent(agent, now) {
-			continue
+	for _, claude := range []bool{false, true} {
+		set := st.wakes(claude)
+		agents := []string{}
+		for agent := range set {
+			agents = append(agents, agent)
 		}
-		pending := st.eventPending(agent, now)
-		if pending == "" {
-			w.Seen, w.Pending = "", ""
-			continue
+		sort.Strings(agents)
+		for _, agent := range agents {
+			if job := st.claimWake(agent, set[agent], claude, now, soon); job != nil {
+				return job, next
+			}
 		}
-		if w.Pending == "" && routineFresh(pending, w.Seen) {
-			w.Pending, w.Attempts = pending, 0
-			w.Next = w.Last.Add(routineSpacing)
-		}
-		if w.Pending == "" {
-			continue
-		}
-		if now.Before(w.LeaseUntil) {
-			soon(w.LeaseUntil)
-			continue
-		}
-		if w.Lease != "" {
-			// The lease expired without finishRoutine (crash or failed finish transaction), so the POST may have started a
-			// run: give up this set rather than risk a duplicate run. The next new arrival rings again.
-			w.Lease, w.LeaseUntil = "", time.Time{}
-			w.Seen, w.Pending = w.Pending, ""
-			continue
-		}
-		if now.Before(w.Next) {
-			soon(w.Next)
-			continue
-		}
-		if !now.Before(w.Window.Add(time.Hour)) {
-			w.Window, w.Count = now, 0
-		}
-		if w.Count >= routineHourly {
-			soon(w.Window.Add(time.Hour))
-			continue
-		}
-		// Announce the set waiting now, including arrivals during the spacing wait.
-		w.Pending = pending
-		w.Lease, w.LeaseUntil = randomToken(), now.Add(15*time.Second)
-		w.Attempts++
-		w.Count++
-		w.Last = now
-		return &routineJob{agent, *w, strings.Count(pending, ",") + 1}, next
 	}
 	return nil, next
+}
+
+func (st *State) claimWake(agent string, w *routineWake, claude bool, now time.Time, soon func(time.Time)) *routineJob {
+	if w.URL == "" || w.Broken || w.Off || !st.remoteAgent(agent, now) {
+		return nil
+	}
+	pending := st.eventPending(agent, now)
+	if pending == "" {
+		// A call in flight keeps the set it announced, so its finish marks only that set and a later arrival still rings.
+		if w.Lease == "" {
+			w.Seen, w.Pending = "", ""
+		}
+		return nil
+	}
+	if w.Pending == "" && routineFresh(pending, w.Seen) {
+		w.Pending, w.Attempts = pending, 0
+		// A 429 rest (a Next beyond the spacing) outlives the set it interrupted.
+		if spaced := w.Last.Add(routineSpacing); w.Next.Before(spaced) {
+			w.Next = spaced
+		}
+	}
+	if w.Pending == "" {
+		return nil
+	}
+	if now.Before(w.LeaseUntil) {
+		soon(w.LeaseUntil)
+		return nil
+	}
+	if w.Lease != "" {
+		// The lease expired without finishRoutine (crash or failed finish transaction), so the POST may have started a
+		// run: give up this set rather than risk a duplicate run. The next new arrival rings again.
+		w.Lease, w.LeaseUntil = "", time.Time{}
+		w.Seen, w.Pending = w.Pending, ""
+		return nil
+	}
+	if now.Before(w.Next) {
+		soon(w.Next)
+		return nil
+	}
+	if !now.Before(w.Window.Add(time.Hour)) {
+		w.Window, w.Count = now, 0
+	}
+	if w.Count >= routineHourly {
+		soon(w.Window.Add(time.Hour))
+		return nil
+	}
+	// Announce the set waiting now, including arrivals during the spacing wait.
+	w.Pending = pending
+	lease := 15 * time.Second
+	if claude {
+		lease = claudeLease
+	}
+	w.Lease, w.LeaseUntil = randomToken(), now.Add(lease)
+	w.Attempts++
+	w.Count++
+	w.Last = now
+	return &routineJob{Agent: agent, Wake: *w, Pending: strings.Count(pending, ",") + 1, Claude: claude}
 }
 
 // finishRoutine judges the answer: 2xx started a run; connection failure or 5xx retries once after 30s; a lost answer is not
 // retried; 429 waits for the next hourly window; 401/403/404/410 or a lost key needs a new registration.
 func (st *State) finishRoutine(job routineJob, status int, now time.Time) {
-	if st.Remote == nil || st.Remote.Routines == nil {
-		return
-	}
-	w := st.Remote.Routines[job.Agent]
+	w := st.wakes(job.Claude)[job.Agent]
 	if w == nil || w.Lease != job.Wake.Lease {
 		return
 	}
 	w.Lease, w.LeaseUntil = "", time.Time{}
+	w.Result = status
+	if job.Claude {
+		st.finishClaude(w, job, status, now)
+		return
+	}
 	switch {
 	case status >= 200 && status < 300:
 		w.LastOK = now
@@ -243,7 +300,7 @@ func (st *State) finishRoutine(job routineJob, status int, now time.Time) {
 		w.Next = now.Add(routineRetry)
 		return
 	}
-	w.Seen, w.Pending = w.Pending, ""
+	w.Seen, w.Pending = job.Wake.Pending, ""
 }
 
 // routineBody is the whole POST body: a fixed instruction and the waiting count, never text, sender or message IDs.
@@ -258,37 +315,51 @@ func routineBody(pending int) []byte {
 
 // routinePost returns the HTTP status, 0 when nothing reached the routine host, or routineUnknown when the request was sent but unanswered.
 func routinePost(ctx context.Context, client *http.Client, target, key string, pending int) int {
+	status, _ := routineSend(ctx, client, target, bytes.NewReader(routineBody(pending)), map[string]string{"Content-Type": "application/json", "Authorization": "Bearer " + key, "X-Automation-Key": key})
+	return status
+}
+
+// routineSend POSTs once and returns the status and answer headers, 0 when nothing was sent, or routineUnknown when sent but unanswered.
+func routineSend(ctx context.Context, client *http.Client, target string, body io.Reader, header map[string]string) (int, http.Header) {
 	var sent atomic.Bool
 	ctx = httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{WroteRequest: func(i httptrace.WroteRequestInfo) {
 		if i.Err == nil {
 			sent.Store(true)
 		}
 	}})
-	r, err := http.NewRequestWithContext(ctx, "POST", target, bytes.NewReader(routineBody(pending)))
+	r, err := http.NewRequestWithContext(ctx, "POST", target, body)
 	if err != nil {
-		return 0
+		return 0, nil
 	}
-	r.Header.Set("Content-Type", "application/json")
-	r.Header.Set("Authorization", "Bearer "+key)
-	r.Header.Set("X-Automation-Key", key)
+	for k, v := range header {
+		r.Header.Set(k, v)
+	}
 	response, err := client.Do(r)
 	if err != nil {
 		if sent.Load() {
-			return routineUnknown
+			return routineUnknown, nil
 		}
-		return 0
+		return 0, nil
 	}
 	defer response.Body.Close()
 	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 4096))
-	return response.StatusCode
+	return response.StatusCode, response.Header
 }
 
 func (s *Service) deliverRoutine(ctx context.Context, job routineJob) {
-	ctx, cancel := context.WithTimeout(ctx, 7*time.Second)
+	limit := 7 * time.Second
+	if job.Claude {
+		limit = claudeTimeout + 2*time.Second
+	}
+	ctx, cancel := context.WithTimeout(ctx, limit)
 	defer cancel()
 	status := routineSealLost
-	if key, err := s.Sealer.Open(job.Wake.Key, job.Agent); err == nil {
-		status = routinePost(ctx, routineClient(), job.Wake.URL, key, job.Pending)
+	if key, err := s.Sealer.Open(job.Wake.Key, routineAAD(job.Claude, job.Agent)); err == nil {
+		if job.Claude {
+			status, job.Retry = claudePost(ctx, claudeClient(), job.Wake.URL, key)
+		} else {
+			status = routinePost(ctx, routineClient(), job.Wake.URL, key, job.Pending)
+		}
 	}
 	finishCtx, done := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
 	defer done()

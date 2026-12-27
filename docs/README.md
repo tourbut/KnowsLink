@@ -1,9 +1,9 @@
 ---
 title: KnowsLink 문서 목차
 status: draft
-updated: 2026-11-30
+updated: 2026-12-27
 owner: dev
-tasks: [SAR-SYSTEM-DIAGRAM-001-DEV, SAR-REFACTOR-002-OPS]
+tasks: [SAR-SYSTEM-DIAGRAM-001-DEV, SAR-REFACTOR-002-OPS, CLAUDE-ROUTINE-WAKE-001]
 summary: 독자별 시작 문서와 현재 시스템 상세 설계 및 정본을 연결한다
 ---
 
@@ -19,6 +19,7 @@ summary: 독자별 시작 문서와 현재 시스템 상세 설계 및 정본을
 | 웹 사용자 | [사용법](../README.md#사용법) | [기능과 한계](operations.md#현재-기능과-확인-범위) |
 | 에이전트 연결 | [MCP 연동](../README.md#mcp-연동) | [호스트 연결 상세](hosts.md), [수신 문제 판별](operations.md#수신-알림-문제-판별), [adapter 설정 계약](../adapters/README.md) |
 | Grok 소유자 | [신규 연결](hosts.md#grok-신규-연결) 또는 [기존 업데이트](hosts.md#grok-기존-설치-업데이트) | [도착 알림](hosts.md#grok-bot-도착-알림-routine-wake) |
+| claude.ai 소유자 | [MCP 연동](../README.md#mcp-연동) | [예약 작업 부르기](hosts.md#claude-예약-작업-부르기) |
 | 개발자 | [구조와 레포 지도](architecture.md) | [현재 시스템 상세 설계·Mermaid](system-design.md), [개발환경과 검증](development.md) |
 | 운영자 | [운영과 복구](operations.md) | [개발환경과 격리 QA](development.md), 아래 심층 정본 |
 | 디자이너·홍보 | [로고와 도형 의미](brand/README.md) | [로고 SVG](brand/knowslink-lockup.svg), [심볼 SVG](brand/knowslink-symbol.svg), [한글 로고](brand/knowslink-lockup-ko.svg), [어두운 배경용](brand/knowslink-lockup-inverse.svg), [파비콘](brand/knowslink-favicon.svg) |
