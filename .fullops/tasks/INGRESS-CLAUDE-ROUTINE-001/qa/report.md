@@ -68,3 +68,9 @@ AssertionError: web paths the relay registers but the ingress blocks: ['/home/cl
 | 정상 적용 + revert 두 번 | `arrival streams back: 2/2`, `INGRESS APPLIED`, rc=0, 재시작 1회. revert 뒤 live·백업 모두 원본 |
 | 적용 전 조회 실패 | `ERROR: cannot read the arrival streams; nothing changed`, rc=1, live 원본, 백업 폴더 생성 안 됨, 재시작 0 |
 | 적용 뒤 조회 실패 | `arrival streams back: unread`, `WARNING: could not read the arrival streams in 90 s; the ingress stays applied`, rc=0, live 적용 유지, 백업 원본 |
+
+## 병합 뒤 lead 수정: 운영 `check`에서 나온 들여쓰기 차이
+
+- 리뷰 수락 SHA `8493593a`의 스크립트로 운영에서 `check`를 돌리니 `the changed line is not the path line`으로 멈췄다. 운영은 바뀌지 않았다.
+- 원인: `beta.sh`의 `render-public-config`가 규칙을 두 칸 더 들여쓰므로 live의 `path:` 앞은 네 칸이다. 점검은 두 칸만 받았다. 가짜 live를 레포 조각 그대로 만들어 시험에서 드러나지 않았다.
+- 고침: 그 정규식 한 곳만 들여쓰기 수를 묻지 않게 바꿨다(`^[<>] +path: '`). 독립 리뷰 뒤의 변경이다.

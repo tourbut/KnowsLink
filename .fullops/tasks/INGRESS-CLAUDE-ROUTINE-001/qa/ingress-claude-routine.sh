@@ -92,7 +92,7 @@ print("candidate: live relay rule + claude-routine piece, nothing else")
 PY
   local changed; changed=$({ diff "$LIVE" "$CAND" || true; } | grep -c '^[<>]' || true)
   echo "changed lines: $changed"; [ "$changed" = 2 ] || die "candidate differs from live in more than the path line"
-  { diff "$LIVE" "$CAND" || true; } | grep '^[<>]' | grep -vq "^[<>]   path: '" && die "the changed line is not the path line"
+  { diff "$LIVE" "$CAND" || true; } | grep '^[<>]' | grep -vqE "^[<>] +path: '" && die "the changed line is not the path line"
   CF_IMAGE=$(docker inspect -f '{{.Config.Image}}' "$CF") || die "$CF is not there"
   cf() { docker run --rm --network none --user "$(id -u):$(id -g)" -v "$W:/w:ro" "$CF_IMAGE" "$@"; }
   cf tunnel --config /w/config.yml ingress validate || die "ingress validate failed"
