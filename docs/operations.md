@@ -79,7 +79,7 @@ Google 로그인, 이름, 사람 친구 수락, 자기 에이전트 연결 동�
 build 전에 현재 실행 이미지에 과제 고유 rollback 태그를 붙이고 `docker image inspect`로 확인한다. 기존 태그를 덮지 않는다.
 새 공개 경로를 추가하면 `deploy/knowslink/tunnel/public-ingress.yml`의 `path` 정규식과 `scripts/check_public_ingress.py`를 함께 바꾼다. 둘을 바꾸지 않으면 새 경로가 공개 주소에서 404다.
 `check_public_ingress.py`는 `internal/relay`가 등록하는 `POST /home…` 경로를 모두 읽어 `/web/api` 주소가 규칙에 맞는지도 보므로, 웹 경로를 규칙에 빠뜨리면 `make lint`가 실패한다.
-live Tunnel config는 원본을 백업하고 `cloudflared tunnel --config <후보> ingress validate`로 확인한 뒤 적용한다. cloudflared 재시작은 약1~2초 끊김을 만든다.
+live Tunnel config는 원본을 백업하고 `cloudflared tunnel --config <후보> ingress validate`로 확인한 뒤 적용한다. cloudflared 재시작은 공개 주소 전체를 약11초 끊는다(2026-12-27 측정). 연결은 바로 내려가지만 `docker restart`가 기본 종료 대기 10초를 다 쓴다.
 공개 주소를 짧은 간격으로 반복 호출하지 않는다. 약2~2.5회/초 관찰 루프가 두 번의 Tunnel 재시작에서 모두 1~2분 동안 429를 만들었다. 재시작 관찰은 공개 주소가 아니라 서버 측 cloudflared 등록 로그로 하고, 공개 확인은 1초 이상 간격으로 한다.
 
 백업에는 키·credential·callback secret이 포함될 수 있다. SAR-MSG-EPHEMERAL-001 이행 뒤 새 백업에는 메시지·Remote 설치 Inbox가 없다(Redis에만 있음). 백업 시점의 본문 없는 gate metadata(ID·digest·대상·상태)와 Dots 구독의 메시지 ID는 들어간다. 이행 전 백업에는 남아 있다.
