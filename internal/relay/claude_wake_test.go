@@ -274,3 +274,80 @@ func TestClaudeGuardDeniesEveryToolButReading(t *testing.T) {
 		}
 	}
 }
+
+// A 429 rest survives the waiting set emptying, a new arrival and a switch off and on.
+func TestClaudeRoutineRestOutlivesANewArrival(t *testing.T) {
+	st, _, agent, arrive, now := claudeFixture(t)
+	arrive(firstID, now)
+	job, _ := st.claimRoutine(now)
+	job.Retry = "600"
+	st.finishRoutine(*job, 429, now)
+	st.Messages[firstID].Receipt.State = "delivered"
+	if again, _ := st.claimRoutine(now.Add(time.Minute)); again != nil {
+		t.Fatal("read text rang")
+	}
+	if err := st.switchClaudeRoutine("agent_b", agent, false, now.Add(time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.switchClaudeRoutine("agent_b", agent, true, now.Add(time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	arrive(secondID, now.Add(8*time.Minute))
+	if again, next := st.claimRoutine(now.Add(8 * time.Minute)); again != nil || !next.Equal(now.Add(10*time.Minute)) {
+		t.Fatalf("a new arrival cut the rest short: next=%v", next)
+	}
+	if v := st.claudeViews(st.humanAgents("agent_b"), now.Add(8*time.Minute), "ko")[0]; v.State != "rest" {
+		t.Fatalf("rest no longer shown: %+v", v)
+	}
+	if again, _ := st.claimRoutine(now.Add(10 * time.Minute)); again == nil {
+		t.Fatal("the arrival did not ring after the rest")
+	}
+}
+
+// Text that arrives while a call is in flight, after the announced set was read, still rings once the call ends.
+func TestRoutineArrivalDuringCallIsNotLost(t *testing.T) {
+	for _, claude := range []bool{false, true} {
+		st, sealer, agent, arrive, now := routineFixture(t)
+		if err := st.storeRoutine(sealer, "agent_b", agent, map[bool]string{false: routineTestURL, true: claudeTestURL}[claude], map[bool]string{false: routineTestKey, true: claudeTestKey}[claude], claude, now); err != nil {
+			t.Fatal(err)
+		}
+		arrive(firstID, now)
+		job, _ := st.claimRoutine(now)
+		st.Messages[firstID].Receipt.State = "delivered"
+		st.claimRoutine(now.Add(5 * time.Second))
+		arrive(secondID, now.Add(6*time.Second))
+		st.claimRoutine(now.Add(7 * time.Second))
+		st.finishRoutine(*job, 200, now.Add(10*time.Second))
+		if again, _ := st.claimRoutine(now.Add(routineSpacing)); again == nil {
+			t.Fatalf("claude=%v: the arrival during the call never rang", claude)
+		}
+	}
+}
+
+// A task stopped by 400 or 403 resumes on the saved token; only an unreadable token needs a new registration.
+func TestClaudeRoutineResumesAfterStop(t *testing.T) {
+	for _, status := range []int{400, 403, routineSealLost} {
+		st, _, agent, arrive, now := claudeFixture(t)
+		arrive(firstID, now)
+		job, _ := st.claimRoutine(now)
+		st.finishRoutine(*job, status, now)
+		later := now.Add(routineSpacing)
+		err := st.switchClaudeRoutine("agent_b", agent, true, later)
+		if status == routineSealLost {
+			if err == nil || err.Error() != "claude_reregister" {
+				t.Fatal("a lost token resumed", err)
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatal(status, err)
+		}
+		if v := st.claudeViews(st.humanAgents("agent_b"), later, "ko")[0]; v.State != "ok" {
+			t.Fatalf("%d: %+v", status, v)
+		}
+		arrive(secondID, later)
+		if again, _ := st.claimRoutine(later); again == nil {
+			t.Fatal(status, "a resumed task did not ring")
+		}
+	}
+}

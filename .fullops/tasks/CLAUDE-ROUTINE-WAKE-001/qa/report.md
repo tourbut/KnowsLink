@@ -18,7 +18,7 @@ summary: 메시지 도착 때 relay가 claude.ai 예약 작업 fire API를 부�
 - 격리: routine 호출을 `remoteListen` 옆 goroutine에서 한다(동시에 최대 4개). 끝나면 `pg_notify`로 loop를 깨운다. HTTP는 transaction 밖에서 한다. 종료할 때는 진행 중 호출을 기다린다.
 - 웹: `POST /home/claude-routine-set|switch|remove`. 등록·켜기·지우기는 5분 재인증이 필요하다. 끄기는 필요 없다. 등록에는 사용량 동의(`consent=yes`)와 보내기 막는 저장소 확인(`guard=yes`, 서버가 검사)이 필요하다. 끄기는 토큰을 남긴다. 다시 켜면 꺼진 동안 온 글로는 부르지 않는다. 지우면 봉인된 토큰도 지운다.
 - 화면: React `ClaudeRoutines`, HTML 템플릿 `#claude-routines`, ko/en 문구. 7단계 안내와 복사할 수 있는 `.claude/settings.json`·지시문이 있다. 상태는 켜짐, 꺼짐, 쉬는 중(풀리는 시각), 멈춤(까닭), 마지막 성공, 결과 모름이다.
-- deny 규칙: `claudeGuard()`가 만든다. 공식 tools-reference에 있는 내장 도구 가운데 밖으로 보내거나 쓰는 19개와, 원격 도구 목록에서 `knowslink_receive`·`knowslink_status`를 뺀 전부(`mcp__*__<도구>`)를 막는다. 원격 도구가 새로 생기면 자동으로 막힌다. 시험이 이 성질을 확인한다.
+- deny 규칙: `claudeGuard()`가 만든다. 공식 tools-reference에 있는 내장 도구 가운데 밖으로 보내거나 쓰거나 스스로 다시 깨어나는 21개와, 원격 도구 목록에서 `knowslink_receive`·`knowslink_status`를 뺀 전부(`mcp__*__<도구>`)를 막는다. 원격 도구가 새로 생기면 자동으로 막힌다. 시험이 이 성질을 확인한다.
 
 ## 검증
 
@@ -64,3 +64,18 @@ migration 없음. 새 키 없음(`KNOWSLINK_SEAL_KEY`가 이미 있음). 멈춤�
 ## lint 경고
 
 SIZE-001·SIZE-002는 경고다. 추가 줄의 절반 넘게가 시험(단위 280줄, 통합 약 170줄), ko/en 문구, 생성된 `dict.json`이다. 화면·라우트·엔진은 한 기능이라 나누지 않았다. 이미 상한을 넘던 파일(`human_http.go`, `remote_auth.go`, `agents.jsx` 등)을 나누는 일은 이 과제 범위 밖이다.
+
+## 1차 수정 (round 1)
+
+lead가 찾은 세 결함과 deny 추가를 고쳤다.
+
+| 결함 | 고친 곳 | 수정 전 실패한 시험 |
+|---|---|---|
+| 429 쉼 무시: 쉬는 동안 집합이 비고 새 글이 오면 `Next`를 2분 간격으로 덮어씀. 화면 "쉬는 중"도 사라짐 | `claimWake`가 새 집합을 잡을 때 `Next`를 앞당기지 않는다(2분 간격보다 늦으면 그대로). 끄고 켜도 `Next`는 남는다. Grok의 시간 창 대기도 같이 지켜진다 | `TestClaudeRoutineRestOutlivesANewArrival` |
+| 호출 중 새 도착 놓침 | 호출 중(lease)에는 대기 집합이 비어도 `Pending`을 지우지 않는다. 끝낼 때 `job.Wake.Pending`만 알린 것으로 적는다. lease 만료 때도 그 호출의 집합만 포기한다. Grok도 같다 | `TestRoutineArrivalDuringCallIsNotLost`(Grok에서 먼저 실패) |
+| 멈춘 뒤 토큰 재입력 필요 | 멈춘 작업에 "다시 켜기"(5분 재인증)를 보인다. 저장된 토큰으로 다시 시작하고, 멈춰 있던 동안 온 글로는 부르지 않는다. 토큰을 열 수 없으면(`routineSealLost`) `claude_reregister`로 거절하고 버튼을 숨긴다. 멈춤 까닭 문구(400·403·그 밖)를 ko/en으로 고쳤다 | `TestClaudeRoutineResumesAfterStop` |
+
+- `claudeBuiltinDeny`에 `McpEvents`와 `ScheduleWakeup`을 더했다. deny 시험은 그대로 통과한다.
+- 기존 `Routine`·`Claude` 단위 시험과 격리 통합 시험(`Routine|TestRemote|TestHuman|TestWebAPI|Storage|Reseal`, ok 10.1s)은 기대 값을 바꾸지 않고 통과했다. `go test ./internal/relay` 통과. `cd web && npm test`(19/19), `npm run build` 통과.
+- 시험용 컨테이너 `kl-claudewake-pg`·`kl-claudewake-redis`와 그 익명 volume은 이름을 지정해 지웠다.
+- 같은 꼴: `grep -n 'w.Seen, w.Pending = w.Pending' internal/relay/*.go` → `finishRoutine`·`finishClaude`(고침), lease 만료 갈래(호출 중 `Pending`을 지우지 않게 해서 함께 고쳐짐).

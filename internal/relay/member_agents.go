@@ -122,6 +122,8 @@ func safeProblem(err error) string {
 		return "예약 작업 주소 형식이 아닙니다. claude.ai/code/routines의 작업에서 Trigger의 API 주소(https://api.anthropic.com/v1/claude_code/routines/trig_…/fire)를 그대로 붙여 넣으세요. 저장된 설정은 그대로입니다."
 	case "claude_key":
 		return "토큰 형식이 아닙니다. 작업을 만들 때 한 번 보인 sk-ant-oat01-로 시작하는 토큰을 공백 없이 붙여 넣으세요. 저장된 설정은 그대로입니다."
+	case "claude_reregister":
+		return "저장된 토큰을 열 수 없어 다시 켤 수 없습니다. 토큰을 넣어 다시 등록하세요. 저장된 설정은 그대로입니다."
 	case "claude_guard":
 		return "보내기를 막는 저장소를 골랐는지 확인해야 등록할 수 있습니다. 저장된 설정은 그대로입니다."
 	case "routine_consent":

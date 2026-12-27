@@ -130,12 +130,12 @@ React 웹 앱([intent](../planning/intents/SAR-WEB-ASTRYX-001.md))이 쓰는 JSO
 | 경로 | 입력과 결과 | 경계 |
 |---|---|---|
 | POST `/home/claude-routine-set` | 회원 세션, `agent`·URL·토큰·사용량 동의·송신 차단 레포 확인 → 303 내 에이전트 | 5분 재확인 필요. 자기 원격 agent만. 레포 확인이 없으면 서버가 거부한다 |
-| POST `/home/claude-routine-switch` | 회원 세션, `agent`·켜기/끄기 → 303 | 끄기는 재확인 없이 토큰을 남긴다. 켜기는 5분 재확인이 필요하고 꺼진 동안 온 메시지로 몰아 부르지 않는다 |
+| POST `/home/claude-routine-switch` | 회원 세션, `agent`·켜기/끄기 → 303 | 끄기는 재확인 없이 토큰을 남긴다. 켜기는 5분 재확인이 필요하고 꺼진 동안 온 메시지로 몰아 부르지 않는다. 멈춘 작업도 저장된 토큰으로 다시 켠다(토큰을 열 수 없으면 `claude_reregister` 거부). 429 쉼은 남는다 |
 | POST `/home/claude-routine-remove` | 회원 세션, `agent` → 303 | 봉인 토큰을 지운다 |
 
 - **형식:** URL은 정확히 `https://api.anthropic.com/v1/claude_code/routines/trig_…/fire`(다른 host·path·query·port·userinfo 거부), 토큰은 `sk-ant-oat01-…`.
 - **발신:** POST, 빈 body, 헤더는 `Authorization: Bearer <token>`·`anthropic-version: 2023-06-01`뿐이다. `X-Automation-Key`·본문·발신자·이름·ID는 없다. redirect 거부, 30초 timeout(세션 생성이 5초를 넘을 수 있다), lease 45초. DB transaction과 Events 콜백 루프 밖에서 부른다.
-- **판정(Claude만, Grok은 그대로):** 2xx 시작(마지막 성공 기록). 연결 실패·503은 30초 뒤 1회 재시도. 보냈지만 응답 없음·500·그 밖의 5xx는 반복하지 않고 '결과 모름'으로 보인다. 429는 Retry-After(초 또는 HTTP 날짜)까지 쉬고, 없거나 틀리면 다음 시간 창까지, 최대 1시간. 400(작업 일시정지)·401·403·404·410·3xx·열리지 않는 토큰은 다시 등록할 때까지 멈춘다.
+- **판정(Claude만, Grok은 그대로):** 2xx 시작(마지막 성공 기록). 연결 실패·503은 30초 뒤 1회 재시도. 보냈지만 응답 없음·500·그 밖의 5xx는 반복하지 않고 '결과 모름'으로 보인다. 429는 Retry-After(초 또는 HTTP 날짜)까지 쉬고, 없거나 틀리면 다음 시간 창까지, 최대 1시간. 400(작업 일시정지)·401·403·404·410·3xx·열리지 않는 토큰은 멈춘다. 주인이 고친 뒤 "다시 켜기"로 저장된 토큰을 다시 쓰고, 열리지 않는 토큰만 다시 등록한다. 쉼(429)은 기다리던 글이 읽히거나 새 글이 와도 끝까지 지킨다. 호출이 끝나면 그 호출이 알린 집합만 알린 것으로 적어, 호출 중 온 글은 다음에 부른다(Grok도 같다).
 
 ## Orca 봇 사전 승인 — SAR-ORCA-BOT-001-DEV
 

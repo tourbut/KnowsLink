@@ -34,8 +34,8 @@ const (
 )
 
 // claudeBuiltinDeny lists built-in tools (code.claude.com/docs/en/tools-reference) that write files, run commands or
-// send anything out of a called session.
-var claudeBuiltinDeny = []string{"Agent", "Artifact", "Bash", "CodeHost", "CronCreate", "Edit", "Monitor", "NotebookEdit", "PowerShell", "PushNotification", "REPL", "RemoteTrigger", "SendMessage", "SendUserFile", "ShareOnboardingGuide", "WebFetch", "WebSearch", "Workflow", "Write"}
+// send anything out of a called session, or let it keep waking itself (McpEvents, ScheduleWakeup) and spend usage.
+var claudeBuiltinDeny = []string{"Agent", "Artifact", "Bash", "CodeHost", "CronCreate", "Edit", "McpEvents", "Monitor", "NotebookEdit", "PowerShell", "PushNotification", "REPL", "RemoteTrigger", "ScheduleWakeup", "SendMessage", "SendUserFile", "ShareOnboardingGuide", "WebFetch", "WebSearch", "Workflow", "Write"}
 
 // claudeReadable are the only KnowsLink tools a called session keeps; every other remote tool, new ones included, is denied.
 var claudeReadable = []string{"knowslink_receive", "knowslink_status"}
@@ -67,17 +67,21 @@ func (st *State) removeClaudeRoutine(owner, agent string) error {
 	return st.dropRoutine(owner, agent, true)
 }
 
-// switchClaudeRoutine turns a saved task off (the sealed token stays) or on again; text that arrived while it was off
-// does not ring on resume, only the next new arrival does.
+// switchClaudeRoutine turns a saved task off (the sealed token stays) or on again, also after a stop the owner fixed on
+// claude.ai (paused task, permission); only an unreadable token needs a new registration. Text that arrived while it was
+// off or stopped does not ring on resume, only the next new arrival does, and a 429 rest stays.
 func (st *State) switchClaudeRoutine(owner, agent string, on bool, now time.Time) error {
 	a, w := st.Agents[agent], st.wakes(true)[agent]
 	if a == nil || a.Owner != owner || w == nil || w.URL == "" {
 		return fault("sender_not_allowed")
 	}
+	if on && w.Broken && w.Result == routineSealLost {
+		return fault("claude_reregister")
+	}
 	// Dropping the lease makes a call still in flight finish without touching the new state.
 	w.Off, w.Lease, w.LeaseUntil, w.Pending = !on, "", time.Time{}, ""
 	if on {
-		w.Seen = st.eventPending(agent, now)
+		w.Broken, w.Seen = false, st.eventPending(agent, now)
 	}
 	return nil
 }
@@ -85,20 +89,20 @@ func (st *State) switchClaudeRoutine(owner, agent string, on bool, now time.Time
 // finishClaude judges a fire answer: 2xx started a session; no connection or 503 retries once after 30 s; an unknown answer
 // or another 5xx is not repeated, since a session may exist; 429 rests until Retry-After; 400/401/403/404/410, a redirect
 // or a lost key stops until the owner registers again.
-func (st *State) finishClaude(w *routineWake, retry string, status int, now time.Time) {
+func (st *State) finishClaude(w *routineWake, job routineJob, status int, now time.Time) {
 	switch {
 	case status >= 200 && status < 300:
 		w.LastOK = now
 	case status == 400 || status == 401 || status == 403 || status == 404 || status == 410 || status >= 300 && status < 400 || status == routineSealLost:
 		w.Broken = true
 	case status == 429:
-		w.Next, w.Attempts = claudeRest(retry, w.Window.Add(time.Hour), now), 0
+		w.Next, w.Attempts = claudeRest(job.Retry, w.Window.Add(time.Hour), now), 0
 		return
 	case (status == 0 || status == 503) && w.Attempts < 2:
 		w.Next = now.Add(routineRetry)
 		return
 	}
-	w.Seen, w.Pending = w.Pending, ""
+	w.Seen, w.Pending = job.Wake.Pending, ""
 }
 
 // claudeRest reads Retry-After as seconds or an HTTP date; a missing or unreadable value waits for fallback. The result

@@ -509,9 +509,9 @@ function GuardCheck({label}) {
 }
 
 const CLAUDE_CAUSE = {
-  paused: '작업이 일시 정지되어 있습니다(400). claude.ai에서 작업을 다시 켠 뒤 여기서 다시 등록하세요.',
+  paused: '작업이 일시 정지되어 있습니다(400). claude.ai에서 작업을 다시 켠 뒤 여기서 다시 켜기를 누르세요.',
   mismatch: '토큰이 이 작업과 맞지 않습니다(401). 작업에서 새 토큰을 만들어 다시 등록하세요.',
-  forbidden: '이 계정에 예약 작업 권한이 없습니다(403).',
+  forbidden: '이 계정에 예약 작업 권한이 없습니다(403). 권한을 고친 뒤 다시 켜기를 누르세요.',
   missing: '작업을 찾을 수 없습니다(404). 주소를 확인해 다시 등록하세요.',
   redirect: '주소가 다른 곳으로 넘겨졌습니다. 주소를 확인해 다시 등록하세요.',
   seal: '저장된 토큰을 열 수 없습니다. 다시 등록하세요.',
@@ -561,6 +561,7 @@ function ClaudeRoutines({data}) {
         {data.ClaudeRoutines.map(r => {
           const a = r.Agent;
           const v = {'name .Agent.Name': agentName(lang, a.Name), '.Agent.Short': a.Short};
+          const on = r.On && r.State !== 'stopped'; // a stopped task offers "turn on again" on its saved token
           const state = {
             ok: t('켜짐'),
             off: t('꺼짐 (토큰은 남아 있습니다)'),
@@ -578,15 +579,17 @@ function ClaudeRoutines({data}) {
                       {t('API 주소 끝')} <Code>{r.Tail}</Code> / {state}
                       {r.LastOK && <> {t('/ 마지막 성공 {{.LastOK}}', {'.LastOK': r.LastOK})}</>}
                     </Text>
-                    {r.State === 'stopped' && <P>{t(CLAUDE_CAUSE[r.Cause] ?? '예약 작업이 호출을 거부했습니다. 작업을 확인하고 다시 등록하세요.')}</P>}
+                    {r.State === 'stopped' && <P>{t(CLAUDE_CAUSE[r.Cause] ?? '예약 작업이 호출을 거부했습니다. 작업을 고친 뒤 다시 켜거나 다시 등록하세요.')}</P>}
                     {r.Unknown && <P>{t('마지막 호출의 결과를 모릅니다. claude.ai에서 새 대화가 떴는지 확인하세요. 같은 글로 다시 부르지 않습니다.')}</P>}
-                    <ActionForm action="/home/claude-routine-switch" hidden={{agent: a.ID, on: r.On ? 'no' : 'yes'}}>
-                      {r.On ? (
-                        <Submit label={t('끄기')} aria={t('예약 작업 부르기 끄기: {{name .Agent.Name}} / {{.Agent.Short}}', v)} />
-                      ) : (
-                        <Submit label={t('다시 켜기')} aria={t('예약 작업 부르기 다시 켜기: {{name .Agent.Name}} / {{.Agent.Short}}', v)} />
-                      )}
-                    </ActionForm>
+                    {r.Cause !== 'seal' && (
+                      <ActionForm action="/home/claude-routine-switch" hidden={{agent: a.ID, on: on ? 'no' : 'yes'}}>
+                        {on ? (
+                          <Submit label={t('끄기')} aria={t('예약 작업 부르기 끄기: {{name .Agent.Name}} / {{.Agent.Short}}', v)} />
+                        ) : (
+                          <Submit label={t('다시 켜기')} aria={t('예약 작업 부르기 다시 켜기: {{name .Agent.Name}} / {{.Agent.Short}}', v)} />
+                        )}
+                      </ActionForm>
+                    )}
                     <ActionForm action="/home/claude-routine-remove" hidden={{agent: a.ID}}>
                       <VStack gap={2}>
                         <Muted>{t('지우면 저장된 토큰도 함께 지워집니다.')}</Muted>

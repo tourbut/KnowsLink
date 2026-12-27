@@ -224,12 +224,18 @@ func (st *State) claimWake(agent string, w *routineWake, claude bool, now time.T
 	}
 	pending := st.eventPending(agent, now)
 	if pending == "" {
-		w.Seen, w.Pending = "", ""
+		// A call in flight keeps the set it announced, so its finish marks only that set and a later arrival still rings.
+		if w.Lease == "" {
+			w.Seen, w.Pending = "", ""
+		}
 		return nil
 	}
 	if w.Pending == "" && routineFresh(pending, w.Seen) {
 		w.Pending, w.Attempts = pending, 0
-		w.Next = w.Last.Add(routineSpacing)
+		// A 429 rest (a Next beyond the spacing) outlives the set it interrupted.
+		if spaced := w.Last.Add(routineSpacing); w.Next.Before(spaced) {
+			w.Next = spaced
+		}
 	}
 	if w.Pending == "" {
 		return nil
@@ -279,7 +285,7 @@ func (st *State) finishRoutine(job routineJob, status int, now time.Time) {
 	w.Lease, w.LeaseUntil = "", time.Time{}
 	w.Result = status
 	if job.Claude {
-		st.finishClaude(w, job.Retry, status, now)
+		st.finishClaude(w, job, status, now)
 		return
 	}
 	switch {
@@ -294,7 +300,7 @@ func (st *State) finishRoutine(job routineJob, status int, now time.Time) {
 		w.Next = now.Add(routineRetry)
 		return
 	}
-	w.Seen, w.Pending = w.Pending, ""
+	w.Seen, w.Pending = job.Wake.Pending, ""
 }
 
 // routineBody is the whole POST body: a fixed instruction and the waiting count, never text, sender or message IDs.
