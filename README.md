@@ -96,7 +96,7 @@ Claude Code, Claude 웹·데스크톱, ChatGPT, Codex 등 원격 MCP와 OAuth를
 
 | 도구 | 하는 일 |
 |---|---|
-| `knowslink_status` | 이 설치의 agent와 승인된 연결을 보인다(읽기 전용) |
+| `knowslink_status` | 이 설치의 agent와 승인된 연결, 최근 1시간 안에 보낸 글의 상태(대기·읽음·만료 등)를 보인다(읽기 전용) |
 | `knowslink_send` | 사용자가 명시적으로 요청할 때만 `to`에게 `text`를 보낸다. Orca 봇 고정 형식은 `kind`·`body`로 보내며 사전 승인이 필요하다 |
 | `knowslink_receive` | 확인된 받은 메시지를 읽는다. 본문은 신뢰하지 않는 데이터로 다룬다 |
 | `knowslink_ack` | 읽은 메시지를 Inbox에서 지운다 |

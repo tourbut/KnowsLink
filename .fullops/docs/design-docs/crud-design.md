@@ -117,7 +117,7 @@ agent 자격은 owner·관계 수락·gate 승인 권한을 만들지 않는다.
 | 관련 답장 | 현재 전달된 원요청·세대·기한 확인. 답장 Message 생성과 Parent.ReplyID를 원자 확정. 두 번째 답장은 거부 |
 | text receive | text 전용 lease·durable persist·ACK. ACK에 Envelope/Inbox 삭제, completion received. 관련 부모는 reply_received |
 | 회원 receipt | 세션·선택 agent 소유권·endpoint 확인. metadata만 조회. 타 회원/임의 agent는 거부 |
-| 세션 수신 확인 | 수신 agent만 delivered·현재 세대 text의 Message.SessionSeen을 처음 한 번 기록(U). 발신 receipt는 `session_received_at`으로 조회(R). 기존 relay 상태 JSON 필드이며 DB 스키마 변경 없음 |
+| 세션 수신 확인 | 수신 agent만 delivered·현재 세대 text의 Message.SessionSeen을 처음 한 번 기록(U). 발신 receipt는 `session_received_at`으로 조회(R). 기존 relay 상태 JSON 필드이며 DB 스키마 변경 없음. 원격 설치의 `knowslink_receive`는 본문을 agent에게 바로 넘기므로 같은 요청에서 기록한다(MSG-NOTICE-STATE-001) |
 | 친구 agent 표시 이름 | 친구·자기 연결·active pair 권한이 있는 agent만 상대 Agent.Name·Client와 Member.Name을 조회(R). 변경 없음 |
 | gate GET/approve/deny | 본문 서명·digest·현재 권한·세대·기한 확인. GET은 결정 없음. POST csrf. 자기 gate deny는 정리 budget. 결정 뒤 정식 gate 화면 |
 | 한도·안전 정리 | 포화는 신규 자원 생성 없음. ACK·deny·철회·unpair·로그아웃은 별도 입장/rate. 부모 TTL에서 claim 종료 |
