@@ -129,3 +129,17 @@ UI 파일을 바꿨으면 `디자인 스킬: <스킬>(<단계>), …`나 `디자
 결함을 고쳤으면 `같은 꼴: <찾은 명령> → <결과>` 한 줄로 같은 결함이 다른 자리에도 있는지 찾은 것을 적는다. 찾지 않았으면 `같은 꼴: 없음(<사유>)`이다.
 lint DEP-001이 있으면 파일별 의존성 변경 여부·필요성·표준 라이브러리 대안을 적는다. 의존성 변경이 없으면 그 근거를 적는다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+### dev 보고 (2026-12-27)
+
+- 브랜치 / SHA: `fullops/dev` / 구현 `cca40ef7`(기준 `1845716c`)
+- 변경 이유: 메시지가 오면 relay가 주인의 claude.ai 예약 작업 fire API를 본문 없이 부른다. Grok 엔진(`routine_wake.go`)을 넓혔고 Claude 쪽은 `claude_wake.go`에 있다. 상태는 `remoteState.Claude` 새 필드에 둔다. 테이블·migration·키는 새로 만들지 않았다
+- 검토 필요: 호출을 Events loop 옆 goroutine(동시에 최대 4개)으로 옮겼다. Grok 호출도 같이 옮겨졌다(`remote_events.go`). 끄기는 재인증 없이 된다. 내장 도구 deny 목록 19개는 공식 tools-reference 표에서 골랐다
+- 검증: 단위 시험(주소·토큰 거절, 본문 없는 요청, redirect, 판정 12가지, Retry-After 8가지, 묶기·켜기·끄기, deny 규칙), 격리 Postgres 통합 시험(재인증·확인·남의 에이전트 거절, 토큰이 화면·web API에 없음, 느린 서버에서 두 호출이 같이 시작, 송신 지연 없음), 기존 Grok 시험 기대 값 그대로 통과, 390px에서 넘침 없음, `fullops lint` 통과
+- 못 한 것: 실제 claude.ai가 예약 작업 세션에 저장소 deny를 적용하는지(공식 문서는 예약 작업을 따로 말하지 않음), 실제 `api.anthropic.com` 호출. 배포 뒤 주인이 확인한다
+- 스스로 정한 선택과 되돌리기: Claude 등록을 Grok 맵과 다른 필드에 두었다(옛 relay가 무시하고 지우므로 되돌려도 Anthropic 주소로 Grok 요청이 가지 않는다). 다시 등록할 때는 지금 기다리는 글로도 부른다(Grok과 같음). 다시 켤 때는 꺼진 동안 온 글로 부르지 않는다. 500과 응답 모름은 "결과 모름"으로 보이고, 503은 그렇게 보이지 않는다. 되돌리려면 이 커밋들을 revert하면 된다
+- 배포: migration 없음, 새 키 없음, 멈춤은 평소 재시작과 같다. a0dabb97로 되돌리면 Claude 등록은 사라지고 다시 올린 뒤 주인이 다시 등록한다
+- 산출물: [report.md](../tasks/CLAUDE-ROUTINE-WAKE-001/qa/report.md), `docs/hosts.md`, `adapters/README.md`, D03·D05·D07
+- 디자인 스킬: 없음(같은 화면의 Grok `Routines` 카드, `ConsentForm`, `ActionForm`, `Field`, `Banner`, `CodeBlock`, `mcp-steps` 목록만 다시 썼고 새 토큰·스타일은 없다. `fullops-frontend` 스킬은 부르지 않았다)
+- 같은 꼴: 없음(결함 수정이 아니라 새 기능)
+- 남은 일: 운영 배포(lead 승인), 배포 뒤 주인 시험(deny 적용, 실제 호출 1회)
