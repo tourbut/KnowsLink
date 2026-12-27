@@ -341,9 +341,10 @@ export async function noticeConnect(
             (g) => page(true, () => ok(g)),
             (e: Error) => page(false, () => no(e)),
           );
-        const page = (done: boolean, sent: () => void) =>
+        const page = (done: boolean, sent: () => void) => {
+          if (res.destroyed) return sent(); // The browser left during the exchange.
           res
-            .once("close", sent) // Also when the browser left before the page.
+            .once("close", sent)
             .writeHead(done ? 200 : 400, {
               "content-type": "text/html; charset=utf-8",
               "cache-control": "no-store",
@@ -355,6 +356,7 @@ export async function noticeConnect(
                   : "KnowsLink 알림 연결에 실패했습니다. 명령을 다시 실행하세요."
               }</p>`,
             );
+        };
       });
     });
     show({ event: "approve", url: url.href, minutes: APPROVE_MS / 60000 });
