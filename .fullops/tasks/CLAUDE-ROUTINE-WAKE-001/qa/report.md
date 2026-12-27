@@ -1,10 +1,10 @@
 ---
-title: "CLAUDE-ROUTINE-WAKE-001 검증 보고"
+title: CLAUDE-ROUTINE-WAKE-001 검증 보고
 status: review
 updated: 2026-12-27
 owner: dev
 tasks: [CLAUDE-ROUTINE-WAKE-001]
-summary: "메시지 도착 때 relay가 claude.ai 예약 작업 fire API를 부르는 기능의 구현과 검증"
+summary: 메시지 도착 때 relay가 claude.ai 예약 작업 fire API를 부르는 기능의 구현과 검증
 ---
 
 # CLAUDE-ROUTINE-WAKE-001 검증 보고
