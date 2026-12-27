@@ -3,7 +3,7 @@ title: KnowsLink lint 게이트
 status: draft
 updated: 2026-12-27
 owner: coor
-tasks: [FULLOPS-UPDATE-098, SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.4.4, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.11.0, FULLOPS-UPDATE-2.15.0]
+tasks: [FULLOPS-UPDATE-098, SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.14, FULLOPS-UPDATE-1.4.4, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.11.0, FULLOPS-UPDATE-2.15.0, FULLOPS-UPDATE-2.15.1]
 summary: lint 명령과 변경 규모·의존성·디자인·테스트 증거 기준
 ---
 
@@ -108,7 +108,7 @@ DESIGN-001은 줄 처음의 CSS custom property 선언을 토큰 정의로 허�
 
 `fullops why`로 hook 추적과 이벤트별 실행 표식을 읽는다. status 조회 자체는 실행 근거를 만들지 않는다. `executed`는 호출 완료이며 검증 통과를 뜻하지 않는다. `error`는 hook 오류, `unknown`은 기록 없음·읽기 불가다. mode별 events와 시각을 함께 확인한다.
 
-일반 hook 예외는 작업을 막지 않고 같은 오류 종류를 세션당 한 번 알린다. 정책상 확정 위반의 기존 차단은 유지한다. hook 자체가 실행되지 않거나 기록 저장이 실패하면 알림도 없을 수 있다. unknown을 정상으로 해석하지 않고 lint·review 근거를 확인한다.
+일반 hook 예외는 작업을 막지 않고 같은 오류 종류를 세션당 한 번 알린다. 다만 위험한 git 명령(T-20)과 승인이 필요한 명령(T-21)은 확인할 시간이 모자라면 막는다: 같은 명령을 다시 실행한다. 정책상 확정 위반의 기존 차단은 유지한다. hook 자체가 실행되지 않거나 기록 저장이 실패하면 알림도 없을 수 있다. unknown을 정상으로 해석하지 않고 lint·review 근거를 확인한다.
 
 2.x hook은 같은 실행본의 `fullops hook <호스트>`를 호출한다. `fullops install`이 실행본을 고정 위치(`~/.fullops/bin/`)에 복사한다. 기존 세션의 이미 로드된 명령은 소급 교체되지 않는다. 고정 실행기 설치와 새 세션의 실제 실행 확인을 구분한다. 이전 캐시를 가리켜 실패하는 세션은 작업을 보존하고 새 세션에서 확인한다.
 
