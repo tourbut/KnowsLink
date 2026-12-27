@@ -54,3 +54,17 @@ AssertionError: web paths the relay registers but the ingress blocks: ['/home/cl
 
 - 실제 cloudflared의 `ingress validate`·`ingress rule`과 운영 공개 주소 호출은 운영에서만 된다(lead가 주인 승인 뒤 실행).
 - 로그인 없는 `POST /web/api/home/claude-routine-*`가 401 JSON이라는 기대는 쿠어가 확인한 `routine-set`의 동작에 기댄다.
+
+## 2차 수정: 도착 알림 조회 실패 (round 1)
+
+- 적용 전: `BEFORE=$(streams) || die`로 바꾸고 백업·live 쓰기보다 앞에 두었다. 조회가 실패하면 아무것도 바꾸지 않고 멈춘다.
+- 적용 뒤: `back_again`이 조회 결과를 먼저 받아 실패하면 1을 돌려준다(전에는 파이프 때문에 실패해도 `0/N` 같은 값이 나올 수 있었다). 반복문은 실패를 `unread`로 두고 5초 간격으로 90초까지 다시 읽는다. 끝까지 못 읽으면 WARNING을 찍고 되돌리지 않는다.
+- 다른 동작은 그대로다. 스크립트 sha256 `a640cef31a67f7494c4674e94ced36aa8b23d441cf137aa3e7265cf946e0ebdb`.
+
+1차 가짜 도구에 조회 실패 모드를 더해 돌렸다(시험 live는 이제 base `1c00a694` 규칙으로 만든다. HEAD 규칙에는 조각이 이미 들어 있기 때문이다).
+
+| 경우 | 결과 |
+|---|---|
+| 정상 적용 + revert 두 번 | `arrival streams back: 2/2`, `INGRESS APPLIED`, rc=0, 재시작 1회. revert 뒤 live·백업 모두 원본 |
+| 적용 전 조회 실패 | `ERROR: cannot read the arrival streams; nothing changed`, rc=1, live 원본, 백업 폴더 생성 안 됨, 재시작 0 |
+| 적용 뒤 조회 실패 | `arrival streams back: unread`, `WARNING: could not read the arrival streams in 90 s; the ingress stays applied`, rc=0, live 적용 유지, 백업 원본 |

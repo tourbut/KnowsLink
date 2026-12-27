@@ -26,7 +26,8 @@ sql() { docker exec knowslink-postgres-1 psql -U knowslink -v ON_ERROR_STOP=1 -A
 # Live arrival streams as "<stream> <agent>"; kept in a variable to compare, never printed.
 streams() { sql "select e.key||' '||(e.value->>'Agent') from relay_state r, json_each(coalesce(r.state->'Streams','{}'::json)) e where (e.value->>'Exp')::timestamptz>now()"; }
 back_again() { # agents that had a stream before and hold a new one now; an old entry can outlive the restart, so it does not count
-  streams | BEFORE=$BEFORE awk 'BEGIN{n=split(ENVIRON["BEFORE"],l,"\n");for(i=1;i<=n;i++)if(split(l[i],f," ")==2){old[f[1]]=1;if(!(f[2] in want)){want[f[2]]=1;w++}}} ($2 in want)&&!($1 in old)&&!($2 in got){got[$2]=1;g++} END{print g+0"/"w+0}'
+  local now; now=$(streams) || return 1 # a failed read is not "nothing came back"
+  printf '%s\n' "$now" | BEFORE=$BEFORE awk 'BEGIN{n=split(ENVIRON["BEFORE"],l,"\n");for(i=1;i<=n;i++)if(split(l[i],f," ")==2){old[f[1]]=1;if(!(f[2] in want)){want[f[2]]=1;w++}}} ($2 in want)&&!($1 in old)&&!($2 in got){got[$2]=1;g++} END{print g+0"/"w+0}'
 }
 base_once() { # home 200, /mcp without a token 401
   local h m
@@ -123,6 +124,7 @@ ROUTES
 
 apply() {
   check "$1"
+  BEFORE=$(streams) || die "cannot read the arrival streams; nothing changed"
   mkdir -p -m 0700 "$KEEP"
   if [ -e "$BK" ]; then
     cmp -s "$BK" "$LIVE" || die "a backup from an earlier run differs from live; look before applying"
@@ -131,7 +133,6 @@ apply() {
   fi
   cmp -s "$BK" "$LIVE" || die "backup does not match live"
   echo "backup $BK ($(sha256sum <"$BK" | cut -c1-12))"
-  BEFORE=$(streams || true)
   PROBE=$KEEP/home-probe.log; : >"$PROBE"
   # 1 s, not 0.5 s: about 2 calls a second to the public address drew 429s for minutes (docs/operations.md).
   ( trap - ERR; while :; do echo "$(date -u +%s.%2N) $(code "$URL/")" >>"$PROBE"; sleep 1; done ) &
@@ -144,10 +145,14 @@ apply() {
   fi
   kill $probe 2>/dev/null || true
   awk '{t=$1+0; if($2!=200){if(!s)s=t; e=t; n++} else if(s){g=e-s+1; if(g>m)m=g; s=0}} END{if(s){g=e-s+1; if(g>m)m=g} printf "public home: checks=%d failed=%d longest gap=%.1fs\n", NR, n, m}' "$PROBE"
-  local again=0/0
-  for _ in $(seq 18); do again=$(back_again || echo "?/?"); [ "${again%/*}" = "${again#*/}" ] && break; sleep 5; done
+  local again=unread
+  for _ in $(seq 18); do
+    if again=$(back_again); then [ "${again%/*}" = "${again#*/}" ] && break; else again=unread; fi
+    sleep 5
+  done
   echo "arrival streams back: $again"
-  [ "${again%/*}" = "${again#*/}" ] || echo "WARNING: not every arrival stream came back in 90 s ($again); the ingress stays applied"
+  if [ "$again" = unread ]; then echo "WARNING: could not read the arrival streams in 90 s; the ingress stays applied"
+  elif [ "${again%/*}" != "${again#*/}" ]; then echo "WARNING: not every arrival stream came back in 90 s ($again); the ingress stays applied"; fi
   echo "INGRESS APPLIED live $(sha256sum <"$LIVE" | cut -c1-12) backup=$BK"
 }
 
