@@ -88,3 +88,15 @@ UI 파일을 바꿨으면 `디자인 스킬: <스킬>(<단계>), …`나 `디자
 결함을 고쳤으면 `같은 꼴: <찾은 명령> → <결과>` 한 줄로 같은 결함이 다른 자리에도 있는지 찾은 것을 적는다. 찾지 않았으면 `같은 꼴: 없음(<사유>)`이다.
 lint DEP-001이 있으면 파일별 의존성 변경 여부·필요성·표준 라이브러리 대안을 적는다. 의존성 변경이 없으면 그 근거를 적는다.
 처리는 `fullops-work`, 회신은 `fullops-orca` 스킬을 따른다.
+
+### 보고 (dev, 2026-12-27)
+
+- 브랜치 / SHA: `fullops/dev` / aa1ef83b9752 (기준 bacc1e91)
+- 변경 이유: 실제 계정 확인에서 `mcp__claude-code-remote__*`(add_repo로 규칙 우회)·`SavePlugin`이 남았고, 공식 표 기준 다음 실행·주인 계정에 흔적을 남기는 `CronDelete`·`EnterWorktree`·`ExitWorktree`·`SuggestConnectors`·`SuggestPluginInstall`·`SuggestSkills`도 열려 있었다.
+- 검토 필요: `internal/relay/claude_wake.go`의 `claudeBuiltinDeny`, 시험의 glob 비교(`path.Match`).
+- 검증: `go test -count=1 -run 'Claude|Routine' ./internal/relay/`·relay 전체 통과, `fullops lint --from bacc1e91` 통과(SIZE-001 경고: 시험 파일 기존 333줄→342줄). 못 한 것: 새 규칙으로 실제 계정 재실행.
+- 스스로 정한 선택: lead 추천 6개를 그대로 더함(공식 tools-reference로 확인). 되돌리기는 목록에서 이름을 빼면 된다. `adapters/README.md`는 해당 줄이 없어 그대로.
+- 산출물: [qa/report.md](../tasks/CLAUDE-ROUTINE-GUARD-001/qa/report.md), `docs/hosts.md`, `.fullops/docs/design-docs/architecture.md`.
+- 같은 꼴: `grep -rn "미검증" docs .fullops/docs | grep deny` → hosts.md·architecture.md 두 곳 모두 고침.
+- 디자인 스킬: 없음(화면 코드 변경 없음). DEP: 의존성 변경 없음(표준 `path`만 사용).
+- 남은 일: 배포 뒤 주인이 새 규칙으로 "지금 실행" 재확인.
