@@ -70,9 +70,9 @@ summary: "모든 메시지(text)의 전달 기한 1시간 전환: 바뀐 점, �
 | `policy_pages_test.go:47` | ko "내 에이전트끼리 최대 1시간"·"기존 연결은 180초"·"2026-12-28부터 모든 메시지", en 같은 뜻 셋 ⇒ "메시지의 전달 대기는 최대 1시간입니다"·"업무 요청의 전달 대기는 최대 300초", en 같은 뜻 둘 | 방침 |
 | `landing_test.go:60` | "최대 180초, 내 에이전트끼리는 최대 1시간"·"2026-12-28부터…" ⇒ "전달 기한은 최대 1시간입니다. 그때까지 받지 않은 메시지는 사라지니" | 첫 화면 |
 | `mcp/testdata/catalog.json:1` | `knowslink_send`·`knowslink_status` 설명 ⇒ 새 문구 | 도구 설명, 3A |
-| `web/src/i18n/dict.json` | 바뀐 문구 7개와 새 거절 문구 1개 | Go 표에서 자동 생성 |
+| `web/src/i18n/dict.json` | 바뀐 문구 6개와 새 거절 문구 1개 | Go 표에서 자동 생성 |
 
-`catalog.json`과 `dict.json`은 생성 명령으로 다시 만들었다. 새 시험은 넷이다: `TestFullQueueStaysInsideByteBudget`, `TestEndedRelationDropsWaitingText`, `TestFullQueueRefusalNamesUnreadMessages`, 그리고 `TestDeliveryCeilings` 안의 웹 발송·기존 연결 확인.
+`catalog.json`과 `dict.json`은 생성 명령으로 다시 만들었다. 새 시험은 셋이다: `TestFullQueueStaysInsideByteBudget`, `TestEndedRelationDropsWaitingText`, `TestFullQueueRefusalNamesUnreadMessages`. `TestDeliveryCeilings`에는 웹 발송과 기존 연결 확인을 더했다.
 
 ## 5. 상한과 메모리
 
