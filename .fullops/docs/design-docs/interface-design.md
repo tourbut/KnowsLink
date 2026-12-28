@@ -606,7 +606,7 @@ D018로 아래 '캘린더 연결과 빈 시간 공개' 절의 계약을 모두 �
 | POST `/home/gates/{id}` (`schedule.query`·`schedule.commit`) | 모든 회원이 approve·deny → 303 gate 화면 | approve는 인간 게이트만 통과시킨다. 화면 설명은 U5 고정 문구 '승인은 이 요청의 인간 게이트만 통과시킵니다. 정보 공개나 일정 실행을 허용하지 않습니다.'다 |
 | POST `/v1/send` `schedule.query` | 기존 wire 형식 검사 | D010 범위·횟수 검사와 `schedule_scope`(422)가 없다 |
 | POST `/v1/send` `relay.result` `done` | 403 `disclosure_denied` | `relay.result` body는 다시 `{status}`만 받는다. `disclosure` 키는 closed schema에서 거부한다 |
-| GET `/privacy`, GET `/terms` | 200 HTML. 로그인이 필요 없다 | KO/EN 정적 본문과 시행일 상수 `policyEffective`를 보인다. 로그인 회원은 저장 언어, 그 밖은 기존 `/lang/{ko\|en}` 선택을 따른다. `/privacy/`·`/privacy/x`·`/terms/` 같은 이웃 경로는 공개 ingress에서 막힌다 |
+| GET `/privacy`, GET `/terms` | 200 HTML. 로그인이 필요 없다 | KO/EN 정적 본문과 페이지별 시행일 `policyEffective`를 보인다. 로그인 회원은 저장 언어, 그 밖은 기존 `/lang/{ko\|en}` 선택을 따른다. `/privacy/`·`/privacy/x`·`/terms/` 같은 이웃 경로는 공개 ingress에서 막힌다 |
 
 `schedule.query`의 policy 문구는 `schedule.query: disclosure policy absent; deny even after gate approve`다. 링크 위치는 첫페이지 하단(개인정보처리방침 · 서비스 약관 · 설치·사용 문서 · 맨 위로), `#start` 로그인 아래 한 줄, 회원 설정의 '서비스 안내' 옆이다.
 

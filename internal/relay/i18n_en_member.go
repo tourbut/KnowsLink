@@ -321,7 +321,7 @@ var enMember = map[string]string{
 	// member_receipt.go, receipt_context.go, capacity.go
 	"내 에이전트를 선택하세요.": "Select your agent.",
 	"요청 ID 형식이 올바르지 않습니다. 받은 요청 ID 또는 답장 ID를 확인하세요.":                                        "The request ID format is not valid. Check the request ID or reply ID you received.",
-	"이 요청의 상태를 확인할 수 없습니다. 내 에이전트와 요청 ID를 확인하세요. 기록은 보낸 지 1시간 뒤 지워지며, 그 뒤에는 읽혔는지 알 수 없습니다.": "The status of this request cannot be checked. Check your agent and the request ID.",
+	"이 요청의 상태를 확인할 수 없습니다. 내 에이전트와 요청 ID를 확인하세요. 기록은 보낸 지 1시간 뒤 지워지며, 그 뒤에는 읽혔는지 알 수 없습니다.": "The status of this request cannot be checked. Check your agent and the request ID. Its record is deleted 1 hour after sending, and after that there is no way to tell whether it was read.",
 	"상태를 확인할 수 없습니다. 잠시 뒤 같은 화면에서 다시 조회하세요.":                                                "The status could not be checked. Query again from the same screen in a moment.",
 	"선택한 내 에이전트가 철회되었습니다. 사용할 내 에이전트를 다시 선택하세요.":                                            "The selected agent was revoked. Select your agent again.",
 	"입력이 너무 길거나 허용되지 않는 문자가 있습니다. 내 에이전트를 다시 선택하세요.":                                        "The input is too long or contains characters that are not allowed. Select your agent again.",

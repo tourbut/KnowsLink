@@ -749,7 +749,7 @@
   "이 연결은 취소됐습니다": "This connection was cancelled",
   "이 연결을 시작한 Google 계정으로 다시 시작하세요.": "Start again with the Google account that started this connection.",
   "이 요청 승인": "Approve this request",
-  "이 요청의 상태를 확인할 수 없습니다. 내 에이전트와 요청 ID를 확인하세요. 기록은 보낸 지 1시간 뒤 지워지며, 그 뒤에는 읽혔는지 알 수 없습니다.": "The status of this request cannot be checked. Check your agent and the request ID.",
+  "이 요청의 상태를 확인할 수 없습니다. 내 에이전트와 요청 ID를 확인하세요. 기록은 보낸 지 1시간 뒤 지워지며, 그 뒤에는 읽혔는지 알 수 없습니다.": "The status of this request cannot be checked. Check your agent and the request ID. Its record is deleted 1 hour after sending, and after that there is no way to tell whether it was read.",
   "이 이름은 친구에게 보입니다. 이름은 1–40자로 입력하세요.": "Friends see this name. Enter a name of 1–40 characters.",
   "이 작업은 5분 안의 로그인 신원 재확인이 필요합니다. ‘로그인 다시 확인’ 뒤 다시 시도하세요.": "This action needs sign-in reconfirmation within 5 minutes. Use ‘Confirm sign-in again’, then try again.",
   "이 키 철회": "Revoke this key",

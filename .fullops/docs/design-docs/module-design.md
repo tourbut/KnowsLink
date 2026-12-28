@@ -432,7 +432,7 @@ D018로 아래 '캘린더 연동 모듈' 절의 `calendar.go`와 그 검사 파�
 - `google.go`: `ConfigureGoogle`의 `calendarKey` 인자와 calendar attempt를 지웠다. 로그인 scope는 `openid email`이다. `googleAttempt.Calendar`는 정리용 legacy 필드다.
 - `store.go`·`http.go`·`protocol.go`: `CalendarReady`·`sweepLookups`·`scheduleAllowed`·disclosure 대조·`disclosureShape`를 지웠다. `relay.result` `done`은 `disclosure_denied`다. `gate-consume`은 항상 `disclosure:false`다. `GET /v1/gates/{id}`는 저장 상태를 그대로 보인다. `owner-revoke`는 캘린더를 다루지 않는다.
 - `gate_summary.go`·`human_pages.go`·`i18n_en_*.go`: '공개되는 내용' 행·`calendarGateScope`·설정 '캘린더 연결' 절·미연결 승인 불가 문구와 그 영어판을 지웠다. 두 일정 intent의 승인 상세는 U5 고정 문구다.
-- `policy_pages.go`: `GET /privacy`·`GET /terms` 처리기 `policyPage`. `policy/{privacy,terms}.{ko,en}.html` 정적 본문을 embed로 한 번 읽는다. 시행일은 상수 `policyEffective`(`2026-10-22`) 하나다. 배포일이 바뀌면 이 상수만 바꾼다. 로그인 회원의 저장 언어를 적용하고 세션 조회 실패는 무시한다. `landing_pages.go`의 하단(`landing-footer`)·`#start` 안내와 `human_pages.go` 설정 링크가 두 페이지로 간다. `member.go`가 경로를 등록한다.
+- `policy_pages.go`: `GET /privacy`·`GET /terms` 처리기 `policyPage`. `policy/{privacy,terms}.{ko,en}.html` 정적 본문을 embed로 한 번 읽는다. 시행일은 `policyEffective`에 페이지마다 하나씩 둔다(방침 `2026-12-28`, 약관 `2026-12-11`). 본문이 바뀐 페이지의 날짜만 바꾼다. 로그인 회원의 저장 언어를 적용하고 세션 조회 실패는 무시한다. `landing_pages.go`의 하단(`landing-footer`)·`#start` 안내와 `human_pages.go` 설정 링크가 두 페이지로 간다. `member.go`가 경로를 등록한다.
 - `adapters/src/core.ts`·`synthetic.ts`: SAR-SCHEDULE-001 이전 판으로 되돌렸다. 승인된 gate를 consume한 뒤 결과는 항상 `denied`다. 합성 `schedule.query`의 기간은 다시 고정 값이다(D010 범위 검사가 없다).
 - 검사: `integration_test.go` `TestCalendarRoutesRetired`, `policy_pages_test.go`(`TestPolicyPages`, `TestPolicyLinks`), `landing_integration_test.go` `TestPolicyPagesPublic`, `scripts/check_public_ingress.py`.
 

@@ -89,7 +89,7 @@ func TestPolicyPagesPublic(t *testing.T) {
 	defer pool.Close()
 	s, mail := identityService(t, pool)
 	b := &browser{t, s.Handler(), "192.0.2.72", map[string]string{}}
-	expect(t, b.do("GET", "/privacy", nil), 200, "<h1>개인정보처리방침</h1>", policyEffective)
+	expect(t, b.do("GET", "/privacy", nil), 200, "<h1>개인정보처리방침</h1>", policyEffective["privacy"])
 	expect(t, b.do("GET", "/terms", nil), 200, "<h1>서비스 약관</h1>")
 	b.cookies[langCookie] = "en"
 	w := b.do("GET", "/terms", nil)
@@ -101,5 +101,5 @@ func TestPolicyPagesPublic(t *testing.T) {
 	delete(b.cookies, langCookie)
 	id := login(t, b, mail, "policy-member@example.test")
 	s.mutateState(t, func(st *State) { st.Members[id].Locale = "en" })
-	expect(t, b.do("GET", "/privacy", nil), 200, "<h1>Privacy Policy</h1>", "Effective date: "+policyEffective)
+	expect(t, b.do("GET", "/privacy", nil), 200, "<h1>Privacy Policy</h1>", "Effective date: "+policyEffective["privacy"])
 }

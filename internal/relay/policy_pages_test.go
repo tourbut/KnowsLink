@@ -32,9 +32,12 @@ func TestPolicyPages(t *testing.T) {
 	titles := map[string][2]string{"privacy": {"개인정보처리방침", "Privacy Policy"}, "terms": {"서비스 약관", "Terms of Service"}}
 	other := map[string]string{"privacy": "/terms", "terms": "/privacy"}
 	for page, title := range titles {
+		if policyEffective[page] == "" {
+			t.Fatalf("%s has no effective date", page)
+		}
 		for i, lang := range []string{"ko", "en"} {
 			body := policyRender(t, page, lang)
-			for _, want := range []string{`<html lang="` + lang + `">`, "<title>" + title[i] + " · KnowsLink</title>", "<h1>" + title[i] + "</h1>", policyEffective, `href="` + other[page] + `"`,
+			for _, want := range []string{`<html lang="` + lang + `">`, "<title>" + title[i] + " · KnowsLink</title>", "<h1>" + title[i] + "</h1>", policyEffective[page], `href="` + other[page] + `"`,
 				`href="/` + page + `" aria-current="page"`, `<a href="/">`, `href="mailto:knowslog01@gmail.com"`, `href="#main"`, `class="brand" href="/"`, `href="/lang/en?back=%2f` + page + `"`} {
 				if !strings.Contains(body, want) {
 					t.Fatalf("%s %s missing %q", page, lang, want)
