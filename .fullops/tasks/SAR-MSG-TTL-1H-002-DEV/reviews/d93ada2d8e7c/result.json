@@ -1,0 +1,386 @@
+{
+  "v": 1,
+  "key": "SAR-MSG-TTL-1H-002-DEV",
+  "base": "0ef8e0771663663adbcf584c4634ea8fe08bef36",
+  "head": "d93ada2d8e7c66ca0a510f442de3218a0025b3a1",
+  "reviewer_session": "55601f78-089d-4f3f-98c6-b18831d1ae05",
+  "implementer_session": "6bc27f52-0559-4319-89fe-26519f367661",
+  "snapshot_path": "D:/workspace/.fullops-review-57fbe777",
+  "snapshot_head": "d93ada2d8e7c66ca0a510f442de3218a0025b3a1",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/SAR-SESSION-PEER-001.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/architecture.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/crud-design.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": ".fullops/docs/design-docs/data-model.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": ".fullops/docs/design-docs/database-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": ".fullops/docs/operations/ops-guide.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": ".fullops/docs/operations/user-guide.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/planning/product-specs/SAR-HUMAN-PEER.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/planning/product-specs/SAR-PUBLIC-SERVICE.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": ".fullops/tasks/SAR-MSG-TTL-1H-002-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "adapters/README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/skills/knowslink/SKILL.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "adapters/src/mcp-shared.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp-text.ts",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "adapters/src/text.ts",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "deploy/knowslink/verify.py",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/architecture.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "docs/operations.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "docs/system-design.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/ephemeral.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/ephemeral_integration_test.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/grants.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/grants_test.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/human_http.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/human_messages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_pages.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/i18n_en_human.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/landing_integration_test.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/landing_pages.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/landing_test.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/member_pages.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/member_receipt.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/message_bytes.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/message_bytes_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy/privacy.en.html",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/policy/privacy.ko.html",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/policy_pages.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/policy_pages_test.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/public_messages_integration_test.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/public_text.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/public_text_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_refusal.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_tools.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "internal/relay/store.go",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "mcp/skills/knowslink/SKILL.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "mcp/src/catalog.rs",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "mcp/testdata/catalog.json",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/talk.jsx",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "80bc61a2 뒤로 바뀌지 않았다. 앞 리뷰 80bc61a2(수락)의 판정을 이어 쓴다."
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/message_bytes.go",
+      "start_line": 12,
+      "end_line": 15,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] messageOverhead 1536 B가 '<'·'>'·'&'로 채운 멱등키를 덜 센다. 키는 최대 128자이고 Message.Key와 Idempotency 키에 한 번씩 저장되며 '<'는 6 B로 늘어난다. 조건: 회원 6명 이상이 일부러 그런 키로 1자짜리 글을 보내고 모두 받은 상태. 리뷰에서 재현: 5,621건, 집계 8.50 MiB, 실제 JSON 12.09 MiB(1.42배). 푸는 일과 다시 쓰는 일의 시간은 보고가 잰 가장 나쁜 상태(338건)의 약 2배다(90 ms 대 44 ms, 개발 PC). 그래서 '가득 차도 동시 5개가 3.5초 안'은 이 상태에서 맞지 않을 수 있다. 메모리로 죽지는 않는다고 본다(추정: 구현자의 12 MiB 상한 측정에서 정점 142 MiB). 덜 세는 것은 전부터 있던 일이다. 고칠 것: messageBytes에 Key의 늘어나는 몫을 더하고 TestMessageBytesBoundStoredJSON에 '<' 키를 넣는다."
+    },
+    {
+      "path": "adapters/src/mcp-shared.ts",
+      "start_line": 87,
+      "end_line": 90,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] retry_at이 없는 capacity를 모두 '글이 많이 쌓여 보내지 못했다'로 설명한다. 조건: 같은 회원이 파일 두 개를 동시에 올리거나 받으면 /files/{token}이 retry_at 없이 429 capacity를 준다(files.go:411-421). 이때 로컬 파일 도구가 받는 쪽에 메시지를 받게 하라고 잘못 안내한다. 실제로는 1초 뒤 다시 하면 된다. 고칠 것: 파일 전송 429에 retry_at을 넣거나 안내에 파일 전송이 겹친 경우를 더한다."
+    },
+    {
+      "path": ".fullops/docs/design-docs/SAR-SESSION-PEER-001.md",
+      "start_line": 104,
+      "end_line": 104,
+      "severity": "low",
+      "resolved": false,
+      "content": "[nit] V06에 '24h 웹 사본/receipt 경계'가 남았다. 이 브랜치가 고친 줄이고 실제 보존은 1시간이다. 앞 리뷰가 적은 6곳은 모두 고쳐졌고 이 줄은 앞 리뷰의 목록에 없었다."
+    },
+    {
+      "path": ".fullops/docs/design-docs/database-design.md",
+      "start_line": 63,
+      "end_line": 65,
+      "severity": "low",
+      "resolved": false,
+      "content": "[nit] 63행은 메시지 상한 거절을 capacity(429)라고 하지만 실제는 409다(http.go:55). 65행의 '사본 크기는 relay 256 MB 한도가 먼저 제한한다'도 이제 바이트 상한 8.5 MiB가 먼저 막으므로 옛 설명이다."
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "start_line": 88,
+      "end_line": 90,
+      "severity": "low",
+      "resolved": false,
+      "content": "[nit] 고친 주석의 줄바꿈이 어긋나 한 줄이 140자를 넘고 다음 줄은 짧게 끊겼다. 내용은 맞다."
+    }
+  ]
+}

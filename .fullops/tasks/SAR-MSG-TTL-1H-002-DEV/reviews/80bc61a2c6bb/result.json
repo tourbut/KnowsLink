@@ -1,0 +1,366 @@
+{
+  "v": 1,
+  "key": "SAR-MSG-TTL-1H-002-DEV",
+  "base": "0ef8e0771663663adbcf584c4634ea8fe08bef36",
+  "head": "80bc61a2c6bbcdd8b57fc041c58567957e1bed7c",
+  "reviewer_session": "e289871c-36f8-4968-935e-c34b94942b1f",
+  "implementer_session": "6bc27f52-0559-4319-89fe-26519f367661",
+  "snapshot_path": "D:/workspace/.fullops-review-229b6217",
+  "snapshot_head": "80bc61a2c6bbcdd8b57fc041c58567957e1bed7c",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/SAR-SESSION-PEER-001.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/architecture.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/crud-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/data-model.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/database-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/operations/ops-guide.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/operations/user-guide.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/planning/product-specs/SAR-HUMAN-PEER.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/planning/product-specs/SAR-PUBLIC-SERVICE.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SAR-MSG-TTL-1H-002-DEV/qa/report.md",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/skills/knowslink/SKILL.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp-shared.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp-text.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/text.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/architecture.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/operations.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/system-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/ephemeral.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/ephemeral_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/grants.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/grants_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_http.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_messages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_human.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/landing_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/landing_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/landing_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member_receipt.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/message_bytes_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy/privacy.en.html",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy/privacy.ko.html",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy_pages_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/public_messages_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/public_text.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/public_text_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_refusal.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_tools.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/store.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/skills/knowslink/SKILL.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/catalog.rs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/testdata/catalog.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/talk.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/message_bytes_test.go",
+      "start_line": 82,
+      "end_line": 131,
+      "severity": "medium",
+      "resolved": false,
+      "content": "[준수] 400건 바이트·시간 계산에서 웹 대화 사본이 빠졌다. 시험 자료의 Member에 Issuer가 없어 humanMember가 nil이고 copyConversation이 사본을 만들지 않는다. 운영 회원(Google·이메일)은 사본이 생긴다. 조건: 회원 20명이 '<' 4,096자 글을 20건씩 보내면 1건이 59,600 B가 아니라 84,262 B이고, 399번째가 400건 한도가 아니라 32 MiB 바이트 상한에서 거절된다(리뷰에서 재현: 398건 수락, 31.98 MiB, JSON 19.10 MiB). 따라서 시험 이름·주석의 '바이트 상한 안'과 QA 보고 5절의 22.7 MiB·9.7 MiB·170 ms·초당 약 6건은 실제 회원에게 맞지 않는다. JSON이 약 2배라 처리량은 보고보다 낮다고 본다(시간은 재지 않음). 넘쳐도 capacity 거절이라 유실·Redis 초과는 없다. 고칠 것: 시험 자료에 Issuer를 넣고, 기대 값과 QA 보고 수치를 다시 재고, 주인에게 2A를 물을 때 고친 수치를 쓴다."
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "start_line": 88,
+      "end_line": 93,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] 주석 'at least twenty owners fit before anyone else is refused'는 건수만 볼 때 맞다. 바이트로는 owner당 6 MiB, 전체 32 MiB라 6명이면 전체가 막힐 수 있다(message_bytes.go:6의 'at least five owners'와도 다르다). 조건: 이미 전달된 긴 글의 웹 사본이 1시간 동안 쌓일 때. 이때 거절 글의 '받는 에이전트에서 메시지를 받은 뒤 다시 보내세요'(human_messages.go sendProblem)를 따라도 자리가 나지 않고 1시간을 기다려야 한다. 바이트 상한은 전부터 있던 동작이다. 주석을 '건수 기준'으로 좁힌다."
+    },
+    {
+      "path": "adapters/src/mcp-shared.ts",
+      "start_line": 87,
+      "end_line": 90,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] capacity 안내가 발송 전용 문장('The message was not accepted')인데 NEXT_BY_CODE는 모든 도구가 함께 쓴다. 조건: knowslink_text_receive나 knowslink_text_receipt가 입장 제한(429 capacity, retry_at 있음)에 걸리면 보내지 않은 메시지가 거절됐다고 읽힌다. 뒤 문장이 retry_at을 설명해 다음 행동은 맞다. 'The request was not accepted'로 바꾸면 된다."
+    },
+    {
+      "path": ".fullops/docs/operations/user-guide.md",
+      "start_line": 36,
+      "end_line": 36,
+      "severity": "low",
+      "resolved": false,
+      "content": "[nit] 이번에 고친 줄에 '최대 24h 웹 사본'이 남았다. 실제 보존은 1시간(messageRetention)이고 같은 문서의 대화 안내 7번도 1시간이라고 한다. 같은 옛 값이 함께 고친 줄에 더 있다: architecture.md:201, SAR-SESSION-PEER-001.md:33, SAR-HUMAN-PEER.md:32·90, adapters/README.md:22. 전부터 있던 오류다."
+    }
+  ]
+}

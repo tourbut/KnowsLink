@@ -194,3 +194,14 @@ summary: "모든 메시지(text)의 전달 기한 1시간 전환: 바뀐 점, �
 - 실제 휴대폰. 화면은 PC 브라우저의 휴대폰 폭으로만 봤다.
 - 이미 게시된 플러그인 묶음을 실제로 설치해 새 relay와 주고받는 시험.
 - `docs`의 옛 비교·기획 기록(SAR-COMPETE-001, SAR-FILES-001 intent, 옛 mockup)의 180초는 그때의 기록이라 고치지 않았다.
+
+## 10. 리뷰와 통합 기록 (lead, 2026-12-28)
+
+- **주인 승인:** 1A·2A·3A, 낮춘 바이트 상한, 방침 문구, 바꾼 기대 값 목록을 "이대로" 승인했다(쿠어 항목 126, 중계 msg_48cc53972d8f). 앞의 "주인 승인은 아직"은 이 답으로 끝났다.
+- **독립 리뷰:** 80bc61a2 수락(medium 1, low 3), 고친 d93ada2d 수락(low 5). 기록은 `../reviews/`에 있다.
+- **통합:** 완료 보고가 이 레포가 아니라 쿠어의 Run에 있어 `fullops merge`가 M-02로 거절했다. 주인 승인에 따라 `git merge --no-ff`로 통합했다(f97d93c6). `fullops merge`의 자동 검사와 병합 기록은 없고, 아래를 손으로 확인했다.
+  - 병합 전: 리뷰 수락과 lint·test 증거가 d93ada2d의 것이고, 작업 트리에는 리뷰 기록만 있었다.
+  - 병합 뒤: d93ada2d와 `.fullops` 밖 차이는 3개 파일(`google.go`, `remote_auth.go`, `connect_refusal_integration_test.go`)이다. 모두 갈라진 뒤 main에 들어온 CONNECT-REFUSAL-LOW-001(27c9a0c5)이고, `git patch-id`로 다른 변경이 없음을 확인했다.
+  - f97d93c6에서 `fullops lint`(lint와 test)가 통과했다. 통합 시험(실제 Postgres·Redis)은 합친 결과에서 다시 돌리지 않았다.
+- **함께 나갈 변경의 리뷰:** 27c9a0c5, RSI-104, RSI-105는 쿠어가 배정한 다른 세션의 리뷰어가 "배포해도 됨"으로 판정했다(msg_613f11183a5a). fullops 정식 리뷰 기록은 아니다.
+- **후속:** 두 번째 리뷰의 low 5건은 SAR-MSG-TTL-1H-LOW-001-DEV로 남긴다.
