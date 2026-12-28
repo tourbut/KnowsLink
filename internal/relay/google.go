@@ -61,6 +61,16 @@ func (s *Service) googleFailure(w http.ResponseWriter, status int, problem strin
 	render(w, status, "start", s.startView(problem))
 }
 
+// googleStopped is googleFailure for a login that belongs to an attempt: a remote connection request outlives a cancelled
+// or failed login, so the page leads back to its consent screen instead of dropping the person on the landing page.
+func (s *Service) googleStopped(w http.ResponseWriter, a *googleAttempt, status int, problem string) {
+	if a == nil || a.Remote == "" {
+		s.googleFailure(w, status, problem)
+		return
+	}
+	render(w, status, "refusal", map[string]any{"Title": "Google 로그인", "Problem": problem, "Consent": "/remote/consent/" + a.Remote, "Back": "/", "Here": "/"})
+}
+
 func (s *Service) googleStart(w http.ResponseWriter, r *http.Request, reauth bool) {
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
 	if r.ParseForm() != nil {
@@ -176,7 +186,7 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 	}
 	a := value.(*googleAttempt)
 	if a == nil || r.URL.Query().Get("error") != "" || r.URL.Query().Get("code") == "" {
-		s.googleFailure(w, 401, "Google 로그인이 취소되었거나 요청이 만료되었습니다. 로그인되지 않았습니다. 다시 시작하세요.")
+		s.googleStopped(w, a, 401, "Google 로그인이 취소되었거나 요청이 만료되었습니다. 로그인되지 않았습니다. 다시 시작하세요.")
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 7*time.Second)
@@ -184,20 +194,20 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 	ctx = oidc.ClientContext(ctx, s.Google.client)
 	exchanged, err := s.Google.config.Exchange(ctx, r.URL.Query().Get("code"), oauth2.VerifierOption(a.Verifier))
 	if err != nil {
-		s.googleFailure(w, 401, "Google 인증에 실패했습니다. 다시 시작하세요.")
+		s.googleStopped(w, a, 401, "Google 인증에 실패했습니다. 다시 시작하세요.")
 		return
 	}
 	raw, _ := exchanged.Extra("id_token").(string)
 	subject, email, err := s.Google.verify(ctx, raw, a)
 	if err != nil {
-		s.googleFailure(w, 401, "Google 신원을 확인하지 못했습니다. 다시 시작하세요.")
+		s.googleStopped(w, a, 401, "Google 신원을 확인하지 못했습니다. 다시 시작하세요.")
 		return
 	}
 	value, err = s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
 		return st.finishGoogleLogin(a, subject, email, now), nil
 	})
 	if err != nil {
-		s.googleFailure(w, 503, "로그인을 완료하지 못했습니다. 다시 시작하세요.")
+		s.googleStopped(w, a, 503, "로그인을 완료하지 못했습니다. 다시 시작하세요.")
 		return
 	}
 	result := value.(verifyResult)
@@ -210,7 +220,7 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if result.Problem != "" {
-		s.googleFailure(w, 403, "이 계정으로 로그인하거나 재확인할 수 없습니다. 기존 회원의 같은 Google 계정으로 다시 시도하세요. 신규 가입 한도도 적용됩니다.")
+		s.googleStopped(w, a, 403, "이 계정으로 로그인하거나 재확인할 수 없습니다. 기존 회원의 같은 Google 계정으로 다시 시도하세요. 신규 가입 한도도 적용됩니다.")
 		return
 	}
 	setCookie(w, sessionCookie, result.Session, int(sessionAbsolute/time.Second))

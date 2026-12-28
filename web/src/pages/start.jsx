@@ -347,7 +347,7 @@ function Refusal({data}) {
   const t = useT();
   return (
     <Frame data={data} label={t('다음 동작')}>
-      {(data.Reauth || data.Create || data.Retry) && (
+      {(data.Reauth || data.Create || data.Consent || data.Retry) && (
         <HStack gap={3} wrap="wrap">
           {data.Reauth && (
             <ActionForm action="/auth/reauth">
@@ -355,6 +355,7 @@ function Refusal({data}) {
             </ActionForm>
           )}
           {data.Create && <Button variant="primary" href="/home/agents" label={t('에이전트 추가')} />}
+          {data.Consent && <Button variant="primary" href={data.Consent} label={t('연결 화면 다시 열기')} />}
           {data.Retry && (
             <ActionForm action="/auth/google" hidden={{connection: data.Retry}}>
               <Button type="submit" variant="primary" label={t('다른 계정 선택')} />
