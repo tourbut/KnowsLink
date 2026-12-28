@@ -145,7 +145,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | coor | 5b94be5, 미추적 리뷰 증거 | 누적 미수락 제품 조상을 main에 일괄 병합하지 않는다. 운영 준비 main을 merge하고 미추적 증거는 보존한다. |
 | MEMO-TIDY-20261127 | 대기 | dev |
 | SAR-GROK-INSTALL-002-DEV | 대기 선행: SAR-ORCA-BOT-001-OPS | dev |
-| SAR-MSG-TTL-1H-002-DEV | 완료(f97d93c6, 독립 리뷰 수락, 주인 승인, 완료 보고가 다른 Run에 있어 fullops merge 대신 git merge로 통합하고 검사는 손으로 확인, 운영 배포 승인 필요) | dev |
+| SAR-MSG-TTL-1H-002-DEV | 완료(f97d93c6, 독립 리뷰 수락, 주인 승인, 완료 보고가 다른 Run에 있어 fullops merge 대신 git merge로 통합하고 검사는 손으로 확인, 2026-12-28 운영 배포 6b6be648) | dev |
 | SAR-MSG-TTL-1H-003-DEV | 닫힘(이미 됨: SAR-MSG-TTL-1H-001-DEV 재작업 2차 1bb4ae6) | dev |
 | SAR-GROK-WAKE-003-DEV | SAR-ORCA-BOT-002-DEV에 합쳐 진행 | dev |
 | SAR-WEB-ASTRYX-DEPLOY-001-OPS | 완료(운영 cb5ad3be, D103) | ops |
@@ -165,9 +165,9 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | CLAUDE-ROUTINE-WAKE-001 | 완료(b9854948, 독립 리뷰 수락, CLAUDE-ROUTINE-GUARD-001과 함께 2026-12-27 운영 배포 b9854948) | dev |
 | INGRESS-CLAUDE-ROUTINE-001 | 완료(672614f8, 독립 리뷰 수락 뒤 스크립트 두 줄 수정, 2026-12-27 운영 ingress 적용) | dev |
 | CLAUDE-ROUTINE-WAKE-LOW-001 | 대기(사람: 착수 지시) | dev |
-| RSI-104 | 완료(76086752, RSI 세션이 직접 구현, 운영 배포 승인 필요) | dev |
-| RSI-105 | 완료(7f42c9f5, RSI 세션이 직접 구현, 운영 배포 승인 필요) | dev |
-| CONNECT-REFUSAL-LOW-001 | 완료(27c9a0c5, 배정받은 세션이 직접 구현, 운영 배포 승인 필요) | dev |
+| RSI-104 | 완료(76086752, RSI 세션이 직접 구현, 2026-12-28 운영 배포 6b6be648) | dev |
+| RSI-105 | 완료(7f42c9f5, RSI 세션이 직접 구현, 2026-12-28 운영 배포 6b6be648) | dev |
+| CONNECT-REFUSAL-LOW-001 | 완료(27c9a0c5, 배정받은 세션이 직접 구현, 2026-12-28 운영 배포 6b6be648) | dev |
 | SAR-MSG-TTL-1H-LOW-001-DEV | 대기(사람: 착수 지시) | dev |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.

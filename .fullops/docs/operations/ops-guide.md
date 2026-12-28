@@ -11,6 +11,21 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 
 # KnowsLink 운영자설명서 (D12) — 현재 서버 배포 계획
 
+## 1시간 보관·연결 거절 화면·go-jose 운영 배포 기록 — 2026-12-28 (실행됨)
+
+주인 승인(항목 126 "지금 배포", 쿠어 중계 msg_5f653aee274d, D184). 운영 SHA는 `6b6be648e6c1a7c19a9722d6e20899997d92ebec`다(직전 `b9854948`). 나간 과제는 SAR-MSG-TTL-1H-002-DEV, RSI-104, RSI-105, CONNECT-REFUSAL-LOW-001이다. relay(웹 포함)와 mcp를 바꿨다. migration·환경 변수·compose 변경은 없고 의존성은 go-jose v4.1.9 하나다. 스크립트는 레포의 `beta.sh`(sha256 `98186b87…bf13ac`, 레포와 서버가 같음)다.
+
+| 시각(UTC) | 단계 | 결과 |
+|---|---|---|
+| 04:51 | 사전 확인, rollback 태그 `knowslink-{relay,mcp}:rollback-b9854948` | relay·mcp healthy, 메시지 사본 0건, Redis 1.5 MiB |
+| 04:52–05:03 | `beta.sh deploy`, 배포 전 백업 `b9854948-20261228T045158Z.dump`. 05:02:49에 relay, 05:02:55에 mcp 교체 | 성공. `verify.py local`·`redis`·`mcp`·`webui`·`skills` 통과 |
+| 05:02:47–05:02:54 | 공개 홈과 `/mcp`를 약 2초 간격으로 312회 | 홈 2회, `/mcp` 4회 실패. 멈춘 시간은 홈 약 2~6초, `/mcp` 약 7~11초다 |
+| 05:03 | 공개 주소 | 홈 200, 토큰 없는 `/mcp` 401 `invalid_token`. 방침 시행일 2026-12-28과 1시간 문구, 약관 2026-12-11(모두 ko·en). 잘못된 authorize 주소는 400 안내 화면이고 다른 곳으로 보내지 않는다 |
+| 05:03–05:04 | 상태 | relay·mcp healthy, 재시작 0, 오류 로그 0. agent 34, 회원 2, routine 1, 원격 설치 6, 도착 알림 4로 배포 전과 같다 |
+
+- **확인하지 못함:** 로그인한 화면과 커넥터의 도구 목록(유효한 토큰이 필요하다). 실행 중인 relay와 mcp 바이너리에 새 도구 설명이 있는 것만 확인했다. 첫 화면의 1시간 문구는 서버가 만드는 화면에만 있고 공개 홈은 웹 앱이라, 이것도 바이너리로 확인했다. 실제 회원에게 메시지를 보내지 않았다.
+- **되돌리기:** `beta.sh deploy b9854948aedbcbf7f1b2bb11f94b95055b673c94`(직전 이미지 태그 `rollback-b9854948`). DB는 되돌릴 것이 없다. 방침 문구도 옛 글로 돌아간다. 실행하려면 주인 승인이 필요하다.
+
 ## 예약 작업 등록 주소 공개(INGRESS-CLAUDE-ROUTINE-001) 운영 적용 기록 — 2026-12-27 (실행됨)
 
 주인 승인(항목 120, e3098 "적용하기", 쿠어 중계 msg_43a74ea51b8e, D183). 공개 Tunnel의 relay 규칙에 `|claude-routine-(set|switch|remove)` 한 조각만 더하고 cloudflared만 다시 시작했다. 이 경로가 빠져 웹에서 claude.ai 예약 작업을 등록하면 404를 받고 `bad_response`가 나왔다. relay·mcp·DB·체크아웃(`b9854948`)은 그대로다. 규칙의 기준 커밋은 `672614f869829e7a1fd481f47e14988a58a790cf`, 스크립트는 `.fullops/tasks/INGRESS-CLAUDE-ROUTINE-001/qa/ingress-claude-routine.sh`(sha256 `454aadd1…933fa5`)다.
