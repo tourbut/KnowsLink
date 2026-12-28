@@ -3,6 +3,8 @@ package relay
 
 import (
 	"encoding/base64"
+	"encoding/json"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -65,6 +67,34 @@ func TestFileAddresses(t *testing.T) {
 	f.Ready, f.Exp = true, now.Add(time.Minute)
 	if get := token(f, "get", now); !second(s.openFileLink(get, "get", now)) || second(s.openFileLink(get, "get", f.Exp)) {
 		t.Fatal("download address")
+	}
+}
+
+// An overlapping transfer is refused with the retry instant clients tell apart from a full message store by.
+func TestBusyTransferSaysWhenToRetry(t *testing.T) {
+	keys, err := NewSealer("1:" + base64.StdEncoding.EncodeToString([]byte(strings.Repeat("k", 32))))
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now()
+	f := &File{ID: remoteUUID(now), Owner: "owner_a"}
+	for name, busy := range map[string]func(*Service){
+		"same owner": func(s *Service) { s.transferring.Store(f.Owner, nil) },
+		"all places": func(s *Service) { s.transfers.Add(fileTransfers) },
+	} {
+		s := &Service{DataKeys: keys, Files: FileSettings{Dir: "x"}}
+		path := s.fileLink(f, "put", now, false)["path"].(string)
+		busy(s)
+		r, w := httptest.NewRequest("PUT", path, strings.NewReader("x")), httptest.NewRecorder()
+		r.SetPathValue("token", strings.TrimPrefix(path, "/files/"))
+		s.fileTransfer(w, r)
+		var body struct {
+			Error   string    `json:"error"`
+			RetryAt time.Time `json:"retry_at"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || w.Code != 429 || w.Header().Get("Retry-After") != "1" || body.Error != "capacity" || body.RetryAt.Before(now.Truncate(time.Second)) || body.RetryAt.After(time.Now().Add(time.Second)) {
+			t.Errorf("%s: %d %s %v", name, w.Code, w.Body, err)
+		}
 	}
 }
 

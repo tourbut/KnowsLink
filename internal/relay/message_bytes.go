@@ -15,13 +15,18 @@ const (
 	messageOverhead = 1536
 )
 
-// storedLen bounds the JSON size of b in the Redis copy: encoding/json writes <, >, & and control bytes as \u00XX,
-// U+2028 and U+2029 (lead byte 0xE2) as a 6-byte escape, and one more byte for quotes and backslashes inside strings.
+// storedLen bounds the JSON size of b in the Redis copy.
 func storedLen[T ~string | ~[]byte](b T) int {
 	if len(b) == 0 {
 		return 0 // omitted (omitempty) or nil
 	}
-	n := len(b) + 2
+	return len(b) + 2 + escapeLen(b)
+}
+
+// escapeLen bounds what escaping adds to b: encoding/json writes <, >, & and control bytes as \u00XX, U+2028 and U+2029
+// (lead byte 0xE2) as a 6-byte escape, and one more byte for quotes and backslashes inside strings.
+func escapeLen[T ~string | ~[]byte](b T) int {
+	n := 0
 	for i := 0; i < len(b); i++ {
 		switch c := b[i]; {
 		case c < 0x20 || c == '<' || c == '>' || c == '&':
@@ -37,7 +42,8 @@ func storedLen[T ~string | ~[]byte](b T) int {
 
 // messageBytes bounds what m holds in Redis now plus the Inbox copy a later persist or remote receive adds.
 func messageBytes(m *Message) int {
-	n := messageOverhead + storedLen(m.Envelope) + storedLen(m.Inbox)
+	// The overhead holds the key's own bytes; it is stored twice, here and in Idempotency.
+	n := messageOverhead + 2*escapeLen(m.Key) + storedLen(m.Envelope) + storedLen(m.Inbox)
 	if len(m.Envelope) > 0 && len(m.Inbox) == 0 {
 		n += storedLen(m.Envelope)
 	}

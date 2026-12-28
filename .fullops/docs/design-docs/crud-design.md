@@ -43,8 +43,8 @@ Remote callback의 마지막 lease 만료 후 기존 event의 3회 예산을 종
 | remove/block/unblock | remove/block은 SuppressLegacy=true, current 전달·claim/gate 즉시 차단. unblock은 친구 복원 없음 |
 | 재요청·재수락 | 새 generation. 과거 메시지/lease/claim/gate/idempotency는 새 권한을 얻지 못함 |
 | 웹 owner text / signed agent root text | 현재 출처·세대·키·신원 검사, Message+멱등+Conversation 원자 저장. 각 발송 독립 기한. text 최대 1시간, `/v1/send`는 자기 agent 사이 1시간·그 밖 300s, `relay.approval.request`는 항상 300s(D076) |
-| 대화 기록 GET | 유효 세션 owner가 사본의 참여자인지 검사. 당시 이름/본문만24h. 현재 친구 정보·키·발송 권한을 재생성하지 않음 |
-| ACK/TTL/철회/24h | transport Envelope/Inbox는 기존 즉시삭제; Conversation은24h까지, 이후 Message+멱등과 함께 sweep |
+| 대화 기록 GET | 유효 세션 owner가 사본의 참여자인지 검사. 당시 이름/본문만 수락 뒤 1시간. 현재 친구 정보·키·발송 권한을 재생성하지 않음 |
+| ACK/TTL/철회/1시간 | transport Envelope/Inbox는 기존 즉시삭제; Conversation은 수락 뒤 1시간까지, 이후 Message+멱등과 함께 sweep |
 
 friend deny/cancel/remove/block/unblock은 기존 검증된 자기 정리 입장 예산을 사용한다. 로그아웃·키/agent 철회·gate deny·ACK의 기존 안전 정리는 유지한다. 일반회원 legacy invite 신규 생성은 거부하며 테스트 synthetic API의 명시적 fixture 예외는 production에서 닫혀 있다.
 

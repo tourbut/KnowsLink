@@ -21,7 +21,7 @@ summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 | `knowslink_file_ack` | `id` | `{state:"acknowledged"}`. 서버에서 지운다. 여러 번 불러도 성공한다 |
 
 - `file`은 files 초안(`io.modelcontextprotocol/files`)의 FileInput과 같은 모양(`id`·`name`·`mimeType`·`size`·`digest`)에 `from`·`expiresAt`을 더했다. `digest.value`는 padding 없는 base64url이다. 초안의 `x-mcp-file`·`resultType: upload_required`·`requestState`는 쓰지 않는다(지원 호스트 없음, [QA 보고](../../tasks/SAR-FILES-001-DEV/qa/report.md)).
-- **주소** `PUT|GET /files/<토큰>`: 서버가 봉인한 토큰이라 위조·기한 지난 것은 저장소를 보지 않고 404다. 10분·1회, 새 주소를 받으면 앞의 것은 끝난다. Authorization 없이 쓴다. PUT은 선언한 크기와 정확히 같아야 하고, 성공 응답은 send와 같다. GET은 늘 `application/octet-stream`·`attachment`다. 한 번에 유저당 1개(올리기는 보낸 유저, 내려받기는 받는 유저의 몫)·프로세스당 8개(429 `capacity`), 하나에 2분까지다. 이미 썼거나 교체된 주소와 크기가 틀린 PUT은 마지막 커밋의 사본만 보고 거절해 relay 행을 잠그지 않는다.
+- **주소** `PUT|GET /files/<토큰>`: 서버가 봉인한 토큰이라 위조·기한 지난 것은 저장소를 보지 않고 404다. 10분·1회, 새 주소를 받으면 앞의 것은 끝난다. Authorization 없이 쓴다. PUT은 선언한 크기와 정확히 같아야 하고, 성공 응답은 send와 같다. GET은 늘 `application/octet-stream`·`attachment`다. 한 번에 유저당 1개(올리기는 보낸 유저, 내려받기는 받는 유저의 몫)·프로세스당 8개(429 `capacity`와 1초 뒤 `retry_at`), 하나에 2분까지다. 이미 썼거나 교체된 주소와 크기가 틀린 PUT은 마지막 커밋의 사본만 보고 거절해 relay 행을 잠그지 않는다.
 - **규칙:** 상대 찾기·연결·철회 거절이 `knowslink_send`와 같다. 파일마다 원격 발신이면 서버가, 로컬 발신이면 adapter가 파일 ID를 담은 일반 text로 알린다. 알림이 실패하면 `notice:"not_sent"`이고 파일은 목록에 있다.
 - **이름:** 200바이트까지의 파일 이름 하나. 구분자·`..`·제어·서식 문자·Windows 예약 이름·앞뒤 점과 공백은 `file_name_invalid`. 원격 `/mcp`의 오류 `message`는 `Request refused` 대신 `File name refused: <이유>`다(SAR-MEMFILES-UX-001-DEV). 보낸 이름은 되풀이하지 않는다.
 - **거절:** `file_too_large`, `file_name_invalid`, `file_quota`, `file_not_found`, `file_size_mismatch`, `file_digest_mismatch`, `file_link_invalid`, `storage_unavailable`(폴더나 `KNOWSLINK_DATA_KEYS` 없음), `invalid_schema`.

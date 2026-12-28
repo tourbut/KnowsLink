@@ -86,8 +86,8 @@ func commandBody(r *http.Request) []byte {
 }
 
 // queueLimit bounds undelivered messages and ownerQueueLimit one owner's share of them: a text to an offline agent holds
-// its place for 1 hour (D076), so by count twenty owners fit before anyone else is refused. The byte limits (message_bytes.go) refuse sooner for long
-// texts: six owners can fill the shared one.
+// its place for 1 hour (D076), so by count twenty owners fit before anyone else is refused. The byte limits
+// (message_bytes.go) refuse sooner for long texts: six owners can fill the shared one.
 const (
 	queueLimit      = 400
 	ownerQueueLimit = 20
@@ -342,7 +342,7 @@ func capacityResponse(w http.ResponseWriter, r *http.Request) {
 	if receiptFailure(w, r, 429, "동시 처리 한도에 도달했습니다. 1초 뒤 수동으로 다시 조회하세요.", nil, receiptDraft{}, time.Time{}) {
 		return
 	}
-	if strings.HasPrefix(r.URL.Path, "/v1/") {
+	if strings.HasPrefix(r.URL.Path, "/v1/") || strings.HasPrefix(r.URL.Path, "/files/") {
 		writeJSON(w, 429, map[string]string{"error": "capacity", "retry_at": time.Now().Add(time.Second).UTC().Format(time.RFC3339)})
 		return
 	}

@@ -79,6 +79,28 @@ func TestMessageBytesBoundStoredJSON(t *testing.T) {
 	}
 }
 
+// A key of characters JSON escapes is stored twice per record (Message.Key and Idempotency) and must be counted as
+// stored, also after pickup when little else of the record is left.
+func TestMessageBytesCountEscapedKeys(t *testing.T) {
+	for _, r := range []string{"<", "\"", "\u2028"} {
+		st, keys, now := textFixture()
+		for i := range ownerQueueLimit {
+			id, tail := fmt.Sprintf("0199a3f2-4c10-7a11-8b22-%012d", i), fmt.Sprintf("%02d", i)
+			key := strings.Repeat(r, (128-len(tail))/len(r)) + tail
+			if _, err := st.ingestPublicText("agent_a", signedText(id, "agent_a", "agent_b", key, "", "a", now.Add(time.Minute), keys["agent_a"]), now); err != nil {
+				t.Fatal(i, err)
+			}
+			m := st.Messages[id]
+			m.Kid, m.Receipt.State, m.Envelope = strings.Repeat("K", 128), "delivered", nil
+		}
+		total, _ := st.retainedBytes("")
+		e, _ := st.ephemeralPart()
+		if raw, _ := json.Marshal(e); len(raw) > total {
+			t.Errorf("%q keys: stored %d, counted %d", r, len(raw), total)
+		}
+	}
+}
+
 // senders adds n members, each with one agent paired with agent_b, and returns a signed send of body. Names, key and
 // Issuer are a real member's largest, so every text carries its web copy.
 func senders(t *testing.T, n int, body string) (*State, func(from, i int) error, time.Time) {

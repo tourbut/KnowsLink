@@ -409,15 +409,13 @@ func (s *Service) fileTransfer(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if _, busy := s.transferring.LoadOrStore(link.Owner, nil); busy {
-		w.Header().Set("Retry-After", "1")
-		writeJSON(w, 429, map[string]string{"error": "capacity"})
+		capacityResponse(w, r)
 		return
 	}
 	defer s.transferring.Delete(link.Owner)
 	defer s.transfers.Add(-1)
 	if s.transfers.Add(1) > fileTransfers {
-		w.Header().Set("Retry-After", "1")
-		writeJSON(w, 429, map[string]string{"error": "capacity"})
+		capacityResponse(w, r)
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), fileTransferTime)
