@@ -19,6 +19,11 @@ const cases: [string, RegExp][] = [
     "relay HTTP 429 rate_limited retry_at=2026-12-10T12:00:00Z",
     /retry after retry_at/,
   ],
+  // An overlapping file transfer or a busy relay (429 with retry_at), not a full message store (409).
+  [
+    "relay HTTP 429 capacity retry_at=2026-12-28T12:00:01Z",
+    /With retry_at the relay is only busy: retry after it\./,
+  ],
   ["relay HTTP 403 approval_required", /owner must approve/],
   ["relay HTTP 409 idempotency_conflict", /never reuse a key/],
   ["relay HTTP 503", /not a key or friend problem/],
