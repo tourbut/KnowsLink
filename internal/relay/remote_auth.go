@@ -561,7 +561,7 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
 	id, token := r.PathValue("id"), readCookie(r, sessionCookie)
 	if r.ParseForm() != nil {
-		consentRefused(w, id, 400, fault("invalid_schema"))
+		consentRefused(w, id, 400, fault("unreadable"))
 		return
 	}
 	v, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
@@ -667,14 +667,21 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 	render(w, status, "remote", view)
 }
 
-// consentRefused says why the consent stopped. Only an expired or used request must start over in the app; for every
-// other cause the request is still open, so the page links back to it (Consent).
+// consentRefused says why the consent, or the Google login for it, stopped. While the request is still open the page
+// links back to it (Consent); one that is gone, was never looked up or belongs to another account starts over in the app.
 func consentRefused(w http.ResponseWriter, id string, status int, err error) {
-	view := map[string]any{"Title": "원격 연결을 계속할 수 없습니다", "Consent": "/remote/consent/" + id, "Back": "/home/agents"}
+	view := map[string]any{"Title": "원격 연결을 계속할 수 없습니다", "Consent": "/remote/consent/" + id, "Back": "/home/agents", "Here": "/remote/consent/" + id}
+	const restart = "연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요."
 	switch err.Error() {
-	case "invalid_auth":
+	case "unreadable":
 		delete(view, "Consent")
-		view["Problem"], view["Notice"] = "연결 요청이 만료되었거나 이미 처리되었습니다. 이전 요청은 다시 사용할 수 없습니다.", "연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요."
+		view["Problem"], view["Notice"] = "승인이나 취소를 확인하지 못했습니다.", restart
+	case "remote_account":
+		delete(view, "Consent")
+		view["Problem"], view["Notice"] = "이 연결을 시작한 Google 계정으로 다시 시작하세요.", restart
+	case "invalid_auth", "remote_expired":
+		delete(view, "Consent")
+		view["Problem"], view["Notice"] = "연결 요청이 만료되었거나 이미 처리되었습니다. 이전 요청은 다시 사용할 수 없습니다.", restart
 	case "reauth_required":
 		view["Problem"], view["Notice"] = "로그인을 확인한 지 5분이 지났거나 다른 계정으로 로그인되어 있어 승인하지 못했습니다.", "연결 화면을 다시 열어 Google 계정을 확인한 뒤 승인하세요."
 	case "invalid_csrf":
