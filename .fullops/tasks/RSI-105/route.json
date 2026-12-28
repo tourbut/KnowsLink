@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "key": "RSI-105",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "bot",
+  "decided_by": "manual",
+  "reason": "기존 화면의 문구와 분기",
+  "request_file": ".devtools/rsi2/req105.txt",
+  "request_sha256": "9a652046a12795edfc0b9c42704dbddbf11ea6e6e8bf88839edf87d2056a5ba6",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-6",
+      "effort": "high",
+      "why": "이 RSI 세션이 직접 구현한다. 세션 모델 그대로"
+    }
+  },
+  "created_at": 1798425827,
+  "history": []
+}
