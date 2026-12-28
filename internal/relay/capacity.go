@@ -86,7 +86,8 @@ func commandBody(r *http.Request) []byte {
 }
 
 // queueLimit bounds undelivered messages and ownerQueueLimit one owner's share of them: a text to an offline agent holds
-// its place for 1 hour (D076), so at least twenty owners fit before anyone else is refused. messageBytesLimit bounds memory.
+// its place for 1 hour (D076), so by count twenty owners fit before anyone else is refused. The byte limits (message_bytes.go) refuse sooner for long
+// texts: six owners can fill the shared one.
 const (
 	queueLimit      = 400
 	ownerQueueLimit = 20

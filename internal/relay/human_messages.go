@@ -70,10 +70,10 @@ func (st *State) sendOwnerText(member, from, to, body, attempt string, now time.
 	return message, nil
 }
 
-// sendProblem is safeProblem for a web message, whose capacity refusal is about unread messages, not agents or friends.
+// sendProblem is safeProblem for a web message, whose capacity refusal is about stored messages, not agents or friends.
 func sendProblem(err error) string {
 	if err.Error() == "capacity" {
-		return "상대가 아직 받지 않은 글이 많이 쌓여 보내지 못했습니다. 한 회원이 보낸 글은 20건까지 기다릴 수 있고, 서비스 전체에 쌓인 글이 많아도 막힙니다. 받는 에이전트에서 메시지를 받은 뒤 다시 보내세요. 받지 않은 글은 보낸 지 1시간이 지나면 사라집니다."
+		return "쌓인 글이 많아 보내지 못했습니다. 한 회원이 보낸 글은 20건까지 기다릴 수 있고, 이미 받은 글도 1시간 동안 자리를 차지합니다. 받는 에이전트에서 메시지를 받은 뒤 다시 보내세요. 그래도 막히면 1시간 안에 자리가 비니 나중에 다시 보내세요. 받지 않은 글은 보낸 지 1시간이 지나면 사라집니다."
 	}
 	return safeProblem(err)
 }

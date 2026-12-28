@@ -183,8 +183,8 @@ def redis_memory(info):
 
 
 def redis():
-    """Read-only Redis memory check (SAR-REDIS-CAP-001). The relay keeps one message copy within 32 MiB and holds two
-    during a commit, so a 128 MiB Redis stays near 26% between commits and at most about 51% during one.
+    """Read-only Redis memory check (SAR-REDIS-CAP-001). The relay keeps one message copy within 8.5 MiB and holds two
+    during a commit, so a 128 MiB Redis stays near 8% between commits and at most about 15% during one.
     Warn from 40% (above any steady state: stale copies or a full budget), fail from 75% (writes near refusal)."""
     used, limit, policy = redis_memory(run("docker", "exec", "knowslink-redis-1", "redis-cli", "INFO", "memory"))
     need(limit > 0 and policy == "noeviction", f"Redis maxmemory {limit} policy {policy}")

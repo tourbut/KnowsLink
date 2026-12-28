@@ -79,53 +79,78 @@ func TestMessageBytesBoundStoredJSON(t *testing.T) {
 	}
 }
 
-// fullQueue holds queueLimit waiting texts of body to agent_b, ownerQueueLimit from each of twenty senders (D076).
-func fullQueue(t *testing.T, body string) (*State, func(from string, n int) error, time.Time) {
+// senders adds n members, each with one agent paired with agent_b, and returns a signed send of body. Names, key and
+// Issuer are a real member's largest, so every text carries its web copy.
+func senders(t *testing.T, n int, body string) (*State, func(from, i int) error, time.Time) {
 	t.Helper()
 	st, keys, now := textFixture()
-	send := func(from string, n int) error {
-		id := fmt.Sprintf("0199a3f2-4c10-7a11-8b22-%012d", n)
-		_, err := st.ingestPublicText(from, signedText(id, from, "agent_b", fmt.Sprintf("full-queue-key-%04d", n), "", body, now.Add(messageRetention), keys["agent_a"]), now)
+	name := strings.Repeat("<", 40)
+	st.Agents["agent_b"].Name = name
+	st.Members["agent_b"].Name, st.Members["agent_b"].Issuer = name, googleIssuer
+	for o := range n {
+		id := fmt.Sprintf("agent_s%02d", o)
+		st.Owners[id], st.Members[id] = &Owner{Active: true}, &Member{Owner: id, Name: name, Issuer: googleIssuer, Active: true}
+		st.Agents[id] = &Agent{Owner: id, Name: name, Keys: st.Agents["agent_a"].Keys}
+		st.Pairs[pairID(id, "agent_b")] = &Pair{A: id, B: "agent_b", State: "active", Generation: 1}
+	}
+	return st, func(from, i int) error {
+		id, agent := fmt.Sprintf("0199a3f2-4c10-7a11-8b22-%06d%06d", from, i), fmt.Sprintf("agent_s%02d", from)
+		key := fmt.Sprintf("%0128d", from*1000+i)
+		_, err := st.ingestPublicText(agent, signedText(id, agent, "agent_b", key, "", body, now.Add(messageRetention), keys["agent_a"]), now)
 		return err
-	}
-	for o := 0; o <= queueLimit/ownerQueueLimit; o++ { // one owner more than the queue holds
-		from := fmt.Sprintf("agent_s%02d", o)
-		st.Owners[from], st.Members[from] = &Owner{Active: true}, &Member{Owner: from, Active: true}
-		st.Agents[from] = &Agent{Owner: from, Keys: st.Agents["agent_a"].Keys}
-		st.Pairs[pairID(from, "agent_b")] = &Pair{A: from, B: "agent_b", State: "active", Generation: 1}
-		if o == queueLimit/ownerQueueLimit {
-			break
-		}
-		if err := send(from, o); err != nil {
-			t.Fatal("first text of", from, err)
-		}
-		first := st.Messages[fmt.Sprintf("0199a3f2-4c10-7a11-8b22-%012d", o)]
-		for i := 1; i < ownerQueueLimit; i++ {
-			more := *first
-			more.Receipt.ID = fmt.Sprintf("%s-%d", from, i)
-			st.Messages[more.Receipt.ID] = &more
-		}
-	}
-	return st, send, now
+	}, now
 }
 
-// The count refuses first: 400 waiting texts of the worst body stay inside the byte budgets, and everyone may send again
-// once the hour is over.
+// The longest plain texts reach the count first: 400 wait, the next is refused, and the queue ends with its hour (D076).
 func TestFullQueueStaysInsideByteBudget(t *testing.T) {
-	st, send, now := fullQueue(t, strings.Repeat("<", 4096))
-	total, mine := st.retainedBytes("agent_s00")
-	if len(st.Messages) != queueLimit || total >= messageBytesLimit || mine >= ownerMessageBytesLimit {
-		t.Fatal("full queue", len(st.Messages), total, mine)
+	owners := queueLimit / ownerQueueLimit
+	st, send, now := senders(t, owners+1, strings.Repeat("한", 1365))
+	for i := range queueLimit {
+		if err := send(i/ownerQueueLimit, i); err != nil {
+			t.Fatal("waiting text", i, err)
+		}
 	}
-	if err := send("agent_s20", 9001); err == nil || err.Error() != "capacity" {
+	if total, _ := st.retainedBytes(""); total >= messageBytesLimit {
+		t.Fatal("full queue", total)
+	}
+	if err := send(owners, 9001); err == nil || err.Error() != "capacity" {
 		t.Fatal("a new owner past the shared queue", err)
 	}
-	st.Messages["agent_s00-1"].Receipt.State = "delivered"
-	if err := send("agent_s00", 9002); err != nil {
+	for _, m := range st.Messages {
+		if m.Receipt.From == "agent_s00" {
+			m.Receipt.State = "delivered"
+			break
+		}
+	}
+	if err := send(0, 9002); err != nil {
 		t.Fatal("the freed place", err)
 	}
 	st.sweep(now.Add(messageRetention))
 	if len(st.Messages) != 0 || !st.messageCapacity(false, "agent_s20", 0) {
 		t.Fatal("the queue outlived its hour")
+	}
+}
+
+// With the most expensive body the bytes refuse first: one owner still gets all twenty places, five full owners leave
+// room for a sixth, and the shared limit holds.
+func TestWorstTextsShareByteBudget(t *testing.T) {
+	st, send, _ := senders(t, 7, strings.Repeat("<", 4096))
+	for i := range 5 * ownerQueueLimit {
+		if err := send(i/ownerQueueLimit, i); err != nil {
+			t.Fatal("worst text", i, err)
+		}
+	}
+	if _, mine := st.retainedBytes("agent_s00"); st.Messages["0199a3f2-4c10-7a11-8b22-000000000000"].Conversation == nil || mine > ownerMessageBytesLimit {
+		t.Fatal("one owner's twenty", mine)
+	}
+	if err := send(5, 9001); err != nil {
+		t.Fatal("a sixth owner", err)
+	}
+	var err error
+	for i := 0; err == nil && i < ownerQueueLimit; i++ {
+		err = send(6, i)
+	}
+	if total, _ := st.retainedBytes(""); err == nil || err.Error() != "capacity" || total > messageBytesLimit {
+		t.Fatal("shared byte budget", err, total)
 	}
 }

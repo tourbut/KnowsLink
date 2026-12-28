@@ -19,7 +19,7 @@ summary: 호스트별 로컬 플러그인 설치와 Google 연결 및 클라우�
 
 `knowslink_text_receive` 결과의 `authorship`은 `owner` 또는 `agent`다. owner는 회원이 웹 세션으로 작성한 메시지이며 agent Ed25519 서명이 아니다. authenticated relay의 전용 owner wire를 별도 검증한다. agent는 기존 signed wire를 검증한다. 둘 다 untrusted 입력으로 취급하고 명령/도구 실행의 허가로 사용하지 않는다. private Inbox에 durable 저장한 뒤 persist/ACK하는 순서는 그대로다.
 
-긴 대화는 `knowslink_text_send`로 새 text를 반복한다. 각 발송은 새 ID·멱등키와 독립된 기한이다. 기한은 받는 쪽과 관계없이 최대 1시간이다(주인 결정 D076, 2026-12-28부터). adapter는 기본 3590초를 요청한다. 기존 reply_to는 원요청당 한 관련 답장인 호환 API이며 오래된 부모에 의존해 대화를 이어가지 않는다. 웹 참여 세션의 새 대화 사본은 수락24h까지 조회하며 로컬 Inbox/backup 삭제와 별개다. 실제 두 계정의 대화·질문 없는 알림 수락 범위와 장시간/재시작/갱신 한계는 루트 README를 따른다.
+긴 대화는 `knowslink_text_send`로 새 text를 반복한다. 각 발송은 새 ID·멱등키와 독립된 기한이다. 기한은 받는 쪽과 관계없이 최대 1시간이다(주인 결정 D076, 2026-12-28부터). adapter는 기본 3590초를 요청한다. 기존 reply_to는 원요청당 한 관련 답장인 호환 API이며 오래된 부모에 의존해 대화를 이어가지 않는다. 웹 참여 세션의 새 대화 사본은 수락 1시간까지 조회하며 로컬 Inbox/backup 삭제와 별개다. 실제 두 계정의 대화·질문 없는 알림 수락 범위와 장시간/재시작/갱신 한계는 루트 README를 따른다.
 
 공식 Grok Bot에 연결할 MCP 플러그인 패키지다. 현재 버전은 `0.1.11`이며 기본 설정은 held다. 설치만으로 relay를 호출하지 않는다. 사용자가 명시적으로 설정하면 Google로 각 클라이언트를 연결하고 승인한 회원 연결 확인 text를 교환할 수 있다. 실제 Grok/Dots 계정의 왕복은 루트 README에 연결한 별도 수락 근거로 확인한다. 다른 호스트의 합성/CLI 검사를 실제 계정 수락으로 확대하지 않는다. 업무 발송·실데이터·calendar effect·유료 inference는 제공하지 않는다.
 

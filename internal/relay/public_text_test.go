@@ -223,13 +223,14 @@ func TestSharedCapacitiesAndCleanupClassification(t *testing.T) {
 	if st.messageCapacity(true, "", 0) || !st.messageCapacity(false, "", 0) {
 		t.Fatal("gate cap")
 	}
-	for i := queueLimit; i < 20000; i++ {
+	records := messageBytesLimit/messageOverhead + 1 // the byte budget is full long before 20000 records
+	for i := queueLimit; i < records; i++ {
 		st.Messages[fmt.Sprint(i)] = &Message{Receipt: Receipt{State: "delivered"}}
 	}
 	if st.messageCapacity(false, "", 0) {
 		t.Fatal("receipt cap")
 	}
-	delete(st.Messages, "19999")
+	delete(st.Messages, fmt.Sprint(records-1))
 	if !st.messageCapacity(false, "", 0) {
 		t.Fatal("receipt cap boundary")
 	}

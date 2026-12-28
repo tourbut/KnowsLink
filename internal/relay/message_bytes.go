@@ -2,13 +2,16 @@
 package relay
 
 // Byte budget of the Redis message copy (SAR-REDIS-CAP-001). Redis runs maxmemory 128 MiB with noeviction and holds two
-// copies during a commit (writeEphemeral, then retire), so a 32 MiB copy keeps the peak at half the limit. One sending
-// owner holds at most 6 MiB, so at least five owners fit before the shared budget refuses everyone, like ownerQueueLimit.
+// copies during a commit (writeEphemeral, then retire). The relay sets the shared limit: every request decodes and encodes
+// the whole copy, and with 256 MiB and half a CPU a full 32 MiB copy killed it, while 10 MiB made the last of five requests
+// at once take over 3.5 s. One sending owner may hold twenty waiting texts of the largest charge (1.63 MiB), and five full
+// owners still leave room for others.
 const (
-	messageBytesLimit      = 32 << 20
-	ownerMessageBytesLimit = 6 << 20
+	messageBytesLimit      = 17 << 19 // 8.5 MiB
+	ownerMessageBytesLimit = 1700 << 10
 	// messageOverhead bounds one record's fixed metadata, idempotency entry and remote Inbox map key in the Redis JSON
-	// (about 1.4 KiB at the longest keys and IDs); TestMessageBytesBoundStoredJSON checks it. 20000 records fit in 30 MiB.
+	// (about 1.4 KiB at the longest keys and IDs); TestMessageBytesBoundStoredJSON checks it. About 5800 empty records
+	// fill the shared limit, so the 20000 record cap is only a backstop.
 	messageOverhead = 1536
 )
 
