@@ -68,7 +68,7 @@ func (s *Service) googleStopped(w http.ResponseWriter, a *googleAttempt, status 
 		s.googleFailure(w, status, problem)
 		return
 	}
-	render(w, status, "refusal", map[string]any{"Title": "Google 로그인", "Problem": problem, "Consent": "/remote/consent/" + a.Remote, "Back": "/", "Here": "/"})
+	render(w, status, "refusal", map[string]any{"Title": "Google 로그인", "Problem": problem, "Consent": "/remote/consent/" + a.Remote, "Back": "/", "Here": "/remote/consent/" + a.Remote})
 }
 
 func (s *Service) googleStart(w http.ResponseWriter, r *http.Request, reauth bool) {
@@ -107,12 +107,15 @@ func (s *Service) googleStart(w http.ResponseWriter, r *http.Request, reauth boo
 		}
 		if remote := r.FormValue("remote"); remote != "" {
 			pending := st.remote().Attempts[remote]
-			if pending == nil || !now.Before(pending.Exp) || a.Connection != "" {
+			if pending == nil || !now.Before(pending.Exp) {
+				return nil, fault("remote_expired")
+			}
+			if a.Connection != "" {
 				return nil, fault("invalid_auth")
 			}
 			if pending.Owner != "" {
 				if sessionErr != nil || st.Members[id].Owner != pending.Owner || st.Members[id].Issuer != googleIssuer {
-					return nil, fault("invalid_auth")
+					return nil, fault("remote_account")
 				}
 				a.Member = id
 			}
@@ -125,6 +128,10 @@ func (s *Service) googleStart(w http.ResponseWriter, r *http.Request, reauth boo
 		st.GoogleAttempts[hashToken(state)] = a
 		return a, nil
 	})
+	if err != nil && (err.Error() == "remote_expired" || err.Error() == "remote_account") {
+		consentRefused(w, r.FormValue("remote"), 401, err)
+		return
+	}
 	if err != nil {
 		s.googleFailure(w, statusFor(err), "로그인을 시작할 수 없습니다. 현재 로그인과 요청 한도를 확인한 뒤 다시 시도하세요.")
 		return
@@ -174,9 +181,14 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 		s.googleFailure(w, 503, "Google 로그인이 아직 설정되지 않았습니다.")
 		return
 	}
+	ended := false // the remote connection request this login was for is gone
 	value, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
 		// Return refusal as a value so consumption commits even for expiry/cancellation.
 		a, _ := st.consumeGoogleAttempt(r.URL.Query().Get("state"), readCookie(r, googleCookie), now)
+		if a != nil && a.Remote != "" {
+			pending := st.remote().Attempts[a.Remote]
+			ended = pending == nil || !now.Before(pending.Exp)
+		}
 		return a, nil
 	})
 	googleAttemptCookie(w, "", -1)
@@ -185,6 +197,10 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a := value.(*googleAttempt)
+	if ended {
+		consentRefused(w, a.Remote, 401, fault("remote_expired"))
+		return
+	}
 	if a == nil || r.URL.Query().Get("error") != "" || r.URL.Query().Get("code") == "" {
 		s.googleStopped(w, a, 401, "Google 로그인이 취소되었거나 요청이 만료되었습니다. 로그인되지 않았습니다. 다시 시작하세요.")
 		return
@@ -217,6 +233,10 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 			view["Retry"] = a.Connection
 		}
 		render(w, 403, "refusal", view)
+		return
+	}
+	if a.Remote != "" && result.Problem == "expired" { // it ended while Google answered
+		consentRefused(w, a.Remote, 403, fault("remote_expired"))
 		return
 	}
 	if result.Problem != "" {
