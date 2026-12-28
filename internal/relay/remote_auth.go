@@ -504,7 +504,7 @@ func (s *Service) remoteAuthorize(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	challenge, e := base64.RawURLEncoding.DecodeString(q.Get("code_challenge"))
 	if o == "" || q.Get("response_type") != "code" || q.Get("code_challenge_method") != "S256" || e != nil || len(challenge) != 32 || q.Get("resource") != o+"/mcp" || (q.Get("scope") != "" && q.Get("scope") != remoteScope && q.Get("scope") != eventsScope) || len(q.Get("state")) > 2048 {
-		writeJSON(w, 400, map[string]string{"error": "invalid_request"})
+		authorizeRefused(w, r, fault("invalid_schema"))
 		return
 	}
 	id := randomToken()
@@ -525,26 +525,45 @@ func (s *Service) remoteAuthorize(w http.ResponseWriter, r *http.Request) {
 		return nil, nil
 	})
 	if err != nil {
-		writeJSON(w, 400, map[string]string{"error": "invalid_request"})
+		authorizeRefused(w, r, err)
 		return
 	}
 	http.Redirect(w, r, "/remote/consent/"+id, 303)
+}
+
+// authorizeRefused answers a refused authorize request: a person's browser gets the cause and the next step as a page,
+// any other client the same status as JSON. It never redirects, as the redirect address is not proven here.
+func authorizeRefused(w http.ResponseWriter, r *http.Request, err error) {
+	if !strings.Contains(r.Header.Get("Accept"), "text/html") {
+		writeJSON(w, 400, map[string]string{"error": "invalid_request"})
+		return
+	}
+	problem, notice := "지금 서버가 요청을 처리하지 못했습니다.", "잠시 뒤 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요."
+	switch err.Error() {
+	case "invalid_schema":
+		problem, notice = "연결을 시작한 앱이 보낸 요청을 이 서버가 받을 수 없습니다.", "앱을 최신 버전으로 올린 뒤 KnowsLink를 지우고 웹의 설치 안내에 있는 주소로 다시 추가하세요."
+	case "invalid_auth":
+		problem, notice = "이 앱의 KnowsLink 등록이 없거나 만료되었습니다.", "앱에서 KnowsLink를 지우고 다시 추가한 뒤 로그인하세요."
+	case "capacity":
+		problem, notice = "연결 요청이 몰려 지금은 새 연결을 시작할 수 없습니다.", "10분 뒤 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요."
+	}
+	render(w, 400, "refusal", map[string]any{"Title": "원격 연결을 계속할 수 없습니다", "Problem": problem, "Notice": notice, "Back": "/"})
 }
 
 // remoteTemplates join the member set so the consent and return screens follow the same language choice.
 const remoteTemplates = `
 {{define "remote"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span>{{template "lang-nav" .}}</header><main id="main" class="page"><h1>원격 호스트 연결</h1>{{if .Problem}}<p class="problem" role="alert" id="name-error">{{.Problem}}</p>{{end}}{{if .Notice}}<p class="note" role="status">{{.Notice}}</p>{{end}}<section aria-label="연결 요청"><p>클라이언트: {{.Name}}</p><p>반환 주소: {{.Redirect}}</p>{{if .Events}}<p>이 앱은 고른 에이전트에 새 메시지가 도착했다는 알림만 받습니다. 메시지를 읽거나 보내지 못하고, 새 에이전트를 만들거나 기존 연결을 끊지 않습니다.</p>{{else}}<p>이 설치는 연결한 상대와 텍스트를 명시적으로 주고받을 수 있으며 자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.</p>{{end}}{{if .Login}}<form method="post" action="/auth/google"><input type="hidden" name="remote" value="{{.ID}}"><button class="primary">Google 계정 확인</button></form>{{else if .Events}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">{{if .Own}}<fieldset role="radiogroup"><legend>알림을 받을 에이전트</legend>{{range $i, $a := .Own}}<label class="choice"><input type="radio" name="agent" value="{{$a.ID}}" required{{if eq $i 0}} checked{{end}}><span>{{template "human-agent-label" $a}}</span></label>{{end}}</fieldset><button class="primary" name="decision" value="approve">도착 알림 연결 승인</button>{{else}}<p class="note" role="status">원격 MCP로 연결한 에이전트가 없습니다. 먼저 KnowsLink 원격 MCP를 연결하세요.</p>{{end}}<button name="decision" value="deny" formnovalidate>취소</button></form>{{else}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">{{template "reattach" .}}<label for="remote-agent-name">에이전트 이름</label><input id="remote-agent-name" name="name" required maxlength="80" value="{{.AgentName}}" aria-describedby="remote-name-help{{if .Problem}} name-error{{end}}"><p id="remote-name-help">친구에게도 이 이름이 보입니다.</p><button class="primary" name="decision" value="approve">이 설치 연결 승인</button><button name="decision" value="deny" formnovalidate>취소</button></form>{{end}}<p><a href="/home/agents">내 에이전트 관리</a></p></section></main></html>{{end}}
 {{define "reattach"}}{{if .Own}}<fieldset role="radiogroup" aria-describedby="reattach-help"><legend>연결할 에이전트</legend><label class="choice"><input type="radio" name="reattach" value=""{{if not .Reattach}} checked{{end}}><span>새 에이전트로 연결</span></label>{{range .Own}}<label class="choice"><input type="radio" name="reattach" value="{{.ID}}"{{if eq $.Reattach .ID}} checked{{end}}><span>기존 에이전트 이어 쓰기: {{template "human-agent-label" .}}</span></label>{{end}}<p id="reattach-help" class="muted">이어 쓰면 에이전트 ID·이름·친구·사전 승인은 그대로이고 키만 바뀝니다. 이름 칸은 새 에이전트에만 씁니다.</p><p class="note reattach-warn" role="note">이 연결 요청을 직접 시작한 경우에만 이어 쓰세요. 기존 연결은 끊깁니다.</p></fieldset>{{end}}{{end}}
-{{define "remote-return"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="0;url={{.Target}}"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span></header><main id="main" class="page"><h1>앱으로 돌아가는 중</h1><section aria-label="다음 동작"><p>이 화면은 연결 완료를 뜻하지 않습니다. 앱에서 연결 결과를 확인하세요.</p><p>자동으로 이동하지 않으면 1분 안에 아래 링크를 누르세요.</p><p><a href="{{.Target}}">연결을 시작한 앱으로 돌아가기</a></p><p class="muted">1분이 지나 링크가 만료되면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.</p></section></main></html>{{end}}
+{{define "remote-return"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="0;url={{.Target}}"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span></header><main id="main" class="page"><h1>앱으로 돌아가는 중</h1><section aria-label="다음 동작">{{if .Denied}}<p>연결을 취소했습니다. 에이전트는 연결되지 않았습니다. 다시 연결하려면 앱에서 KnowsLink 연결을 다시 시작하세요.</p>{{else}}<p>이 화면은 연결 완료를 뜻하지 않습니다. 앱에서 연결 결과를 확인하세요.</p>{{end}}<p>자동으로 이동하지 않으면 1분 안에 아래 링크를 누르세요.</p><p><a href="{{.Target}}">연결을 시작한 앱으로 돌아가기</a></p>{{if not .Denied}}<p class="muted">1분이 지나 링크가 만료되면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.</p>{{end}}</section></main></html>{{end}}
 `
 
 func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
+	id, token := r.PathValue("id"), readCookie(r, sessionCookie)
 	if r.ParseForm() != nil {
-		writeJSON(w, 400, map[string]string{"error": "invalid_request"})
+		consentRefused(w, id, 400, fault("invalid_schema"))
 		return
 	}
-	id, token := r.PathValue("id"), readCookie(r, sessionCookie)
 	v, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
 		rs := st.remote()
 		a := rs.Attempts[id]
@@ -579,7 +598,7 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 			return view, nil
 		}
 		if login {
-			return nil, fault("invalid_auth")
+			return nil, fault("reauth_required")
 		}
 		if !hmac.Equal([]byte(r.PostForm.Get("csrf")), []byte(csrf(token, id))) {
 			return nil, fault("invalid_csrf")
@@ -628,12 +647,16 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 		return u.String(), nil
 	})
 	if err != nil {
-		render(w, statusFor(err), "refusal", map[string]any{"Title": "원격 연결을 계속할 수 없습니다", "Problem": "연결 요청이 만료되었거나 이미 처리되었습니다. 이전 요청은 다시 사용할 수 없습니다.", "Notice": "연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.", "Back": "/home/agents"})
+		status := statusFor(err)
+		if err.Error() == "reauth_required" {
+			status = 401
+		}
+		consentRefused(w, id, status, err)
 		return
 	}
 	if target, ok := v.(string); ok {
 		// Chromium applies form-action to a form submission's redirects, so a fresh same-origin document navigates instead.
-		render(w, 200, "remote-return", map[string]any{"Target": target})
+		render(w, 200, "remote-return", map[string]any{"Target": target, "Denied": r.PostForm.Get("decision") == "deny"})
 		return
 	}
 	view, status := v.(map[string]any), 200
@@ -642,6 +665,28 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 		status = 422
 	}
 	render(w, status, "remote", view)
+}
+
+// consentRefused says why the consent stopped. Only an expired or used request must start over in the app; for every
+// other cause the request is still open, so the page links back to it (Consent).
+func consentRefused(w http.ResponseWriter, id string, status int, err error) {
+	view := map[string]any{"Title": "원격 연결을 계속할 수 없습니다", "Consent": "/remote/consent/" + id, "Back": "/home/agents"}
+	switch err.Error() {
+	case "invalid_auth":
+		delete(view, "Consent")
+		view["Problem"], view["Notice"] = "연결 요청이 만료되었거나 이미 처리되었습니다. 이전 요청은 다시 사용할 수 없습니다.", "연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요."
+	case "reauth_required":
+		view["Problem"], view["Notice"] = "로그인을 확인한 지 5분이 지났거나 다른 계정으로 로그인되어 있어 승인하지 못했습니다.", "연결 화면을 다시 열어 Google 계정을 확인한 뒤 승인하세요."
+	case "invalid_csrf":
+		view["Problem"], view["Notice"] = "화면을 연 뒤 로그인이 바뀌어 이 승인을 받을 수 없습니다.", "연결 화면을 다시 열고 내용을 확인한 뒤 승인하세요."
+	case "invalid_schema":
+		view["Problem"], view["Notice"] = "승인이나 취소를 확인하지 못했습니다.", "연결 화면을 다시 열고 내용을 확인한 뒤 승인하세요."
+	case "sender_not_allowed":
+		view["Problem"], view["Notice"] = "고른 에이전트가 철회되었거나 연결이 끝나 지금은 쓸 수 없습니다.", "연결 화면을 다시 열고 다른 에이전트를 고르세요."
+	default:
+		view["Problem"], view["Notice"] = "지금 서버가 요청을 처리하지 못했습니다.", "잠시 뒤 연결 화면을 다시 여세요. 10분이 지났으면 연결을 시작한 앱에서 다시 시작하세요."
+	}
+	render(w, status, "refusal", view)
 }
 
 // approveRemote makes a new agent, or with reattach hands the owner's existing agent to this installation (rekey).

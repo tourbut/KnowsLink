@@ -148,10 +148,12 @@ function RemoteReturn({data}) {
       <PageTitle>{t('앱으로 돌아가는 중')}</PageTitle>
       <section aria-label={t('다음 동작')}>
         <VStack gap={3}>
-          <P>{t('이 화면은 연결 완료를 뜻하지 않습니다. 앱에서 연결 결과를 확인하세요.')}</P>
+          <P>{data.Denied
+            ? t('연결을 취소했습니다. 에이전트는 연결되지 않았습니다. 다시 연결하려면 앱에서 KnowsLink 연결을 다시 시작하세요.')
+            : t('이 화면은 연결 완료를 뜻하지 않습니다. 앱에서 연결 결과를 확인하세요.')}</P>
           <P>{t('자동으로 이동하지 않으면 1분 안에 아래 링크를 누르세요.')}</P>
           <P><a href={data.Target}>{t('연결을 시작한 앱으로 돌아가기')}</a></P>
-          <Muted>{t('1분이 지나 링크가 만료되면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.')}</Muted>
+          {!data.Denied && <Muted>{t('1분이 지나 링크가 만료되면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.')}</Muted>}
         </VStack>
       </section>
     </PublicShell>

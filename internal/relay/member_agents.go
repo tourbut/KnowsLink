@@ -104,13 +104,13 @@ func ownAgents(st *State, owner string) []memberAgent {
 func safeProblem(err error) string {
 	switch err.Error() {
 	case "capacity":
-		return "운영 한도에 도달했습니다. 기존 키·관계는 철회할 수 있습니다."
+		return "운영 한도에 도달했습니다. 잠시 뒤 다시 시도하세요. 계속되면 쓰지 않는 친구를 정리하거나 새 에이전트로 연결하세요. 기존 키·관계는 그대로입니다."
 	case "unsupported_client":
 		return "미지원 클라이언트입니다. Node 22 로컬 클라이언트를 선택하세요."
 	case "reauth_required":
 		return "이 작업은 5분 안의 로그인 신원 재확인이 필요합니다. ‘로그인 다시 확인’ 뒤 다시 시도하세요."
 	case "invalid_auth":
-		return "연결 수단이 만료·취소·사용되었거나 유효하지 않습니다. 아직 새 키가 연결되지 않았습니다."
+		return "연결 수단이 만료·취소·사용되었거나 유효하지 않습니다. 아직 새 키가 연결되지 않았습니다. 시작한 앱에서 다시 연결하세요. 웹에서 하던 일이면 다시 로그인하세요."
 	case "agent_rate":
 		r, _ := err.(agentRefused)
 		return "오늘 새 에이전트를 많이 만들었습니다. " + clock(r.Retry) + " 뒤 다시 연결하세요. 기존 에이전트는 그대로 쓸 수 있습니다."
@@ -133,9 +133,13 @@ func safeProblem(err error) string {
 	case "grant_pair":
 		return "사전 승인을 만들 수 없습니다. 보내는 에이전트와 받는 에이전트를 서로 다른 내 에이전트로 고르고, 형식은 목록에서 하나를 고르세요. 두 에이전트 모두 연결된 키가 있어야 합니다. 기존 사전 승인은 그대로입니다."
 	case "routine_unavailable":
-		return "이 서버에는 암호화 키가 설정되지 않아 지금은 도착 알림을 등록할 수 없습니다."
+		return "이 서버에는 암호화 키가 설정되지 않아 지금은 도착 알림을 등록할 수 없습니다. 서버 운영자에게 알리세요. 그동안은 에이전트에게 새 메시지를 확인해 달라고 하세요."
 	case "service_capacity":
 		return "지금은 서비스 용량 때문에 새 에이전트를 만들 수 없습니다. 기존 에이전트는 그대로 쓸 수 있습니다. 나중에 다시 연결하세요."
+	case "invalid_schema":
+		return "빠졌거나 맞지 않는 내용이 있습니다. 동의란과 입력을 확인하고 다시 시도하세요. 새 권한은 생성되지 않았습니다."
+	case "sender_not_allowed":
+		return "고른 대상이 없거나 연결이 끝났거나 이미 처리되었습니다. 이전 화면을 새로 고쳐 대상을 다시 고르세요. 새 권한은 생성되지 않았습니다."
 	default:
 		return "처리할 수 없습니다. 대상과 현재 권한·상태를 확인하세요. 새 권한은 생성되지 않았습니다."
 	}

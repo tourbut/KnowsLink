@@ -38,6 +38,7 @@ const memberSource = `
 {{define "refusal"}}{{template "head" .}}<main id="main" class="page">{{template "intro" .}}<section aria-label="다음 동작">
 {{if .Reauth}}<form method="post" action="/auth/reauth"><button class="primary">로그인 다시 확인</button></form>{{end}}
 {{if .Create}}<a class="button primary" href="/home/agents">에이전트 추가</a>{{end}}
+{{if .Consent}}<a class="button primary" href="{{.Consent}}">연결 화면 다시 열기</a>{{end}}
 {{if .Retry}}<form method="post" action="/auth/google"><input type="hidden" name="connection" value="{{.Retry}}"><button class="primary">다른 계정 선택</button></form>{{end}}
 <p><a href="{{.Back}}">{{if eq .Back "/"}}로그인 화면으로 이동{{else if eq .Back "/home/friends"}}친구 목록으로 돌아가기{{else if eq .Back "/home/legacy#gates"}}승인 목록으로 돌아가기{{else if eq .Back "/home/agents"}}내 에이전트로 돌아가기{{else if eq .Back "/home/memory"}}내 메모리로 돌아가기{{else if eq .Back "/home/legacy#pairs"}}기존 연결 목록으로 돌아가기{{else if eq .Back "/home/account#language"}}설정{{else}}홈으로 돌아가기{{end}}</a></p></section></main></html>{{end}}
 {{define "google-complete"}}{{template "head" .}}<main id="main" class="page">{{template "intro" .}}<section aria-label="다음 동작">{{if eq .Next "/home"}}<a class="button primary" href="/home">홈으로 이동</a>{{else if eq .Next "/home/receipts"}}<a class="button primary" href="/home/receipts#receipt-form">요청 상태 조회로 돌아가기</a>{{else}}<a class="button primary" href="{{.Next}}">클라이언트 연결 계속</a>{{end}}</section></main></html>{{end}}
