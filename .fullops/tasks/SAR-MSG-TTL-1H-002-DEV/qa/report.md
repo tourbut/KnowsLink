@@ -118,6 +118,10 @@ summary: "모든 메시지(text)의 전달 기한 1시간 전환: 바뀐 점, �
 
 시험 컨테이너 `kl-ttl1h2-pg`, `kl-ttl1h2-redis`는 지웠다. 로그는 `.devtools/SAR-MSG-TTL-1H-002-DEV/`에 있다.
 
+2차 지시 뒤에는 바뀐 부분만 다시 돌렸다: 방침·첫 화면·요청 상태·언어 시험 21개(실제 Postgres·Redis), 웹 19개, `go vet`, `vite build`, `fullops lint`. 모두 통과했다.
+
+연결 거절 화면 브랜치 `connect-refusal-low`(737c0a34)는 이 브랜치와 같은 파일을 고치지 않고 병합 충돌도 없다(`git merge-tree`). 확인할 때 main에는 아직 없었다.
+
 ### 화면 확인 (2차 지시)
 
 합성 자료를 넣은 로컬 relay를 실제 브라우저(ego lite)로 열었다. 폭 1280·390·320, 한국어와 영어다. 그림은 레포에 넣지 않았다.
