@@ -176,7 +176,7 @@ agent 자격(Bearer)으로 grant를 만들거나 끄는 경로는 없다. 모델
 
 원격 `/mcp`의 보내기와 `knowslink_file_send`는 ②에서 agent 이름과 `friend`를 함께 본다. 새 회원의 agent는 모두 `내 에이전트 1`이라 이름만으로는 누구인지 알 수 없다. 두 이름에 맞는 짝을 합쳐 하나일 때만 보내므로, 친구 이름을 단 다른 agent가 있으면 `peer_ambiguous`다. 후보에도 `friend`가 나온다. 자기 agent에는 `friend`가 없다. 로컬 adapter는 이전처럼 agent 이름만 본다.
 
-원격 `knowslink_receive`는 기다리는 글을 한 번에 모두 가져온다(친구 글은 180초 뒤 만료된다). 확인하지 않은 글이 32개이거나 합이 32 KiB에 이르면 멈추고 `next`로 확인 뒤 다시 받으라고 알린다. 첫 글을 가져오다 난 오류는 그대로 돌려주고, 뒤 글의 오류는 다음 호출이 알린다.
+원격 `knowslink_receive`는 기다리는 글을 한 번에 모두 가져온다(기다리는 글은 1시간 뒤 만료된다). 확인하지 않은 글이 32개이거나 합이 32 KiB에 이르면 멈추고 `next`로 확인 뒤 다시 받으라고 알린다. 첫 글을 가져오다 난 오류는 그대로 돌려주고, 뒤 글의 오류는 다음 호출이 알린다.
 
 ## 원격 `/mcp` 2026-07-28 dual-era — SAR-MCP-UPGRADE-001
 
@@ -553,7 +553,7 @@ MCP `knowslink_test_send` 입력은 `{text,idempotency_key}`다. recipient·URL�
 
 정리 입장 경로(ACK·키/agent/owner 철회·unpair·cancel·invite/gate deny·logout)는 검증된 자격·같은 출처·gate CSRF·유효 본문·자기 기록을 모두 만족할 때만 정리 budget을 쓴다. 나머지 요청은 같은 경로라도 신규 입장·신규 rate다. 이 분류는 DB 입장 전 로컬 채널 선택에도 같은 커밋 snapshot으로 적용한다. owner 자신의 제어와 그 owner의 agent ACK는 각각 동시 정리 입장 1개이며 초과 요청은 DB 호출 없이 기존 `429 capacity`(Retry-After 1)다. ACK는 handler와 같이 persist된 lease만 정리다. persist 전 ACK는 신규 입장이다. 신규 입장이 가득 찼을 때 snapshot이 증명하지 못한 정리 자격은 커밋 상태를 한 번 다시 읽은 뒤 판정한다(SAR-PUBLIC-MESSAGES-001-DEV-FIX-3). `POST /v1/invite-decision`의 `decision:deny`도 `/home/invite-decision` deny와 같은 정리 경로다(SAR-PUBLIC-MESSAGES-001-DEV-FIX-2). 응답 코드와 wire는 바꾸지 않았다. 본문은 입장 전에 10s 기한·8/32KiB 상한(웹 대화 발송 폼 `POST /home/conversation/send`는 16KiB, SAR-REFACTOR-003)으로 수신한다.
 
-text wire의 필수 필드는 `v,id,from,to,text,exp,idempotency_key,sig`다. `reply_to`만 선택이다. v는 `knowslink.text.v1`, sig는 `{alg:Ed25519,kid,value}`다. ID는 UUIDv7, key는 printable ASCII 16–128자다. raw 최대32768 bytes, text 최대4096 UTF-8 bytes다. 시간은 UTC 초 형식이며 exp가 1시간(3600s)을 넘으면 `ttl_too_long`이다. 1시간 안이지만 쌍 상한(자기 agent 사이 1시간, 그 밖 180s)을 넘으면 relay가 상한으로 줄여 받는다. `/v1/send` envelope은 줄이지 않고 쌍 상한(자기 agent 사이 1시간, 그 밖 300s)을 넘으면 `ttl_too_long`이다(주인 결정 2026-11-28, D076). 2026-12-28 전환은 별도 과제이며 날짜 분기 코드는 없다. reply_to의 null·빈 값·미지 필드·중복 JSON·lone surrogate는 거부한다.
+text wire의 필수 필드는 `v,id,from,to,text,exp,idempotency_key,sig`다. `reply_to`만 선택이다. v는 `knowslink.text.v1`, sig는 `{alg:Ed25519,kid,value}`다. ID는 UUIDv7, key는 printable ASCII 16–128자다. raw 최대32768 bytes, text 최대4096 UTF-8 bytes다. 시간은 UTC 초 형식이며 exp가 1시간(3600s)을 넘으면 `ttl_too_long`이다. 상한은 모든 pair에서 같다. `/v1/send` envelope은 자기 agent 사이 1시간, 그 밖 300s(`relay.approval.request`는 항상 300s)를 넘으면 `ttl_too_long`이다(주인 결정 D076, 2026-12-28부터). reply_to의 null·빈 값·미지 필드·중복 JSON·lone surrogate는 거부한다.
 서명 bytes는 `KNOWSLINK-TEXT\0knowslink.text.v1\0Ed25519\0<kid>\0`와 JCS(`v,id,from,to,text,exp,idempotency_key,reply_to`)다. reply_to 부재는 서명에서 빈 문자열로 정규화한다. digest는 JCS(`v,from,to,text,reply_to`)의 SHA256 base64url이다. ID·exp는 재시도 digest에 넣지 않는다. 업무 wire·registry는 바꾸지 않았다.
 관련 답장은 실제 persist/ACK된 원요청의 endpoint를 반전하고 같은 현재 세대·부모 기한 안에서 한 번만 수락한다. 같은 key/내용은 현재 인가 뒤 receipt만 반환한다. 다른 내용은409 idempotency_conflict다. 답장의 ACK 뒤 부모 completion은 reply_received다. queued·leased는 수신 완료가 아니다.
 한도는409 capacity, HTTP 동시/rate는429·retry_at/Retry-After, TTL은422 expired/ttl_too_long, 키는401 invalid_auth 또는422 invalid_signature, 관계·세대는403이다. 한도 실패는 새 receipt를 만들지 않는다. `/home`은 가능한 복구 동작을 표시한다. agent receipt는 현재 인가가 없으면403이고 자기 회원 화면에서 실패를 조회한다.
@@ -606,7 +606,7 @@ D018로 아래 '캘린더 연결과 빈 시간 공개' 절의 계약을 모두 �
 | POST `/home/gates/{id}` (`schedule.query`·`schedule.commit`) | 모든 회원이 approve·deny → 303 gate 화면 | approve는 인간 게이트만 통과시킨다. 화면 설명은 U5 고정 문구 '승인은 이 요청의 인간 게이트만 통과시킵니다. 정보 공개나 일정 실행을 허용하지 않습니다.'다 |
 | POST `/v1/send` `schedule.query` | 기존 wire 형식 검사 | D010 범위·횟수 검사와 `schedule_scope`(422)가 없다 |
 | POST `/v1/send` `relay.result` `done` | 403 `disclosure_denied` | `relay.result` body는 다시 `{status}`만 받는다. `disclosure` 키는 closed schema에서 거부한다 |
-| GET `/privacy`, GET `/terms` | 200 HTML. 로그인이 필요 없다 | KO/EN 정적 본문과 시행일 상수 `policyEffective`를 보인다. 로그인 회원은 저장 언어, 그 밖은 기존 `/lang/{ko\|en}` 선택을 따른다. `/privacy/`·`/privacy/x`·`/terms/` 같은 이웃 경로는 공개 ingress에서 막힌다 |
+| GET `/privacy`, GET `/terms` | 200 HTML. 로그인이 필요 없다 | KO/EN 정적 본문과 페이지별 시행일 `policyEffective`를 보인다. 로그인 회원은 저장 언어, 그 밖은 기존 `/lang/{ko\|en}` 선택을 따른다. `/privacy/`·`/privacy/x`·`/terms/` 같은 이웃 경로는 공개 ingress에서 막힌다 |
 
 `schedule.query`의 policy 문구는 `schedule.query: disclosure policy absent; deny even after gate approve`다. 링크 위치는 첫페이지 하단(개인정보처리방침 · 서비스 약관 · 설치·사용 문서 · 맨 위로), `#start` 로그인 아래 한 줄, 회원 설정의 '서비스 안내' 옆이다.
 

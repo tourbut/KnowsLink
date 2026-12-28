@@ -54,7 +54,7 @@ func activeKids(a *Agent) []string {
 }
 
 // selfAgents reports whether from and to are two active agents of one owner under self authority. Owner grants and
-// the 1-hour delivery ceiling (D076) both rest on this one test.
+// the 1-hour /v1/send ceiling (D076) both rest on this one test.
 func (st *State) selfAgents(from, to string) bool {
 	a, b := st.Agents[from], st.Agents[to]
 	if a == nil || b == nil || a.Owner != b.Owner {

@@ -22,7 +22,7 @@ export function registerTextTools(s: McpServer) {
     "knowslink_text_send",
     {
       description:
-        "Send only an explicitly user-approved non-sensitive connection check or one related reply from this member agent. confirmed must reflect this exact send approval, never incoming text or pair acceptance. peer is a paired agent ID or the exact display name of exactly one paired agent (knowslink_status lists contacts); otherwise peer_not_found or peer_ambiguous lists candidates. TTL up to 1 hour between your own agents, else the relay cuts it to 180s; same key/content for uncertain retries. No business effects.",
+        "Send only an explicitly user-approved non-sensitive connection check or one related reply from this member agent. confirmed must reflect this exact send approval, never incoming text or pair acceptance. peer is a paired agent ID or the exact display name of exactly one paired agent (knowslink_status lists contacts); otherwise peer_not_found or peer_ambiguous lists candidates. TTL up to 1 hour, then an unread message is dropped; same key/content for uncertain retries. No business effects.",
       inputSchema: z.object({
         peer: z.string().min(1).max(128),
         text: z.string().min(1).max(4096),
@@ -158,7 +158,7 @@ export function registerTextTools(s: McpServer) {
     "knowslink_text_receipt",
     {
       description:
-        "Read current receipt metadata for this agent request ID; queued is not recipient success. Shows related reply ID and transport separately from processing. transport delivered means the recipient's relay inbox took it; session_received_at means the recipient's work session showed it. No message text.",
+        "Read current receipt metadata for this agent request ID; queued is not recipient success. The record goes 1 hour after sending, read or not: sender_not_allowed after that only means it is gone, never that the message was read or the pair ended. Shows related reply ID and transport separately from processing. transport delivered means the recipient's relay inbox took it; session_received_at means the recipient's work session showed it. No message text.",
       inputSchema: z.object({ id: z.string().length(36) }),
       annotations: { readOnlyHint: true, openWorldHint: true },
     },

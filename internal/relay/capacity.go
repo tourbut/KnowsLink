@@ -85,9 +85,13 @@ func commandBody(r *http.Request) []byte {
 	return []byte("{}")
 }
 
-// ownerQueueLimit is one owner's share of the 100 undelivered messages: with 1-hour self-agent delivery (D076) one
-// owner sending to an offline agent would otherwise hold the whole shared queue for an hour, so at least five owners fit.
-const ownerQueueLimit = 20
+// queueLimit bounds undelivered messages and ownerQueueLimit one owner's share of them: a text to an offline agent holds
+// its place for 1 hour (D076), so by count twenty owners fit before anyone else is refused. The byte limits (message_bytes.go) refuse sooner for long
+// texts: six owners can fill the shared one.
+const (
+	queueLimit      = 400
+	ownerQueueLimit = 20
+)
 
 // messageCapacity admits a new record of add bytes (messageBytes) from agent from.
 func (st *State) messageCapacity(gate bool, from string, add int) bool {
@@ -116,7 +120,7 @@ func (st *State) messageCapacity(gate bool, from string, add int) bool {
 			pending++
 		}
 	}
-	return len(st.Messages) < 20000 && queue < 100 && (!gate || pending < 100)
+	return len(st.Messages) < 20000 && queue < queueLimit && (!gate || pending < 100)
 }
 func (st *State) claimCapacity() bool {
 	n := 0

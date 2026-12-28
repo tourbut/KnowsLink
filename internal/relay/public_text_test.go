@@ -147,7 +147,7 @@ func TestPublicTextRoundtripAndCurrentAuth(t *testing.T) {
 	}
 }
 func TestPublicTextTTLAndLeaseFailures(t *testing.T) {
-	// D076: a legacy pair keeps the 180 s ceiling. Up to 1 hour is cut to it; past 1 hour is ttl_too_long.
+	// D076, since 2026-12-28: a legacy pair gets the asked time up to 1 hour; past 1 hour is ttl_too_long.
 	for _, offset := range []time.Duration{0, 180 * time.Second, messageRetention, messageRetention + time.Second} {
 		st, keys, now := textFixture()
 		e := signedText(firstID, "agent_a", "agent_b", "public-text-key-01", "", "ping", now.Add(offset), keys["agent_a"])
@@ -156,12 +156,17 @@ func TestPublicTextTTLAndLeaseFailures(t *testing.T) {
 			t.Fatal("TTL boundary", offset, err)
 		}
 		if err == nil {
-			if !r.(Receipt).Exp.Equal(now.Add(peerTextTTL)) {
-				t.Fatal("clamp", offset, r)
+			if !r.(Receipt).Exp.Equal(now.Add(offset)) {
+				t.Fatal("deadline", offset, r)
 			}
-			st.sweep(now.Add(peerTextTTL))
-			if m := st.Messages[firstID]; m.Receipt.State != "failed:expired" || len(m.Envelope) > 0 {
-				t.Fatal("expiry")
+			st.sweep(now.Add(offset - time.Second))
+			if m := st.Messages[firstID]; m.Receipt.State != "queued" || len(m.Envelope) == 0 {
+				t.Fatal("dropped early", offset)
+			}
+			// A full hour ends together with the record, so only a shorter deadline is ever seen as expired.
+			st.sweep(now.Add(offset))
+			if m := st.Messages[firstID]; (m == nil) != (offset == messageRetention) || m != nil && (m.Receipt.State != "failed:expired" || len(m.Envelope) > 0) {
+				t.Fatal("expiry", offset)
 			}
 			st.sweep(now.Add(24 * time.Hour))
 			if len(st.Messages) > 0 || len(st.Idempotency) > 0 {
@@ -202,7 +207,7 @@ func TestOwnerQueueLimit(t *testing.T) {
 
 func TestSharedCapacitiesAndCleanupClassification(t *testing.T) {
 	st, _, now := textFixture()
-	for i := 0; i < 100; i++ {
+	for i := 0; i < queueLimit; i++ {
 		st.Messages[fmt.Sprint(i)] = &Message{Receipt: Receipt{State: "queued"}}
 	}
 	if st.messageCapacity(false, "", 0) {
@@ -218,13 +223,14 @@ func TestSharedCapacitiesAndCleanupClassification(t *testing.T) {
 	if st.messageCapacity(true, "", 0) || !st.messageCapacity(false, "", 0) {
 		t.Fatal("gate cap")
 	}
-	for i := 100; i < 20000; i++ {
+	records := messageBytesLimit/messageOverhead + 1 // the byte budget is full long before 20000 records
+	for i := queueLimit; i < records; i++ {
 		st.Messages[fmt.Sprint(i)] = &Message{Receipt: Receipt{State: "delivered"}}
 	}
 	if st.messageCapacity(false, "", 0) {
 		t.Fatal("receipt cap")
 	}
-	delete(st.Messages, "19999")
+	delete(st.Messages, fmt.Sprint(records-1))
 	if !st.messageCapacity(false, "", 0) {
 		t.Fatal("receipt cap boundary")
 	}

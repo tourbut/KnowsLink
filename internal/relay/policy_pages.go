@@ -9,9 +9,10 @@ import (
 	"time"
 )
 
-// policyEffective is the effective date both languages show (P-01); ops changes only this value if the deploy moves.
-// 2026-12-11: memory and file sections take effect on their first public deploy (owner, 쿠어 item 68).
-const policyEffective = "2026-12-11"
+// policyEffective is each page's effective date in both languages (P-01); ops changes only this value if the deploy moves.
+// privacy 2026-12-28: every message's delivery wait becomes at most 1 hour, announced since 2026-11-28 (D076).
+// terms 2026-12-11: memory and file sections took effect on their first public deploy (owner, 쿠어 item 68).
+var policyEffective = map[string]string{"privacy": "2026-12-28", "terms": "2026-12-11"}
 
 //go:embed policy/*.html
 var policyFiles embed.FS
@@ -56,6 +57,6 @@ func (s *Service) policyPage(page string) http.HandlerFunc {
 			})
 		}
 		lang := responseLang(w)
-		render(w, 200, "policy", map[string]any{"Title": policyTitles[page], "Page": page, "Here": "/" + page, "Effective": policyEffective, "Doc": policyDocs[page+"."+lang]})
+		render(w, 200, "policy", map[string]any{"Title": policyTitles[page], "Page": page, "Here": "/" + page, "Effective": policyEffective[page], "Doc": policyDocs[page+"."+lang]})
 	}
 }
