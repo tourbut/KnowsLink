@@ -323,12 +323,15 @@ func (st *State) current(m *Message) bool {
 	return ok && scope == m.Scope && generation == m.Generation
 }
 
-// envelopeTTL is a /v1/send ceiling: the human approval wait stays 300 s, and only self-agent delivery gets 1 hour.
+const peerEnvelopeTTL = 300 * time.Second
+
+// envelopeTTL is a /v1/send ceiling (D076): the human approval wait and other pairs' task requests stay at 300 s, and
+// only one owner's self agents get 1 hour. Texts wait up to messageRetention between every pair since 2026-12-28.
 func (st *State) envelopeTTL(e *Envelope) time.Duration {
-	if e.Intent == "relay.approval.request" {
-		return peerEnvelopeTTL
+	if e.Intent != "relay.approval.request" && st.selfAgents(e.From, e.To) {
+		return messageRetention
 	}
-	return st.deliveryTTL(e.From, e.To, peerEnvelopeTTL)
+	return peerEnvelopeTTL
 }
 
 func (st *State) sweep(now time.Time) {

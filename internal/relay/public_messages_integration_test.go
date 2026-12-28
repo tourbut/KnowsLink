@@ -6,6 +6,7 @@ package relay
 import (
 	"context"
 	"crypto/ed25519"
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -88,7 +89,7 @@ func TestPublicNodeProcesses(t *testing.T) {
 		t.Fatal("actual local process IDs", err, out)
 	}
 	t.Log(strings.TrimSpace(out))
-	expect(t, b.do("GET", "/home/receipts?agent="+a+"&id="+evidence.Request, nil), 200, "reply_received", evidence.Reply, "180", "자동 답장은 없습니다")
+	expect(t, b.do("GET", "/home/receipts?agent="+a+"&id="+evidence.Request, nil), 200, "reply_received", evidence.Reply, "text 최대 1시간", "자동 답장은 없습니다")
 	s.mutateState(t, func(st *State) {
 		for _, m := range st.Messages {
 			if m.Receipt.Intent == publicTextIntent && (len(m.Envelope) > 0 || len(m.Inbox) > 0) {
@@ -297,17 +298,22 @@ func TestPublicHTTPAdmissionAndGateSafety(t *testing.T) {
 func TestSharedMessageCapacityHTTP(t *testing.T) {
 	pool := messagePool(t)
 	f := setup(t, pool)
-	// Seed the first 99 accepted queue records, then race eight distinct high-priority sends for one remaining slot.
-	// One owner may hold only ownerQueueLimit undelivered records (capacity.go), so the seed comes from six paired owners
-	// and agent_a keeps 10: the one remaining slot is decided by the shared 100 cap, not by agent_a's owner share.
-	senders := []string{"agent_a", "agent_d", "agent_e", "agent_f", "agent_g", "agent_h"}
-	for _, id := range senders[1:] {
-		f.addAgent(id)
-		f.call("POST", "/v1/invites", f.tokens[id], map[string]any{"agent": id, "target": "agent_b"}, 200)
-		f.call("POST", "/v1/invite-decision", f.tokens["agent_b_owner"], map[string]any{"agent": id, "target": "agent_b", "decision": "accept"}, 200)
-	}
+	// Seed all but one of the queue's records, then race eight distinct high-priority sends for the one remaining slot.
+	// One owner may hold only ownerQueueLimit undelivered records (capacity.go), so the seed comes from twenty other paired
+	// owners and agent_a keeps 10: the last slot is decided by the shared queueLimit, not by agent_a's owner share.
+	senders := []string{"agent_a"}
 	f.mutate(func(st *State) {
-		for i := 0; i < 99; i++ {
+		for i := 0; i < queueLimit/ownerQueueLimit; i++ { // seeded directly: agent_b's owner may not accept this many pairs
+			id := fmt.Sprintf("agent_q%02d", i)
+			public, private, _ := ed25519.GenerateKey(rand.Reader)
+			f.private[id], senders = private, append(senders, id)
+			st.Owners[id] = &Owner{Active: true}
+			st.Agents[id] = &Agent{Owner: id, Keys: map[string]*Key{"key1": {Public: public}}}
+			st.Pairs[pairID(id, "agent_b")] = &Pair{A: id, B: "agent_b", State: "active", Generation: 1}
+		}
+	})
+	f.mutate(func(st *State) {
+		for i := 0; i < queueLimit-1; i++ {
 			from := "agent_a"
 			if i >= 10 {
 				from = senders[1+(i-10)/ownerQueueLimit]
@@ -322,7 +328,7 @@ func TestSharedMessageCapacityHTTP(t *testing.T) {
 	})
 	status := make(chan int, 8)
 	var wg sync.WaitGroup
-	for i := 99; i < 107; i++ {
+	for i := queueLimit - 1; i < queueLimit+7; i++ {
 		id := fmt.Sprintf("0199a3f2-4c10-7a11-8b22-%012x", i)
 		raw := map[string]any{}
 		_ = json.Unmarshal(wire(t, f.private["agent_a"], id, "agent_a", "agent_b", "schedule.query", fmt.Sprintf("capacity-race-%04d", i), "", queryBody(), time.Now().Add(180*time.Second)), &raw)
@@ -355,7 +361,7 @@ func TestSharedMessageCapacityHTTP(t *testing.T) {
 	f.call("POST", "/v1/persist", f.tokens["agent_b"], delivery, 200)
 	f.call("POST", "/v1/ack", f.tokens["agent_b"], delivery, 200)
 	f.mutate(func(st *State) {
-		if len(st.Messages) != 100 {
+		if len(st.Messages) != queueLimit {
 			t.Fatal("receipt cap count")
 		}
 	})

@@ -199,8 +199,8 @@ func (st *State) grantsOf(from, kind string) []*Grant {
 	return out
 }
 
-// D076: the relay, not the sender, gives 1 hour only between one owner's active self agents; others keep 180 s/300 s.
-func TestDeliveryCeilingBySelfAgents(t *testing.T) {
+// D076, since 2026-12-28: a text waits up to 1 hour between every pair; a /v1/send envelope only between self agents.
+func TestDeliveryCeilings(t *testing.T) {
 	st, keys, now := grantFixture(t)
 	n := 0
 	send := func(to string, ttl time.Duration) (time.Duration, error) {
@@ -212,19 +212,12 @@ func TestDeliveryCeilingBySelfAgents(t *testing.T) {
 		}
 		return r.(Receipt).Exp.Sub(now), nil
 	}
-	for _, c := range []struct {
-		to       string
-		ask, got time.Duration
-	}{
-		{"orca", messageRetention, messageRetention},
-		{"peer", messageRetention, peerTextTTL},        // a 1-hour adapter request to a friend is cut, not refused
-		{"peer", 170 * time.Second, 170 * time.Second}, // an older client's 170 s stays as sent
-	} {
-		if got, err := send(c.to, c.ask); err != nil || got != c.got {
-			t.Fatalf("%s %v: got %v %v, want %v", c.to, c.ask, got, err, c.got)
-		}
-	}
 	for _, to := range []string{"orca", "peer"} {
+		for _, ask := range []time.Duration{messageRetention, 170 * time.Second} { // an older client's 170 s stays as sent
+			if got, err := send(to, ask); err != nil || got != ask {
+				t.Fatalf("%s %v: got %v %v", to, ask, got, err)
+			}
+		}
 		if _, err := send(to, messageRetention+time.Second); err == nil || err.Error() != "ttl_too_long" {
 			t.Fatalf("%s past 1 hour: %v", to, err)
 		}
@@ -235,8 +228,64 @@ func TestDeliveryCeilingBySelfAgents(t *testing.T) {
 	if envelope("orca", "relay.request") != messageRetention || envelope("peer", "relay.request") != peerEnvelopeTTL || envelope("orca", "relay.approval.request") != peerEnvelopeTTL {
 		t.Fatal("envelope ceilings")
 	}
-	st.Members["m_owner_1"].SelfConnect = false // no self authority, no 1 hour, whatever the sender asks
-	if st.selfAgents("grok", "orca") || st.deliveryTTL("grok", "orca", peerTextTTL) != peerTextTTL {
+	owner, err := st.sendOwnerText("m_owner_1", "grok", "peer", "web text", "ceiling-web-attempt", now)
+	if err != nil || !owner.Receipt.Exp.Equal(now.Add(messageRetention)) {
+		t.Fatal("web text to a friend", err)
+	}
+	st.Members["m_owner_1"].SelfConnect = false // an earlier link without self authority
+	st.Pairs[pairID("grok", "orca")] = &Pair{A: "grok", B: "orca", State: "active", Generation: 1}
+	if st.selfAgents("grok", "orca") || envelope("orca", "relay.request") != peerEnvelopeTTL {
 		t.Fatal("self test without self authority")
+	}
+	if got, err := send("orca", messageRetention); err != nil || got != messageRetention {
+		t.Fatal("text over an earlier link", got, err)
+	}
+}
+
+// A friend's text now waits an hour, so ending the relation or either agent must drop the waiting text at once, for good.
+func TestEndedRelationDropsWaitingText(t *testing.T) {
+	for name, end := range map[string]func(*State){
+		"unfriend":         func(st *State) { st.Friends[pairID("m_owner_1", "m_owner_2")].State = "removed" },
+		"block":            func(st *State) { st.Friends[pairID("m_owner_1", "m_owner_2")].BlockB = true },
+		"sender revoked":   func(st *State) { st.Agents["grok"].Revoked = true },
+		"receiver revoked": func(st *State) { st.Agents["peer"].Revoked = true },
+		"key revoked":      func(st *State) { st.Agents["grok"].Keys["key1"].Revoked = true },
+	} {
+		st, keys, now := grantFixture(t)
+		e := signedText(firstID, "grok", "peer", "ended-relation-01", "", "waiting", now.Add(messageRetention), keys["grok"])
+		if _, err := st.ingestPublicText("grok", e, now); err != nil {
+			t.Fatal(name, err)
+		}
+		f := st.Friends[pairID("m_owner_1", "m_owner_2")]
+		end(st)
+		st.sweep(now.Add(time.Second))
+		if m := st.Messages[firstID]; m.Receipt.State != "failed:revoked" || m.Envelope != nil || m.Inbox != nil {
+			t.Fatal(name, "kept the text", m.Receipt.State)
+		}
+		f.State, f.BlockB, f.Generation = "active", false, f.Generation+1 // friends again: the old text stays gone
+		if got, err := st.leaseMatching("peer", now.Add(2*time.Second), false, true); got != nil || err != nil {
+			t.Fatal(name, "delivered later", got, err)
+		}
+	}
+}
+
+// Someone at the limit reads why (unread messages) and what to do, on the web and from an agent, not the agent-limit text.
+func TestFullQueueRefusalNamesUnreadMessages(t *testing.T) {
+	st, _, now := grantFixture(t)
+	var err error
+	for i := 0; i <= ownerQueueLimit; i++ {
+		if _, err = st.sendOwnerText("m_owner_1", "grok", "peer", "text", fmt.Sprintf("full-owner-attempt-%02d", i), now); (err != nil) != (i == ownerQueueLimit) {
+			t.Fatal(i, err)
+		}
+	}
+	web, agent := sendProblem(err), remoteNext[err.Error()]
+	if !strings.Contains(web, "받지 않은 글") || !strings.Contains(web, "다시 보내세요") || strings.Contains(web, "친구를 정리") || tr("en", web) == web {
+		t.Fatal("web refusal", web)
+	}
+	if !strings.Contains(agent, "wait to be picked up") || !strings.Contains(agent, "same idempotency_key") {
+		t.Fatal("agent refusal", agent)
+	}
+	if sendProblem(fault("sender_not_allowed")) != safeProblem(fault("sender_not_allowed")) {
+		t.Fatal("other refusals keep their text")
 	}
 }

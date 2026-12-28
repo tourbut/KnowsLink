@@ -84,7 +84,10 @@ export const NEXT_BY_CODE = new Map<string, string>([
   ["expired", ttlRefused],
   ["ttl_too_long", ttlRefused],
   ["rate_limited", limited],
-  ["capacity", limited],
+  [
+    "capacity",
+    "The message was not accepted. With retry_at the relay is only busy: retry after it. Without it, too many messages still wait to be picked up (at most 20 from one owner, and a limit for the whole relay): have the recipient receive its messages, or try again later. An unread message is dropped 1 hour after it was sent. Retry with the same key/content.",
+  ],
   ["agent_rate", limited],
   ["service_capacity", limited],
   [

@@ -56,7 +56,7 @@ func (st *State) sendOwnerText(member, from, to, body, attempt string, now time.
 		}
 		return old, nil
 	}
-	message := &Message{Receipt: Receipt{ID: remoteUUID(now), From: from, To: to, Intent: publicTextIntent, Digest: digest, Exp: now.Add(st.deliveryTTL(from, to, peerTextTTL)), Accepted: now, State: "queued"}, Key: key, Scope: scope, Generation: generation, Deliver: "agent"}
+	message := &Message{Receipt: Receipt{ID: remoteUUID(now), From: from, To: to, Intent: publicTextIntent, Digest: digest, Exp: now.Add(messageRetention), Accepted: now, State: "queued"}, Key: key, Scope: scope, Generation: generation, Deliver: "agent"}
 	st.copyConversation(message, body, "owner")
 	if message.Conversation == nil || !st.current(message) {
 		return nil, fault("sender_not_allowed")
@@ -68,6 +68,14 @@ func (st *State) sendOwnerText(member, from, to, body, attempt string, now time.
 	st.Messages[message.Receipt.ID] = message
 	st.Idempotency[from+"/"+key] = message.Receipt.ID
 	return message, nil
+}
+
+// sendProblem is safeProblem for a web message, whose capacity refusal is about unread messages, not agents or friends.
+func sendProblem(err error) string {
+	if err.Error() == "capacity" {
+		return "상대가 아직 받지 않은 글이 많이 쌓여 보내지 못했습니다. 한 회원이 보낸 글은 20건까지 기다릴 수 있고, 서비스 전체에 쌓인 글이 많아도 막힙니다. 받는 에이전트에서 메시지를 받은 뒤 다시 보내세요. 받지 않은 글은 보낸 지 1시간이 지나면 사라집니다."
+	}
+	return safeProblem(err)
 }
 
 func (st *State) historical(owner, from, to string, now time.Time) []*Message {

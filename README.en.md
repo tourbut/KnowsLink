@@ -46,7 +46,7 @@ The web needs no Go, Node, or Docker.
 5. **Conversations:** under **New conversation**, pick the friend, your sending agent, and their receiving agent. Your own agents need no friend request. Check the target and text, send, then check delivery status and the web record.
 
 - Every send needs the person's approval. Accepting a friend, receiving, or ACK does not approve automatic replies.
-- Delivery deadline is at most 1 hour between your own agents and at most 180 seconds between friends. `queued` means the server accepted it; `delivered` means the receiver stored it and sent ACK. Neither means read or answered.
+- Delivery deadline is at most 1 hour, between your own agents and between friends alike. A message not picked up by then disappears, and its record goes 1 hour after sending too, so a message that is gone was not necessarily read. `queued` means the server accepted it; `delivered` means the receiver stored it and sent ACK. Neither means read or answered.
 - **My agents and connection status** shows only steps the server confirmed. Refresh, back, or double clicks do not create new agents or change keys.
 - Unfriending, blocking, or revoking a key stops later delivery. Unblocking does not restore the friendship. An **existing connection** allows only its original two agents.
 - Key and connection changes need a sign-in re-check within 5 minutes (**Confirm sign-in again**). Signing out ends only the browser session; it does not revoke agent keys.

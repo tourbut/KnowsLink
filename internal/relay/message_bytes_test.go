@@ -78,3 +78,54 @@ func TestMessageBytesBoundStoredJSON(t *testing.T) {
 		t.Fatal("bound too loose", persisted, len(raw))
 	}
 }
+
+// fullQueue holds queueLimit waiting texts of body to agent_b, ownerQueueLimit from each of twenty senders (D076).
+func fullQueue(t *testing.T, body string) (*State, func(from string, n int) error, time.Time) {
+	t.Helper()
+	st, keys, now := textFixture()
+	send := func(from string, n int) error {
+		id := fmt.Sprintf("0199a3f2-4c10-7a11-8b22-%012d", n)
+		_, err := st.ingestPublicText(from, signedText(id, from, "agent_b", fmt.Sprintf("full-queue-key-%04d", n), "", body, now.Add(messageRetention), keys["agent_a"]), now)
+		return err
+	}
+	for o := 0; o <= queueLimit/ownerQueueLimit; o++ { // one owner more than the queue holds
+		from := fmt.Sprintf("agent_s%02d", o)
+		st.Owners[from], st.Members[from] = &Owner{Active: true}, &Member{Owner: from, Active: true}
+		st.Agents[from] = &Agent{Owner: from, Keys: st.Agents["agent_a"].Keys}
+		st.Pairs[pairID(from, "agent_b")] = &Pair{A: from, B: "agent_b", State: "active", Generation: 1}
+		if o == queueLimit/ownerQueueLimit {
+			break
+		}
+		if err := send(from, o); err != nil {
+			t.Fatal("first text of", from, err)
+		}
+		first := st.Messages[fmt.Sprintf("0199a3f2-4c10-7a11-8b22-%012d", o)]
+		for i := 1; i < ownerQueueLimit; i++ {
+			more := *first
+			more.Receipt.ID = fmt.Sprintf("%s-%d", from, i)
+			st.Messages[more.Receipt.ID] = &more
+		}
+	}
+	return st, send, now
+}
+
+// The count refuses first: 400 waiting texts of the worst body stay inside the byte budgets, and everyone may send again
+// once the hour is over.
+func TestFullQueueStaysInsideByteBudget(t *testing.T) {
+	st, send, now := fullQueue(t, strings.Repeat("<", 4096))
+	total, mine := st.retainedBytes("agent_s00")
+	if len(st.Messages) != queueLimit || total >= messageBytesLimit || mine >= ownerMessageBytesLimit {
+		t.Fatal("full queue", len(st.Messages), total, mine)
+	}
+	if err := send("agent_s20", 9001); err == nil || err.Error() != "capacity" {
+		t.Fatal("a new owner past the shared queue", err)
+	}
+	st.Messages["agent_s00-1"].Receipt.State = "delivered"
+	if err := send("agent_s00", 9002); err != nil {
+		t.Fatal("the freed place", err)
+	}
+	st.sweep(now.Add(messageRetention))
+	if len(st.Messages) != 0 || !st.messageCapacity(false, "agent_s20", 0) {
+		t.Fatal("the queue outlived its hour")
+	}
+}

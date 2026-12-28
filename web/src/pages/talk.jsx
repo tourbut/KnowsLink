@@ -606,7 +606,7 @@ function Retention() {
       <P muted>{t('메시지는 서버에 영구 저장하지 않습니다')}</P>
       <Details summary={t('보존 안내')}>
         <P muted>
-          {t('웹 대화 사본은 최대 1시간 서버 메모리(Redis)에만 두고 자동 삭제합니다. 기한이 지나도 다시 보내지 않으며, 받은 기기의 사본은 그 기기에 남습니다.')}
+          {t('웹 대화 사본은 최대 1시간 서버 메모리(Redis)에만 두고 자동 삭제합니다. 상대가 1시간 안에 받지 않은 메시지도 함께 사라지므로, 사라졌다고 해서 읽힌 것은 아닙니다. 기한이 지나도 다시 보내지 않으며, 받은 기기의 사본은 그 기기에 남습니다.')}
         </P>
       </Details>
     </VStack>
@@ -674,7 +674,7 @@ function Composer({data}) {
         </div>
         <Details summary={t('전송 안내·대상 상세')}>
           <P muted id="message-help">
-            {t('일반 텍스트만 보냅니다. 최대 4096 UTF-8 bytes이며 전달 기한은 내 에이전트끼리 최대 1시간, 그 밖은 최대 180초입니다. Enter는 줄바꿈입니다.')}
+            {t('일반 텍스트만 보냅니다. 최대 4096 UTF-8 bytes이며 전달 기한은 최대 1시간입니다. Enter는 줄바꿈입니다.')}
           </P>
           <P>
             <T k={'내 발신: {{template "human-agent-label" .From}}'} v={{'template "human-agent-label" .From': <AgentLabel agent={from} />}} />
@@ -979,7 +979,7 @@ function Receipt({data}) {
                 ].map(([k, v]) => (
                   <MetadataListItem key={k} label={t(k)}><Code>{v ?? ''}</Code></MetadataListItem>
                 ))}
-                <MetadataListItem label="TTL">{t('{{.TTL}}초 (text 최대 180초, 내 에이전트끼리 1시간)', {'.TTL': data.TTL})}</MetadataListItem>
+                <MetadataListItem label="TTL">{t('{{.TTL}}초 (text 최대 1시간)', {'.TTL': data.TTL})}</MetadataListItem>
               </MetadataList>
               <P>{t('public-node 자동 수신이 켜져 있으면 수신 client가 로컬 inbox에 자동 저장합니다. 호스트 화면 표시는 조건부이므로 보이지 않으면 수신 client에서 수동 receive(knowslink_text_receive)를 실행하세요. 정상 idle pull은 10초 이상 간격입니다. queued는 상대 수신 성공이 아닙니다.')}</P>
               <P>{t('불확실한 재시도는 같은 멱등키·같은 내용의 요청 상태를 조회하세요. 멱등키 충돌이면 이전 내용을 확인하고 별도 승인된 새 메시지에 새 멱등키를 쓰세요. 인증 키 재발급과는 다릅니다.')}</P>
@@ -1262,7 +1262,7 @@ function LegacyHome({data}) {
       <Section id="receipts" title={t('요청 상태 조회')}>
         <a href="/home/receipts#receipt-form">{t('요청 상태 조회')}</a>
         <Details summary={t('연결 확인 방법')}>
-          <P>{t('비민감 연결 확인 송신·관련 답장은 선택한 내 에이전트의 Node client에서 명시적으로 실행하세요. 자동 wake·자동 답장은 없습니다. text 최대 4096 UTF-8 bytes·TTL 최대 180초(내 에이전트끼리 1시간)입니다.')}</P>
+          <P>{t('비민감 연결 확인 송신·관련 답장은 선택한 내 에이전트의 Node client에서 명시적으로 실행하세요. 자동 wake·자동 답장은 없습니다. text 최대 4096 UTF-8 bytes·TTL 최대 1시간입니다.')}</P>
           <CodeBlock code={unescape(t('node adapters/dist/text.js send &lt;내 연결 폴더&gt; &lt;상대 에이전트&gt; &lt;key&gt; --confirmed'))} language="bash" width="100%" isWrapped />
           <P>{t('연결 확인 text는 비공개 표준입력으로 넣으세요. 답장은 같은 명령 뒤 원요청 ID를 추가합니다. 수신 명령:')}</P>
           <CodeBlock code={unescape(t('node adapters/dist/text.js receive &lt;내 연결 폴더&gt;'))} language="bash" width="100%" isWrapped />

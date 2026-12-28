@@ -626,7 +626,7 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 					if ve != nil {
 						return fail(e)
 					}
-					view["FormTemplate"], view["Problem"], view["Text"], view["Attempt"], view["FormStatus"] = "human-conversation", safeProblem(e), r.FormValue("text"), r.FormValue("attempt"), statusFor(e)
+					view["FormTemplate"], view["Problem"], view["Text"], view["Attempt"], view["FormStatus"] = "human-conversation", sendProblem(e), r.FormValue("text"), r.FormValue("attempt"), statusFor(e)
 					return view, nil
 				}
 				return conversationURL(from, to), nil

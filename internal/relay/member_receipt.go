@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-const receiptUnavailable = "이 요청의 상태를 확인할 수 없습니다. 내 에이전트와 요청 ID를 확인하세요."
+const receiptUnavailable = "이 요청의 상태를 확인할 수 없습니다. 내 에이전트와 요청 ID를 확인하세요. 기록은 보낸 지 1시간 뒤 지워지며, 그 뒤에는 읽혔는지 알 수 없습니다."
 
 var transportNames = map[string]string{
 	"queued":              "대기 중. 상대 수신이 확인되지 않았습니다.",

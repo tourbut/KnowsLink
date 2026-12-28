@@ -37,7 +37,7 @@ var remoteNext = map[string]string{
 	"idempotency_conflict":  "this idempotency_key was already used for a different message. Use a new key for new content.",
 	"duplicate_result":      "the message in reply_to already has its one reply. Leave reply_to out to send a new message.",
 	"expired":               "the message in reply_to has expired. Leave reply_to out to send a new message.",
-	"capacity":              "too many messages are waiting now. Try again in a few minutes with the same idempotency_key.",
+	"capacity":              "this message was not sent: too many messages still wait to be picked up. At most 20 from one owner may wait, and the whole service has a limit too. Ask the user to have the recipient receive its messages (knowslink_status lists yours that are waiting), or try again later with the same idempotency_key. A message nobody picks up is dropped 1 hour after it was sent.",
 	"memory_too_large":      "the text is too long for one memory. Shorten it or split it into several.",
 	"memory_quota":          "the owner's memory storage is full. Ask the user which memories to delete, then try again.",
 	"memory_not_found":      "no memory in this scope has that id. Call knowslink_memory_list for the ids; it may have been deleted or be in the other scope.",
