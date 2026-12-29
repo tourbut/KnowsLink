@@ -1,9 +1,9 @@
 ---
 title: KnowsLink 프로젝트 기준
 status: review
-updated: 2026-11-19
+updated: 2026-12-30
 owner: coor
-tasks: [SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.10, SAR-MVP-001-DEV, SAR-MVP-002-INSTALL-FIX-DEV, SAR-MVP-002-BOT-CATALOG-DEV, SAR-PUBLIC-IDENTITY-001-DEV, FULLOPS-UPDATE-0.9.14, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV, SAR-HUMAN-PEER-001-DEV, FULLOPS-UPDATE-1.4.4, SAR-SESSION-PEER-001-DEV, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.9.24]
+tasks: [SAR-SETUP-001-DEV, FULLOPS-UPDATE-0.9.10, SAR-MVP-001-DEV, SAR-MVP-002-INSTALL-FIX-DEV, SAR-MVP-002-BOT-CATALOG-DEV, SAR-PUBLIC-IDENTITY-001-DEV, FULLOPS-UPDATE-0.9.14, SAR-PUBLIC-AGENTS-001-DEV, SAR-PUBLIC-MESSAGES-001-DEV, SAR-HUMAN-PEER-001-DEV, FULLOPS-UPDATE-1.4.4, SAR-SESSION-PEER-001-DEV, FULLOPS-UPDATE-1.24.0, FULLOPS-UPDATE-2.9.24, FULLOPS-UPDATE-2.17.0]
 summary: 프로젝트 정본과 실제 lint·테스트 및 UI 검사 한계
 ---
 
@@ -60,7 +60,7 @@ summary: 프로젝트 정본과 실제 lint·테스트 및 UI 검사 한계
 
 ## 작업 검증
 
-변경이 동작하는지 보일 때 먼저 쓰는 명령이다. 지시서의 `증명 방법`이 따로 정하지 않으면 이 명령을 쓴다. 현재 `test_level`에서 실제로 도는 명령을 고른다. lint에서 skipped되는 전체 회귀는 고르지 않는다.
+변경이 동작하는지 보일 때 먼저 쓰는 명령이다. 지시서의 `확인 명령`이 따로 정하지 않으면 이 명령을 쓴다. 현재 `test_level`에서 실제로 도는 명령을 고른다. lint에서 skipped되는 전체 회귀는 고르지 않는다.
 
 | 항목 | 값 |
 |---|---|
