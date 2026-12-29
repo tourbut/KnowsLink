@@ -11,6 +11,10 @@ evidence_since = "2026-12-29"
 base = "main"
 remote = "origin"
 
+[integration]
+# 주인 결정 2026-12-30(쿠어 항목 129): 리뷰가 필요 없는 단순한 완료와 리뷰가 수락한 과제를 스스로 병합한다.
+auto_merge_on_accept = true
+
 [decision]
 # 쿠어(주인 대리 조율자) Orca 발신자. 쿠어 채팅이 바뀌면 갱신한다.
 relay = ["orca_session_id:eb5565d9-1743-4597-8909-ef7e3600a454"]
