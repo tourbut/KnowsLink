@@ -4,6 +4,8 @@ package relay
 import (
 	"context"
 	"encoding/json"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -14,6 +16,7 @@ const (
 )
 
 // remoteNext is keyed by "tool code", else by code. The texts are fixed: they never repeat what the caller sent.
+// refusalLimits fills a {limit} with what this server is set to.
 // Bad arguments to knowslink_status keep the bare message, since the tool takes none and its answer is pinned.
 var remoteNext = map[string]string{
 	"knowslink_send invalid_schema":          "check the arguments. to is another agent, never this one. idempotency_key is 16 to 128 printable ASCII characters, new for each message (a UUID works). text is not blank and at most 4096 UTF-8 bytes. reply_to, if given, is the id of a received message. A fixed form takes kind and a body in that form's exact shape, without text or reply_to.",
@@ -29,7 +32,7 @@ var remoteNext = map[string]string{
 	"knowslink_file_send sender_not_allowed": refusedPeer,
 	"knowslink_file_list invalid_schema":     "this tool takes no arguments.",
 	"knowslink_file_receive invalid_schema":  refusedFileID + " inline, if given, is true or false.",
-	"knowslink_file_receive file_too_large":  "the file is too large for inline. Call again without inline and download it from download.url.",
+	"knowslink_file_receive file_too_large":  "the file is too large for inline, which takes at most {file_inline} bytes. Call again without inline and download it from download.url.",
 	"knowslink_file_ack invalid_schema":      refusedFileID,
 
 	"human_invite_required": refusedPeer,
@@ -38,11 +41,11 @@ var remoteNext = map[string]string{
 	"duplicate_result":      "the message in reply_to already has its one reply. Leave reply_to out to send a new message.",
 	"expired":               "the message in reply_to has expired. Leave reply_to out to send a new message.",
 	"capacity":              "this message was not sent: too many messages are stored right now. At most 20 from one owner may wait to be picked up, and messages already received also take space for 1 hour. Ask the user to have the recipient receive its messages (knowslink_status lists yours that are waiting), or try again later with the same idempotency_key: space frees up within 1 hour. A message nobody picks up is dropped 1 hour after it was sent.",
-	"memory_too_large":      "the text is too long for one memory. Shorten it or split it into several.",
-	"memory_quota":          "the owner's memory storage is full. Ask the user which memories to delete, then try again.",
+	"memory_too_large":      "the text is too long for one memory: at most {memory_item} UTF-8 bytes. Shorten it or split it into several.",
+	"memory_quota":          "the owner's memory storage is full: at most {memory_items} memories and {memory_bytes} bytes in total (usage in knowslink_memory_list shows both). Ask the user which memories to delete, then try again.",
 	"memory_not_found":      "no memory in this scope has that id. Call knowslink_memory_list for the ids; it may have been deleted or be in the other scope.",
-	"file_too_large":        "the file is over the size limit. file.data takes only a small file: leave it out and upload to upload.url. If that is refused too, tell the user.",
-	"file_quota":            "too many files are waiting on the server. Try again after some are received or expire (1 hour).",
+	"file_too_large":        "the file is over the size limit: at most {file_inline} bytes in file.data, and at most {file_item} bytes through upload.url. If it fits the second, leave file.data out and upload it; if not, tell the user.",
+	"file_quota":            "too many files are waiting on the server: at most {file_owner} from one owner and {file_all} from everyone. Try again after some are received or expire (1 hour).",
 	"file_not_found":        "no waiting file has that id. Call knowslink_file_list; it may have expired (1 hour) or been acknowledged.",
 	"file_size_mismatch":    "file.size is not the number of bytes in file.data. Correct it and send again.",
 	"file_digest_mismatch":  "file.digest is not the SHA-256 of file.data. Correct it or leave it out, then send again.",
@@ -71,12 +74,28 @@ func remoteExplained(tool string, err error) error {
 // remoteToolCall runs one tools/call and explains its refusal, also one that comes after the commit.
 func (s *Service) remoteToolCall(st *State, i *remoteInstall, params json.RawMessage, name string, now time.Time) (any, error) {
 	tool, _, _ := remoteCallParams(params, name)
+	explained := func(err error) error { return s.refusalLimits(remoteExplained(tool, err)) }
 	v, err := s.remoteToolRun(st, i, params, name, now)
 	if work, later := v.(afterCommit); later && err == nil {
 		return afterCommit(func(ctx context.Context) (any, error) {
 			v, err := work(ctx)
-			return v, remoteExplained(tool, err)
+			return v, explained(err)
 		}), nil
 	}
-	return v, remoteExplained(tool, err)
+	return v, explained(err)
+}
+
+// refusalLimits puts the configured sizes and counts into a refusal, so the agent can shorten or split at once.
+func (s *Service) refusalLimits(err error) error {
+	r, ok := err.(remoteRefusal)
+	if !ok || !strings.Contains(r.message, "{") {
+		return err
+	}
+	n := func(v int64) string { return strconv.FormatInt(v, 10) }
+	r.message = strings.NewReplacer(
+		"{memory_item}", n(s.Memory.ItemBytes), "{memory_items}", n(s.Memory.OwnerItems), "{memory_bytes}", n(s.Memory.OwnerBytes),
+		"{file_inline}", n(s.Files.InlineBytes), "{file_item}", n(s.Files.ItemBytes),
+		"{file_owner}", n(ownerFileLimit), "{file_all}", n(fileLimit),
+	).Replace(r.message)
+	return r
 }
