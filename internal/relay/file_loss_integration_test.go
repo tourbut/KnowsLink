@@ -51,6 +51,7 @@ func (f *memoryFixture) halfUpload(id, put string, raw []byte) (finish func() (i
 		body   string
 	}
 	done := make(chan answer, 1)
+	f.t.Cleanup(func() { _ = w.CloseWithError(io.ErrClosedPipe) }) // a test that fails half way must not hold the server open
 	go func() {
 		res, err := http.DefaultClient.Do(req)
 		if err != nil {
@@ -99,8 +100,12 @@ func TestFileDownloadCutOff(t *testing.T) {
 	get := func() *http.Response {
 		t.Helper()
 		res, err := http.Get(f.public + strings.TrimPrefix(f.address(id), blackboxOrigin))
-		if err != nil || res.StatusCode != 200 || res.ContentLength != int64(len(raw)) {
-			t.Fatal("download", err, res)
+		if err != nil {
+			t.Fatal("download", err)
+		}
+		t.Cleanup(func() { _ = res.Body.Close() })
+		if res.StatusCode != 200 || res.ContentLength != int64(len(raw)) {
+			t.Fatal("download", res.Status, res.ContentLength)
 		}
 		return res
 	}
@@ -214,8 +219,30 @@ func TestFileCleanupBesideTransfers(t *testing.T) {
 		}
 	}
 	clean(2)
-	if status, body := finish(); status != 200 {
-		t.Fatal("the upload the cleanup met", status, body)
+	// The last part is on disk and closed while a cleanup that listed the file is about to judge it, before its record says
+	// it is complete: the row lock held here puts the cleanup first and the record second.
+	ctx := context.Background()
+	hold, err := f.s.Pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = hold.Rollback(ctx) }()
+	if _, err = hold.Exec(ctx, "SELECT FROM relay_state FOR UPDATE"); err != nil {
+		t.Fatal(err)
+	}
+	cleaned, uploaded := make(chan error, 1), make(chan string, 1)
+	go func() { cleaned <- other.s.cleanup(ctx) }()
+	f.lockWaiters(1)
+	go func() { status, body := finish(); uploaded <- fmt.Sprint(status, " ", body) }()
+	f.lockWaiters(2)
+	if err = hold.Rollback(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err = <-cleaned; err != nil {
+		t.Fatal("cleanup", err)
+	}
+	if answer := <-uploaded; !strings.HasPrefix(answer, "200 ") {
+		t.Fatal("the upload the cleanup met", answer)
 	}
 	clean(2)
 	f.downloads(id, raw, "after the cleanup")

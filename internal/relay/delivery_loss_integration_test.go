@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -215,41 +216,43 @@ func TestUnverifiableTextBlocksNoOther(t *testing.T) {
 	}
 }
 
+// emptyRedis is a Redis that restarted: production keeps nothing on disk (compose.yaml: --save "", --appendonly no).
+func emptyRedis(t *testing.T) {
+	t.Helper()
+	if err := testRedis().FlushDB(context.Background()).Err(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // TestReadTextComesOnceAcrossRedisRestart: after Redis alone restarts empty, repeating a send whose text was already
-// received answers with that text's receipt instead of delivering it a second time.
+// received answers with that text's receipt instead of delivering it a second time, and nothing else is lost.
 func TestReadTextComesOnceAcrossRedisRestart(t *testing.T) {
-	f, ctx := newFileFixture(t), context.Background()
-	send := func(key, body string) string {
+	f := newFileFixture(t)
+	send := func(token, to, key, body, reply string) string {
 		t.Helper()
-		receipt, reason := f.text(f.a, f.agentB, key, body, "")
+		receipt, reason := f.text(token, to, key, body, reply)
 		if reason != "" {
 			t.Fatal("send", reason)
 		}
 		return receipt["id"].(string)
 	}
-	read, open := send("restart-read-001", "already read"), send("restart-open-001", "received, not acknowledged")
+	read, open := send(f.a, f.agentB, "restart-read-001", "already read", ""), send(f.a, f.agentB, "restart-open-001", "received, not acknowledged", "")
 	if got := received(t, f.post(f.b, receiveCall)); len(got) != 2 {
 		t.Fatal("before the restart", got)
 	}
 	f.named(f.b, "knowslink_ack", `{"id":"`+read+`"}`)
-	const answer = "an answer nobody received yet"
-	if _, reason := f.text(f.b, f.agentA, "restart-reply-01", answer, read); reason != "" {
-		t.Fatal("reply", reason)
-	}
+	answer := send(f.b, f.agentA, "restart-reply-01", "an answer nobody received yet", read)
 	raw := []byte("a file that waits across the restart")
 	file := f.sendSmall(f.a, f.agentB, "waits.txt", raw)
 
-	if err := testRedis().FlushDB(ctx).Err(); err != nil {
-		t.Fatal(err)
-	}
-	if again := send("restart-read-001", "already read"); again != read {
+	emptyRedis(t)
+	if again := send(f.a, f.agentB, "restart-read-001", "already read", ""); again != read {
 		t.Fatal("the same key made a second text", again)
 	}
-	// The answer was lost with Redis, so it can be sent again.
-	if _, reason := f.text(f.b, f.agentA, "restart-reply-01", answer, read); reason != "" {
-		t.Fatal("sending the answer again", reason)
+	if again := send(f.b, f.agentA, "restart-reply-01", "an answer nobody received yet", read); again != answer {
+		t.Fatal("the same key made a second answer", again)
 	}
-	if got := received(t, f.post(f.a, receiveCall)); len(got) != 1 {
+	if got := received(t, f.post(f.a, receiveCall)); len(got) != 1 || got[answer] == "" {
 		t.Fatal("the answer after the restart", got)
 	}
 	got := received(t, f.post(f.b, receiveCall))
@@ -262,27 +265,112 @@ func TestReadTextComesOnceAcrossRedisRestart(t *testing.T) {
 	if list := f.waiting(f.b); len(list) != 1 || list[0] != file {
 		t.Fatal("waiting files", list)
 	}
-	v, _ := f.file(f.b, "receive", `{"id":"`+file+`"}`)
-	if status, _, bytes := f.transfer("GET", v["download"].(map[string]any)["url"].(string), nil); status != 200 || string(bytes) != string(raw) {
-		t.Fatal("the file after the restart", status, string(bytes))
+	f.downloads(file, raw, "after the restart")
+
+	// Even a request that changes nothing puts the records back in Redis, where a relay that never saw them finds them.
+	emptyRedis(t)
+	f.sentStates(f.a)
+	if states := f.restarted().sentStates(f.a); states[read] != "read" {
+		t.Fatal("not in Redis again", states)
 	}
-	// What came back is in Redis again, for this relay and for one that never saw it.
-	other := secondRelay(t, f.s)
-	other.mutateState(t, func(st *State) {
-		if m := st.Messages[read]; m == nil || m.Receipt.State != "delivered" || m.Envelope != nil {
-			t.Error("not stored again", m)
-		}
-	})
-	// The hour still ends it: a copy that comes back late brings nothing older with it.
+}
+
+// TestRedisRestartRevivesOnlyWhatLives: what had ended before Redis restarted does not come back with the rest: an
+// acknowledged text, one past its hour, one from a friend since disconnected and one from an agent since revoked.
+func TestRedisRestartRevivesOnlyWhatLives(t *testing.T) {
+	f := newFileFixture(t)
+	friend := f.befriend()
+	var gone, goneAgent string
 	f.s.mutateState(t, func(st *State) {
-		for _, m := range st.Messages {
-			m.Receipt.Accepted = m.Receipt.Accepted.Add(-messageRetention)
+		_, i, token, _ := remoteFixture(t, st, f.owner, time.Now().UTC())
+		gone, goneAgent = token, i.Agent
+	})
+	send := func(token, key, body string) string {
+		t.Helper()
+		receipt, reason := f.text(token, f.agentB, key, body, "")
+		if reason != "" {
+			t.Fatal("send", key, reason)
+		}
+		return receipt["id"].(string)
+	}
+	acked := send(f.a, "revive-acked-001", "acknowledged")
+	dropped := f.sendSmall(f.a, f.agentB, "acked.txt", []byte("acknowledged"))
+	got := received(t, f.post(f.b, receiveCall))
+	if len(got) != 2 {
+		t.Fatal("before the restart", got)
+	}
+	for id := range got {
+		f.named(f.b, "knowslink_ack", `{"id":"`+id+`"}`)
+	}
+	f.file(f.b, "ack", `{"id":"`+dropped+`"}`)
+	old, live := send(f.a, "revive-old-00001", "an hour old"), send(f.a, "revive-live-0001", "still waiting")
+	send(f.other, "revive-friend-01", "from a former friend")
+	send(gone, "revive-agent-001", "from a revoked agent")
+	kept := f.sendSmall(f.a, f.agentB, "kept.txt", []byte("kept"))
+	f.sendSmall(f.other, f.agentB, "friend.txt", []byte("from a former friend"))
+	// The commit that ends them is the last before the restart, so its own records still hold their text.
+	f.s.mutateState(t, func(st *State) {
+		m := st.Messages[old]
+		m.Receipt.Accepted = m.Receipt.Accepted.Add(-messageRetention)
+		st.Friends[pairID(friend.A, friend.B)].State = "ended"
+		a := st.Agents[goneAgent]
+		a.Revoked = true
+		revokeKeys(a, time.Now())
+	})
+	emptyRedis(t)
+	f.s.mutateState(t, func(st *State) { // the very first use of the revived records
+		if st.Messages[old] != nil || st.Messages[live] == nil {
+			t.Error("revived before the sweep", st.Messages[old], st.Messages[live])
 		}
 	})
-	if err := testRedis().FlushDB(ctx).Err(); err != nil {
-		t.Fatal(err)
+	got = received(t, f.post(f.b, receiveCall))
+	for id, body := range got {
+		if id != live && !strings.Contains(body, kept) {
+			t.Error("came back", body)
+		}
 	}
-	if states := f.sentStates(f.a); len(states) != 0 {
-		t.Fatal("records older than an hour came back", states)
+	if len(got) != 2 || got[live] != "still waiting" {
+		t.Fatal("received after the restart", got)
+	}
+	if list := f.waiting(f.b); len(list) != 1 || list[0] != kept {
+		t.Fatal("files after the restart", list, "want", kept)
+	}
+	if states := f.sentStates(f.a); states[acked] != "read" || states[live] != "read" || states[old] != "" {
+		t.Fatal("the sender sees", states)
+	}
+	f.post(gone, receiveCall).plain(t, 401, `{"error":"invalid_token"}`)
+}
+
+// TestRedisRestartNeverRevivesAnOlderState: a relay whose memory is behind another's commit does not put its older
+// records over the newer ones: neither while Redis has them, nor once Redis is empty.
+func TestRedisRestartNeverRevivesAnOlderState(t *testing.T) {
+	f := newFileFixture(t)
+	receipt, reason := f.text(f.a, f.agentB, "older-state-0001", "read through the other relay", "")
+	if reason != "" {
+		t.Fatal("send", reason)
+	}
+	id, next := receipt["id"].(string), f.restarted()
+	if got := received(t, next.post(f.b, receiveCall)); len(got) != 1 {
+		t.Fatal("the other relay", got)
+	}
+	next.named(f.b, "knowslink_ack", `{"id":"`+id+`"}`)
+	receipt, reason = next.text(f.a, f.agentB, "newer-state-0001", "sent through the other relay", "")
+	if reason != "" {
+		t.Fatal("send", reason)
+	}
+	older := f.s.live.Load()
+	if m := older.st.Messages[id]; m == nil || m.Receipt.State != "queued" {
+		t.Fatal("this relay's memory is not behind", m)
+	}
+	if got := f.sentStates(f.a); len(got) != 2 || got[id] != "read" || got[receipt["id"].(string)] != "waiting" {
+		t.Fatal("with Redis", got)
+	}
+	f.s.live.Store(older) // behind again, when Redis comes back empty
+	emptyRedis(t)
+	if got := received(t, f.post(f.b, receiveCall)); len(got) != 0 {
+		t.Fatal("an older state came back", got)
+	}
+	if got := f.sentStates(f.a); len(got) != 0 {
+		t.Fatal("an older state is reported", got)
 	}
 }

@@ -119,7 +119,9 @@ transport 삭제와 1시간 웹 사본 만료(Redis)는 이행 전 백업/WAL의
 메시지·대화 사본·Dots Inbox는 Postgres가 아니라 디스크 저장 없는 Redis에만 있다(D049~D052). 2026-11-14 운영에 적용했다. 이행 순서는 [운영자설명서](../.fullops/docs/operations/ops-guide.md#sar-msg-ephemeral-001-메시지-휘발-저장-이행-2026-11-14-운영-적용)를 따른다.
 
 - Compose 서비스 `redis`: RDB·AOF 끔, `maxmemory 128mb`·`noeviction`, 포트 미게시, internal network. relay는 `REDIS_URL=redis://redis:6379/0`을 쓴다.
-- Redis 재시작은 미전달 메시지·대화 사본·receipt·멱등 기록을 지운다. 이것은 받아들인 동작이다(D051). 재시작 중 메시지 기록이 있거나 새로 쓰는 요청은 `unavailable`, `/healthz`는 503이다. 복구 뒤 새 송신은 정상이다.
+- Redis만 재시작하거나 비우면 살아 있는 relay가 메모리에 든 마지막 사본(미전달 메시지·대화 사본·receipt·멱등·파일 정보)을 곧 다시 쓴다(주인 결정 2026-12-30). 1시간이 지난 기록과 철회·해제된 상대의 글은 되살아나지 않는다. relay까지 재시작하면 사라진다(D051). relay가 여럿이면 마지막으로 commit하지 않은 쪽이 먼저 처리할 때도 사라진다.
+- **메시지를 정말 지우려면** relay를 멈추고 Redis를 비운 뒤 relay를 켠다. Redis만 비우면 되살아난다.
+- 재시작 중 메시지 기록이 있거나 새로 쓰는 요청은 `unavailable`, `/healthz`는 503이다. 복구 뒤 새 송신은 정상이다.
 - Redis를 백업하지 않는다. `beta.sh backup`은 상태 행에 메시지 key가 남았는지 `message_state_rows`로 보인다(이행 뒤 0).
 - 로그·오류 응답에는 본문을 쓰지 않는다. relay 로그는 기동 설정과 고정 오류 문장만 쓴다.
 

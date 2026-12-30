@@ -7,11 +7,23 @@ package relay
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
-	"time"
 )
+
+// lockWaiters returns once n sessions of this test's database wait for a lock.
+func (f *memoryFixture) lockWaiters(n int) {
+	f.t.Helper()
+	f.soon(fmt.Sprint(n, " sessions behind a lock"), func() bool {
+		var waiting int
+		if err := f.s.Pool.QueryRow(context.Background(), "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND cardinality(pg_blocking_pids(pid)) > 0").Scan(&waiting); err != nil {
+			f.t.Fatal(err)
+		}
+		return waiting >= n
+	})
+}
 
 // refusedOutright calls a memory tool whose save fails and requires the refusal to say so.
 func (f *memoryFixture) refusedOutright(token, op, args string) {
@@ -97,17 +109,9 @@ func TestMemoryDeleteDuringChange(t *testing.T) {
 	if _, err = tx.Exec(ctx, "DELETE FROM memories WHERE id = $1", id); err != nil {
 		t.Fatal(err)
 	}
-	var pid int
-	if err = tx.QueryRow(ctx, "SELECT pg_backend_pid()").Scan(&pid); err != nil {
-		t.Fatal(err)
-	}
 	done := make(chan error, 1)
 	go func() { done <- f.s.memoryUpdate(ctx, f.owner, "", id, "a change after the delete") }()
-	for waiting, end := false, time.Now().Add(10*time.Second); !waiting; {
-		if err = f.s.Pool.QueryRow(ctx, "SELECT EXISTS (SELECT FROM pg_stat_activity WHERE $1 = ANY(pg_blocking_pids(pid)))", pid).Scan(&waiting); err != nil || time.Now().After(end) {
-			t.Fatal("the change never waited for the delete", err)
-		}
-	}
+	f.lockWaiters(1)
 	if err = tx.Commit(ctx); err != nil {
 		t.Fatal(err)
 	}

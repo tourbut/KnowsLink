@@ -41,7 +41,7 @@ func (st *State) ephemeralPart() (ephemeral, bool) {
 	return e, len(e.Messages) == 0 && len(e.Idempotency) == 0 && len(e.Inboxes) == 0 && len(e.Files) == 0
 }
 
-// readEphemeral returns the copy a row points to. A missing key (TTL or a Redis restart) is an empty store; an
+// readEphemeral returns the copy a row points to. A missing key (TTL or a Redis restart) reads as empty; an
 // unreachable or unconfigured Redis is unavailable, never a fallback to Postgres.
 func readEphemeral(ctx context.Context, rdb *redis.Client, name string) ([]byte, error) {
 	if rdb == nil {
@@ -60,9 +60,10 @@ func readEphemeral(ctx context.Context, rdb *redis.Client, name string) ([]byte,
 	return raw, nil
 }
 
-// keptEphemeral is what this process still holds of the copy named name after Redis restarted empty: received texts with
-// their idempotency keys, or a repeated send would deliver one twice, and files. It is the last commit's own state, so
-// nothing is kept longer than before; a relay that restarted too, or did not make that commit, has none.
+// keptEphemeral is what this process still holds of the copy named name, for a Redis that restarted empty (owner decision
+// 2026-12-30): waiting texts, received ones with their idempotency keys, and files. The name is the one the row points to,
+// so this is that very commit and never an older state; the caller's sweep then ends what is past its hour or revoked, as
+// always. A relay that restarted too, or did not make the last commit, has none.
 func (s *Service) keptEphemeral(name string) []byte {
 	c := s.live.Load()
 	if c == nil || name == "" || c.st.Ephemeral != name {
@@ -70,20 +71,6 @@ func (s *Service) keptEphemeral(name string) []byte {
 	}
 	e, _ := c.st.ephemeralPart()
 	raw, _ := json.Marshal(e)
-	e = ephemeral{} // a copy, so the snapshot other requests read stays whole
-	if json.Unmarshal(raw, &e) != nil {
-		return []byte{}
-	}
-	for id, m := range e.Messages {
-		if m.Receipt.State != "delivered" {
-			delete(e.Messages, id)
-			delete(e.Idempotency, m.Receipt.From+"/"+m.Key)
-			if parent := e.Messages[m.Parent]; parent != nil {
-				parent.ReplyID = "" // the lost answer can be sent again
-			}
-		}
-	}
-	raw, _ = json.Marshal(e)
 	return raw
 }
 

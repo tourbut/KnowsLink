@@ -314,7 +314,7 @@ relay의 모든 DB 연결은 [db_limits.go](../internal/relay/db_limits.go)의 `
 메시지 기록(원문·Inbox 사본·웹 대화 사본·receipt·lease/claim·멱등)과 Dots 설치 Inbox는 Redis에만 있다. Postgres 행에는 Redis 키 이름만 있다.
 relay는 Postgres 행 lock을 먼저 잡고 같은 lock 안에서 Redis 사본을 읽고, 바뀐 경우 새 키를 쓴 뒤 행을 commit한다. 그래서 여러 process의 lease·claim·ACK·멱등 직렬화는 바뀌지 않는다.
 Redis는 RDB·AOF를 끄고 `noeviction`으로 운영한다. 가득 차거나 응답하지 않으면 메시지 기록이 있거나 새로 쓰는 요청은 `unavailable`이고 `/healthz`는 503이다.
-모든 메시지 기록은 수락 1시간 뒤 sweep이 지운다. Redis 재시작은 그 전에 지운다(D051).
+모든 메시지 기록은 수락 1시간 뒤 sweep이 지운다. Redis만 재시작하면 relay가 메모리에 든 마지막 사본을 다시 쓰고, relay까지 재시작하면 그 전에 사라진다(D051, 주인 결정 2026-12-30).
 
 ## Schema·writer 보호와 운영 격리
 

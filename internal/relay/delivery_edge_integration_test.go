@@ -343,7 +343,22 @@ func TestRedisRestartLosesNoTruth(t *testing.T) {
 		t.Fatal("no relay connection was cut", clients)
 	}
 
-	// The same relay and the same tokens answer at once, and the lost message is reported in no state at all.
+	// The same relay and the same tokens answer at once, the message still waits, and its key still stops a second copy.
+	if got := f.sentStates(f.a); len(got) != 1 || got[lost] != "waiting" {
+		t.Fatal("after the restart", got)
+	}
+	if again, reason := f.text(f.a, f.agentB, key, body, ""); reason != "" || again["id"] != lost {
+		t.Fatal("the key no longer stops a second copy", again, reason)
+	}
+	if got := received(t, f.post(f.b, receiveCall)); len(got) != 1 || got[lost] != body {
+		t.Fatal("received after the restart", got)
+	}
+
+	// When the relay restarted with Redis, the message is gone and is reported in no state at all, not even as read.
+	if err := admin.FlushDB(ctx).Err(); err != nil {
+		t.Fatal(err)
+	}
+	f = f.restarted()
 	if got := f.sentStates(f.a); len(got) != 0 {
 		t.Fatal("a lost message is still reported", got)
 	}

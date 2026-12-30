@@ -201,7 +201,7 @@ func (st *State) remoteTake(i *remoteInstall, now time.Time) (bool, error) {
 	raw := v["envelope"].(json.RawMessage)
 	id, err := st.remoteOpen(i.Agent, raw)
 	if err != nil {
-		log.Print("a stored text failed verification and was not delivered: ", err)
+		log.Print("a stored text failed verification and was not delivered") // never err: it can quote the text
 		for _, m := range st.Messages {
 			if m.LeaseToken == v["lease_token"] {
 				m.Receipt.State, m.Envelope, m.LeaseToken = "failed:max_attempts", nil, "" // as a local client's three refused tries end
