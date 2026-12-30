@@ -171,7 +171,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-MSG-TTL-1H-LOW-001-DEV | 완료(d22a12b4, 리뷰 판정 skip, 완료 보고가 통합 대기에 없어(M-02) fullops merge 대신 git merge로 통합하고 검사는 손으로 확인, 통합 시험 44개 통과, 2026-12-30 운영 배포 d9814a5f) | dev |
 | RSI-106 | 완료(0701311a, RSI 세션이 직접 구현, 리뷰 판정 skip, 2026-12-30 운영 배포 d9814a5f) | dev |
 | CONSENT-SCOPE-TEXT-001 | 완료(8941f56c, 배정받은 세션이 직접 구현, 리뷰 판정 skip, 2026-12-30 운영 배포 d9814a5f) | dev |
-| SCORE-BOOST-001 | 완료(d4349ae7, 배정받은 세션이 직접 구현, 독립 리뷰 accept·low 5건은 다음 묶음, 운영 배포 전: relay와 mcp를 함께 올려야 한다) | dev |
+| SCORE-BOOST-001 | 완료(d4349ae7, 배정받은 세션이 직접 구현, 독립 리뷰 accept·low 5건은 다음 묶음, 2026-12-30 운영 배포 ddd6e59b) | dev |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
 
