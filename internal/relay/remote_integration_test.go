@@ -195,6 +195,12 @@ func TestRemoteOAuthHTTP(t *testing.T) {
 		}
 		expect(t, do(other, "POST", "/mcp", `{"jsonrpc":"2.0","id":5,"method":"server/discover"}`, "application/json", tokens.Access, false), 401)
 	}
+	// A person signed out on the way to the friends page is led back there after Google, as in name_next_integration_test.go.
+	w := do(s, "POST", "/auth/google", "next=friends", formType, "", true)
+	expect(t, w, 303)
+	u, _ := url.Parse(w.Header().Get("Location"))
+	auth = u.Query()
+	expect(t, do(s, "GET", "/auth/google/callback?code=fixture&state="+auth.Get("state"), "", "", "", true), 200, `href="/home/friends">친구 화면으로 이동`)
 	if len(agents) != 2 || agents[0] == "" || agents[0] == agents[1] {
 		t.Fatal("same Google account did not create distinct installation agents")
 	}

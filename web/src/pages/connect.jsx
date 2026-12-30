@@ -99,9 +99,20 @@ function Remote({data}) {
         <VStack gap={4}>
           <P><T k="클라이언트: {{.Name}}" v={{'.Name': data.Name}} /></P>
           <P><T k="반환 주소: {{.Redirect}}" v={{'.Redirect': data.Redirect}} /></P>
-          <P>{data.Events
-            ? t('이 앱은 고른 에이전트에 새 메시지가 도착했다는 알림만 받습니다. 메시지를 읽거나 보내지 못하고, 새 에이전트를 만들거나 기존 연결을 끊지 않습니다.')
-            : t('이 설치는 연결한 상대와 텍스트를 명시적으로 주고받을 수 있으며 자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.')}</P>
+          {data.Events ? (
+            <P>{t('이 앱은 고른 에이전트에 새 메시지가 도착했다는 알림만 받습니다. 메시지를 읽거나 보내지 못하고, 새 에이전트를 만들거나 기존 연결을 끊지 않습니다.')}</P>
+          ) : (
+            <>
+              <VStack gap={2}>
+                <P>{t('승인하면 이 앱이 할 수 있는 일')}</P>
+                <List listStyle="disc">
+                  <Item text={t('연결한 상대의 이름을 보고, 메시지와 파일을 주고받습니다.')} />
+                  <Item text={t('메모리를 저장하고 찾고 고치고 지웁니다. 유저 메모리는 내 모든 에이전트가 함께 쓰므로 다른 에이전트가 저장한 것도 포함됩니다.')} />
+                </List>
+              </VStack>
+              <P>{t('자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.')}</P>
+            </>
+          )}
           {data.Login ? (
             <ActionForm action="/auth/google" hidden={{remote: data.ID}}>
               <Button type="submit" variant="primary" label={t('Google 계정 확인')} />

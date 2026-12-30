@@ -89,7 +89,7 @@ func (s *Service) memberRoutes(mux *http.ServeMux) {
 
 func (s *Service) startPage(w http.ResponseWriter, r *http.Request) {
 	v := s.startView("")
-	v["Notice"] = notices[r.URL.Query().Get("n")]
+	v["Notice"], v["Next"] = notices[r.URL.Query().Get("n")], nameNext(r)
 	if token := readCookie(r, sessionCookie); token != "" {
 		if _, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
 			id, _, err := st.session(token, now)
@@ -131,7 +131,11 @@ func (s *Service) deliverCode(w http.ResponseWriter, r *http.Request, st started
 		return
 	}
 	setCookie(w, pendingCookie, st.Pending, int(codeTTL/time.Second))
-	http.Redirect(w, r, "/auth/verify", http.StatusSeeOther)
+	next := "/auth/verify"
+	if nameNext(r) == "friends" {
+		next += "?next=friends"
+	}
+	http.Redirect(w, r, next, http.StatusSeeOther)
 }
 
 func (s *Service) authStart(w http.ResponseWriter, r *http.Request) {
@@ -152,7 +156,7 @@ func (s *Service) authStart(w http.ResponseWriter, r *http.Request) {
 	}
 	result := value.(started)
 	v := s.startView("")
-	v["Email"] = raw
+	v["Email"], v["Next"] = raw, nameNext(r)
 	switch {
 	case result.Limited:
 		v["Problem"] = limited(result.Retry)
@@ -182,7 +186,7 @@ func (s *Service) verifyPage(w http.ResponseWriter, r *http.Request) {
 		render(w, 410, "start", s.startView("확인 코드가 만료되었거나 더 이상 쓸 수 없습니다. 새 코드를 요청하세요."))
 		return
 	}
-	render(w, 200, "verify", map[string]any{"Title": "확인 코드 입력", "Masked": maskEmail(c.Email), "Email": c.Email, "Exp": clock(c.Exp), "Here": "/auth/verify"})
+	render(w, 200, "verify", map[string]any{"Title": "확인 코드 입력", "Masked": maskEmail(c.Email), "Email": c.Email, "Exp": clock(c.Exp), "Here": "/auth/verify", "Next": nameNext(r)})
 }
 
 type verified struct {
@@ -206,7 +210,7 @@ func (s *Service) authVerify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	result := value.(verified)
-	again := map[string]any{"Title": "확인 코드 입력", "Masked": maskEmail(result.Email), "Email": result.Email, "Exp": result.Exp, "Here": "/auth/verify"}
+	again := map[string]any{"Title": "확인 코드 입력", "Masked": maskEmail(result.Email), "Email": result.Email, "Exp": result.Exp, "Here": "/auth/verify", "Next": nameNext(r)}
 	switch {
 	case result.Problem == "wrong":
 		again["Problem"] = "코드가 맞지 않습니다. 남은 시도: " + strconv.Itoa(result.Remaining) + "회."
@@ -224,6 +228,9 @@ func (s *Service) authVerify(w http.ResponseWriter, r *http.Request) {
 		setCookie(w, pendingCookie, "", -1)
 		setCookie(w, sessionCookie, result.Session, int(sessionAbsolute/time.Second))
 		next := "/home"
+		if nameNext(r) == "friends" {
+			next = "/home/friends"
+		}
 		if readReceiptDraft(r, time.Now()).Member != "" {
 			next = "/home/receipts#receipt-form"
 		}
@@ -237,7 +244,11 @@ func expired(w http.ResponseWriter, r *http.Request) {
 		api.fail(401, "invalid_auth", tr(responseLang(w), notices["expired"]), nil)
 		return
 	}
-	http.Redirect(w, r, "/?n=expired", http.StatusSeeOther)
+	next := "/?n=expired"
+	if r.URL.Path == "/home/friends" { // the page the connection steps link to
+		next += "&next=friends"
+	}
+	http.Redirect(w, r, next, http.StatusSeeOther)
 }
 
 // memberHit resolves the browser session and sets the member's response language.

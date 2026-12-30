@@ -1,15 +1,18 @@
 //go:build integration
 
-// A first-time member sent to choose a name on the way to the friends page lands back there, and nowhere else.
+// A person asked to sign in or for a name on the way to the friends page lands back there, and nowhere else.
 package relay
 
 import (
 	"context"
+	"net/http/httptest"
 	"net/url"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/oauth2"
 )
 
 func TestNameReturnsToFriends(t *testing.T) {
@@ -51,4 +54,42 @@ func TestNameReturnsToFriends(t *testing.T) {
 	w := b.do("GET", "/home/name?next=https://evil.invalid", nil)
 	expect(t, w, 200, "저장하고 대화로 이동")
 	location(b, "POST", "/home/profile", url.Values{"name": {"합성 회원 b"}, "next": {"https://evil.invalid"}}, "/home")
+
+	// Signed out, the link survives both ways to sign in.
+	s.Google = &GoogleLogin{config: oauth2.Config{ClientID: "synthetic", RedirectURL: "https://example.com/auth/google/callback"}}
+	c, email, hidden := &browser{t, h, "192.0.2.33", map[string]string{}}, "signedout@namenext.invalid", `name="next" value="friends"`
+	location(c, "GET", "/home/friends", nil, "/?n=expired&next=friends")
+	if body := c.do("GET", "/?n=expired&next=friends", nil).Body.String(); strings.Count(body, hidden) != 2 {
+		t.Fatal("the landing drops the way back", strings.Count(body, hidden))
+	}
+	location(c, "POST", "/auth/start", url.Values{"email": {email}, "next": {"friends"}}, "/auth/verify?next=friends")
+	if body := c.do("GET", "/auth/verify?next=friends", nil).Body.String(); strings.Count(body, hidden) != 2 {
+		t.Fatal("the code page drops the way back", strings.Count(body, hidden))
+	}
+	expect(t, c.do("POST", "/auth/verify", url.Values{"code": {"000000x"}, "next": {"friends"}}), 401, hidden)
+	location(c, "POST", "/auth/verify", url.Values{"code": {mail.code(email)}, "next": {"friends"}}, "/home/friends")
+	attempt := func(next string) (friends bool) {
+		// Not browser.do: it refuses Lax cookies, which this one has to be.
+		r := httptest.NewRequest("POST", "/auth/google", strings.NewReader(url.Values{"next": {next}}.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Sec-Fetch-Site", "same-origin")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		expect(t, w, 303)
+		s.mutateState(t, func(st *State) { friends = st.GoogleAttempts[hashToken(w.Result().Cookies()[0].Value)].Friends })
+		return friends
+	}
+	if !attempt("friends") || attempt("https://evil.invalid") {
+		t.Fatal("Google sign-in keeps the wrong way back")
+	}
+
+	// Another address in the link is neither shown nor followed.
+	d, email := &browser{t, h, "192.0.2.35", map[string]string{}}, "evil@namenext.invalid"
+	for _, path := range []string{"/?next=https://evil.invalid", "/?next=//evil.invalid"} {
+		if body := d.do("GET", path, nil).Body.String(); strings.Contains(body, "evil.invalid") || strings.Contains(body, `name="next"`) {
+			t.Fatal("the landing shows an address from the link")
+		}
+	}
+	location(d, "POST", "/auth/start", url.Values{"email": {email}, "next": {"https://evil.invalid"}}, "/auth/verify")
+	location(d, "POST", "/auth/verify", url.Values{"code": {mail.code(email)}, "next": {"https://evil.invalid"}}, "/home")
 }

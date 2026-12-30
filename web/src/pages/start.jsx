@@ -111,6 +111,7 @@ function Start({data}) {
   const {lang} = useApp();
   const t = useT();
   const [email, setEmail] = useState(data.Email ?? '');
+  const next = data.Next ? {next: data.Next} : {};
   const signIn = data.Google || data.EmailLogin;
   const startLabel = t(signIn ? '로그인' : '로그인 상태 확인');
   // The landing menu sits in the header band (mockup B), between the brand and the language links.
@@ -211,7 +212,7 @@ function Start({data}) {
                 {data.Problem && <a href="#start">{t('로그인 다시 시도')}</a>}
                 {data.Google && (
                   <>
-                    <ActionForm action="/auth/google">
+                    <ActionForm action="/auth/google" hidden={next}>
                       <Button type="submit" variant="primary" label={t('Google로 계속')} />
                     </ActionForm>
                     <P muted k="같은 Google 계정으로 내 에이전트를 계속 사용합니다." />
@@ -221,7 +222,7 @@ function Start({data}) {
                   <>
                     {data.Google && <P k="또는" />}
                     <Heading level={3}>{t('이메일로 가입·로그인')}</Heading>
-                    <ActionForm action="/auth/start">
+                    <ActionForm action="/auth/start" hidden={next}>
                       <VStack gap={3}>
                         <TextInput
                           id="email"
@@ -281,10 +282,11 @@ function Frame({data, label, children}) {
 function Verify({data}) {
   const t = useT();
   const [code, setCode] = useState('');
+  const next = data.Next ? {next: data.Next} : {};
   return (
     <Frame data={data} label={t('확인 코드')}>
       <P k="{{.Masked}}로 코드를 보냈습니다. 아직 로그인되지 않았습니다." v={{'.Masked': data.Masked}} />
-      <ActionForm action="/auth/verify">
+      <ActionForm action="/auth/verify" hidden={next}>
         <VStack gap={3}>
           <TextInput
             id="code"
@@ -305,7 +307,7 @@ function Verify({data}) {
           </div>
         </VStack>
       </ActionForm>
-      <ActionForm action="/auth/start" hidden={{email: data.Email ?? ''}}>
+      <ActionForm action="/auth/start" hidden={{email: data.Email ?? '', ...next}}>
         <Button type="submit" label={t('코드 다시 받기')} />
       </ActionForm>
       <P muted k="다시 받기는 이전 요청 60초 뒤부터 가능합니다. 새 코드를 받으면 이전 코드는 쓸 수 없습니다." />
@@ -321,9 +323,11 @@ function GoogleComplete({data}) {
   const [href, label] =
     data.Next === '/home'
       ? ['/home', '홈으로 이동']
-      : data.Next === '/home/receipts'
-        ? ['/home/receipts#receipt-form', '요청 상태 조회로 돌아가기']
-        : [data.Next, '클라이언트 연결 계속'];
+      : data.Next === '/home/friends'
+        ? ['/home/friends', '친구 화면으로 이동']
+        : data.Next === '/home/receipts'
+          ? ['/home/receipts#receipt-form', '요청 상태 조회로 돌아가기']
+          : [data.Next, '클라이언트 연결 계속'];
   return (
     <Frame data={data} label={t('다음 동작')}>
       <div>

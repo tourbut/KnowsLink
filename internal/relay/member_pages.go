@@ -41,12 +41,12 @@ const memberSource = `
 {{if .Consent}}<a class="button primary" href="{{.Consent}}">연결 화면 다시 열기</a>{{end}}
 {{if .Retry}}<form method="post" action="/auth/google"><input type="hidden" name="connection" value="{{.Retry}}"><button class="primary">다른 계정 선택</button></form>{{end}}
 <p><a href="{{.Back}}">{{if eq .Back "/"}}로그인 화면으로 이동{{else if eq .Back "/home/friends"}}친구 목록으로 돌아가기{{else if eq .Back "/home/legacy#gates"}}승인 목록으로 돌아가기{{else if eq .Back "/home/agents"}}내 에이전트로 돌아가기{{else if eq .Back "/home/memory"}}내 메모리로 돌아가기{{else if eq .Back "/home/legacy#pairs"}}기존 연결 목록으로 돌아가기{{else if eq .Back "/home/account#language"}}설정{{else}}홈으로 돌아가기{{end}}</a></p></section></main></html>{{end}}
-{{define "google-complete"}}{{template "head" .}}<main id="main" class="page">{{template "intro" .}}<section aria-label="다음 동작">{{if eq .Next "/home"}}<a class="button primary" href="/home">홈으로 이동</a>{{else if eq .Next "/home/receipts"}}<a class="button primary" href="/home/receipts#receipt-form">요청 상태 조회로 돌아가기</a>{{else}}<a class="button primary" href="{{.Next}}">클라이언트 연결 계속</a>{{end}}</section></main></html>{{end}}
+{{define "google-complete"}}{{template "head" .}}<main id="main" class="page">{{template "intro" .}}<section aria-label="다음 동작">{{if eq .Next "/home"}}<a class="button primary" href="/home">홈으로 이동</a>{{else if eq .Next "/home/friends"}}<a class="button primary" href="/home/friends">친구 화면으로 이동</a>{{else if eq .Next "/home/receipts"}}<a class="button primary" href="/home/receipts#receipt-form">요청 상태 조회로 돌아가기</a>{{else}}<a class="button primary" href="{{.Next}}">클라이언트 연결 계속</a>{{end}}</section></main></html>{{end}}
 {{define "verify"}}{{template "head" .}}<main id="main" class="page">{{template "intro" .}}<section aria-label="확인 코드">
 <p>{{.Masked}}로 코드를 보냈습니다. 아직 로그인되지 않았습니다.</p>
-<form method="post" action="/auth/verify"><label for="code">6자리 확인 코드</label><input id="code" class="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required aria-describedby="code-help{{if .Problem}} problem{{end}}">
+<form method="post" action="/auth/verify">{{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}<label for="code">6자리 확인 코드</label><input id="code" class="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required aria-describedby="code-help{{if .Problem}} problem{{end}}">
 <p class="muted" id="code-help">코드는 {{.Exp}}까지 유효합니다. 5번 틀리면 새 코드를 받아야 합니다.</p><button class="primary">확인하고 로그인</button></form>
-<form method="post" action="/auth/start"><input type="hidden" name="email" value="{{.Email}}"><button>코드 다시 받기</button></form>
+<form method="post" action="/auth/start"><input type="hidden" name="email" value="{{.Email}}">{{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}<button>코드 다시 받기</button></form>
 <p class="muted">다시 받기는 이전 요청 60초 뒤부터 가능합니다. 새 코드를 받으면 이전 코드는 쓸 수 없습니다.</p>
 <p><a href="/">다른 주소로 시작</a></p></section></main></html>{{end}}
 {{define "connection"}}{{template "head" .}}<main id="main" class="page">{{template "intro" .}}
