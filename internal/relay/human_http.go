@@ -434,14 +434,19 @@ func nameNext(r *http.Request) string {
 }
 
 // reauthScreens are the screens of ours a re-check leads back to, with the place on them. The older management screen
-// (/home/legacy) and refusal pages are left out: a re-check asked there goes home.
+// (/home/legacy) is left out: a re-check asked there goes home. A refusal page names the refused action's screen.
 var reauthScreens = regexp.MustCompile(`^/home/(agents(#(add-agent|grants|routines|claude-routines|revoke-[a-z][a-z0-9_:-]*))?|memory(\?agent=[a-z][a-z0-9_:-]*)?|account#security)$`)
 
 // returnTo is the screen a re-check was asked from, or "". Only the listed screens are accepted, so a form or a link
 // can never turn the re-check into a redirect to another address.
 func returnTo(r *http.Request) string {
-	if next := r.FormValue("next"); len(next) <= 200 && reauthScreens.MatchString(next) {
-		return next
+	return listedScreen(r.FormValue("next"))
+}
+
+// listedScreen is the address itself when it is one of reauthScreens, else "".
+func listedScreen(address string) string {
+	if len(address) <= 200 && reauthScreens.MatchString(address) {
+		return address
 	}
 	return ""
 }

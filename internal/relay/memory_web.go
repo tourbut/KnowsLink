@@ -68,7 +68,11 @@ func memoryRefused(w http.ResponseWriter, r *http.Request, err error) {
 	case "memory_not_found":
 		problem = "이미 지웠거나 찾을 수 없는 메모리입니다."
 	}
-	refusedTo(w, "내 메모리", refusal{statusFor(err), problem, err.Error() == "reauth_required", false}, "/home/memory")
+	screen := "/home/memory"
+	if agent := r.PostFormValue("agent"); agent != "" {
+		screen += "?agent=" + agent
+	}
+	refusedAt(w, "내 메모리", refusal{statusFor(err), problem, err.Error() == "reauth_required", false}, "/home/memory", screen)
 }
 
 func sizeText(n int64) string {

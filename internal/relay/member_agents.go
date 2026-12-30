@@ -410,7 +410,7 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 		}
 		switch v := value.(type) {
 		case refusal:
-			refusedTo(w, "내 에이전트", v, memberBack(path))
+			refusedAt(w, "내 에이전트", v, memberBack(path), memberScreen(path, r.PostFormValue("agent")))
 		case string:
 			http.Redirect(w, r, v, 303)
 		default:
@@ -437,6 +437,18 @@ func memberBack(path string) string {
 		return "/home/legacy#pairs"
 	}
 	return "/home/agents"
+}
+
+// memberScreen is where on our screens a re-check asked on the refusal of a member action leads back to. The actions
+// of the older management and connection screens have none, so theirs goes home.
+func memberScreen(path, agent string) string {
+	switch path {
+	case "create":
+		return "/home/agents#add-agent"
+	case "agent-revoke":
+		return "/home/agents#revoke-" + agent
+	}
+	return ""
 }
 func (s *Service) connectionPage(w http.ResponseWriter, r *http.Request) {
 	value, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {

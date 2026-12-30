@@ -397,7 +397,13 @@ func refused(w http.ResponseWriter, title string, v refusal) {
 
 // refusedTo returns to the exact internal list the failed action came from.
 func refusedTo(w http.ResponseWriter, title string, v refusal, back string) {
-	view := map[string]any{"Title": title, "Problem": v.problem, "Back": back, "Reauth": v.reauth, "Create": v.create}
+	refusedAt(w, title, v, back, "")
+}
+
+// refusedAt is refusedTo for an action of a known screen: a re-check asked on the page leads back to that screen, when
+// it is a listed one. The caller names it from the action, never from an address in the request.
+func refusedAt(w http.ResponseWriter, title string, v refusal, back, screen string) {
+	view := map[string]any{"Title": title, "Problem": v.problem, "Back": back, "Reauth": v.reauth, "Create": v.create, "Next": listedScreen(screen)}
 	if v.status == 401 {
 		view["Back"], view["Here"] = "/", "/"
 	}
@@ -432,7 +438,7 @@ func (s *Service) logout(all bool) http.HandlerFunc {
 			return
 		}
 		if v := value.(refusal); v.status != 0 {
-			refused(w, "내 에이전트", v)
+			refusedAt(w, "내 에이전트", v, "/home", "/home/account#security")
 			return
 		}
 		setCookie(w, sessionCookie, "", -1)

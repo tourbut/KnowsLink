@@ -36,7 +36,7 @@ const memberSource = `
 {{if .Problem}}<p class="problem" role="alert" id="problem"><strong><span aria-hidden="true">!</span> 오류</strong> {{langPart .Problem}}</p>{{end}}
 {{if .Notice}}<p class="note" role="status"><strong>안내</strong> {{.Notice}}</p>{{end}}{{end}}
 {{define "refusal"}}{{template "head" .}}<main id="main" class="page">{{template "intro" .}}<section aria-label="다음 동작">
-{{if .Reauth}}<form method="post" action="/auth/reauth"><button class="primary">로그인 다시 확인</button></form>{{end}}
+{{if .Reauth}}<form method="post" action="/auth/reauth">{{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}<button class="primary">로그인 다시 확인</button></form>{{end}}
 {{if .Create}}<a class="button primary" href="/home/agents">에이전트 추가</a>{{end}}
 {{if .Consent}}<a class="button primary" href="{{.Consent}}">연결 화면 다시 열기</a>{{end}}
 {{if .Retry}}<form method="post" action="/auth/google"><input type="hidden" name="connection" value="{{.Retry}}"><button class="primary">다른 계정 선택</button></form>{{end}}

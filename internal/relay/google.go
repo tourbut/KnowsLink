@@ -70,7 +70,7 @@ func (s *Service) googleStopped(w http.ResponseWriter, a *googleAttempt, status 
 		if status != 403 { // 403 names the account to use instead
 			problem = "로그인을 다시 확인하지 못했습니다. 바뀐 것은 없습니다. 다시 확인하거나 하던 화면으로 돌아가세요."
 		}
-		render(w, status, "refusal", map[string]any{"Title": "Google 로그인", "Problem": problem, "Back": a.Back, "Return": true, "Reauth": true})
+		render(w, status, "refusal", map[string]any{"Title": "Google 로그인", "Problem": problem, "Back": a.Back, "Next": a.Back, "Return": true, "Reauth": true})
 		return
 	}
 	if a == nil || a.Remote == "" {

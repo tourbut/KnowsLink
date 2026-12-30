@@ -63,3 +63,47 @@ func TestReauthFormsReturnToTheirScreen(t *testing.T) {
 		}
 	}
 }
+
+// A refusal that asks for the re-check names the refused action's own screen. An outside, unlisted, unknown or empty
+// one sends no next, so that re-check goes home.
+func TestRefusalReauthReturnsToTheActionScreen(t *testing.T) {
+	const field = `<input type="hidden" name="next"`
+	page := func(reauth bool, screen string) string {
+		w := httptest.NewRecorder()
+		refusedAt(w, "내 에이전트", refusal{422, safeProblem(fault("reauth_required")), reauth, false}, "/home/agents", screen)
+		return w.Body.String()
+	}
+	for _, c := range []struct{ path, agent, want string }{
+		{"create", "", "/home/agents#add-agent"},
+		{"agent-revoke", "agent_0a1b", "/home/agents#revoke-agent_0a1b"},
+	} {
+		if body := page(true, memberScreen(c.path, c.agent)); !strings.Contains(body, `action="/auth/reauth">`+field+` value="`+c.want+`">`) {
+			t.Errorf("%s does not return to %s", c.path, c.want)
+		}
+	}
+	for _, screen := range []string{
+		"", "/home", "/home/legacy#agents", "/home/agents#other", "https://evil.test/home/agents", "//evil.test/home/agents", "javascript:alert(1)",
+		memberScreen("agent-revoke", ""), memberScreen("agent-revoke", "//evil.test"), memberScreen("agent-revoke", `a"><script>`),
+		memberScreen("key-revoke", "agent_0a1b"), memberScreen("connect", "agent_0a1b"), memberScreen("confirm", ""), memberScreen("device-confirm", ""),
+	} {
+		if body := page(true, screen); strings.Contains(body, field) || !strings.Contains(body, `action="/auth/reauth"`) {
+			t.Errorf("%q is not left to go home", screen)
+		}
+	}
+	if body := page(false, "/home/agents"); strings.Contains(body, field) {
+		t.Error("a refusal without a re-check carries a return screen")
+	}
+
+	for agent, want := range map[string]string{"": "/home/memory", "agent_0a1b": "/home/memory?agent=agent_0a1b", "//evil.test": "", "a&next=//evil.test": ""} {
+		form := url.Values{"agent": {agent}, "next": {"//evil.test"}}
+		r := httptest.NewRequest("POST", "/home/memory/delete", strings.NewReader(form.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Referer", "https://evil.test/home/memory")
+		w := httptest.NewRecorder()
+		memoryRefused(w, r, fault("reauth_required"))
+		body := w.Body.String()
+		if want == "" && strings.Contains(body, field) || want != "" && !strings.Contains(body, field+` value="`+want+`"`) || strings.Contains(body, "evil") {
+			t.Errorf("memory of %q does not return to %q", agent, want)
+		}
+	}
+}

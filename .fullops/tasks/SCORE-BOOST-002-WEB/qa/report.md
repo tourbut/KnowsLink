@@ -16,7 +16,7 @@ summary: "하던 화면으로 돌아오기, 지우기 전 확인, 다음 할 일
 | 할 일 | 사용자에게 달라지는 것 | 확인 |
 |---|---|---|
 | 문구 | "보낼 때마다 내가 승인합니다"처럼 서버가 강제하지 않는 말을 "내가 승인한 상대와만 메시지를 주고받습니다"로 바꿨다(한국어, 영어, 문서). 보내기 전마다 묻게 하는 방법은 README와 같은 뜻으로 안내한다 | 남은 자리 검색, 아래 "남겨 둔 문구" |
-| 돌아오기 | 에이전트, 메모리, 설정 화면에서 "로그인 다시 확인"을 누르면 끝난 뒤 하던 자리로 돌아온다. 취소해도 돌아온다. 하려던 일은 자동으로 하지 않는다. 기존 관리 화면과 거부 화면은 전처럼 홈으로 간다 | `TestReturnTo`, `TestReauthFormsReturnToTheirScreen`, `TestGoogleHTTP` |
+| 돌아오기 | 에이전트, 메모리, 설정 화면에서 "로그인 다시 확인"을 누르면 끝난 뒤 하던 자리로 돌아온다. 취소해도 돌아온다. 하려던 일은 자동으로 하지 않는다. 거부 화면에서 시작해도 거부된 동작의 자리로 돌아온다(주인 결정, 2026-12-30). 기존 관리 화면은 전처럼 홈으로 간다 | `TestReturnTo`, `TestRefusalReauthReturnsToTheActionScreen`, `TestReauthFormsReturnToTheirScreen`, `TestGoogleHTTP` |
 | 지우기 전 확인 | 도착 알림 해제와 예약 작업 지우기는 무엇이 없어지는지 알리고 한 번 더 확인한다. 키 하나를 철회하는 자리는 그 키만 끝난다고 말한다. 결과 글은 누른 자리 옆에 보인다 | 화면 전후, `web/test/view.test.js` |
 | 다음 할 일 | 친구에게 에이전트가 없을 때, 더 보낼 수 없는 대화, 빈 메모리, 찾은 메모리가 없을 때 까닭과 다음 행동이 보인다 | 화면 전후 |
 | 키보드와 낭독기 | 단추에 보이는 글이 낭독기가 읽는 이름에 그대로 들어 있다. 본문 단추는 모두 44px 이상이다 | `web/test/labels.test.js`, axe |
@@ -58,6 +58,19 @@ summary: "하던 화면으로 돌아오기, 지우기 전 확인, 다음 할 일
 - `go test -tags integration ./cmd/relay` → 통과
 - `relay.test.exe -test.run TestValidCredentialCleanupFlood` → 통과(18번 가운데 거절 0번)
 
+## 합친 판 시험
+
+`tourbut/score-boost-batch-2`에서 SCORE-BOOST-002와 origin/main을 합치고, 거부 화면에서 돌아오기를 더한 뒤 다시 돌렸다.
+
+- `relay.test.exe -test.run <나눈 이름>` (실제 Postgres와 Redis, 세 갈래) → 99개 모두 통과
+- `relay.test.exe -test.run TestRemoteConsentBrowserReturn` (실제 Chrome) → 통과
+- `relay.test.exe -test.run TestValidCredentialCleanupFlood` → 통과(18번 가운데 거절 0번)
+- `go test -tags integration ./cmd/relay` → 통과
+- 거부 화면(지어낸 답, 390과 1280, 한국어와 영어) → 8가지 모두 서버가 정한 `next`만 보내고, 넘침 0, axe 위반 0
+- 시험용 Redis 컨테이너를 `docker restart` → 기다리던 글이 남고 한 번만 갔다. 거부 화면을 더하기 전 판에서 했고, 그 뒤로 전달 코드는 바뀌지 않았다
+
+거부 화면의 재확인은 거부된 동작을 다시 실행하지 않는다. `TestGoogleHTTP`가 재확인 뒤에도 철회되지 않은 것을 본다.
+
 ## 바꾼 기대 문구
 
 동작과 오류 코드는 그대로다.
@@ -68,7 +81,7 @@ summary: "하던 화면으로 돌아오기, 지우기 전 확인, 다음 할 일
 | `connect_guide_test.go`(읽는 이름) | 입력한 코드 …ab12 친구 요청 취소, 기한 … | 요청 취소: 입력한 코드 …ab12, 기한 … |
 | `connect_guide_integration_test.go`(읽는 이름) | …(끝 네 자) 친구 요청 취소 | 요청 취소: 입력한 코드 …(끝 네 자) |
 
-`web_dict_test.go`는 사전 파일이 둘(`dict.json`, `badges.json`)로 나뉘어 둘 다 본다. `consent_browser.mjs`는 누르던 것을 기다리는 것으로 바꿨다.
+`web_dict_test.go`는 사전 파일이 둘(`dict.json`, `badges.json`)로 나뉘어 둘 다 본다. `member_forms.golden`의 `refusal-reauth` 줄에는 돌아갈 화면(`next`)이 더해졌다. `consent_browser.mjs`는 누르던 것을 기다리는 것으로 바꿨다.
 
 ## 새로 찾아 고친 결함
 
@@ -109,4 +122,4 @@ summary: "하던 화면으로 돌아오기, 지우기 전 확인, 다음 할 일
 ## 확인하지 못한 것
 
 - 실제 Google 계정과 실제 휴대폰, 실제 낭독기로는 해 보지 않았다.
-- 거부 화면에서 시작한 재확인은 홈으로 간다. 하던 화면으로 돌아오면 좋지만 기존 시험의 기대 값이 바뀌어 이번에는 두었다.
+- 기존 관리 화면에만 있는 동작(키 추가, 키 하나 철회)과 연결 화면의 승인은 돌아갈 목록에 없어, 거부 뒤 재확인하면 홈으로 간다.

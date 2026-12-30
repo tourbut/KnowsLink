@@ -109,7 +109,15 @@ func TestGoogleHTTP(t *testing.T) {
 		owner = st.Members[member].Owner
 		st.Sessions[hashToken(first)].Verified = time.Now().Add(-6 * time.Minute)
 	})
-	expect(t, do("POST", "/auth/logout-all", false), 403)
+	expect(t, do("POST", "/auth/logout-all", false), 403, `name="next" value="/home/account#security"`)
+	var agent string
+	s.mutateState(t, func(st *State) {
+		for id := range st.Agents {
+			agent = id
+		}
+	})
+	revoke := url.Values{"agent": {agent}, "next": {"//evil.test"}, "back": {"https://evil.test"}}
+	expect(t, do("POST", "/home/agent-revoke", false, revoke), 422, `name="next" value="/home/agents#revoke-`+agent+`"`)
 	callback := begin("/auth/reauth")
 	subject = "foreign-subject"
 	expect(t, do("GET", callback, true), 403)
@@ -126,6 +134,17 @@ func TestGoogleHTTP(t *testing.T) {
 	expect(t, do("GET", callback+"&error=access_denied", true), 401, `href="/home/agents#routines"`, "하던 화면으로 돌아가기", "바뀐 것은 없습니다")
 	callback = begin("/auth/reauth" + back)
 	expect(t, do("GET", callback, true), 200, `content="0;url=/home/agents#routines"`, "하던 화면으로 돌아가기")
+	// The re-check asked on a refusal leads back to the refused action's screen and never repeats the action.
+	refusedAt := "/home/agents#revoke-" + agent
+	callback = begin("/auth/reauth?next=" + url.QueryEscape(refusedAt))
+	expect(t, do("GET", callback+"&error=access_denied", true), 401, `href="`+refusedAt+`"`, `name="next" value="`+refusedAt+`"`)
+	callback = begin("/auth/reauth?next=" + url.QueryEscape(refusedAt))
+	expect(t, do("GET", callback, true), 200, `content="0;url=`+refusedAt+`"`)
+	s.mutateState(t, func(st *State) {
+		if a := st.Agents[agent]; a == nil || a.Revoked {
+			t.Fatal("the re-check repeated the refused revoke")
+		}
+	})
 	callback = begin("/auth/reauth?next=" + url.QueryEscape("//evil.test/home/agents"))
 	expect(t, do("GET", callback, true), 200, `content="0;url=/home"`, "홈으로 이동")
 	second := cookies[sessionCookie].Value

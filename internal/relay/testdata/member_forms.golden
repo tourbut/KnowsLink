@@ -29,7 +29,7 @@ device-login: post /auth/google {button:=@; input:hidden:connection=dev1ce-1d-sy
 device-prepared: post /home/cancel {button:=@; input:hidden:connection=dev1ce-1d-synthetic-00000000000000000000000}
 device-prepared: post /home/device-confirm {button:=@; input::name; input:hidden:connection=dev1ce-1d-synthetic-00000000000000000000000}
 receipt: get /home/receipts {button:=@; input::id; input:radio:agent}
-refusal-reauth: post /auth/reauth {button:=@}
+refusal-reauth: post /auth/reauth {button:=@; input:hidden:next=/home/agents#add-agent}
 gate-active: post  {button:decision=approve@; button:decision=deny@/home/gates/00000000-0000-4000-8000-000000000001/deny; input:hidden:csrf=synthetic-csrf}
 gate-commit-hint: post  {button:decision=approve@; button:decision=deny@/home/gates/00000000-0000-4000-8000-000000000001/deny; input:hidden:csrf=synthetic-csrf}
 home-no-gates: post /auth/logout {button:=@}

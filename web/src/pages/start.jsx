@@ -354,7 +354,7 @@ function Refusal({data}) {
       {(data.Reauth || data.Create || data.Consent || data.Retry) && (
         <HStack gap={3} wrap="wrap">
           {data.Reauth && (
-            <ActionForm action="/auth/reauth">
+            <ActionForm action="/auth/reauth" hidden={data.Next ? {next: data.Next} : undefined}>
               <Button type="submit" variant="primary" label={t('로그인 다시 확인')} />
             </ActionForm>
           )}
