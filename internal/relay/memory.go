@@ -102,7 +102,11 @@ func (s *Service) memoryUpdate(ctx context.Context, owner, agent, id, text strin
 		if err = s.memoryRoom(ctx, q, owner, 0, int64(len(text))-int64(old)); err != nil {
 			return err
 		}
-		return q.UpdateMemory(ctx, database.UpdateMemoryParams{ID: id, Owner: owner, Sealed: key.Seal(text, recordAAD("memory", owner, agent, id)), Bytes: int32(len(text))})
+		n, err := q.UpdateMemory(ctx, database.UpdateMemoryParams{ID: id, Owner: owner, Sealed: key.Seal(text, recordAAD("memory", owner, agent, id)), Bytes: int32(len(text))})
+		if err == nil && n == 0 {
+			return errMemoryNotFound // deleted since MemoryBytes read it: a delete takes no owner key lock
+		}
+		return err
 	})
 }
 
