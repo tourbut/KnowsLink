@@ -200,7 +200,7 @@ func TestRemoteOAuthHTTP(t *testing.T) {
 	expect(t, w, 303)
 	u, _ := url.Parse(w.Header().Get("Location"))
 	auth = u.Query()
-	expect(t, do(s, "GET", "/auth/google/callback?code=fixture&state="+auth.Get("state"), "", "", "", true), 200, `href="/home/friends">친구 화면으로 이동`)
+	expect(t, do(s, "GET", "/auth/google/callback?code=fixture&state="+auth.Get("state"), "", "", "", true), 200, `href="/home/friends">친구 화면으로 이동`, `<meta http-equiv="refresh" content="0;url=/home/friends">`)
 	if len(agents) != 2 || agents[0] == "" || agents[0] == agents[1] {
 		t.Fatal("same Google account did not create distinct installation agents")
 	}

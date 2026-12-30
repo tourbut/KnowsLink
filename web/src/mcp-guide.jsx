@@ -1,7 +1,9 @@
 // Remote MCP connection steps per client, shared by the landing page (#install) and the member agent guide.
 // KnowsLink is served over MCP only, so every client gets the same URL and the same steps after connecting.
 import {useState} from 'react';
+import {Code} from '@astryxdesign/core/Code';
 import {CodeBlock} from '@astryxdesign/core/CodeBlock';
+import {Collapsible} from '@astryxdesign/core/Collapsible';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -40,6 +42,20 @@ const after = [
   ['첫 메시지: “KnowsLink로 민지에게 안녕이라고 보내 줘.” 받는 사람과 내용을 확인하고 승인하세요.'],
 ];
 
+// A terminal client opens and asks for the first message in one command, so the last step says where to type it.
+const firstMessage = {
+  claude: ['첫 메시지: 터미널에서 실행하면 Claude Code가 열리며 바로 부탁합니다. 민지를 친구 이름으로 바꾸고, 받는 사람과 내용을 확인하고 승인하세요.', 'claude "KnowsLink로 민지에게 안녕이라고 보내 줘."'],
+};
+
+// What the server's sign-in refusals mean (oauthNext in remote_auth.go): the app shows the code, often only in English.
+const stuck = [
+  ['invalid_grant', '로그인이 만료됐거나 이미 쓰였거나, 연결이 끊겼거나 바뀌었습니다. 앱에서 KnowsLink에 다시 로그인하세요. Claude Code는 터미널에서 {{code "claude mcp login knowslink"}}, Codex는 {{code "codex mcp login knowslink"}}를 실행합니다.'],
+  ['invalid_client_metadata', '앱이 보낸 등록 정보를 이 서버가 받을 수 없습니다. 앱을 최신 버전으로 올리고, KnowsLink를 지운 뒤 위 순서대로 다시 추가하세요.'],
+  ['invalid_redirect_uri', '앱이 알려 준 주소로는 로그인 결과를 돌려줄 수 없습니다. 앱을 최신 버전으로 올려 다시 연결하고, 그래도 안 되면 이 안내에 있는 다른 클라이언트를 쓰세요.'],
+  ['invalid_request', '앱이 보낸 로그인 요청을 이 서버가 읽을 수 없습니다. 앱을 최신 버전으로 올린 뒤 KnowsLink를 다시 연결하세요.'],
+  ['temporarily_unavailable', '서버가 지금 답할 수 없습니다. 몇 분 뒤 앱에서 다시 연결하세요.'],
+];
+
 // ClientSteps is one client's numbered steps, from adding the URL to the first message, then its caveat if any.
 export function ClientSteps({id}) {
   const t = useT();
@@ -47,14 +63,14 @@ export function ClientSteps({id}) {
   return (
     <VStack gap={3}>
       <ol className="mcp-steps">
-        {[...steps, ...after].map(([k, code]) => (
+        {[...steps, ...after.slice(0, -1), firstMessage[id] ?? after.at(-1)].map(([k, code]) => (
           <li key={k}>
             <VStack gap={2}>
               <span>
                 <T k={k} v={{'.Friends': <a href="/home/friends">{t('친구 화면')}</a>}} />
               </span>
               {/* Wrapped so a narrow screen still shows the whole command; copy takes it verbatim. */}
-              {code && <CodeBlock code={code} hasCopyButton isWrapped size="sm" />}
+              {code && <CodeBlock code={t(code)} hasCopyButton isWrapped size="sm" />}
             </VStack>
           </li>
         ))}
@@ -64,6 +80,23 @@ export function ClientSteps({id}) {
           <T k={note} />
         </Text>
       )}
+      <Collapsible trigger={t('연결이 막혔을 때')} defaultIsOpen={false}>
+        <VStack gap={3}>
+          <Text as="p">{t('앱에 아래 코드가 보이면 그 줄대로 하세요.')}</Text>
+          <dl className="mcp-stuck">
+            {stuck.map(([code, k]) => (
+              <div key={code}>
+                <dt>
+                  <Code>{code}</Code>
+                </dt>
+                <dd>
+                  <T k={k} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </VStack>
+      </Collapsible>
     </VStack>
   );
 }

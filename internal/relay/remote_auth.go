@@ -436,11 +436,26 @@ func (s *Service) remoteRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /mcp", s.remoteMCP)
 }
 
+// oauthNext is the error_description (RFC 6749 section 5.2, RFC 7591 section 3.2.2) of each refusal that reaches the
+// connecting app as JSON: the cause and what the person does next, since many apps show it as it is. The RFC allows only
+// ASCII without quotes or backslashes, so it is English; the web connection guide explains the same codes in both languages.
+var oauthNext = map[string]string{
+	"invalid_client_metadata": "This server cannot accept the registration this app sent. Update the app, remove KnowsLink from it and add it again as the KnowsLink web page shows.",
+	"invalid_redirect_uri":    "This server cannot send the sign-in back to the address this app gave. Update the app and connect again; if it still fails, use another app that the KnowsLink web page lists.",
+	"invalid_request":         "This server cannot read the sign-in request this app sent. Update the app, then connect KnowsLink again.",
+	"invalid_grant":           "This sign-in is no longer valid: it expired, was already used, or the connection was ended or replaced. Sign in to KnowsLink again from the app.",
+	"temporarily_unavailable": "KnowsLink cannot answer right now. Wait a few minutes, then connect again from the app.",
+}
+
+func oauthRefused(w http.ResponseWriter, status int, code string) {
+	writeJSON(w, status, map[string]string{"error": code, "error_description": oauthNext[code]})
+}
+
 func (s *Service) remoteMetadata(auth bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		o := s.remoteOrigin()
 		if o == "" {
-			writeJSON(w, 503, map[string]string{"error": "temporarily_unavailable"})
+			oauthRefused(w, 503, "temporarily_unavailable")
 			return
 		}
 		v := map[string]any{"resource": o + "/mcp", "authorization_servers": []string{o}, "scopes_supported": []string{remoteScope, eventsScope}, "bearer_methods_supported": []string{"header"}}
@@ -453,7 +468,7 @@ func (s *Service) remoteMetadata(auth bool) http.HandlerFunc {
 
 func (s *Service) remoteRegister(w http.ResponseWriter, r *http.Request) {
 	if s.remoteOrigin() == "" {
-		writeJSON(w, 503, map[string]string{"error": "temporarily_unavailable"})
+		oauthRefused(w, 503, "temporarily_unavailable")
 		return
 	}
 	var in struct {
@@ -472,15 +487,15 @@ func (s *Service) remoteRegister(w http.ResponseWriter, r *http.Request) {
 		ApplicationType string `json:"application_type,omitempty"`
 	}
 	if decodeCommand(w, r, &in) != nil || len(in.Name) > 128 || len(in.Redirects) == 0 || len(in.Redirects) > 5 || (in.Method != "" && in.Method != "none") || !knownScope(in.Scope) {
-		writeJSON(w, 400, map[string]string{"error": "invalid_client_metadata"})
+		oauthRefused(w, 400, "invalid_client_metadata")
 		return
 	}
 	if slices.ContainsFunc(in.Redirects, func(u string) bool { return !redirectURL(u) }) {
-		writeJSON(w, 400, map[string]string{"error": "invalid_redirect_uri"})
+		oauthRefused(w, 400, "invalid_redirect_uri")
 		return
 	}
 	if slices.ContainsFunc(in.Grants, func(g string) bool { return g != "authorization_code" && g != "refresh_token" }) || slices.ContainsFunc(in.Responses, func(v string) bool { return v != "code" }) {
-		writeJSON(w, 400, map[string]string{"error": "invalid_client_metadata"})
+		oauthRefused(w, 400, "invalid_client_metadata")
 		return
 	}
 	id := randomToken()
@@ -493,7 +508,7 @@ func (s *Service) remoteRegister(w http.ResponseWriter, r *http.Request) {
 		return nil, nil
 	})
 	if err != nil {
-		writeJSON(w, statusFor(err), map[string]string{"error": "temporarily_unavailable"})
+		oauthRefused(w, statusFor(err), "temporarily_unavailable")
 		return
 	}
 	writeJSON(w, 201, map[string]any{"client_id": id, "client_name": in.Name, "redirect_uris": in.Redirects, "token_endpoint_auth_method": "none", "grant_types": []string{"authorization_code", "refresh_token"}, "response_types": []string{"code"}, "scope": remoteScope})
@@ -895,19 +910,19 @@ func (st *State) exchangeRemote(form url.Values, resource string, now time.Time)
 func (s *Service) remoteToken(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
 	if s.remoteOrigin() == "" || r.ParseForm() != nil {
-		writeJSON(w, 400, map[string]string{"error": "invalid_request"})
+		oauthRefused(w, 400, "invalid_request")
 		return
 	}
 	v, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
 		return st.exchangeRemote(r.PostForm, s.remoteOrigin()+"/mcp", now)
 	})
 	if err != nil && statusFor(err) == 503 {
-		writeJSON(w, 503, map[string]string{"error": "temporarily_unavailable"})
+		oauthRefused(w, 503, "temporarily_unavailable")
 		return
 	}
 	_, refused := v.(remoteGrantRefusal)
 	if err != nil || refused {
-		writeJSON(w, 400, map[string]string{"error": "invalid_grant"})
+		oauthRefused(w, 400, "invalid_grant")
 		return
 	}
 	writeJSON(w, 200, v)
@@ -916,7 +931,7 @@ func (s *Service) remoteToken(w http.ResponseWriter, r *http.Request) {
 func (s *Service) remoteRevoke(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
 	if r.ParseForm() != nil {
-		writeJSON(w, 400, map[string]string{"error": "invalid_request"})
+		oauthRefused(w, 400, "invalid_request")
 		return
 	}
 	_, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
@@ -936,7 +951,7 @@ func (s *Service) remoteRevoke(w http.ResponseWriter, r *http.Request) {
 		return nil, nil
 	})
 	if err != nil {
-		writeJSON(w, 503, map[string]string{"error": "temporarily_unavailable"})
+		oauthRefused(w, 503, "temporarily_unavailable")
 		return
 	}
 	w.WriteHeader(200)
