@@ -43,12 +43,12 @@ summary: 막힌 연결 안내, 도구 인자 규칙, 신뢰하지 않는 이름 
 
 ## 시험 결과
 
-Go 단위 시험, 웹 시험 19개, Rust 시험 19개가 통과했다. 통합 시험 88개는 데이터베이스 셋으로 나눠 돌렸다. 기존 시험의 기대 값은 허락받은 `mcp/testdata/catalog.json`만 바꿨다.
+Go 단위 시험, 웹 시험 19개, Rust 시험 19개가 통과했다. 통합 시험 79개도 모두 통과했다(데이터베이스 셋으로 나눠 돌렸다). 기존 시험의 기대 값은 허락받은 `mcp/testdata/catalog.json`만 바꿨다.
 
 이 PC의 CPU가 다른 작업으로 100%인 동안 두 시험이 흔들렸다.
 
-- `TestValidCredentialCleanupFlood`: 고치기 전 코드도 같은 조건에서 실패했다(18번 중 1번 거절). 마지막 결과는 아래에 적는다.
-- `TestMCPBlackboxModern`: DB 시계가 뒤로 가 `abnormal_clock`으로 한 번 거절됐다. 그 거절에 다음 행동이 없던 것을 고쳤다.
+- `TestValidCredentialCleanupFlood`: 고치기 전 코드도 같은 조건에서 실패했다(18번 중 1번 거절). PC가 한가할 때 다시 돌려 통과했다(18번 중 0번 거절).
+- `TestMCPBlackboxModern`: DB 시계가 뒤로 가 `abnormal_clock`으로 한 번 거절됐다. 그 거절에 다음 행동이 없던 것을 고쳤고, 다시 다섯 번 돌려 모두 통과했다.
 
 ## 화면 전후
 
