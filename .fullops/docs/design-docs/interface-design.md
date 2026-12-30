@@ -505,7 +505,7 @@ MCP `knowslink_test_send` 입력은 `{text,idempotency_key}`다. recipient·URL�
 | GET /home/connections/{grant hash} | 자기 연결 상태·지문·권한·기한. 원 token 재조회 없음. 없거나 남의 ID는 403이며 ‘내 에이전트로 돌아가기’로 복귀한다 |
 | POST /home/confirm | connection=grant hash. 5분 재인증·prepared 상태 검사. 아직 키 미활성 |
 | POST /home/cancel | 자기 grant 무효화. 별도 정리 budget |
-| POST /home/key-revoke | agent,kid. 5분 재인증·선택 키 철회 |
+| POST /home/key-revoke | agent,kid. 5분 재인증·선택 키 철회. 원격 연결이 쓰는 키면 에이전트 전체(다른 키와 관계)가 함께 끝난다. 화면은 키마다 `endsAgent`로 이를 먼저 알리고, 결과는 `n=key-revoked`(이 키만) 또는 `n=key-agent-revoked`(에이전트 전체)로 알린다 |
 | POST /home/agent-revoke | agent. 5분 재인증·모든 키/자격/관계 철회·slot 회수 |
 | POST /home/invites | agent,target. 자기 발신·상대 active agent 검사. 반복은 현재 pair 반환 |
 | POST /home/invite-decision | agent,target,decision=accept 또는 deny,generation. 수신 owner·현재 세대 검사 |

@@ -33,7 +33,10 @@ type memberAgent struct {
 	Keys                []memberKey
 	KeyFull             bool // the key record cap is reached; only a new agent can take a new key
 }
-type memberKey struct{ Kid, Fingerprint, Status string }
+type memberKey struct {
+	Kid, Fingerprint, Status string
+	EndsAgent                bool // revoking this key ends the whole agent (endsAgent)
+}
 
 // ActiveKeys is the active key count the collapsed agent row shows.
 func (a memberAgent) ActiveKeys() int {
@@ -86,7 +89,7 @@ func ownAgents(st *State, owner string) []memberAgent {
 			if k.Revoked {
 				state = "철회"
 			}
-			v.Keys = append(v.Keys, memberKey{kid, fingerprint(k.Public), state})
+			v.Keys = append(v.Keys, memberKey{kid, fingerprint(k.Public), state, st.endsAgent(id, kid)})
 		}
 		sort.Slice(v.Keys, func(i, j int) bool { return v.Keys[i].Kid < v.Keys[j].Kid })
 		agents = append(agents, v)
@@ -397,6 +400,9 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 				_, e := st.operateAs(path, owner, "owner", c, now, false)
 				if e != nil {
 					return fail(e)
+				}
+				if path == "key-revoke" && st.Agents[agent].Revoked {
+					return "/home/legacy?n=key-agent-revoked#agents", nil
 				}
 				if path == "key-revoke" {
 					return "/home/legacy?n=key-revoked#agents", nil

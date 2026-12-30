@@ -256,6 +256,19 @@ func (st *State) remoteKids(agent string, now time.Time) map[string]bool {
 	return kids
 }
 
+// endsAgent reports whether revoking kid ends all of agent: sweepRemote revokes an agent whose remote installation has
+// lost its key. The key screen says so before the press.
+func (st *State) endsAgent(agent, kid string) bool {
+	if st.Remote != nil {
+		for _, i := range st.Remote.Installs {
+			if i.Agent == agent && i.Kid == kid {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (st *State) remotePrincipal(token, resource string, now time.Time) (string, *remoteInstall, error) {
 	if st.Remote == nil || len(token) != 43 {
 		return "", nil, fault("invalid_auth")

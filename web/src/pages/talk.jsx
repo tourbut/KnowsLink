@@ -1107,20 +1107,25 @@ function LegacyAgent({a}) {
                 </ActionForm>
               )}
               <Details summary={t('이 에이전트 철회·키 철회')}>
-                {active.length > 0 && (
-                  <>
-                    <Heading level={4}>{t('키 하나만 철회')}</Heading>
-                    <P>{t('이 키만 끝납니다. 이 키를 쓰던 연결은 더 주고받을 수 없고, 되돌릴 수 없습니다. 에이전트와 친구, 다른 키는 그대로입니다.')}</P>
-                  </>
-                )}
+                {active.length > 0 && <Heading level={4}>{t('키 철회')}</Heading>}
                 {active.map(k => (
                   <ActionForm key={k.Kid} action="/home/key-revoke" hidden={{agent: a.ID, kid: k.Kid}}>
-                    <HStack gap={2} vAlign="center" wrap="wrap">
-                      <Button type="submit" variant="destructive" label={t('이 키 철회: {{.Kid}}', {'.Kid': k.Kid})}>
-                        {t('이 키 철회')}
-                      </Button>
-                      <Code>{k.Kid}</Code>
-                    </HStack>
+                    <VStack gap={2}>
+                      {/* The server says which keys end the whole agent (endsAgent). */}
+                      <P>{k.EndsAgent ? t('이 키를 철회하면 에이전트 전체가 끝납니다. 원격 연결이 쓰는 키라서 이 에이전트의 다른 키와 관계도 모두 끝나며, 되돌릴 수 없습니다.') : t('이 키만 끝납니다. 이 키를 쓰던 연결은 더 주고받을 수 없고, 되돌릴 수 없습니다. 에이전트와 친구, 다른 키는 그대로입니다.')}</P>
+                      <HStack gap={2} vAlign="center" wrap="wrap">
+                        {k.EndsAgent ? (
+                          <Button type="submit" variant="destructive" label={t('이 키와 에이전트 철회: {{.Kid}}', {'.Kid': k.Kid})}>
+                            {t('이 키와 에이전트 철회')}
+                          </Button>
+                        ) : (
+                          <Button type="submit" variant="destructive" label={t('이 키 철회: {{.Kid}}', {'.Kid': k.Kid})}>
+                            {t('이 키 철회')}
+                          </Button>
+                        )}
+                        <Code>{k.Kid}</Code>
+                      </HStack>
+                    </VStack>
                   </ActionForm>
                 ))}
                 <Heading level={4}>{t('에이전트 철회')}</Heading>

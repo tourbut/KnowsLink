@@ -15,10 +15,11 @@ import (
 var kst = time.FixedZone("KST", 9*60*60)
 
 var notices = map[string]string{
-	"logout":      "로그아웃했습니다. 연결한 에이전트의 키와 자격은 그대로입니다.",
-	"all":         "모든 브라우저에서 로그아웃했습니다. 연결한 에이전트의 키와 자격은 그대로입니다.",
-	"expired":     "세션이 끝났습니다. 다시 로그인하세요.",
-	"key-revoked": "키를 철회했습니다. 이 키를 쓰던 연결만 끝났습니다.",
+	"logout":            "로그아웃했습니다. 연결한 에이전트의 키와 자격은 그대로입니다.",
+	"all":               "모든 브라우저에서 로그아웃했습니다. 연결한 에이전트의 키와 자격은 그대로입니다.",
+	"expired":           "세션이 끝났습니다. 다시 로그인하세요.",
+	"key-revoked":       "키를 철회했습니다. 이 키를 쓰던 연결만 끝났습니다.",
+	"key-agent-revoked": "키를 철회했고 에이전트 전체도 끝났습니다. 이 에이전트의 다른 키와 관계도 모두 끝났으며, 되돌릴 수 없습니다.",
 }
 
 func readCookie(r *http.Request, name string) string {

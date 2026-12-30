@@ -21,10 +21,10 @@ func memberFixtures() []uiFixture {
 	exp := time.Date(2026, 10, 12, 7, 55, 0, 0, kst)
 	fp := "SHA256:7_B9RdVzaKQSQRTfdqCvQm3xE1nYc2pLk8sWuT4hJgA0o"
 	agents := []memberAgent{
-		{ID: "agent_0a1b2c3d4e5f60718293a4b5", Status: "연결 완료", Name: "합성 노트북 도우미", Client: supportedClient, Short: "3f9a01c2", Keys: []memberKey{{"key_01", fp, "활성"}, {"key_02", "SHA256:Zx91qLmN0pQrStUvWxYz0123456789abcdefGHIJKLm", "철회"}}},
+		{ID: "agent_0a1b2c3d4e5f60718293a4b5", Status: "연결 완료", Name: "합성 노트북 도우미", Client: supportedClient, Short: "3f9a01c2", Keys: []memberKey{{"key_01", fp, "활성", false}, {"key_02", "SHA256:Zx91qLmN0pQrStUvWxYz0123456789abcdefGHIJKLm", "철회", false}}},
 		{ID: "agent_1f2e3d4c5b6a79880716253a", Status: "미연결", Name: "합성 노트북 도우미", Client: supportedClient, Short: "b71e44d0"},
-		{ID: "agent_2b3c4d5e6f708192a3b4c5d6", Status: "연결 완료", Name: "합성 서버 도우미", Client: supportedClient, Short: "0c5d9e3a", KeyFull: true, Keys: []memberKey{{"key_03", fp, "활성"}}},
-		{ID: "agent_9e8d7c6b5a4f3e2d1c0b9a87", Status: "철회", Name: "철회한 도우미", Client: supportedClient, Short: "e2a7f610", Keys: []memberKey{{"key_04", fp, "철회"}}},
+		{ID: "agent_2b3c4d5e6f708192a3b4c5d6", Status: "연결 완료", Name: "합성 서버 도우미", Client: supportedClient, Short: "0c5d9e3a", KeyFull: true, Keys: []memberKey{{"key_03", fp, "활성", true}}},
+		{ID: "agent_9e8d7c6b5a4f3e2d1c0b9a87", Status: "철회", Name: "철회한 도우미", Client: supportedClient, Short: "e2a7f610", Keys: []memberKey{{"key_04", fp, "철회", false}}},
 	}
 	pair := func(a, b, inviter, state string, gen int64, incoming bool) memberPair {
 		p := &Pair{A: a, B: b, Inviter: inviter, Recipient: b, State: state, Generation: gen}
