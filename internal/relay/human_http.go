@@ -407,8 +407,8 @@ func humanClock(t, now time.Time, lang string) string {
 	return prefix + part + t.Format("3:04")
 }
 
-// nameNext is where a first-time member was going when asked for a name: the friends page, or "" for home. Any other
-// value reads as "", so the form never sends a member to an address from the URL.
+// nameNext is where a person was going when asked to sign in or for a name: the friends page, or "" for home. Any other
+// value reads as "", so a form never sends them to an address from the URL.
 func nameNext(r *http.Request) string {
 	if r.FormValue("next") == "friends" {
 		return "friends"

@@ -33,6 +33,7 @@ var enHuman = map[string]string{
 	"이 이름은 친구에게 보입니다. 이름은 1–40자로 입력하세요.": "Friends see this name. Enter a name of 1–40 characters.",
 	"저장하고 대화로 이동":     "Save and go to conversations",
 	"저장하고 친구 화면으로 이동": "Save and go to friends",
+	"친구 화면으로 이동":      "Go to friends",
 
 	// human-friends
 	"친구 요청과 기록":                                 "Friend requests and history",

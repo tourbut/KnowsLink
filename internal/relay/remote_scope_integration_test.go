@@ -50,4 +50,14 @@ func TestRemoteBothScopesHTTP(t *testing.T) {
 			t.Fatal("not the ordinary text consent", a)
 		}
 	})
+	// Before sign-in too, each consent tells what it opens: arrival-only says nothing of messages, files or memories.
+	expect(t, b.do("GET", "/remote/consent/"+id, nil), 200, "Google 계정 확인", "메시지와 파일을 주고받습니다", "메모리를 저장하고")
+	q.Set("scope", eventsScope)
+	res = b.do("GET", "/remote/oauth/authorize?"+q.Encode(), nil)
+	expect(t, res, 303)
+	res = b.do("GET", res.Header().Get("Location"), nil)
+	expect(t, res, 200, "Google 계정 확인", "도착했다는 알림만 받습니다")
+	if body := res.Body.String(); strings.Contains(body, "메모리를 저장하고") || strings.Contains(body, "메시지와 파일을") {
+		t.Fatal("an arrival-only consent tells about more than arrivals")
+	}
 }

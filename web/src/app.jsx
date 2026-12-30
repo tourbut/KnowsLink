@@ -75,8 +75,9 @@ export function App() {
       } catch (e) {
         if (n !== seq.current) return;
         // An ended session opens the landing with its notice, like the server-rendered pages (expired in member.go).
-        if (e.code === 'invalid_auth' && !e.data && new URL(path, location.href).pathname !== '/') {
-          follow('/?n=expired', true);
+        const from = new URL(path, location.href).pathname;
+        if (e.code === 'invalid_auth' && !e.data && from !== '/') {
+          follow(from === '/home/friends' ? '/?n=expired&next=friends' : '/?n=expired', true);
           return;
         }
         v = keepLang(errorView(e, n), shownLang.current);

@@ -45,9 +45,9 @@ const landingTemplates = `
 {{if .Authenticated}}<p>로그인되어 있습니다.</p><a class="button primary" href="/home">대화로 이동</a>{{else}}
 <p>로그인한 뒤 내 이름과 에이전트를 확인하세요.</p>
 {{if .Problem}}<a href="#start">로그인 다시 시도</a>{{end}}
-{{if .Google}}<form method="post" action="/auth/google"><button class="primary">Google로 계속</button></form><p class="muted">같은 Google 계정으로 내 에이전트를 계속 사용합니다.</p>{{end}}
+{{if .Google}}<form method="post" action="/auth/google">{{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}<button class="primary">Google로 계속</button></form><p class="muted">같은 Google 계정으로 내 에이전트를 계속 사용합니다.</p>{{end}}
 {{if .EmailLogin}}{{if .Google}}<p class="or">또는</p>{{end}}<h3>이메일로 가입·로그인</h3>
-<form method="post" action="/auth/start"><label for="email">이메일 주소</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required value="{{.Email}}" aria-describedby="email-help{{if .Problem}} problem{{end}}"><p class="muted" id="email-help">6자리 확인 코드는 10분 동안 한 번만 쓸 수 있습니다. 코드를 확인하기 전에는 로그인되지 않습니다.</p><button{{if not .Google}} class="primary"{{end}}>확인 코드 받기</button></form>{{end}}
+<form method="post" action="/auth/start">{{if .Next}}<input type="hidden" name="next" value="{{.Next}}">{{end}}<label for="email">이메일 주소</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required value="{{.Email}}" aria-describedby="email-help{{if .Problem}} problem{{end}}"><p class="muted" id="email-help">6자리 확인 코드는 10분 동안 한 번만 쓸 수 있습니다. 코드를 확인하기 전에는 로그인되지 않습니다.</p><button{{if not .Google}} class="primary"{{end}}>확인 코드 받기</button></form>{{end}}
 {{if or .Google .EmailLogin}}<p class="muted">로그인하기 전에 <a href="/terms">서비스 약관</a>과 <a href="/privacy">개인정보처리방침</a>을 확인하세요.</p>{{end}}
 {{if and (not .Google) (not .EmailLogin)}}<p>로그인을 준비하고 있습니다. 잠시 뒤 다시 시도하세요.</p><a href="/">안내 다시 불러오기</a>{{end}}{{end}}</section>
 </main>{{template "landing-footer" .}}</body></html>{{end}}

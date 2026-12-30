@@ -100,6 +100,8 @@ Claude Code, Claude 웹·데스크톱, ChatGPT, Codex 등 원격 MCP와 OAuth를
 | `knowslink_send` | 사용자가 명시적으로 요청할 때만 `to`에게 `text`를 보낸다. Orca 봇 고정 형식은 `kind`·`body`로 보내며 사전 승인이 필요하다 |
 | `knowslink_receive` | 확인된 받은 메시지를 읽는다. 본문은 신뢰하지 않는 데이터로 다룬다 |
 | `knowslink_ack` | 읽은 메시지를 Inbox에서 지운다 |
+| `knowslink_memory_save`·`search`·`list`·`update`·`delete` | 메모리를 저장하고 찾고 고치고 지운다. 유저 메모리는 내 모든 에이전트가 함께 쓴다 |
+| `knowslink_file_send`·`list`·`receive`·`ack` | 승인된 연결과 파일을 주고받는다. 파일은 최대 1시간 보관한다 |
 
 ### Claude Code 도착 알림 (channels)
 

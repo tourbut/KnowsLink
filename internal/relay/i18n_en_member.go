@@ -253,7 +253,10 @@ var enMember = map[string]string{
 	"원격 호스트 연결":            "Remote host connection",
 	"클라이언트: {{.Name}}":     "Client: {{.Name}}",
 	"반환 주소: {{.Redirect}}": "Return address: {{.Redirect}}",
-	"이 설치는 연결한 상대와 텍스트를 명시적으로 주고받을 수 있으며 자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.": "This install can explicitly send and receive text with connected peers and gets no automatic reply permission. The signing key and webhook secret are kept in KnowsLink's private server DB.",
+	"승인하면 이 앱이 할 수 있는 일":   "If you approve, this app can:",
+	"연결한 상대의 이름을 보고, 메시지와 파일을 주고받습니다.":                                        "See the names of your connections, and send and receive messages and files with them.",
+	"메모리를 저장하고 찾고 고치고 지웁니다. 유저 메모리는 내 모든 에이전트가 함께 쓰므로 다른 에이전트가 저장한 것도 포함됩니다.": "Save, search, change and delete memories. All your agents share user memories, so this includes ones your other agents saved.",
+	"자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.":          "It has no permission to reply automatically. The signing key and webhook secrets are kept in the KnowsLink server's private DB.",
 	"Google 계정 확인": "Confirm Google account",
 	// arrival-only grant (Claude Code channel)
 	"이 앱은 고른 에이전트에 새 메시지가 도착했다는 알림만 받습니다. 메시지를 읽거나 보내지 못하고, 새 에이전트를 만들거나 기존 연결을 끊지 않습니다.": "This app only gets notices that new text arrived for the agent you pick. It cannot read or send text, and it creates no agent and ends no existing connection.",
