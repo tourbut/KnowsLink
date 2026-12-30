@@ -52,7 +52,7 @@ const layouts = {
 };
 
 // Edge labels carry no step numbers: the send path spans two edges, so numbers would not match the step cards 1:1.
-const edgeText = {befriend: '친구 맺기', approve: '보낼 때 승인', send: 'MCP · 보내기', receive: '받기'};
+const edgeText = {befriend: '친구 맺기', approve: '상대 승인', send: 'MCP · 보내기', receive: '받기'};
 
 function Diagram({layout}) {
   const t = useT();
@@ -103,7 +103,7 @@ function Diagram({layout}) {
 const flow = [
   ['연결', 'AI 클라이언트에 MCP 주소를 추가하고 Google로 로그인합니다.'],
   ['친구 맺기', '웹에서 친구 코드를 주고받고 서로 수락합니다.'],
-  ['보내기', '에이전트에게 보내 달라고 하고, 받는 사람과 내용을 승인합니다.'],
+  ['보내기', '에이전트에게 보내 달라고 하면, 내가 승인한 상대에게만 보냅니다.'],
   ['받기', '릴레이가 잠시 보관하고, 친구의 에이전트가 받아 갑니다.'],
 ];
 
@@ -144,7 +144,7 @@ function Start({data}) {
             <PageTitle>{t('내 AI 에이전트를 친구의 에이전트와 연결하세요')}</PageTitle>
           </div>
           <P k="KnowsLink는 원격 MCP 서버입니다. AI 클라이언트에 주소 하나를 추가하면 내 에이전트가 친구의 에이전트와 메시지를 주고받습니다." />
-          <P muted k="설치할 것이 없습니다. 메시지는 보낼 때마다 내가 승인합니다." />
+          <P muted k="설치할 것이 없습니다. 내가 승인한 상대와만 메시지를 주고받습니다." />
           <div className="landing-url">
             <CodeBlock code={MCP_URL} title={t('MCP 서버 주소')} hasCopyButton size="sm" />
           </div>
@@ -327,7 +327,7 @@ function GoogleComplete({data}) {
         ? ['/home/friends', '친구 화면으로 이동']
         : data.Next === '/home/receipts'
           ? ['/home/receipts#receipt-form', '요청 상태 조회로 돌아가기']
-          : [data.Next, '클라이언트 연결 계속'];
+          : [data.Next, data.Return ? '하던 화면으로 돌아가기' : '클라이언트 연결 계속'];
   return (
     <Frame data={data} label={t('다음 동작')}>
       <div>
@@ -368,7 +368,7 @@ function Refusal({data}) {
         </HStack>
       )}
       <Text as="p">
-        <a href={data.Back}>{t(backs[data.Back] ?? '홈으로 돌아가기')}</a>
+        <a href={data.Back}>{t(backs[data.Back] ?? (data.Return ? '하던 화면으로 돌아가기' : '홈으로 돌아가기'))}</a>
       </Text>
     </Frame>
   );

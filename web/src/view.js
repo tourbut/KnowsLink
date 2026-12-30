@@ -60,3 +60,10 @@ export const browserLang = tag => (/^ko/i.test(tag ?? '') ? 'ko' : 'en');
 
 // asSelector: four or more choices are a selector box, fewer stay a radio list (mockup B).
 export const asSelector = count => count >= 4;
+
+// Sections an action's redirect points at (#routines): the page scrolls there, so its notice is drawn there too.
+const spots = ['grants', 'routines', 'claude-routines', 'my-code', 'language', 'agents'];
+export function noticeSpot(hash = globalThis.location?.hash ?? '') {
+  const id = hashID(hash);
+  return spots.includes(id) ? id : '';
+}

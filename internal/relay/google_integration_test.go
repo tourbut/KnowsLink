@@ -119,6 +119,15 @@ func TestGoogleHTTP(t *testing.T) {
 	subject = "google-subject"
 	callback = begin("/auth/reauth")
 	expect(t, do("GET", callback, true), 200)
+	// A re-check goes on to the screen it was asked from, also after it is cancelled; an address of someone else's is
+	// ignored.
+	back := "?next=" + url.QueryEscape("/home/agents#routines")
+	callback = begin("/auth/reauth" + back)
+	expect(t, do("GET", callback+"&error=access_denied", true), 401, `href="/home/agents#routines"`, "하던 화면으로 돌아가기", "바뀐 것은 없습니다")
+	callback = begin("/auth/reauth" + back)
+	expect(t, do("GET", callback, true), 200, `content="0;url=/home/agents#routines"`, "하던 화면으로 돌아가기")
+	callback = begin("/auth/reauth?next=" + url.QueryEscape("//evil.test/home/agents"))
+	expect(t, do("GET", callback, true), 200, `content="0;url=/home"`, "홈으로 이동")
 	second := cookies[sessionCookie].Value
 	if second == first {
 		t.Fatal("session not rotated")

@@ -384,7 +384,7 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 				a.Credential = ""
 				revokeKeys(a, now)
 				st.sweep(now)
-				return "/home/agents", nil
+				return "/home/agents?n=revoked", nil
 			default:
 				c := command{Agent: agent, Target: r.FormValue("target"), Kid: r.FormValue("kid"), Decision: r.FormValue("decision")}
 				if path == "invite-decision" || path == "unpair" {
@@ -397,6 +397,9 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 				_, e := st.operateAs(path, owner, "owner", c, now, false)
 				if e != nil {
 					return fail(e)
+				}
+				if path == "key-revoke" {
+					return "/home/legacy?n=key-revoked#agents", nil
 				}
 			}
 			return "/home", nil

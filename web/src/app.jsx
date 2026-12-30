@@ -2,6 +2,8 @@
 // (page), follows a redirect (next), or draws the refused page with its problem. Forms POST the same paths.
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Theme} from '@astryxdesign/core/theme';
+import {Button} from '@astryxdesign/core/Button';
+import {HStack} from '@astryxdesign/core/HStack';
 import {Text} from '@astryxdesign/core/Text';
 import {InternationalizationProvider} from '@astryxdesign/core/i18n';
 import koKR from '@astryxdesign/core/locales/ko-KR.generated.js';
@@ -37,7 +39,10 @@ function ErrorPage({data}) {
     <PublicShell data={{}}>
       <PageTitle>{appText(lang, '화면을 열지 못했습니다.')}</PageTitle>
       <div role="alert">{message && <Text>{message}</Text>}</div>
-      <a href="/">{tr(lang, '홈으로 이동')}</a>
+      <HStack gap={4} wrap="wrap" vAlign="center">
+        <Button variant="primary" label={appText(lang, '다시 시도')} onClick={() => location.reload()} />
+        <a href="/">{tr(lang, '홈으로 이동')}</a>
+      </HStack>
     </PublicShell>
   );
 }

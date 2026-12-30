@@ -113,6 +113,7 @@ function Remote({data}) {
               <P>{t('자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.')}</P>
             </>
           )}
+          {data.Account && <P><T k="승인하는 Google 계정: {{.Account}}" v={{'.Account': <strong>{data.Account}</strong>}} /></P>}
           {data.Login ? (
             <ActionForm action="/auth/google" hidden={{remote: data.ID}}>
               <Button type="submit" variant="primary" label={t('Google 계정 확인')} />

@@ -36,3 +36,6 @@ a:not([class]):focus-visible,.skip:focus{outline:2px solid var(--color-accent);o
 
 /* The display mode choice loads after the screen; its place is kept so the header does not move (ui.jsx ModeSelect). */
 .mode-box{display:inline-flex;min-width:8.5rem;min-height:var(--size-element-md)}
+/* Body controls the size tokens do not reach: disclosure triggers, tabs and copy buttons are 44px high too. */
+.page button{min-height:44px}
+.page button:not(:has(span:not(:empty))){min-width:44px}

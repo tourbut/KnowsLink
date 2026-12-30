@@ -27,6 +27,7 @@ type googleAttempt struct {
 	Connection                           string
 	Remote                               string
 	Receipt, Friends                     bool
+	Back                                 string `json:",omitempty"` // the screen a re-check was asked from (returnTo)
 	Created, Exp                         time.Time
 }
 
@@ -63,7 +64,15 @@ func (s *Service) googleFailure(w http.ResponseWriter, status int, problem strin
 
 // googleStopped is googleFailure for a login that belongs to an attempt: a remote connection request outlives a cancelled
 // or failed login, so the page leads back to its consent screen instead of dropping the person on the landing page.
+// A failed re-check leads back to the screen that asked for it: the person is still signed in there.
 func (s *Service) googleStopped(w http.ResponseWriter, a *googleAttempt, status int, problem string) {
+	if a != nil && a.Back != "" && a.Connection == "" && a.Remote == "" {
+		if status != 403 { // 403 names the account to use instead
+			problem = "로그인을 다시 확인하지 못했습니다. 바뀐 것은 없습니다. 다시 확인하거나 하던 화면으로 돌아가세요."
+		}
+		render(w, status, "refusal", map[string]any{"Title": "Google 로그인", "Problem": problem, "Back": a.Back, "Return": true, "Reauth": true})
+		return
+	}
 	if a == nil || a.Remote == "" {
 		s.googleFailure(w, status, problem)
 		return
@@ -90,7 +99,7 @@ func (s *Service) googleStart(w http.ResponseWriter, r *http.Request, reauth boo
 		a := &googleAttempt{Nonce: randomToken(), Verifier: oauth2.GenerateVerifier(), CurrentHash: hashToken(readCookie(r, sessionCookie)), Created: now, Exp: now.Add(codeTTL)}
 		a.Receipt, a.Friends = readReceiptDraft(r, now).Member != "", nameNext(r) == "friends"
 		if reauth {
-			a.Member = id
+			a.Member, a.Back = id, returnTo(r)
 		}
 		if connection := r.FormValue("connection"); connection != "" {
 			c := st.Connections[connection]
@@ -253,13 +262,17 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 	if a.Receipt {
 		next = "/home/receipts"
 	}
+	notice := "신원을 확인했습니다. 계속해서 연결을 확인하세요."
+	if a.Back != "" {
+		next, notice = a.Back, "신원을 확인했습니다. 하던 화면으로 돌아갑니다."
+	}
 	if a.Connection != "" {
 		next = "/connect/" + a.Connection
 	}
 	if a.Remote != "" {
 		next = "/remote/consent/" + a.Remote
 	}
-	render(w, 200, "google-complete", map[string]any{"Title": "Google 로그인 확인 완료", "Notice": "신원을 확인했습니다. 계속해서 연결을 확인하세요.", "Next": next, "Refresh": next})
+	render(w, 200, "google-complete", map[string]any{"Title": "Google 로그인 확인 완료", "Notice": notice, "Next": next, "Refresh": next, "Return": a.Back != ""})
 }
 
 // connectFailure names why a Google login for a client connection failed (W-02) and whether choosing another account

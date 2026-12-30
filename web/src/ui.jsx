@@ -12,6 +12,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {TopNav, TopNavItem} from '@astryxdesign/core/TopNav';
 import {VStack} from '@astryxdesign/core/VStack';
 import {agentName, badge, split, tr} from './i18n.js';
+import {noticeSpot} from './view.js';
 import {appText} from './app-text.js';
 
 // AppContext: {lang, page, data, status, busy, navigate(href), submit(action, fields), mode, setMode}.
@@ -42,6 +43,21 @@ export function T({k, v}) {
   });
 }
 
+// NoticeHere is the handler's notice beside the section an action leads back to (#at), where the page scrolls to; Alerts
+// leaves such a notice out, so it shows once.
+export function NoticeHere({data, at}) {
+  return data.Notice && noticeSpot() === at ? <Notice text={data.Notice} /> : null;
+}
+
+function Notice({text}) {
+  const t = useT();
+  return (
+    <div role="status">
+      <Banner status="info" title={t('안내')} description={text} collapsible={false} />
+    </div>
+  );
+}
+
 // Alerts show the handler's problem (role=alert) and notice (role=status); the server already translated both.
 export function Alerts({data}) {
   const t = useT();
@@ -52,11 +68,7 @@ export function Alerts({data}) {
           <Banner status="error" title={t('오류')} description={data.Problem} collapsible={false} />
         </div>
       )}
-      {data.Notice && (
-        <div role="status">
-          <Banner status="info" title={t('안내')} description={data.Notice} collapsible={false} />
-        </div>
-      )}
+      {data.Notice && !noticeSpot() && <Notice text={data.Notice} />}
     </>
   );
 }
@@ -131,10 +143,10 @@ function Brand({href}) {
 // ModeSelect comes after the screen (mode-select.jsx): the selector box is the heaviest part of the public header, and
 // nothing on the screen waits for it. Its place is kept, and a chunk that will not load leaves the place empty.
 const ModeBox = lazy(() => import('./mode-select.jsx').catch(() => ({default: () => null})));
-export const ModeSelect = () => (
+export const ModeSelect = ({size}) => (
   <span className="mode-box">
     <Suspense fallback={null}>
-      <ModeBox />
+      <ModeBox size={size} />
     </Suspense>
   </span>
 );

@@ -8,6 +8,8 @@ const text = {
   '불러오는 중': 'Loading',
   '선택하세요': 'Select',
   '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.': 'Could not reach the server. Try again shortly.',
+  '다시 시도': 'Try again',
+  '최근 1시간 안에 주고받은 메시지가 없습니다. 메시지는 1시간 뒤 서버에서 지워집니다.': 'No messages in the last hour. The server deletes messages after 1 hour.',
   '화면을 열지 못했습니다.': 'This page could not be opened.',
   '에이전트 관리': 'Manage agents',
   '에이전트 연결': 'Connect an agent',

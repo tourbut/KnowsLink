@@ -22,7 +22,7 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
 import {agentName, tr} from '../i18n.js';
 import {appText} from '../app-text.js';
-import {ActionForm, AgentLabel, Alerts, MemberShell, PageTitle, PublicShell, StateBadge, T, useApp, useT} from '../ui.jsx';
+import {ActionForm, AgentLabel, Alerts, MemberShell, NoticeHere, PageTitle, PublicShell, StateBadge, T, useApp, useT} from '../ui.jsx';
 import './talk.css';
 
 const enc = encodeURIComponent;
@@ -205,7 +205,10 @@ function HumanHome({data}) {
               ))}
             </List>
           ) : (
-            <P muted>{t('친구를 추가하거나 내 에이전트끼리 대화하세요')}</P>
+            <VStack gap={1}>
+              <P>{a('최근 1시간 안에 주고받은 메시지가 없습니다. 메시지는 1시간 뒤 서버에서 지워집니다.')}</P>
+              <P muted>{t('친구를 추가하거나 내 에이전트끼리 대화하세요')}</P>
+            </VStack>
           )}
         </VStack>
       </section>
@@ -286,7 +289,7 @@ function FriendRequest({f}) {
               </P>
             </VStack>
           ) : (
-            <Button type="submit" name="decision" value="cancel" label={t('{{tr .CodeLabel}} 친구 요청 취소, 기한 {{.Exp}}', {'tr .CodeLabel': label, '.Exp': f.Exp})}>
+            <Button type="submit" name="decision" value="cancel" label={t('요청 취소: {{tr .CodeLabel}}, 기한 {{.Exp}}', {'tr .CodeLabel': label, '.Exp': f.Exp})}>
               {t('요청 취소')}
             </Button>
           )}
@@ -382,6 +385,7 @@ function HumanFriends({data}) {
       <section aria-labelledby="add-friend-h">
         <VStack gap={4}>
           <Heading level={2} id="add-friend-h">{t('친구 추가')}</Heading>
+          <NoticeHere data={data} at="my-code" />
           {data.Code ? (
             <VStack gap={2}>
               <div id="my-code" role="group" tabIndex={-1} aria-label={t('내 친구 코드')} aria-describedby="my-code-help">
@@ -456,10 +460,7 @@ function HumanFriend({data}) {
                   )}
                 </>
               ) : (
-                <>
-                  <P>{t('연결된 에이전트가 없습니다')}</P>
-                  <a href="/home/friends">{t('친구 목록으로 돌아가기')}</a>
-                </>
+                <NoPeerAgent />
               )}
             </VStack>
           </section>
@@ -485,6 +486,20 @@ function HumanFriend({data}) {
         </>
       )}
     </MemberShell>
+  );
+}
+
+// NoPeerAgent says why a friend with no agent cannot be written to, and what to do about it.
+function NoPeerAgent() {
+  const t = useT();
+  return (
+    <EmptyState
+      isCompact
+      headingLevel={2}
+      title={t('연결된 에이전트가 없습니다')}
+      description={t('이 친구가 아직 에이전트를 연결하지 않아 보낼 곳이 없습니다. 친구에게 KnowsLink에 로그인해 에이전트를 추가해 달라고 알려 주세요. 추가하면 이 화면에서 대화를 시작할 수 있습니다.')}
+      actions={<Button href="/home/new" label={t('다른 상대와 대화하기')} />}
+    />
   );
 }
 
@@ -541,12 +556,7 @@ function HumanNew({data}) {
   } else if (some(data.Agents)) {
     pickers = <NewForm data={data} />;
   } else if (peer) {
-    pickers = (
-      <>
-        <P>{t('연결된 에이전트가 없습니다')}</P>
-        <a href="/home/friends">{t('친구 목록')}</a>
-      </>
-    );
+    pickers = <NoPeerAgent />;
   } else if (!data.SelfConnected) {
     pickers = (
       <>
@@ -736,12 +746,20 @@ function HumanConversation({data}) {
           {data.CanSend ? (
             <Composer data={data} />
           ) : (
-            <>
+            <VStack gap={3}>
               <div role="status">
-                <P>{t('지금은 메시지를 보낼 수 없습니다')}</P>
+                <Banner
+                  status="warning"
+                  title={t('지금은 메시지를 보낼 수 없습니다')}
+                  description={t(data.Peer ? '친구 관계가 끝났거나, 내 에이전트나 상대 에이전트의 연결이 끝났습니다. 내 에이전트의 연결 상태와 친구 목록을 확인하세요.' : '내 에이전트 가운데 하나의 연결이 끝났습니다. 내 에이전트의 연결 상태를 확인하고 다시 연결하세요.')}
+                  collapsible={false}
+                />
               </div>
-              <a href="/home">{t('대화 목록')}</a>
-            </>
+              <HStack gap={2} wrap="wrap">
+                <Button href="/home/agents#resume" label={t('내 에이전트 연결 상태')} />
+                {data.Peer && <Button href="/home/friends" label={t('친구 목록')} />}
+              </HStack>
+            </VStack>
           )}
         </VStack>
       </div>
@@ -1089,7 +1107,12 @@ function LegacyAgent({a}) {
                 </ActionForm>
               )}
               <Details summary={t('이 에이전트 철회·키 철회')}>
-                <P>{t('철회하면 이 에이전트의 모든 키와 관계가 끝나며 되돌릴 수 없습니다.')}</P>
+                {active.length > 0 && (
+                  <>
+                    <Heading level={4}>{t('키 하나만 철회')}</Heading>
+                    <P>{t('이 키만 끝납니다. 이 키를 쓰던 연결은 더 주고받을 수 없고, 되돌릴 수 없습니다. 에이전트와 친구, 다른 키는 그대로입니다.')}</P>
+                  </>
+                )}
                 {active.map(k => (
                   <ActionForm key={k.Kid} action="/home/key-revoke" hidden={{agent: a.ID, kid: k.Kid}}>
                     <HStack gap={2} vAlign="center" wrap="wrap">
@@ -1100,6 +1123,8 @@ function LegacyAgent({a}) {
                     </HStack>
                   </ActionForm>
                 ))}
+                <Heading level={4}>{t('에이전트 철회')}</Heading>
+                <P>{t('에이전트를 철회하면 이 에이전트의 모든 키와 관계가 끝나며 되돌릴 수 없습니다.')}</P>
                 <ActionForm action="/home/agent-revoke" hidden={{agent: a.ID}}>
                   <Button type="submit" variant="destructive" label={t('이 에이전트 철회 (모든 키·관계 종료): {{name .Name}} / {{.Short}}', who)}>
                     {t('이 에이전트 철회 (모든 키·관계 종료)')}
@@ -1222,6 +1247,7 @@ function LegacyHome({data}) {
         </div>
       )}
       <Section id="agents" title={t('에이전트')} head={<Button variant="primary" href="/home/agents" label={t('에이전트 추가')} />}>
+        <NoticeHere data={data} at="agents" />
         <P muted>{t('연결 완료는 키가 등록되었다는 뜻이며 지금 접속 중이라는 뜻은 아닙니다. 식별자를 눌러 전체 선택 후 복사하세요. 연결은 Node 22가 있는 내 컴퓨터에서 실행합니다.')}</P>
         {!data.Recent && (
           <Card variant="muted">
