@@ -39,3 +39,8 @@ a:not([class]):focus-visible,.skip:focus{outline:2px solid var(--color-accent);o
 /* Body controls the size tokens do not reach: disclosure triggers, tabs and copy buttons are 44px high too. */
 .page button{min-height:44px}
 .page button:not(:has(span:not(:empty))){min-width:44px}
+/* The app chunk did not load (open-failed.js): no Astryx component is there to style these plain elements. */
+.open-failed h1{font-size:1.5rem;font-weight:700;margin:0 0 var(--spacing-3)}
+.open-failed p{margin:0 0 var(--spacing-4)}
+.open-failed button{padding:0 var(--spacing-4);border:1px solid currentColor;border-radius:8px;font:inherit;cursor:pointer}
+.open-failed button:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}

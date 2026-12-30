@@ -6,6 +6,7 @@ import './themes/built/knowslink.css';
 import './page.css';
 import {prefetch} from './api.js';
 import {loadLang} from './i18n.js';
+import {openFailed} from './open-failed.js';
 import {groupAt, loadGroup} from './pages/index.js';
 import {browserLang} from './view.js';
 
@@ -13,4 +14,4 @@ prefetch(location.pathname + location.search);
 // A failure here is not final: the app asks again and shows it.
 loadGroup(groupAt(location.pathname)).catch(() => {});
 loadLang(browserLang(navigator.language)).catch(() => {});
-import('./mount.jsx');
+import('./mount.jsx').catch(() => openFailed(browserLang(navigator.language)));
