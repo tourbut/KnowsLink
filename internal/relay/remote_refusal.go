@@ -17,10 +17,10 @@ const (
 
 // remoteNext is keyed by "tool code", else by code. The texts are fixed: they never repeat what the caller sent.
 // refusalLimits fills a {limit} with what this server is set to.
-// Bad arguments to knowslink_status keep the bare message, since the tool takes none and its answer is pinned.
 var remoteNext = map[string]string{
 	"knowslink_send invalid_schema":          "check the arguments. to is another agent, never this one. idempotency_key is 16 to 128 printable ASCII characters, new for each message (a UUID works). text is not blank and at most 4096 UTF-8 bytes. reply_to, if given, is the id of a received message. A fixed form takes kind and a body in that form's exact shape, without text or reply_to.",
 	"knowslink_send sender_not_allowed":      "either to is not an approved connection of this agent now (knowslink_status lists its contacts), or reply_to is not a message from to that can still be answered. To start a new message, leave reply_to out.",
+	"knowslink_status invalid_schema":        "this tool takes no arguments.",
 	"knowslink_receive invalid_schema":       "this tool takes no arguments.",
 	"knowslink_ack invalid_schema":           "id must be the id of a message that knowslink_receive showed.",
 	"knowslink_memory_save invalid_schema":   "scope is user or agent, and text must not be blank.",

@@ -17,7 +17,7 @@ summary: "막힌 연결 안내, 도구 인자 규칙, 신뢰하지 않는 이름
 |---|---|---|
 | 1b | Google 로그인 뒤 "클라이언트 연결 계속"을 누르지 않아도 동의 화면으로 넘어간다. Claude Code의 마지막 단계가 창을 열며 첫 메시지를 부탁하는 명령 하나가 된다. 동의와 승인은 그대로다 | 실제 Chromium에서 다른 사이트를 거쳐 돌아와도 Strict 세션 쿠키가 다음 화면에 실린다. `TestRemoteOAuthHTTP` |
 | 1c | 앱이 받는 거절 다섯 가지(`invalid_grant`, `invalid_client_metadata`, `invalid_redirect_uri`, `invalid_request`, `temporarily_unavailable`)에 까닭과 다음 행동이 붙는다. 웹 안내의 "연결이 막혔을 때"가 같은 코드를 한국어와 영어로 설명한다 | `TestOAuthRefusalSaysCauseAndNextStep` |
-| 3a | 크기와 개수 거절이 서버에 설정된 실제 숫자를 말한다. DB 시계가 잠깐 뒤로 갔을 때의 거절이 잠시 뒤 다시 하라고 말한다 | `TestRefusalNamesTheConfiguredLimit`, `TestClockRefusalSaysToTryAgain` |
+| 3a | 크기와 개수 거절이 서버에 설정된 실제 숫자를 말한다. `knowslink_status`에 인자를 주면 인자를 받지 않는다고 알린다. DB 시계가 잠깐 뒤로 갔을 때의 거절이 잠시 뒤 다시 하라고 말한다 | `TestRefusalNamesTheConfiguredLimit`, `TestClockRefusalSaysToTryAgain` |
 | 3b | 도구 인자마다 형식, 한도, 값을 얻는 곳이 적힌다. 새 enum이나 길이 제한은 없다. 목록은 11,893에서 14,181바이트가 됐다(상한 16,000) | `TestArgumentRulesAreTheServersOwn`: 설명에 적힌 숫자로 한도에서는 받고 하나 넘으면 거절하는지 서버에 물어본다 |
 | 4a | 연결 목록과 보낼 상대 후보의 이름을 신뢰하지 않는 데이터라고 설명과 답 모두에서 알린다. 답에는 `untrusted` 칸만 더했다 | `TestNamesOfOthersAreMarkedUntrusted` |
 | 2a, 5b | 동작 변경 없음. 막는다는 것을 실제 Postgres, Redis, HTTP로 보였다 | 아래 표 |
@@ -43,7 +43,12 @@ summary: "막힌 연결 안내, 도구 인자 규칙, 신뢰하지 않는 이름
 
 ## 시험 결과
 
-Go 단위 시험, 웹 시험 19개, Rust 시험 19개가 통과했다. 통합 시험 79개도 모두 통과했다(데이터베이스 셋으로 나눠 돌렸다). 기존 시험의 기대 값은 허락받은 `mcp/testdata/catalog.json`만 바꿨다.
+Go 단위 시험, 웹 시험 19개, Rust 시험 19개가 통과했다. 통합 시험 79개도 모두 통과했다(데이터베이스 셋으로 나눠 돌렸다). 기존 시험의 기대 값은 허락받은 `mcp/testdata/catalog.json`과 아래 기대 문구 두 곳만 바꿨다. 거절 여부, 오류 코드, 사유 코드는 그대로다(주인 답 2026-12-30: 문구만 친절해지는 변경은 묻지 않는다).
+
+| 시험 | 부름 | 전 | 뒤 |
+|---|---|---|---|
+| `mcp_blackbox_integration_test.go` 199행 | `knowslink_status`에 `{"x":1}` | `Request refused` | `Request refused: this tool takes no arguments.` |
+| `remote_internal_integration_test.go` 거절 반복문의 `{"x":1}` | 위와 같음 | `Request refused` | `Request refused: this tool takes no arguments.` |
 
 이 PC의 CPU가 다른 작업으로 100%인 동안 두 시험이 흔들렸다.
 

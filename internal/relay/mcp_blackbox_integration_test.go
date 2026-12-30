@@ -196,7 +196,7 @@ func TestMCPBlackboxLegacy(t *testing.T) {
 	b.post(token, `{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"knowslink_status","arguments":{}}}`).result(t, []string{"automatic_send", `"isError":false`, `"structuredContent"`}, "resultType")
 	b.post(token, `{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"knowslink_nope","arguments":{}}}`).rpcError(t, 200, -32602, "Request refused", "unsupported_method")
 	// Unknown fields are refused at every level: tool arguments, tools/call params and the envelope.
-	b.post(token, `{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"knowslink_status","arguments":{"x":1}}}`).rpcError(t, 200, -32602, "Request refused", "invalid_schema")
+	b.post(token, `{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"knowslink_status","arguments":{"x":1}}}`).rpcError(t, 200, -32602, "Request refused: this tool takes no arguments.", "invalid_schema")
 	b.post(token, `{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"knowslink_status","arguments":{},"extra":1}}`).rpcError(t, 200, -32602, "Request refused", "invalid_schema")
 	b.post(token, `{"jsonrpc":"2.0","id":6,"method":"ping","extra":1}`).plain(t, 400, `{"error":"invalid_request"}`)
 	b.post(token, `{"jsonrpc":"1.0","id":6,"method":"ping"}`).plain(t, 400, `{"error":"invalid_request"}`)

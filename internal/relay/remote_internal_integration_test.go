@@ -58,7 +58,11 @@ func TestInternalMCPAPI(t *testing.T) {
 		``: "invalid_schema",
 	} {
 		e := answer(call("/internal/mcp/tools/knowslink_status", token, body), "error")
-		if e["code"] != float64(-32602) || e["message"] != "Request refused" || e["data"].(map[string]any)["reason"] != reason {
+		message := "Request refused" // the call itself is malformed, so no tool's rule explains it
+		if strings.Contains(body, `"x":1`) {
+			message = "Request refused: this tool takes no arguments."
+		}
+		if e["code"] != float64(-32602) || e["message"] != message || e["data"].(map[string]any)["reason"] != reason {
 			t.Fatal("internal refusal", body, e)
 		}
 	}
