@@ -112,7 +112,7 @@ React 웹 앱([intent](../planning/intents/SAR-WEB-ASTRYX-001.md))이 쓰는 JSO
 |---|---|---|
 | GET `/home/agents#routines` | 주인의 원격 agent 목록(**Grok Bot 도착 알림**) | 원격 agent가 없으면 절이 없다. 등록분은 URL 끝 4자·상태(정상·다시 등록 필요)·마지막 성공 시각만 보인다 |
 | POST `/home/routine-set` | 회원 세션, `agent`·`url`·`key`·`consent=yes` → 303 `/home/agents?n=routine#routines` | 5분 재확인(`reauthWindow`) 없으면 403 `reauth_required`. 자기 원격 agent만(아니면 403). `routine_url`·`routine_key`·`routine_consent`·`routine_unavailable`(봉인 키 없음) 거부 |
-| POST `/home/routine-remove` | 회원 세션, `agent` → 303 `/home/agents?n=routine#routines` | 5분 재확인 필요. 등록이 없거나 다른 owner면 403 |
+| POST `/home/routine-remove` | 회원 세션, `agent` → 303 `/home/agents?n=routine-off#routines` | 5분 재확인 필요. 화면은 무엇이 없어지는지 적고 접힌 확인 단계를 한 번 거친다. 등록이 없거나 다른 owner면 403 |
 
 거부는 내 에이전트 화면을 다시 그리고 맨 위에 `role=alert` 오류를 보인다. 조용히 실패하지 않는다. 다시 등록해도, 해제한 뒤 다시 등록해도 2분 간격과 시간당 횟수는 이어진다(해제는 URL·key만 지우고 카운터는 원격 설치가 정리될 때 함께 지운다).
 
@@ -131,7 +131,7 @@ React 웹 앱([intent](../planning/intents/SAR-WEB-ASTRYX-001.md))이 쓰는 JSO
 |---|---|---|
 | POST `/home/claude-routine-set` | 회원 세션, `agent`·URL·토큰·사용량 동의·송신 차단 레포 확인 → 303 내 에이전트 | 5분 재확인 필요. 자기 원격 agent만. 레포 확인이 없으면 서버가 거부한다 |
 | POST `/home/claude-routine-switch` | 회원 세션, `agent`·켜기/끄기 → 303 | 끄기는 재확인 없이 토큰을 남긴다. 켜기는 5분 재확인이 필요하고 꺼진 동안 온 메시지로 몰아 부르지 않는다. 멈춘 작업도 저장된 토큰으로 다시 켠다(토큰을 열 수 없으면 `claude_reregister` 거부). 429 쉼은 남는다 |
-| POST `/home/claude-routine-remove` | 회원 세션, `agent` → 303 | 봉인 토큰을 지운다 |
+| POST `/home/claude-routine-remove` | 회원 세션, `agent` → 303 `/home/agents?n=claude-off#claude-routines` | 봉인 토큰을 지운다. 화면은 무엇이 없어지는지 적고 접힌 확인 단계를 한 번 거친다 |
 
 - **형식:** URL은 정확히 `https://api.anthropic.com/v1/claude_code/routines/trig_…/fire`(다른 host·path·query·port·userinfo 거부), 토큰은 `sk-ant-oat01-…`.
 - **발신:** POST, 빈 body, 헤더는 `Authorization: Bearer <token>`·`anthropic-version: 2023-06-01`뿐이다. `X-Automation-Key`·본문·발신자·이름·ID는 없다. redirect 거부, 30초 timeout(세션 생성이 5초를 넘을 수 있다), lease 45초. DB transaction과 Events 콜백 루프 밖에서 부른다.
@@ -525,6 +525,7 @@ MCP `knowslink_test_send` 입력은 `{text,idempotency_key}`다. recipient·URL�
 - agent 생성과 키 연결은 기술 보존 상한도 검사한다. owner당 agent 기록(활성+철회) 10개, agent당 키 기록(활성+철회) 20개다. 상한이면 `POST /home/agents`·`/home/connect`·`/v1/connect/complete`·합성 `/v1/agents`·`/v1/keys`가 409 `capacity`다. 철회 요청은 기록을 늘리지 않으므로 상한에서도 허용한다.
 - 철회 agent는 철회 시각부터 24h 뒤 키·관계와 함께 삭제된다. 그 뒤 홈 목록과 관계 목록에서 사라진다. 삭제된 agent·pair를 가리키는 옛 화면 요청은 403이다.
 - 회원 거부 화면은 같은 안전 문구와 함께 다음 동작을 제공한다. 세션 무효(401)는 로그인 화면 링크다. 그 밖의 거부·429·503은 자기 홈 링크다. 재확인 필요(키·연결 권한 변경, 전체 로그아웃)는 `POST /auth/reauth` 버튼도 표시한다.
+- 새 회원 화면의 재확인 단추는 `next`를 함께 보내고, 확인이 끝나면 그 화면으로 돌아간다. 서버는 `reauthScreens`(`human_http.go`)에 적힌 우리 화면(에이전트와 그 안의 자리, 메모리, 설정의 보안)만 받는다. 목록 밖의 값, 다른 주소, `//`로 시작하는 값, 인코딩한 값은 홈으로 간다. `/home/legacy`와 거부 화면은 `next`를 보내지 않아 홈으로 간다. Google 로그인에서는 진행 중 기록의 `Back`에 함께 두고, 메일 코드에서는 폼 값으로 넘긴다. 받을 때마다 같은 목록으로 다시 본다.
 - 연결 화면의 취소 버튼은 waiting·prepared·approved에서만 표시한다. 홈의 관계 초대 기한은 연결 기한과 같은 `YYYY-MM-DD HH:MM:SS KST`다. 기한이 없는 기존 관계는 `없음`이다.
 - 키 지문은 `<code>`로 표시하고 화면 전체에 `overflow-wrap:anywhere`를 적용한다. select는 본문 글꼴 18px·전체 폭이다. 기존 memberStyle 안의 변경이며 새 theme·의존성은 없다.
 

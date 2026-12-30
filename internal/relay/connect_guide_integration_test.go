@@ -277,7 +277,7 @@ func TestConnectionResumeAndCodeTail(t *testing.T) {
 		request("abc!def!")
 		request(codes["b"])
 		body := a.do("GET", "/home/friends", nil).Body.String()
-		for _, want := range []string{tail(unknown), tail(codes["c"]), tail(codes["a"]), tail(codes["b"]), "입력한 코드 형식 다름", "…" + codes["b"][len(codes["b"])-4:] + " 친구 요청 취소"} {
+		for _, want := range []string{tail(unknown), tail(codes["c"]), tail(codes["a"]), tail(codes["b"]), "입력한 코드 형식 다름", "요청 취소: 입력한 코드 …" + codes["b"][len(codes["b"])-4:]} {
 			if !strings.Contains(body, want) {
 				t.Fatal("sent row lacks", want)
 			}
