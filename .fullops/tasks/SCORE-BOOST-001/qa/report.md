@@ -4,7 +4,7 @@ status: approved
 updated: 2026-12-30
 owner: dev
 tasks: [SCORE-BOOST-001]
-summary: 막힌 연결 안내, 도구 인자 규칙, 신뢰하지 않는 이름 표시, 전달·파일 끊김 시험, README 바로잡기의 검증과 화면 전후
+summary: "막힌 연결 안내, 도구 인자 규칙, 신뢰하지 않는 이름 표시, 전달·파일 끊김 시험, README 바로잡기의 검증과 화면 전후"
 ---
 
 # SCORE-BOOST-001 검증
