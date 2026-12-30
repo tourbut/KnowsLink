@@ -21,10 +21,10 @@ func memberFixtures() []uiFixture {
 	exp := time.Date(2026, 10, 12, 7, 55, 0, 0, kst)
 	fp := "SHA256:7_B9RdVzaKQSQRTfdqCvQm3xE1nYc2pLk8sWuT4hJgA0o"
 	agents := []memberAgent{
-		{ID: "agent_0a1b2c3d4e5f60718293a4b5", Status: "연결 완료", Name: "합성 노트북 도우미", Client: supportedClient, Short: "3f9a01c2", Keys: []memberKey{{"key_01", fp, "활성"}, {"key_02", "SHA256:Zx91qLmN0pQrStUvWxYz0123456789abcdefGHIJKLm", "철회"}}},
+		{ID: "agent_0a1b2c3d4e5f60718293a4b5", Status: "연결 완료", Name: "합성 노트북 도우미", Client: supportedClient, Short: "3f9a01c2", Keys: []memberKey{{"key_01", fp, "활성", false}, {"key_02", "SHA256:Zx91qLmN0pQrStUvWxYz0123456789abcdefGHIJKLm", "철회", false}}},
 		{ID: "agent_1f2e3d4c5b6a79880716253a", Status: "미연결", Name: "합성 노트북 도우미", Client: supportedClient, Short: "b71e44d0"},
-		{ID: "agent_2b3c4d5e6f708192a3b4c5d6", Status: "연결 완료", Name: "합성 서버 도우미", Client: supportedClient, Short: "0c5d9e3a", KeyFull: true, Keys: []memberKey{{"key_03", fp, "활성"}}},
-		{ID: "agent_9e8d7c6b5a4f3e2d1c0b9a87", Status: "철회", Name: "철회한 도우미", Client: supportedClient, Short: "e2a7f610", Keys: []memberKey{{"key_04", fp, "철회"}}},
+		{ID: "agent_2b3c4d5e6f708192a3b4c5d6", Status: "연결 완료", Name: "합성 서버 도우미", Client: supportedClient, Short: "0c5d9e3a", KeyFull: true, Keys: []memberKey{{"key_03", fp, "활성", true}}},
+		{ID: "agent_9e8d7c6b5a4f3e2d1c0b9a87", Status: "철회", Name: "철회한 도우미", Client: supportedClient, Short: "e2a7f610", Keys: []memberKey{{"key_04", fp, "철회", false}}},
 	}
 	pair := func(a, b, inviter, state string, gen int64, incoming bool) memberPair {
 		p := &Pair{A: a, B: b, Inviter: inviter, Recipient: b, State: state, Generation: gen}
@@ -102,7 +102,7 @@ func memberFixtures() []uiFixture {
 		{"device-done", "device", map[string]any{"Title": "이 연결은 완료됐습니다", "Outcome": "consumed", "Name": "Claude Code 2"}},
 		{"device-expired", "device", map[string]any{"Title": "이 연결은 만료됐습니다", "Outcome": "expired"}},
 		{"receipt", "receipt", map[string]any{"Title": "요청 상태 조회", "Own": []humanAgent{{ID: "agent_0a1b2c3d4e5f60718293a4b5", Name: "내 에이전트", Client: "Node 22", Short: "구분값"}}, "Agent": "agent_0a1b2c3d4e5f60718293a4b5", "ID": "00000000-0000-4000-8000-0000000000aa", "From": "agent_0a1b2c3d4e5f60718293a4b5", "To": "agent_77665544332211009988aabb", "Parent": "", "Reply": "00000000-0000-4000-8000-0000000000cc", "Transport": transportNames["queued"], "Completion": "아직 처리 결과가 없습니다.", "ReplyState": transportNames["delivered"], "Exp": clock(exp), "TTL": 180}},
-		{"refusal-reauth", "refusal", map[string]any{"Title": "내 에이전트", "Problem": safeProblem(fault("reauth_required")), "Back": "/home", "Reauth": true}},
+		{"refusal-reauth", "refusal", map[string]any{"Title": "내 에이전트", "Problem": safeProblem(fault("reauth_required")), "Back": "/home/agents", "Next": "/home/agents#add-agent", "Reauth": true}},
 		{"refusal-create", "refusal", map[string]any{"Title": "내 에이전트", "Problem": keyRecordsFull, "Back": "/home", "Create": true}},
 		{"refusal-login", "refusal", map[string]any{"Title": "내 에이전트", "Problem": "로그인 세션이 유효하지 않습니다. 다시 로그인하세요.", "Back": "/"}},
 		{"refusal-limited", "refusal", map[string]any{"Title": "내 에이전트", "Problem": limited(exp), "Back": "/home"}},

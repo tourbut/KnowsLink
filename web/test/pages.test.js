@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {groupOf, groups, loadPage, pages} from '../src/pages/index.js';
+import {groupAt, groupOf, groups, loadPage, pages} from '../src/pages/index.js';
 
 // exported reads the keys of a group's `export const pages = {...}` literal (node cannot import the .jsx itself).
 function exported(group) {
@@ -25,4 +25,13 @@ test('a template name belongs to one group, and an unknown name to none', () => 
 test('loading a name no group holds resolves without loading anything', async () => {
   await loadPage('error');
   assert.deepEqual(pages, {});
+});
+
+test('an address names the group its first screen is in', () => {
+  const at = {
+    '/': 'start', '/auth/google/callback': 'start', '/remote/consent/a': 'connect', '/connect/a': 'connect', '/home/connections/a': 'connect',
+    '/home': 'talk', '/home/friends': 'talk', '/home/conversations/1': 'talk', '/home/legacy': 'talk', '/home/agents': 'agents',
+    '/home/account': 'agents', '/home/memory': 'memory',
+  };
+  for (const [path, group] of Object.entries(at)) assert.equal(groupAt(path), group, path);
 });

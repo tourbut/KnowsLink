@@ -1,7 +1,7 @@
 // Unit tests for the /web/api call layer: page, redirect and error answers, and the in-app route list.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {call, inApp, ApiError} from '../src/api.js';
+import {call, inApp, prefetch, ApiError} from '../src/api.js';
 
 let last;
 const reply = (status, body, lang = 'ko') => async (url, init) => {
@@ -52,4 +52,15 @@ test('network failure, non-JSON and unknown shapes are refused, never read as su
 test('inApp keeps the same routes as webAPIPath', () => {
   for (const p of ['/', '/lang/en', '/auth/verify', '/home', '/home/agents', '/connect/x', '/remote/consent/y']) assert.ok(inApp(p), p);
   for (const p of ['/auth/google/callback', '/privacy', '/terms', '/v1/send', '/mcp', '/owner']) assert.ok(!inApp(p), p);
+});
+
+test('the early answer is used once, and only for a GET of the same address', async () => {
+  const early = reply(200, {page: 'human-home', data: {n: 'early'}});
+  const later = reply(200, {page: 'human-home', data: {n: 'later'}});
+  prefetch('/home', early);
+  assert.equal((await call('/home', undefined, later)).data.n, 'early');
+  assert.equal((await call('/home', undefined, later)).data.n, 'later');
+  prefetch('/home', early);
+  assert.equal((await call('/home', {a: 'b'}, later)).data.n, 'later');
+  assert.equal((await call('/home', undefined, later)).data.n, 'later');
 });

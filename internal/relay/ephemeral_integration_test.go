@@ -100,13 +100,28 @@ func TestMessagesLiveOnlyInRedis(t *testing.T) {
 		t.Fatal("a transaction committed without Redis")
 	}
 
-	// A Redis restart loses the copy: the next transaction sees an empty store and new records work again.
-	if err = pool.QueryRow(ctx, "SELECT state->>'Ephemeral' FROM relay_state").Scan(&name); err != nil || name == "" {
-		t.Fatal("row lost its Redis pointer", err)
+	// A Redis restart loses the copy. The relay that made the last commit puts it back.
+	lose := func() {
+		t.Helper()
+		if err = pool.QueryRow(ctx, "SELECT state->>'Ephemeral' FROM relay_state").Scan(&name); err != nil || name == "" {
+			t.Fatal("row lost its Redis pointer", err)
+		}
+		if err = testRedis().Del(ctx, ephemeralKey(name)).Err(); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if err = testRedis().Del(ctx, ephemeralKey(name)).Err(); err != nil {
+	lose()
+	if _, err = restarted.transaction(ctx, func(st *State, _ time.Time) (any, error) {
+		if st.Messages[id] == nil || st.Idempotency["agent_a/ephemeral-key-01"] != id {
+			t.Fatal("a running relay lost the records with Redis")
+		}
+		return nil, nil
+	}); err != nil {
 		t.Fatal(err)
 	}
+	// When the relay restarted too, the next transaction sees an empty store and new records work again.
+	lose()
+	f.s = &Service{Redis: testRedis(), Pool: pool}
 	if _, err = f.s.transaction(ctx, func(st *State, now time.Time) (any, error) {
 		if len(st.Messages) != 0 || len(st.Idempotency) != 0 {
 			t.Fatal("records survived the lost Redis copy")

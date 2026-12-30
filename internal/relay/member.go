@@ -5,6 +5,7 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"net/url"
 	"sort"
 	"strconv"
 	"strings"
@@ -14,9 +15,11 @@ import (
 var kst = time.FixedZone("KST", 9*60*60)
 
 var notices = map[string]string{
-	"logout":  "로그아웃했습니다. 연결한 에이전트의 키와 자격은 그대로입니다.",
-	"all":     "모든 브라우저에서 로그아웃했습니다. 연결한 에이전트의 키와 자격은 그대로입니다.",
-	"expired": "세션이 끝났습니다. 다시 로그인하세요.",
+	"logout":            "로그아웃했습니다. 연결한 에이전트의 키와 자격은 그대로입니다.",
+	"all":               "모든 브라우저에서 로그아웃했습니다. 연결한 에이전트의 키와 자격은 그대로입니다.",
+	"expired":           "세션이 끝났습니다. 다시 로그인하세요.",
+	"key-revoked":       "키를 철회했습니다. 이 키를 쓰던 연결만 끝났습니다.",
+	"key-agent-revoked": "키를 철회했고 에이전트 전체도 끝났습니다. 이 에이전트의 다른 키와 관계도 모두 끝났으며, 되돌릴 수 없습니다.",
 }
 
 func readCookie(r *http.Request, name string) string {
@@ -132,8 +135,8 @@ func (s *Service) deliverCode(w http.ResponseWriter, r *http.Request, st started
 	}
 	setCookie(w, pendingCookie, st.Pending, int(codeTTL/time.Second))
 	next := "/auth/verify"
-	if nameNext(r) == "friends" {
-		next += "?next=friends"
+	if to := signInNext(r); to != "" {
+		next += "?next=" + url.QueryEscape(to)
 	}
 	http.Redirect(w, r, next, http.StatusSeeOther)
 }
@@ -156,7 +159,7 @@ func (s *Service) authStart(w http.ResponseWriter, r *http.Request) {
 	}
 	result := value.(started)
 	v := s.startView("")
-	v["Email"], v["Next"] = raw, nameNext(r)
+	v["Email"], v["Next"] = raw, signInNext(r)
 	switch {
 	case result.Limited:
 		v["Problem"] = limited(result.Retry)
@@ -186,7 +189,7 @@ func (s *Service) verifyPage(w http.ResponseWriter, r *http.Request) {
 		render(w, 410, "start", s.startView("확인 코드가 만료되었거나 더 이상 쓸 수 없습니다. 새 코드를 요청하세요."))
 		return
 	}
-	render(w, 200, "verify", map[string]any{"Title": "확인 코드 입력", "Masked": maskEmail(c.Email), "Email": c.Email, "Exp": clock(c.Exp), "Here": "/auth/verify", "Next": nameNext(r)})
+	render(w, 200, "verify", map[string]any{"Title": "확인 코드 입력", "Masked": maskEmail(c.Email), "Email": c.Email, "Exp": clock(c.Exp), "Here": "/auth/verify", "Next": signInNext(r)})
 }
 
 type verified struct {
@@ -210,7 +213,7 @@ func (s *Service) authVerify(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	result := value.(verified)
-	again := map[string]any{"Title": "확인 코드 입력", "Masked": maskEmail(result.Email), "Email": result.Email, "Exp": result.Exp, "Here": "/auth/verify", "Next": nameNext(r)}
+	again := map[string]any{"Title": "확인 코드 입력", "Masked": maskEmail(result.Email), "Email": result.Email, "Exp": result.Exp, "Here": "/auth/verify", "Next": signInNext(r)}
 	switch {
 	case result.Problem == "wrong":
 		again["Problem"] = "코드가 맞지 않습니다. 남은 시도: " + strconv.Itoa(result.Remaining) + "회."
@@ -233,6 +236,9 @@ func (s *Service) authVerify(w http.ResponseWriter, r *http.Request) {
 		}
 		if readReceiptDraft(r, time.Now()).Member != "" {
 			next = "/home/receipts#receipt-form"
+		}
+		if back := returnTo(r); back != "" {
+			next = back
 		}
 		http.Redirect(w, r, next, http.StatusSeeOther)
 	}
@@ -392,7 +398,13 @@ func refused(w http.ResponseWriter, title string, v refusal) {
 
 // refusedTo returns to the exact internal list the failed action came from.
 func refusedTo(w http.ResponseWriter, title string, v refusal, back string) {
-	view := map[string]any{"Title": title, "Problem": v.problem, "Back": back, "Reauth": v.reauth, "Create": v.create}
+	refusedAt(w, title, v, back, "")
+}
+
+// refusedAt is refusedTo for an action of a known screen: a re-check asked on the page leads back to that screen, when
+// it is a listed one. The caller names it from the action, never from an address in the request.
+func refusedAt(w http.ResponseWriter, title string, v refusal, back, screen string) {
+	view := map[string]any{"Title": title, "Problem": v.problem, "Back": back, "Reauth": v.reauth, "Create": v.create, "Next": listedScreen(screen)}
 	if v.status == 401 {
 		view["Back"], view["Here"] = "/", "/"
 	}
@@ -427,7 +439,7 @@ func (s *Service) logout(all bool) http.HandlerFunc {
 			return
 		}
 		if v := value.(refusal); v.status != 0 {
-			refused(w, "내 에이전트", v)
+			refusedAt(w, "내 에이전트", v, "/home", "/home/account#security")
 			return
 		}
 		setCookie(w, sessionCookie, "", -1)

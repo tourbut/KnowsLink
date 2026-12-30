@@ -75,7 +75,7 @@ func TestConnectGuidePagesRender(t *testing.T) {
 		{ID: "r5", Name: "합성 친구 요청자", State: "pending", Generation: 1, Incoming: true, Exp: "2026-10-21 13:20:07 KST"},
 	}
 	body := renderHumanPage(t, "human-friends", v)
-	for _, want := range []string{"입력한 코드 …ab12", "입력한 코드 형식 다름", "이전 요청", "입력한 코드 …zz99", `aria-label="입력한 코드 …ab12 친구 요청 취소, 기한 2026-10-21 13:19:59 KST"`} {
+	for _, want := range []string{"입력한 코드 …ab12", "입력한 코드 형식 다름", "이전 요청", "입력한 코드 …zz99", `aria-label="요청 취소: 입력한 코드 …ab12, 기한 2026-10-21 13:19:59 KST"`} {
 		if !strings.Contains(body, want) {
 			t.Fatal("friends page lacks", want)
 		}

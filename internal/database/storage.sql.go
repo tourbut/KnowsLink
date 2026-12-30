@@ -254,7 +254,7 @@ func (q *Queries) StorageUsage(ctx context.Context, owner string) ([]StorageUsag
 	return items, nil
 }
 
-const updateMemory = `-- name: UpdateMemory :exec
+const updateMemory = `-- name: UpdateMemory :execrows
 UPDATE memories SET sealed = $1, bytes = $2, updated = now()
 WHERE id = $3 AND owner = $4
 `
@@ -266,12 +266,15 @@ type UpdateMemoryParams struct {
 	Owner  string
 }
 
-func (q *Queries) UpdateMemory(ctx context.Context, arg UpdateMemoryParams) error {
-	_, err := q.db.Exec(ctx, updateMemory,
+func (q *Queries) UpdateMemory(ctx context.Context, arg UpdateMemoryParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateMemory,
 		arg.Sealed,
 		arg.Bytes,
 		arg.ID,
 		arg.Owner,
 	)
-	return err
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

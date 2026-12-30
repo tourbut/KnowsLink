@@ -296,6 +296,8 @@
     --shadow-inset-error: inset 0px 0px 0px 2px #de47454D;
     --color-background-inverted: light-dark(#1b1b1d, #f0f0f2);
     --focus-outline-color: light-dark(#2B2F36, #E4E4E7);
+    --size-element-md: 44px;
+    --size-element-lg: 48px;
     --color-icon-info: var(--color-text-info);
     --color-icon-success: var(--color-text-success);
     --color-icon-warning: var(--color-text-warning);

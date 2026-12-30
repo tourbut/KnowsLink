@@ -18,8 +18,18 @@ export function inApp(path) {
   return ['/auth/', '/home', '/connect/', '/remote/consent/'].some(p => path.startsWith(p));
 }
 
+let early = null;
+// prefetch asks for the opening screen's data while the app is still downloading; the first call for it takes the answer.
+export function prefetch(path, fetchImpl) {
+  early = {path, answer: call(path, undefined, fetchImpl)};
+  early.answer.catch(() => {}); // the call that takes it handles the failure
+}
+
 // call GETs path, or POSTs fields as a flat JSON object of strings (the only body /web/api accepts).
 export async function call(path, fields, fetchImpl = globalThis.fetch) {
+  const {path: asked, answer} = early ?? {};
+  early = null;
+  if (!fields && asked === path) return answer;
   const init = {credentials: 'same-origin', headers: {Accept: 'application/json'}};
   if (fields) {
     init.method = 'POST';

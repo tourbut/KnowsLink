@@ -19,10 +19,23 @@ const loaders = {
 
 export const groupOf = name => Object.keys(groups).find(g => groups[g].includes(name));
 
+// groupAt guesses the group from the address, so its code can load beside the data. A redirect or refusal may still name
+// another group, which loadPage then fetches.
+export function groupAt(path) {
+  if (path === '/' || path.startsWith('/lang/') || path.startsWith('/auth/')) return 'start';
+  if (/^\/(connect|remote\/consent|home\/connections)\//.test(path)) return 'connect';
+  if (/^\/home\/(agents|account|name)$/.test(path)) return 'agents';
+  return path === '/home/memory' ? 'memory' : 'talk';
+}
+
 export const pages = {};
+
+export async function loadGroup(g) {
+  Object.assign(pages, (await loaders[g]()).pages);
+}
 
 // loadPage resolves once name's component is in pages; a name no group holds (the app's error page) resolves at once.
 export async function loadPage(name) {
   const g = groupOf(name);
-  if (g && !(name in pages)) Object.assign(pages, (await loaders[g]()).pages);
+  if (g && !(name in pages)) await loadGroup(g);
 }

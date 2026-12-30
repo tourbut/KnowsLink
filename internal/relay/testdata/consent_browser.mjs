@@ -42,6 +42,11 @@ try {
     if (m.id) pending.get(m.id)?.(m);
     if (m.method === "Log.entryAdded" && /Content Security Policy/.test(m.params.entry.text)) result.csp.push(redact(m.params.entry.text));
   });
+  const visited = [];
+  ws.addEventListener("message", (e) => {
+    const m = JSON.parse(e.data);
+    if (m.method === "Page.frameNavigated" && !m.params.frame.parentId) visited.push(redact(m.params.frame.url));
+  });
   const send = (method, params = {}) =>
     new Promise((resolve) => {
       const id = ++next;
@@ -60,14 +65,20 @@ try {
   };
   result.stage = "consent";
   await send("Log.enable");
+  await send("Page.enable");
   await send("Page.navigate", { url: start });
   result.steps.push(await until((l) => l.includes("/remote/consent/")));
   result.stage = "google";
   await evaluate(`document.querySelector('form[action="/auth/google"] button').click()`);
-  result.steps.push(await until((l) => l.endsWith("/auth/google/callback")));
+  // The page after Google goes on by itself: nothing is clicked here, so a page that waits for a click fails.
+  const callback = () => visited.findIndex((u) => u.split("?")[0].endsWith("/auth/google/callback"));
+  for (let i = 0; callback() < 0 && i < 50; i++) await sleep(100);
+  if (callback() < 0) throw new Error("no Google callback page");
+  result.steps.push(visited[callback()].split("?")[0]);
   result.stage = "continue";
-  await evaluate(`document.querySelector('a[href^="/remote/consent/"]').click()`);
-  result.steps.push(await until((l) => l.includes("/remote/consent/")));
+  const returned = await until((l) => l.includes("/remote/consent/") && visited.length > callback() + 1);
+  if (!returned.includes("/remote/consent/")) throw new Error("the page after Google did not go on by itself");
+  result.steps.push(returned);
   result.stage = "approve";
   await evaluate(`document.querySelector('input[name=name]').value = '합성 원격 도우미'`);
   await evaluate(`document.querySelector('button[value=approve]').click()`);

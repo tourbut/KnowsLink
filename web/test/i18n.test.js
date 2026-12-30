@@ -1,7 +1,9 @@
 // Unit tests for template text lookup: Go table keys, patterns, actions, badges and agent fallbacks.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {tr, split, badge, agentName} from '../src/i18n.js';
+import {tr, split, badge, agentName, loadLang} from '../src/i18n.js';
+
+await loadLang('en');
 
 test('tr follows the Go table: exact key, pattern key, Korean fallback', () => {
   assert.equal(tr('en', '로그아웃'), 'Sign out');

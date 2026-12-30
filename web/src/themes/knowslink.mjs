@@ -16,6 +16,9 @@ export const knowslinkTheme = defineTheme({
     '--color-accent': ['#2B2F36', '#E4E4E7'],
     '--color-on-accent': ['#FFFFFF', '#18181B'],
     '--focus-outline-color': ['#2B2F36', '#E4E4E7'],
+    // Buttons and inputs in the page body are at least 44px high (service-member-ui.md, SAR-UX-ISSUES-002 U7-A).
+    '--size-element-md': '44px',
+    '--size-element-lg': '48px',
   },
   typography: {
     body: {family: 'Malgun Gothic', fallbacks: sans},

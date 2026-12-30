@@ -1,6 +1,6 @@
 // Shared pieces every screen uses: the app context (language, navigation, form submit), template text, alerts,
 // state badges, agent labels, forms and the two page frames (public and signed-in) of the Go templates.
-import {createContext, useContext} from 'react';
+import {createContext, lazy, Suspense, useContext} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
@@ -8,11 +8,11 @@ import {Code} from '@astryxdesign/core/Code';
 import {Divider} from '@astryxdesign/core/Divider';
 import {Heading} from '@astryxdesign/core/Heading';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Selector} from '@astryxdesign/core/Selector';
 import {Text} from '@astryxdesign/core/Text';
 import {TopNav, TopNavItem} from '@astryxdesign/core/TopNav';
 import {VStack} from '@astryxdesign/core/VStack';
 import {agentName, badge, split, tr} from './i18n.js';
+import {noticeSpot} from './view.js';
 import {appText} from './app-text.js';
 
 // AppContext: {lang, page, data, status, busy, navigate(href), submit(action, fields), mode, setMode}.
@@ -43,6 +43,21 @@ export function T({k, v}) {
   });
 }
 
+// NoticeHere is the handler's notice beside the section an action leads back to (#at), where the page scrolls to; Alerts
+// leaves such a notice out, so it shows once.
+export function NoticeHere({data, at}) {
+  return data.Notice && noticeSpot() === at ? <Notice text={data.Notice} /> : null;
+}
+
+function Notice({text}) {
+  const t = useT();
+  return (
+    <div role="status">
+      <Banner status="info" title={t('안내')} description={text} collapsible={false} />
+    </div>
+  );
+}
+
 // Alerts show the handler's problem (role=alert) and notice (role=status); the server already translated both.
 export function Alerts({data}) {
   const t = useT();
@@ -53,11 +68,7 @@ export function Alerts({data}) {
           <Banner status="error" title={t('오류')} description={data.Problem} collapsible={false} />
         </div>
       )}
-      {data.Notice && (
-        <div role="status">
-          <Banner status="info" title={t('안내')} description={data.Notice} collapsible={false} />
-        </div>
-      )}
+      {data.Notice && !noticeSpot() && <Notice text={data.Notice} />}
     </>
   );
 }
@@ -129,16 +140,16 @@ function Brand({href}) {
   return href ? <a className="brand" href={href} aria-label="KnowsLink">{content}</a> : <span className="brand">{content}</span>;
 }
 
-// ModeSelect switches light/dark or follows the system setting; the choice stays in this browser only.
-export function ModeSelect() {
-  const {lang, mode, setMode} = useApp();
-  const options = [
-    {value: 'system', label: appText(lang, '화면: 시스템')},
-    {value: 'light', label: appText(lang, '화면: 밝게')},
-    {value: 'dark', label: appText(lang, '화면: 어둡게')},
-  ];
-  return <Selector label={appText(lang, '화면 모드')} isLabelHidden size="sm" options={options} value={mode} onChange={setMode} />;
-}
+// ModeSelect comes after the screen (mode-select.jsx): the selector box is the heaviest part of the public header, and
+// nothing on the screen waits for it. Its place is kept, and a chunk that will not load leaves the place empty.
+const ModeBox = lazy(() => import('./mode-select.jsx').catch(() => ({default: () => null})));
+export const ModeSelect = ({size}) => (
+  <span className="mode-box">
+    <Suspense fallback={null}>
+      <ModeBox size={size} />
+    </Suspense>
+  </span>
+);
 
 // LangNav is lang-nav: browser language links, or the saved setting with a link to change it.
 export function LangNav({data}) {

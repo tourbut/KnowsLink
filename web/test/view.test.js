@@ -1,8 +1,11 @@
 // Unit tests for screen state: every answer gets its own page key, and a malformed hash never throws.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {answerView, asSelector, browserLang, errorView, hashID, keepLang, reloadDone, reloadOnce} from '../src/view.js';
+import {answerView, asSelector, browserLang, errorView, hashID, keepLang, noticeSpot, reloadDone, reloadOnce} from '../src/view.js';
 import {ApiError} from '../src/api.js';
+import {loadLang} from '../src/i18n.js';
+
+await loadLang('en');
 
 test('two answers naming the same page get different keys, so the page redraws and drops its inputs', () => {
   const sent = {page: 'human-conversation', data: {Text: ''}, status: 200, lang: 'ko'};
@@ -62,4 +65,10 @@ test('the first-load language follows the browser: ko-prefixed is ko, anything e
 
 test('three or fewer agents stay a radio list, four or more become a selector box', () => {
   assert.deepEqual([0, 3, 4, 9].map(asSelector), [false, false, true, true]);
+});
+
+test('a notice is drawn at the section its address names, and at the top otherwise', () => {
+  assert.equal(noticeSpot('#routines'), 'routines');
+  assert.equal(noticeSpot('#agent-agent_1'), '');
+  assert.equal(noticeSpot(''), '');
 });

@@ -4,6 +4,7 @@ package relay
 import (
 	"net/http"
 	"net/url"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -95,6 +96,20 @@ func (s *Service) humanRoutes(mux *http.ServeMux) {
 	}
 }
 
+// actionNotices say what an action that is hard to undo did, on the screen it leads back to.
+var actionNotices = map[string]string{
+	"revoked":     "에이전트를 철회했습니다. 이 에이전트의 키와 새 전달 권한이 끝났습니다.",
+	"routine-off": "도착 알림을 해제했습니다. 저장한 URL과 key를 지웠습니다.",
+	"claude-off":  "예약 작업 부르기를 지웠습니다. 저장한 주소와 토큰도 지웠습니다.",
+	"code":        "새 친구 코드를 받았습니다. 이제 이 코드를 공유하세요.",
+	"accept":      "친구 요청을 수락했습니다. 이제 서로 대화할 수 있습니다.",
+	"deny":        "친구 요청을 거절했습니다.",
+	"cancel":      "보낸 친구 요청을 취소했습니다.",
+	"remove":      "친구를 해제했습니다. 다시 연결하려면 새 친구 요청과 수락이 필요합니다.",
+	"block":       "차단했습니다. 서로 친구 요청과 메시지를 보낼 수 없습니다.",
+	"unblock":     "차단을 해제했습니다. 다시 연결하려면 새 친구 요청과 수락이 필요합니다.",
+}
+
 func (st *State) humanView(id string, session *Session, path string, r *http.Request, now time.Time) (map[string]any, error) {
 	m := st.Members[id]
 	lang := pageLang(r, m)
@@ -108,6 +123,8 @@ func (st *State) humanView(id string, session *Session, path string, r *http.Req
 		v["Notice"] = "도착 알림 설정을 바꿨습니다."
 	case "grant":
 		v["Notice"] = "사전 승인을 바꿨습니다."
+	default:
+		v["Notice"] = actionNotices[r.URL.Query().Get("n")]
 	}
 	own := st.humanAgents(m.Owner)
 	v["Own"] = own
@@ -416,6 +433,32 @@ func nameNext(r *http.Request) string {
 	return ""
 }
 
+// reauthScreens are the screens of ours a re-check leads back to, with the place on them. The older management screen
+// (/home/legacy) is left out: a re-check asked there goes home. A refusal page names the refused action's screen.
+var reauthScreens = regexp.MustCompile(`^/home/(agents(#(add-agent|grants|routines|claude-routines|revoke-[a-z][a-z0-9_:-]*))?|memory(\?agent=[a-z][a-z0-9_:-]*)?|account#security)$`)
+
+// returnTo is the screen a re-check was asked from, or "". Only the listed screens are accepted, so a form or a link
+// can never turn the re-check into a redirect to another address.
+func returnTo(r *http.Request) string {
+	return listedScreen(r.FormValue("next"))
+}
+
+// listedScreen is the address itself when it is one of reauthScreens, else "".
+func listedScreen(address string) string {
+	if len(address) <= 200 && reauthScreens.MatchString(address) {
+		return address
+	}
+	return ""
+}
+
+// signInNext is the next value the e-mail sign-in steps carry along: the friends page's or a re-check's.
+func signInNext(r *http.Request) string {
+	if next := nameNext(r); next != "" {
+		return next
+	}
+	return returnTo(r)
+}
+
 func (s *Service) humanPage(path string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		v, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
@@ -503,7 +546,7 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 				return "/home/agents", nil
 			case "friend-code":
 				m.FriendCode = randomToken()
-				return "/home/friends#my-code", nil // the code is issued and shared from the friends screen
+				return "/home/friends?n=code#my-code", nil // the code is issued and shared from the friends screen
 			case "language":
 				// Saving changes only the member's own locale (U3); the browser cookie of a later anonymous visitor is untouched.
 				if l := r.FormValue("lang"); validLang(l) {
@@ -573,6 +616,12 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 				default:
 					e = st.setRoutine(s.Sealer, m.Owner, agent, r.FormValue("url"), r.FormValue("key"), now)
 				}
+				if e == nil && path == "claude-routine-remove" {
+					return "/home/agents?n=claude-off#claude-routines", nil
+				}
+				if e == nil && path == "routine-remove" {
+					return "/home/agents?n=routine-off#routines", nil
+				}
 				if e == nil && strings.HasPrefix(path, "claude-") {
 					return "/home/agents?n=routine#claude-routines", nil
 				}
@@ -629,7 +678,7 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 				if e = st.decideFriend(id, r.FormValue("friend"), decision, g, now); e != nil {
 					return fail(e)
 				}
-				return "/home/friends", nil
+				return "/home/friends?n=" + decision, nil // decideFriend accepts only the decisions actionNotices names
 			case "conversation/send":
 				from, to := r.FormValue("from"), r.FormValue("to")
 				_, e := st.sendOwnerText(id, from, to, r.FormValue("text"), r.FormValue("attempt"), now)

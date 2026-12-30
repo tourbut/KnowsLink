@@ -258,7 +258,7 @@ agent 멱등 범위는 송신 agent와 `idempotency_key`다. 같은 키의 diges
 digest는 대상·본문·관련 답장을 포함한다. 같은 키에 다른 내용을 넣으면 `idempotency_conflict`다.
 재시도는 기존 기한을 연장하지 않는다. 현재 권한과 출처·generation도 다시 확인한다.
 웹 작성은 폼 attempt에서 `web:` 멱등키를 만든다. owner 작성 digest도 별도로 비교한다.
-불확실한 송신은 같은 키·내용으로 재시도한다. 만료·철회 뒤 새 송신에는 새 사용자 승인이 필요하다.
+불확실한 송신은 같은 키·내용으로 재시도한다. 만료·철회 뒤에는 자동으로 다시 보내지 않는다. 새 송신은 새 메시지이며, 보낼 때 승인된 연결인지 다시 확인한다.
 
 일반 대화는 `reply_to` 없는 새 text를 이어 보낸다. 각 text는 독립 기한을 갖는다.
 호환 `reply_to`는 delivered 부모에 대한 관련 답장 한 번이다. 부모 기한과 권한을 넘지 못한다.
@@ -314,7 +314,7 @@ relay의 모든 DB 연결은 [db_limits.go](../internal/relay/db_limits.go)의 `
 메시지 기록(원문·Inbox 사본·웹 대화 사본·receipt·lease/claim·멱등)과 Dots 설치 Inbox는 Redis에만 있다. Postgres 행에는 Redis 키 이름만 있다.
 relay는 Postgres 행 lock을 먼저 잡고 같은 lock 안에서 Redis 사본을 읽고, 바뀐 경우 새 키를 쓴 뒤 행을 commit한다. 그래서 여러 process의 lease·claim·ACK·멱등 직렬화는 바뀌지 않는다.
 Redis는 RDB·AOF를 끄고 `noeviction`으로 운영한다. 가득 차거나 응답하지 않으면 메시지 기록이 있거나 새로 쓰는 요청은 `unavailable`이고 `/healthz`는 503이다.
-모든 메시지 기록은 수락 1시간 뒤 sweep이 지운다. Redis 재시작은 그 전에 지운다(D051).
+모든 메시지 기록은 수락 1시간 뒤 sweep이 지운다. Redis만 재시작하면 relay가 메모리에 든 마지막 사본을 다시 쓰고, relay까지 재시작하면 그 전에 사라진다(D051, 주인 결정 2026-12-30).
 
 ## Schema·writer 보호와 운영 격리
 

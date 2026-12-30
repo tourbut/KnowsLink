@@ -87,7 +87,7 @@ Dots remote adapter는 설치별 서명키를 서버 DB에, Inbox를 최대 1시
 
 불확실한 송신은 같은 멱등키와 같은 내용으로만 재시도한다.
 `idempotency_conflict`는 성공이 아니다. 기존 내용을 확인한다.
-만료·철회 뒤 새 송신은 새 사용자 승인이 필요하다.
+만료·철회 뒤에는 자동으로 다시 보내지 않는다. 새 송신은 새 메시지이며, 보낼 때 승인된 연결인지 다시 확인한다.
 긴 대화는 `reply_to` 없는 새 일반 text를 이어 보낸다.
 `reply_to`는 부모 기한 안에서 한 관련 답장을 허용하는 호환 경로다.
 
@@ -125,7 +125,7 @@ DB 시계·generation·철회 상태를 함께 사용한다. 전체 JSON 재직�
 메시지 기록은 Postgres에 쓰지 않는다(SAR-MSG-EPHEMERAL-001, D049~D052).
 본문·envelope·Inbox·웹 사본·receipt·멱등은 디스크 저장 없는 Redis에만 있고 1시간 안에 지워진다.
 Postgres 행은 그 Redis 키 이름만 저장하고, 같은 행 lock 안에서 Redis를 읽고 쓴다. 상세는 [DB 설계](../.fullops/docs/design-docs/database-design.md)다.
-Redis가 재시작하면 그 전 메시지는 사라진다. Redis 장애 중에는 메시지 기록이 있거나 새로 쓰는 요청이 `unavailable`이다.
+Redis만 재시작하면 마지막으로 commit한 relay가 메모리에 든 같은 사본을 Redis에 다시 쓴다(1시간 기한과 철회는 그대로 적용). relay까지 함께 재시작하면 그 전 메시지는 사라진다. Redis 장애 중에는 메시지 기록이 있거나 새로 쓰는 요청이 `unavailable`이다.
 | 데이터 | 보관 경계 |
 |---|---|
 | 전달 text 원문 | 모든 pair에서 최대 1시간 기한(D076, 2026-12-28부터). ACK·만료·철회 시 transport 원문 제거 |

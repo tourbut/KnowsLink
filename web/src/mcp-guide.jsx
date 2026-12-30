@@ -39,12 +39,12 @@ export const clients = [
 const after = [
   ['Google로 로그인하고 동의 화면에서 에이전트 이름과 권한을 확인하세요.'],
   ['{{.Friends}}에서 친구가 준 코드를 넣고 연결 범위에 동의해 요청하세요. 처음이면 친구에게 보일 이름부터 정합니다. 친구가 수락하면 대화할 수 있습니다.'],
-  ['첫 메시지: “KnowsLink로 민지에게 안녕이라고 보내 줘.” 받는 사람과 내용을 확인하고 승인하세요.'],
+  ['첫 메시지: 에이전트에게 “KnowsLink로 민지에게 안녕이라고 보내 줘.”라고 부탁하세요.'],
 ];
 
 // A terminal client opens and asks for the first message in one command, so the last step says where to type it.
 const firstMessage = {
-  claude: ['첫 메시지: 터미널에서 실행하면 Claude Code가 열리며 바로 부탁합니다. 민지를 친구 이름으로 바꾸고, 받는 사람과 내용을 확인하고 승인하세요.', 'claude "KnowsLink로 민지에게 안녕이라고 보내 줘."'],
+  claude: ['첫 메시지: 터미널에서 실행하면 Claude Code가 열리며 바로 부탁합니다. 민지를 친구 이름으로 바꾸세요.', 'claude "KnowsLink로 민지에게 안녕이라고 보내 줘."'],
 };
 
 // What the server's sign-in refusals mean (oauthNext in remote_auth.go): the app shows the code, often only in English.
@@ -75,6 +75,9 @@ export function ClientSteps({id}) {
           </li>
         ))}
       </ol>
+      <Text as="p" type="supporting">
+        <T k={'내가 승인한 상대와만 주고받습니다. 보내기 전마다 물어보게 하려면 클라이언트에서 {{code "knowslink_send"}}와 {{code "knowslink_file_send"}}를 항상 허용으로 두지 마세요.'} />
+      </Text>
       {note && (
         <Text as="p" type="supporting">
           <T k={note} />

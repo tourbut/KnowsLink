@@ -357,7 +357,7 @@ func TestMemberPagesShowNextSteps(t *testing.T) {
 	}
 	// Fingerprints wrap inside the card, and invite deadlines use the KST clock.
 	exp := time.Date(2026, 10, 7, 4, 19, 59, 162233000, time.UTC)
-	body := page(200, "legacy-home", map[string]any{"Title": "홈", "AgentDetails": []memberAgent{{ID: "agent_a", Status: "연결 완료", Keys: []memberKey{{"key_1", "SHA256:7_B9RdVzaKQSQRTfdqCvAAAAAAAAAAAAAAAAAAAAAAAAAAA", "활성"}}}},
+	body := page(200, "legacy-home", map[string]any{"Title": "홈", "AgentDetails": []memberAgent{{ID: "agent_a", Status: "연결 완료", Keys: []memberKey{{"key_1", "SHA256:7_B9RdVzaKQSQRTfdqCvAAAAAAAAAAAAAAAAAAAAAAAAAAA", "활성", false}}}},
 		"Pairs": []memberPair{{Pair: &Pair{A: "agent_a", B: "agent_b", Inviter: "agent_a", Recipient: "agent_b", State: "pending", Generation: 1, Exp: exp}, Incoming: true}, {Pair: &Pair{A: "agent_a", B: "agent_c", State: "active"}}}})
 	has(body, `<code class="fp">SHA256:7_B9`, "이전 요청 기한: 2026-10-07 13:19:59 KST", "code{word-break:normal;overflow-wrap:anywhere}", "word-break:keep-all;overflow-wrap:break-word", "input,select,textarea{display:block;width:100%")
 	lacks(body, "+0000 UTC")

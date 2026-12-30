@@ -5,6 +5,7 @@ import (
 	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/json"
+	"log"
 	"slices"
 	"sort"
 	"strings"
@@ -161,7 +162,33 @@ func inboxSize(inbox map[string]json.RawMessage) int {
 	return n
 }
 
-// remoteTake moves the oldest waiting message into the installation Inbox; false when none waits.
+// remoteOpen verifies the stored envelope raw of a text to agent and returns the text's ID.
+func (st *State) remoteOpen(agent string, raw json.RawMessage) (string, error) {
+	var ownerText OwnerText
+	if Strict(raw, &ownerText) == nil && ownerText.V == "knowslink.owner-text.v1" {
+		message := st.Messages[ownerText.ID]
+		if message == nil || message.Conversation == nil || message.Conversation.Authorship != "owner" || ownerText.Authorship != "owner" || ownerText.To != agent || !st.current(message) {
+			return "", fault("sender_not_allowed")
+		}
+		return ownerText.ID, nil
+	}
+	e, err := parsePublicText(raw)
+	if err != nil {
+		return "", err
+	}
+	a := st.Agents[e.From]
+	if a == nil || a.Keys[e.Sig.Kid] == nil || e.To != agent {
+		return "", fault("invalid_signature")
+	}
+	sig, err := base64.RawURLEncoding.DecodeString(e.Sig.Value)
+	if err != nil || !ed25519.Verify(a.Keys[e.Sig.Kid].Public, e.signingBytes(), sig) {
+		return "", fault("invalid_signature")
+	}
+	return e.ID, nil
+}
+
+// remoteTake moves the oldest waiting message into the installation Inbox; false when none waits. One that does not
+// verify is shown to nobody and ends as failed for its sender, or it would block every later one until it expired.
 func (st *State) remoteTake(i *remoteInstall, now time.Time) (bool, error) {
 	leased, err := st.leaseMatching(i.Agent, now, false, true)
 	if err != nil {
@@ -172,28 +199,16 @@ func (st *State) remoteTake(i *remoteInstall, now time.Time) (bool, error) {
 	}
 	v := leased.(map[string]any)
 	raw := v["envelope"].(json.RawMessage)
-	var ownerText OwnerText
-	id := ""
-	if Strict(raw, &ownerText) == nil && ownerText.V == "knowslink.owner-text.v1" {
-		message := st.Messages[ownerText.ID]
-		if message == nil || message.Conversation == nil || message.Conversation.Authorship != "owner" || ownerText.Authorship != "owner" || ownerText.To != i.Agent || !st.current(message) {
-			return false, fault("sender_not_allowed")
+	id, err := st.remoteOpen(i.Agent, raw)
+	if err != nil {
+		log.Print("a stored text failed verification and was not delivered") // never err: it can quote the text
+		for _, m := range st.Messages {
+			if m.LeaseToken == v["lease_token"] {
+				m.Receipt.State = "failed:max_attempts" // as a local client's three refused tries end
+				m.Envelope, m.LeaseToken = nil, ""
+			}
 		}
-		id = ownerText.ID
-	} else {
-		e, err := parsePublicText(raw)
-		if err != nil {
-			return false, err
-		}
-		a := st.Agents[e.From]
-		if a == nil || a.Keys[e.Sig.Kid] == nil || e.To != i.Agent {
-			return false, fault("invalid_signature")
-		}
-		sig, err := base64.RawURLEncoding.DecodeString(e.Sig.Value)
-		if err != nil || !ed25519.Verify(a.Keys[e.Sig.Kid].Public, e.signingBytes(), sig) {
-			return false, fault("invalid_signature")
-		}
-		id = e.ID
+		return true, nil
 	}
 	c := command{ID: id, Token: v["lease_token"].(string)}
 	if _, err = st.operateAs("persist", i.Agent, "agent", c, now, false); err != nil {

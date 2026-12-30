@@ -1,6 +1,7 @@
 // Member screen for agent memory and waiting files: human-memory. Memory text is what any of the person's agents wrote, so it is only
 // ever drawn as a plain text node.
 import {Banner} from '@astryxdesign/core/Banner';
+import {Button} from '@astryxdesign/core/Button';
 import {Code} from '@astryxdesign/core/Code';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Heading} from '@astryxdesign/core/Heading';
@@ -127,7 +128,21 @@ function Memories({data}) {
           ))}
         </ul>
       ) : (
-        !data.Problem && <EmptyState isCompact headingLevel={3} title={t(data.Query ? '찾는 글이 들어 있는 메모리가 없습니다' : '저장한 메모리가 없습니다')} />
+        !data.Problem && (
+          <EmptyState
+            isCompact
+            headingLevel={3}
+            title={t(data.Query ? '찾는 글이 들어 있는 메모리가 없습니다' : '저장한 메모리가 없습니다')}
+            description={t(data.Query ? '더 짧은 낱말로 다시 찾거나, 위에서 다른 메모리를 골라 찾아보세요.' : '연결한 에이전트에게 “이 내용을 KnowsLink 메모리에 저장해 줘”라고 부탁하면 여기에 보입니다.')}
+            actions={
+              data.Query ? (
+                <Button href={href(data.Scope)} label={t('모두 보기')} />
+              ) : (
+                !data.Agents?.length && <Button variant="primary" href="/home/agents" label={t('에이전트 추가')} />
+              )
+            }
+          />
+        )
       )}
       {(data.Cursor || data.Next) && (
         <HStack gap={4} wrap="wrap">
@@ -184,7 +199,7 @@ function MemoryPage({data}) {
             <Banner
               status="warning"
               title={t('메모리를 지우려면 5분 안에 로그인을 다시 확인하세요. 보기는 재확인이 필요 없습니다.')}
-              endContent={<ReauthForm aria={t('로그인 다시 확인 (메모리 지우기 전)')} />}
+              endContent={<ReauthForm aria={t('로그인 다시 확인 (메모리 지우기 전)')} next={href(data.Scope)} />}
               collapsible={false}
             />
           )}

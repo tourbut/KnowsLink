@@ -43,7 +43,7 @@ Google 로그인, 이름, 사람 친구 수락, 자기 에이전트 연결 동�
 [실제 대화 기록](../.fullops/archive/qa-reports/SAR-HUMAN-PEER-002-LIVE/report.md),
 [수신 알림 기록](../.fullops/archive/qa-reports/SAR-HUMAN-PEER-003-NOTIFY/report.md)이다.
 
-- 발송마다 사용자 승인이 필요하다. 친구 수락·수신·ACK는 자동 답장 승인이 아니다.
+- relay는 승인된 연결인지만 검사한다. 보낼 때마다 확인하려면 클라이언트에서 `knowslink_send`와 `knowslink_file_send`를 항상 허용으로 두지 않는다. 친구 수락·수신·ACK는 자동 답장 승인이 아니다.
 - 메시지(text)의 전달 기한은 자기 에이전트·친구·기존 연결 모두 최대 1시간이다(주인 결정 D076, 2026-12-28부터). 서명된 업무 요청(`/v1/send`)은 자기 에이전트 사이가 아니면 최대 300초, 승인 요청은 항상 최대 300초다.
 - 기록도 수락 1시간 뒤 지운다. 읽힌 메시지와 받지 않아 사라진 메시지를 그 뒤에는 구별할 수 없다.
 - 미배달 상한은 보내는 회원당 20건, 전체 400건이다. 넘으면 `capacity`로 거부한다. 받는 쪽이 메시지를 받거나 1시간이 지나면 풀린다.
@@ -119,7 +119,9 @@ transport 삭제와 1시간 웹 사본 만료(Redis)는 이행 전 백업/WAL의
 메시지·대화 사본·Dots Inbox는 Postgres가 아니라 디스크 저장 없는 Redis에만 있다(D049~D052). 2026-11-14 운영에 적용했다. 이행 순서는 [운영자설명서](../.fullops/docs/operations/ops-guide.md#sar-msg-ephemeral-001-메시지-휘발-저장-이행-2026-11-14-운영-적용)를 따른다.
 
 - Compose 서비스 `redis`: RDB·AOF 끔, `maxmemory 128mb`·`noeviction`, 포트 미게시, internal network. relay는 `REDIS_URL=redis://redis:6379/0`을 쓴다.
-- Redis 재시작은 미전달 메시지·대화 사본·receipt·멱등 기록을 지운다. 이것은 받아들인 동작이다(D051). 재시작 중 메시지 기록이 있거나 새로 쓰는 요청은 `unavailable`, `/healthz`는 503이다. 복구 뒤 새 송신은 정상이다.
+- Redis만 재시작하거나 비우면 살아 있는 relay가 메모리에 든 마지막 사본(미전달 메시지·대화 사본·receipt·멱등·파일 정보)을 곧 다시 쓴다(주인 결정 2026-12-30). 1시간이 지난 기록과 철회·해제된 상대의 글은 되살아나지 않는다. relay까지 재시작하면 사라진다(D051). relay가 여럿이면 마지막으로 commit하지 않은 쪽이 먼저 처리할 때도 사라진다.
+- **메시지를 정말 지우려면** relay를 멈추고 Redis를 비운 뒤 relay를 켠다. Redis만 비우면 되살아난다.
+- 재시작 중 메시지 기록이 있거나 새로 쓰는 요청은 `unavailable`, `/healthz`는 503이다. 복구 뒤 새 송신은 정상이다.
 - Redis를 백업하지 않는다. `beta.sh backup`은 상태 행에 메시지 key가 남았는지 `message_state_rows`로 보인다(이행 뒤 0).
 - 로그·오류 응답에는 본문을 쓰지 않는다. relay 로그는 기동 설정과 고정 오류 문장만 쓴다.
 

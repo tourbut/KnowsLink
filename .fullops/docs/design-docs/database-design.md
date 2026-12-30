@@ -21,7 +21,7 @@ summary: singleton Postgres 상태와 epoch CAS 및 처리량 한계를 정의�
 | 디스크(`KNOWSLINK_FILE_DIR/<파일 ID>`, 0600) | 봉인한 내용. 이름에 UUID만 쓴다 | 정보가 사라지면 지운다 |
 
 - **봉인:** 보낸 유저의 데이터 열쇠(`owner_keys`)로 256 KB 조각마다 `sealed:v2:` 한 줄을 쓴다. AAD는 `recordAAD("file", owner, 보낸 agent, "<id>/<크기>/<조각 번호>")`라 다른 파일·다른 자리에서는 열리지 않는다. 디스크 크기는 원본의 약 4/3배다.
-- **순서:** 정보를 먼저 commit하고 디스크에 쓴 뒤, 크기·sha256이 맞을 때만 "받을 수 있음"으로 commit한다. 실패하면 둘 다 지운다. 주기 정리는 정보가 없는 파일을 지운다(Redis 재시작 뒤도 같다).
+- **순서:** 정보를 먼저 commit하고 디스크에 쓴 뒤, 크기·sha256이 맞을 때만 "받을 수 있음"으로 commit한다. 실패하면 둘 다 지운다. 주기 정리는 정보가 없는 파일을 지운다(Redis와 relay가 함께 재시작한 뒤도 같다).
 - **잠금:** 내용을 읽고 쓰는 동안 relay 상태 행과 `owner_keys` 행을 잡지 않는다.
 - **상한:** 기다리는 파일은 보낸 유저당 20개, 전체 100개다. 기본 10 MB면 디스크를 최대 약 1.4 GB 쓴다.
 - **계정 삭제:** 유저의 열쇠 행을 지우면 남은 파일도 열 수 없다.
@@ -47,7 +47,7 @@ summary: singleton Postgres 상태와 epoch CAS 및 처리량 한계를 정의�
 
 - migration 없음. `Agent.Used`(분 단위 절삭, `omitzero`)를 `relay_state.state` JSON에 더한다.
 - `Used`는 인증된 `/v1/` agent 요청과 원격 `/mcp` 요청의 admission 트랜잭션 안에서 쓴다. 이 트랜잭션이 이미 상태 행 전체를 commit하므로 추가 DB 쓰기는 없고 상태가 몇 byte 늘 뿐이다.
-- 이어 쓰기는 한 트랜잭션이다: agent의 옛 키 전부 폐기, legacy agent 자격 삭제, 그 agent의 원격 install 전부와 access/refresh 토큰·인가 코드·event 구독 삭제, 살아 있던 grant의 키 스냅샷을 새 키로 이동, 새 키(원격은 새 install) 기록. commit 실패 시 아무것도 바뀌지 않는다. 키·토큰은 로그·receipt에 남기지 않는다.
+- 이어 쓰기는 한 트랜잭션이다: agent의 옛 키 전부 폐기, legacy agent 자격 삭제, 그 agent의 원격 install 전부와 access/refresh 토큰·인가 코드·event 구독 삭제, 살아 있던 grant의 키 스냅샷을 새 키로 이동, 새 키(원격은 새 install) 기록. 지우는 원격 install이 받고 확인(ACK)하지 않은 글은 대기열로 되돌려 새 연결이 받는다(이미 답한 글은 뺀다). 아무도 받지 않으면 기한에 `expired`로 끝나 보낸 사람에게 읽음으로 남지 않는다. commit 실패 시 아무것도 바뀌지 않는다. 키·토큰은 로그·receipt에 남기지 않는다.
 - 원격 이어 쓰기의 교체는 동의 시점(인가 코드 발급 트랜잭션)에 일어난다. 이후 코드 교환이 실패하거나 일어나지 않으면 옛 연결은 이미 끊겼고 토큰 없는 새 install만 남는다. 다시 이어 쓰면 그 install도 지워지고 복구된다. 교환 시점으로 옮기려면 교환 전까지 옛 키와 새 키가 함께 살아 있는 보류 상태와 install sweep 예외가 필요해 그대로 둔다. 영향은 가용성뿐이고 보안 영향은 없다.
 
 ## SAR-MSG-EPHEMERAL-001 메시지 휘발 저장 (Redis)
@@ -57,7 +57,7 @@ summary: singleton Postgres 상태와 epoch CAS 및 처리량 한계를 정의�
 - Redis에만 두는 기록: `Message` 전체(envelope·`Inbox` 사본·웹 대화 사본·receipt·lease/claim·완료 상태), `Idempotency`, Dots 설치별 `Inbox`. `relay_state.state`는 이 값을 직렬화하지 않는다(`json:"-"`).
 - Redis 값: `ephemeral{Messages, Idempotency, Inboxes}` JSON 한 개. 키는 `knowslink:messages:<무작위 이름>`, TTL 1시간. Postgres 행은 이름(`State.Ephemeral`)만 저장한다. 이름은 내용과 무관한 random token이다.
 - 원자성: transaction은 먼저 Postgres 행 lock을 잡는다. 같은 lock 안에서 Redis 사본을 읽는다. 사본이 바뀌면 새 키에 SET하고 SaveRelay·commit한 뒤 이전 키를 DEL한다. commit이 실패하면 행은 이전 이름을 가리키므로 이전 사본이 그대로 현재다. 여러 relay process의 lease·claim·ACK·멱등은 지금처럼 행 lock 순서로 직렬화된다. 사본이 바뀌지 않은 transaction은 Redis에 쓰지 않는다.
-- 장애: Redis 읽기·쓰기 실패와 미설정은 `unavailable`이다. Postgres로 대신 저장하지 않는다. 키가 없으면(Redis 재시작·TTL) 빈 저장소로 읽고 다음 commit이 이름을 지운다. 복구 뒤 새 송신은 정상이다.
+- 장애: Redis 읽기·쓰기 실패와 미설정은 `unavailable`이다. Postgres로 대신 저장하지 않는다. 키가 없으면(Redis 재시작·TTL) 이 process가 마지막으로 commit하거나 읽은 메모리 사본의 이름이 행의 이름과 같을 때만 그 사본을 쓰고 새 키로 다시 SET한다(`keptEphemeral`, 주인 결정 2026-12-30). 이름이 같으면 바로 그 commit이라 오래된 상태가 새 글을 덮지 않고, 같은 transaction의 sweep이 1시간·철회·관계를 다시 본다. 이름이 다르거나 relay도 새로 떴으면 빈 저장소로 읽고 다음 commit이 이름을 지운다. 디스크에는 쓰지 않는다. 복구 뒤 새 송신은 정상이다.
 - 보관: text의 전달 기한은 모든 pair에서 최대 1시간이다. 서명 agent 업무 envelope `/v1/send`는 같은 owner의 활성 자기 agent 사이 최대 1시간, 그 밖 최대 300초다. `relay.approval.request`는 항상 최대 300초다(주인 결정 D076, 2026-12-28부터). 모든 메시지 기록은 수락 1시간 뒤 sweep이 지운다(`messageRetention`). Redis TTL 1시간은 상한 보조다. 요청 사본이 Redis에서 사라진 gate는 sweep이 지운다.
 - 상한: 전체 20,000건(아래 바이트 예산이 약 5,800건에서 먼저 찬다)·대기 400건(owner당 20건)·pending gate 100건·claim 4건을 그대로 메모리 상태에서 센다.
 - 용량(SAR-REDIS-CAP-001-DEV): Redis 사본 한 개의 바이트 예산은 8.5 MiB(`messageBytesLimit`)이고 보내는 owner 하나는 1.66 MiB(`ownerMessageBytesLimit`)까지다(SAR-MSG-TTL-1H-002-DEV에서 32·6 MiB를 낮춤). 요청마다 사본 전체를 풀고 다시 쓰므로 relay의 256 MiB·CPU 0.5개가 상한을 정한다. commit 중 사본 2개를 쥐므로 Redis 정점은 17 MiB, `maxmemory` 128 MiB의 13%다. 새 메시지(text·웹 owner text·`/v1/send`)를 받을 때 `retainedBytes`가 기록마다 `messageBytes`를 더한다: 고정 메타·멱등·Inbox 키 1536 B + 두 번 저장되는 멱등키가 JSON에서 늘어나는 몫 + envelope·`Inbox` 사본·웹 대화 사본(본문·이름 4개)의 JSON 크기 상한(`storedLen`: `<`·`>`·`&`·제어 문자 6배, U+2028/2029 2배, 따옴표·역슬래시 2배). 아직 persist하지 않은 envelope는 이후 생길 `Inbox`·원격 Inbox 사본 1부를 미리 센다. 원격 설치 `Inbox`는 원 메시지 발신 owner에 센다. 새 기록을 더해 owner 몫이 넘으면 그 owner만, 전체가 넘으면 모두 `capacity`(409)다. 정상 text(본문 약 200 B)는 받은 뒤 기록당 약 1.8 KiB로, 전체 시간당 약 4,900건·owner 시간당 약 950건이 상한 안에 든다. 미배달(queued·leased) 건수 상한은 전체 400(`queueLimit`)·보내는 owner당 20(`ownerQueueLimit`)이다. 한글 4,096 B text 400건은 바이트 예산 안이고, `<`로 가득 찬 본문은 약 105건에서 바이트가 먼저 막는다. 계산은 [QA 보고](../../tasks/SAR-MSG-TTL-1H-002-DEV/qa/report.md) 5절이다.

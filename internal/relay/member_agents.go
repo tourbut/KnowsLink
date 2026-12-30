@@ -33,7 +33,10 @@ type memberAgent struct {
 	Keys                []memberKey
 	KeyFull             bool // the key record cap is reached; only a new agent can take a new key
 }
-type memberKey struct{ Kid, Fingerprint, Status string }
+type memberKey struct {
+	Kid, Fingerprint, Status string
+	EndsAgent                bool // revoking this key ends the whole agent (endsAgent)
+}
 
 // ActiveKeys is the active key count the collapsed agent row shows.
 func (a memberAgent) ActiveKeys() int {
@@ -86,7 +89,7 @@ func ownAgents(st *State, owner string) []memberAgent {
 			if k.Revoked {
 				state = "철회"
 			}
-			v.Keys = append(v.Keys, memberKey{kid, fingerprint(k.Public), state})
+			v.Keys = append(v.Keys, memberKey{kid, fingerprint(k.Public), state, st.endsAgent(id, kid)})
 		}
 		sort.Slice(v.Keys, func(i, j int) bool { return v.Keys[i].Kid < v.Keys[j].Kid })
 		agents = append(agents, v)
@@ -384,7 +387,7 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 				a.Credential = ""
 				revokeKeys(a, now)
 				st.sweep(now)
-				return "/home/agents", nil
+				return "/home/agents?n=revoked", nil
 			default:
 				c := command{Agent: agent, Target: r.FormValue("target"), Kid: r.FormValue("kid"), Decision: r.FormValue("decision")}
 				if path == "invite-decision" || path == "unpair" {
@@ -398,6 +401,12 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 				if e != nil {
 					return fail(e)
 				}
+				if path == "key-revoke" && st.Agents[agent].Revoked {
+					return "/home/legacy?n=key-agent-revoked#agents", nil
+				}
+				if path == "key-revoke" {
+					return "/home/legacy?n=key-revoked#agents", nil
+				}
 			}
 			return "/home", nil
 		})
@@ -407,7 +416,7 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 		}
 		switch v := value.(type) {
 		case refusal:
-			refusedTo(w, "내 에이전트", v, memberBack(path))
+			refusedAt(w, "내 에이전트", v, memberBack(path), memberScreen(path, r.PostFormValue("agent")))
 		case string:
 			http.Redirect(w, r, v, 303)
 		default:
@@ -434,6 +443,18 @@ func memberBack(path string) string {
 		return "/home/legacy#pairs"
 	}
 	return "/home/agents"
+}
+
+// memberScreen is where on our screens a re-check asked on the refusal of a member action leads back to. The actions
+// of the older management and connection screens have none, so theirs goes home.
+func memberScreen(path, agent string) string {
+	switch path {
+	case "create":
+		return "/home/agents#add-agent"
+	case "agent-revoke":
+		return "/home/agents#revoke-" + agent
+	}
+	return ""
 }
 func (s *Service) connectionPage(w http.ResponseWriter, r *http.Request) {
 	value, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {

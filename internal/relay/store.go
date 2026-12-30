@@ -187,6 +187,7 @@ func (s *Service) transaction(ctx context.Context, operation func(*State, time.T
 		return nil, fault("abnormal_clock")
 	}
 	var stored []byte // the Redis copy this row points to, read once
+	kept := false     // stored came from this process because Redis no longer had it
 	load := func() (*State, error) {
 		st := newState()
 		if err := json.Unmarshal(row.State, st); err != nil {
@@ -195,6 +196,10 @@ func (s *Service) transaction(ctx context.Context, operation func(*State, time.T
 		if stored == nil {
 			if stored, err = readEphemeral(ctx, s.Redis, st.Ephemeral); err != nil {
 				return nil, err
+			}
+			if len(stored) == 0 {
+				stored = s.keptEphemeral(st.Ephemeral)
+				kept = len(stored) > 0
 			}
 		}
 		if err := st.attachEphemeral(stored); err != nil {
@@ -223,6 +228,9 @@ func (s *Service) transaction(ctx context.Context, operation func(*State, time.T
 	}
 	state.rotateInstalls(now)
 	previous := state.Ephemeral
+	if kept {
+		stored = nil // written to Redis again even when unchanged
+	}
 	replaced, err := writeEphemeral(ctx, s.Redis, state, stored)
 	if err != nil {
 		return nil, err

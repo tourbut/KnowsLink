@@ -2,13 +2,15 @@
 // (page), follows a redirect (next), or draws the refused page with its problem. Forms POST the same paths.
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Theme} from '@astryxdesign/core/theme';
+import {Button} from '@astryxdesign/core/Button';
+import {HStack} from '@astryxdesign/core/HStack';
 import {Text} from '@astryxdesign/core/Text';
 import {InternationalizationProvider} from '@astryxdesign/core/i18n';
 import koKR from '@astryxdesign/core/locales/ko-KR.generated.js';
 import {knowslinkTheme} from './themes/built/knowslink.js';
 import {call, inApp} from './api.js';
 import {appText} from './app-text.js';
-import {tr} from './i18n.js';
+import {loadLang, tr} from './i18n.js';
 import {AppContext, PageTitle, PublicShell} from './ui.jsx';
 import {loadPage, pages} from './pages/index.js';
 import {answerView, browserLang, errorView, hashID, keepLang, reloadDone, reloadOnce} from './view.js';
@@ -37,7 +39,10 @@ function ErrorPage({data}) {
     <PublicShell data={{}}>
       <PageTitle>{appText(lang, '화면을 열지 못했습니다.')}</PageTitle>
       <div role="alert">{message && <Text>{message}</Text>}</div>
-      <a href="/">{tr(lang, '홈으로 이동')}</a>
+      <HStack gap={4} wrap="wrap" vAlign="center">
+        <Button variant="primary" label={appText(lang, '다시 시도')} onClick={() => location.reload()} />
+        <a href="/">{tr(lang, '홈으로 이동')}</a>
+      </HStack>
     </PublicShell>
   );
 }
@@ -80,11 +85,12 @@ export function App() {
           follow(from === '/home/friends' ? '/?n=expired&next=friends' : '/?n=expired', true);
           return;
         }
+        if (e.status === 0) e.lang = shownLang.current ?? firstLang; // no answer, so no language came with it
         v = keepLang(errorView(e, n), shownLang.current);
       }
       // The previous screen stays up (busy) until the new screen's chunk is in, so the view renders in one step.
       try {
-        await loadPage(v.page);
+        await Promise.all([loadPage(v.page), loadLang(v.lang)]);
       } catch {
         // A screen opened by a link reloads once to pick up a new build; a form answer is not re-requested.
         if (!fields && navigator.onLine !== false && reloadOnce()) return;

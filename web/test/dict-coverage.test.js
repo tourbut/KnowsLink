@@ -4,8 +4,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
-import {tr} from '../src/i18n.js';
+import {loadLang, tr} from '../src/i18n.js';
 import {appText} from '../src/app-text.js';
+
+await loadLang('en');
 
 const src = new URL('../src/', import.meta.url);
 const files = [
