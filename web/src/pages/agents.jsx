@@ -802,7 +802,7 @@ function NameBody({data}) {
     <>
       <PageTitle>{t('내 이름')}</PageTitle>
       <Alerts data={data} />
-      <ActionForm action="/home/profile">
+      <ActionForm action="/home/profile" hidden={data.Next ? {next: data.Next} : {}}>
         <VStack gap={3}>
           <Field
             label={t('내 이름')}
@@ -815,7 +815,7 @@ function NameBody({data}) {
             description={t('이 이름은 친구에게 보입니다. 이름은 1–40자로 입력하세요.')}
           />
           <HStack>
-            <Submit variant="primary" label={t('저장하고 대화로 이동')} />
+            <Submit variant="primary" label={t(data.Next ? '저장하고 친구 화면으로 이동' : '저장하고 대화로 이동')} />
           </HStack>
         </VStack>
       </ActionForm>

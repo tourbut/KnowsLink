@@ -10,6 +10,12 @@ summary: 이름과 대화 중심의 정보 구조·토큰·반응형 화면·상
 
 # 회원 웹 상용 UX·비주얼 명세와 개발 인계
 
+## 쓰는 기기
+
+| 화면 | 쓰는 기기 | 정한 이 | 근거 |
+|---|---|---|---|
+| 전체 | PC와 모바일 | 에이전트 | 이 문서의 와이어프레임과 수락 기준이 390과 1440을 함께 본다 |
+
 ## React 전환 — SAR-WEB-ASTRYX-UI-001-DEV (2026-12-01)
 
 - 같은 화면을 Astryx React 앱(`web/`)으로 옮겼다. 정본 계획은 `docs/planning/intents/SAR-WEB-ASTRYX-001.md`다. 배포 연결(Go embed·Dockerfile·CSP)은 SAR-WEB-ASTRYX-WIRE-001-DEV가 하고, 그때까지 운영 화면은 Go 템플릿이다.

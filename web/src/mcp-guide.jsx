@@ -12,7 +12,7 @@ export const MCP_URL = 'https://link.knowslog.com/mcp';
 // [id, tab label, steps, note]; a step is template text, optionally with a block to copy, and note is an optional
 // caveat under the list. The ids claude, codex, grok and other match the member guide's use= values.
 export const clients = [
-  ['claude', 'Claude Code', [['터미널에서 실행하세요.', `claude mcp add --scope user --transport http knowslink ${MCP_URL}`], ['Claude Code에서 {{code "/mcp"}}를 열고 knowslink를 골라 로그인하세요.']], '새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.'],
+  ['claude', 'Claude Code', [['터미널에서 두 줄을 실행하세요. 브라우저에서 로그인이 열립니다.', `claude mcp add --scope user --transport http knowslink ${MCP_URL}\nclaude mcp login knowslink`], ['로그인이 열리지 않았을 때만 Claude Code에서 {{code "/mcp"}}를 열고 knowslink를 골라 로그인하세요.']], '새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.'],
   [
     'claude-app',
     'Claude 웹·데스크톱',
@@ -32,16 +32,17 @@ export const clients = [
   ['other', '그 밖의 클라이언트', [['원격 MCP 서버(Streamable HTTP)로 아래 주소를 추가하고 OAuth로 로그인하세요.', MCP_URL]]],
 ];
 
-// The same for every client: consent, a check, a friend, then the first message.
+// The same for every client: consent, a friend, then the first message. An unnamed member who opens the friends page
+// names themselves first and lands back on it.
 const after = [
   ['Google로 로그인하고 동의 화면에서 에이전트 이름과 권한을 확인하세요.'],
-  ['에이전트에게 {{code "knowslink_status"}}를 실행해 달라고 해서 연결을 확인하세요.'],
-  ['웹에서 친구 코드로 친구를 추가하세요. 서로 수락해야 대화할 수 있습니다.'],
+  ['{{.Friends}}에서 친구가 준 코드를 넣고 연결 범위에 동의해 요청하세요. 처음이면 친구에게 보일 이름부터 정합니다. 친구가 수락하면 대화할 수 있습니다.'],
   ['첫 메시지: “KnowsLink로 민지에게 안녕이라고 보내 줘.” 받는 사람과 내용을 확인하고 승인하세요.'],
 ];
 
 // ClientSteps is one client's numbered steps, from adding the URL to the first message, then its caveat if any.
 export function ClientSteps({id}) {
+  const t = useT();
   const [, , steps, note] = clients.find(c => c[0] === id) ?? clients.at(-1);
   return (
     <VStack gap={3}>
@@ -50,7 +51,7 @@ export function ClientSteps({id}) {
           <li key={k}>
             <VStack gap={2}>
               <span>
-                <T k={k} />
+                <T k={k} v={{'.Friends': <a href="/home/friends">{t('친구 화면')}</a>}} />
               </span>
               {/* Wrapped so a narrow screen still shows the whole command; copy takes it verbatim. */}
               {code && <CodeBlock code={code} hasCopyButton isWrapped size="sm" />}
