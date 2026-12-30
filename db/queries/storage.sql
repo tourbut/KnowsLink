@@ -24,7 +24,7 @@ INSERT INTO memories (id, owner, agent, sealed, bytes) VALUES ($1, $2, $3, $4, $
 SELECT bytes FROM memories
 WHERE id = sqlc.arg(id) AND owner = sqlc.arg(owner) AND agent IS NOT DISTINCT FROM sqlc.narg(agent);
 
--- name: UpdateMemory :exec
+-- name: UpdateMemory :execrows
 UPDATE memories SET sealed = sqlc.arg(sealed), bytes = sqlc.arg(bytes), updated = now()
 WHERE id = sqlc.arg(id) AND owner = sqlc.arg(owner);
 

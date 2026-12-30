@@ -60,6 +60,33 @@ func readEphemeral(ctx context.Context, rdb *redis.Client, name string) ([]byte,
 	return raw, nil
 }
 
+// keptEphemeral is what this process still holds of the copy named name after Redis restarted empty: received texts with
+// their idempotency keys, or a repeated send would deliver one twice, and files. It is the last commit's own state, so
+// nothing is kept longer than before; a relay that restarted too, or did not make that commit, has none.
+func (s *Service) keptEphemeral(name string) []byte {
+	c := s.live.Load()
+	if c == nil || name == "" || c.st.Ephemeral != name {
+		return []byte{}
+	}
+	e, _ := c.st.ephemeralPart()
+	raw, _ := json.Marshal(e)
+	e = ephemeral{} // a copy, so the snapshot other requests read stays whole
+	if json.Unmarshal(raw, &e) != nil {
+		return []byte{}
+	}
+	for id, m := range e.Messages {
+		if m.Receipt.State != "delivered" {
+			delete(e.Messages, id)
+			delete(e.Idempotency, m.Receipt.From+"/"+m.Key)
+			if parent := e.Messages[m.Parent]; parent != nil {
+				parent.ReplyID = "" // the lost answer can be sent again
+			}
+		}
+	}
+	raw, _ = json.Marshal(e)
+	return raw
+}
+
 func (st *State) attachEphemeral(raw []byte) error {
 	if len(raw) == 0 {
 		return nil

@@ -5,6 +5,7 @@ import (
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"net/http/httptest"
 	"net/url"
 	"slices"
@@ -133,6 +134,65 @@ func TestReattachLocalKeepsAgentAndEndsOldCredentials(t *testing.T) {
 	if u := st.agentUsage(st.humanAgents("owner_1"), now, "ko")["orca"]; u.Via != "로컬" {
 		t.Fatal("connection kind", u)
 	}
+}
+
+// What the old connection received but never acknowledged waits for the new one, also when that is a local client. An
+// answer whose question went out under the replaced key cannot be delivered any more, so its sender sees that it failed.
+func TestReattachReturnsUnacknowledgedTexts(t *testing.T) {
+	st, keys, now := grantFixture(t)
+	access, _, err := remoteAttach(t, st, "owner_1", "grok", now, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, i, err := st.remotePrincipal(access, "https://relay.example/mcp", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	receipt, err := st.remoteText(i, "orca", "question", "reattach-text-0001", "", "", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	question := st.Messages[receipt.(Receipt).ID]
+	question.Receipt.State, question.Persisted, question.Completion = "delivered", true, "received"
+	for id, reply := range map[string]string{firstID: "", secondID: question.Receipt.ID} {
+		if _, err = st.ingestPublicText("orca", signedText(id, "orca", "grok", "reattach-"+id, reply, "text "+id, question.Receipt.Exp, keys["orca"]), now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err = st.remoteTool(i, "knowslink_receive", nil, now); err != nil {
+		t.Fatal(err)
+	}
+	sees := func(when, text, answer, completion string) {
+		t.Helper()
+		got := map[string]any{}
+		for _, m := range st.sentTexts("orca", now) {
+			got[m["id"].(string)] = m["state"]
+		}
+		if got[firstID] != text || got[secondID] != answer || question.Completion != completion {
+			t.Fatal(when, got, question.Completion)
+		}
+	}
+	sees("before the takeover", "read", "read", "reply_received")
+	credential, err := localAttach(t, st, "owner_1", "grok", now, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sees("after the takeover", "waiting", "failed", "received")
+	agent, err := st.principal(credential, "agent")
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := st.leaseMatching(agent, now, false, true)
+	leased, _ := v.(map[string]any)
+	if err != nil || leased == nil || !strings.Contains(string(leased["envelope"].(json.RawMessage)), "text "+firstID) || leased["attempts"] != 1 {
+		t.Fatal("the local client pulls", leased, err)
+	}
+	for _, op := range []string{"persist", "ack"} {
+		if _, err = st.operateAs(op, agent, "agent", command{ID: firstID, Token: leased["lease_token"].(string)}, now, false); err != nil {
+			t.Fatal(op, err)
+		}
+	}
+	sees("after the local acknowledgement", "delivered", "failed", "received")
 }
 
 func TestReattachRefusals(t *testing.T) {

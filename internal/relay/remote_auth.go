@@ -296,7 +296,7 @@ func (st *State) eventsInstall(owner, agent string, now time.Time) string {
 }
 
 // dropInstalls ends every remote installation of agent with its codes, tokens and subscriptions, without revoking the
-// agent (the sweep would, for a dead installation): a reattach takes the agent over.
+// agent (the sweep would, for a dead installation): a reattach takes the agent over, with what it had not acknowledged.
 func (st *State) dropInstalls(agent string) {
 	if st.Remote == nil {
 		return
@@ -305,6 +305,7 @@ func (st *State) dropInstalls(agent string) {
 	for id, i := range r.Installs {
 		if i.Agent == agent {
 			gone[id] = true
+			st.requeueInbox(i)
 			delete(r.Installs, id)
 		}
 	}
@@ -321,6 +322,22 @@ func (st *State) dropInstalls(agent string) {
 	for id, s := range r.Subscriptions {
 		if gone[s.Install] {
 			delete(r.Subscriptions, id)
+		}
+	}
+}
+
+// requeueInbox puts the texts that i received but never acknowledged back in the queue, so whichever connection takes the
+// agent over receives them, and a sender reads "expired" instead of "read" when none does. An answered one was read.
+func (st *State) requeueInbox(i *remoteInstall) {
+	for id, raw := range i.Inbox {
+		m := st.Messages[id]
+		if m == nil || m.Receipt.State != "delivered" || m.ReplyID != "" {
+			continue
+		}
+		m.Receipt.State, m.Envelope, m.Completion = "queued", raw, ""
+		m.SessionSeen, m.Persisted, m.Attempts = time.Time{}, false, 0
+		if parent := st.Messages[m.Parent]; parent != nil {
+			parent.Completion = "received" // its answer is on the way again
 		}
 	}
 }
