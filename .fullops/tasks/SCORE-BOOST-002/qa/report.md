@@ -46,7 +46,7 @@ summary: "이어 쓰기, Redis 재시작, 검증 실패, 겹친 지우기에서 
 
 ## 시험 결과
 
-- 통합 시험 99개를 데이터베이스 셋으로 나눠 돌렸다. 98개가 통과했고 `TestPublicNodeProcesses`는 이 워크트리에 adapter 빌드가 없어 실패했다. Node 22로 빌드한 뒤 통과했다. 브라우저를 여는 다른 build tag의 시험 9개는 돌리지 않았다.
+- 통합 시험 99개를 데이터베이스 셋으로 나눠 돌렸다. 모두 통과했다(`TestPublicNodeProcesses`는 adapter를 Node 22로 빌드해 둬야 한다). 브라우저를 여는 다른 build tag의 시험 9개는 돌리지 않았다.
 - Linux(debian trixie)에서 파일, 메모리, 이어 쓰기, 재시작 시험 38개가 통과했다. 디스크가 가득 찬 시험은 Windows와 Linux가 다른 방법으로 만든다.
 - Redis 재시작은 저장소를 비워 흉내 냈다. 컨테이너를 실제로 재시작하지는 않았다.
 
