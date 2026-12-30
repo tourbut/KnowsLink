@@ -1,12 +1,16 @@
-// Entry point: loads the Astryx and KnowsLink theme styles, then mounts the app.
-import {createRoot} from 'react-dom/client';
+// Entry point: loads the theme styles and asks for the opening screen's data, code and text at once, while the app
+// itself (mount.jsx) is still downloading.
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import './themes/built/knowslink.css';
 import './page.css';
-import {App} from './app.jsx';
-import {adoptLayerRules} from './layer-rules.js';
+import {prefetch} from './api.js';
+import {loadLang} from './i18n.js';
+import {groupAt, loadGroup} from './pages/index.js';
+import {browserLang} from './view.js';
 
-adoptLayerRules();
-
-createRoot(document.getElementById('root')).render(<App />);
+prefetch(location.pathname + location.search);
+// A failure here is not final: the app asks again and shows it.
+loadGroup(groupAt(location.pathname)).catch(() => {});
+loadLang(browserLang(navigator.language)).catch(() => {});
+import('./mount.jsx');

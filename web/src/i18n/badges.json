@@ -1,0 +1,128 @@
+{
+ "active": [
+  "ok",
+  "✓",
+  "연결됨",
+  "Connected"
+ ],
+ "approved": [
+  "ok",
+  "✓",
+  "승인",
+  "Approved"
+ ],
+ "blocked": [
+  "off",
+  "—",
+  "차단",
+  "Blocked"
+ ],
+ "cancelled": [
+  "off",
+  "—",
+  "취소",
+  "Cancelled"
+ ],
+ "delivered": [
+  "ok",
+  "✓",
+  "전달됨",
+  "Delivered"
+ ],
+ "denied": [
+  "off",
+  "—",
+  "거절",
+  "Denied"
+ ],
+ "expired": [
+  "off",
+  "—",
+  "만료",
+  "Expired"
+ ],
+ "failed": [
+  "off",
+  "!",
+  "실패",
+  "Failed"
+ ],
+ "leased": [
+  "warn",
+  "…",
+  "대기",
+  "Pending"
+ ],
+ "pending": [
+  "warn",
+  "…",
+  "대기",
+  "Pending"
+ ],
+ "queued": [
+  "warn",
+  "…",
+  "대기",
+  "Pending"
+ ],
+ "removed": [
+  "off",
+  "—",
+  "해제",
+  "Removed"
+ ],
+ "revoked": [
+  "off",
+  "—",
+  "철회",
+  "Revoked"
+ ],
+ "unavailable": [
+  "off",
+  "!",
+  "확인할 수 없음",
+  "Cannot be checked"
+ ],
+ "등록됨": [
+  "ok",
+  "✓",
+  "등록됨",
+  "Registered"
+ ],
+ "미연결": [
+  "warn",
+  "…",
+  "미연결",
+  "Not connected"
+ ],
+ "연결 대기": [
+  "warn",
+  "…",
+  "연결 대기",
+  "Awaiting connection"
+ ],
+ "연결 완료": [
+  "ok",
+  "✓",
+  "연결 완료",
+  "Connected"
+ ],
+ "연결 필요": [
+  "off",
+  "—",
+  "연결 필요",
+  "Needs connection"
+ ],
+ "철회": [
+  "off",
+  "—",
+  "철회",
+  "Revoked"
+ ],
+ "활성": [
+  "ok",
+  "✓",
+  "활성",
+  "Active"
+ ]
+}

@@ -1,6 +1,6 @@
 // Shared pieces every screen uses: the app context (language, navigation, form submit), template text, alerts,
 // state badges, agent labels, forms and the two page frames (public and signed-in) of the Go templates.
-import {createContext, useContext} from 'react';
+import {createContext, lazy, Suspense, useContext} from 'react';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
@@ -8,7 +8,6 @@ import {Code} from '@astryxdesign/core/Code';
 import {Divider} from '@astryxdesign/core/Divider';
 import {Heading} from '@astryxdesign/core/Heading';
 import {HStack} from '@astryxdesign/core/HStack';
-import {Selector} from '@astryxdesign/core/Selector';
 import {Text} from '@astryxdesign/core/Text';
 import {TopNav, TopNavItem} from '@astryxdesign/core/TopNav';
 import {VStack} from '@astryxdesign/core/VStack';
@@ -129,16 +128,16 @@ function Brand({href}) {
   return href ? <a className="brand" href={href} aria-label="KnowsLink">{content}</a> : <span className="brand">{content}</span>;
 }
 
-// ModeSelect switches light/dark or follows the system setting; the choice stays in this browser only.
-export function ModeSelect() {
-  const {lang, mode, setMode} = useApp();
-  const options = [
-    {value: 'system', label: appText(lang, '화면: 시스템')},
-    {value: 'light', label: appText(lang, '화면: 밝게')},
-    {value: 'dark', label: appText(lang, '화면: 어둡게')},
-  ];
-  return <Selector label={appText(lang, '화면 모드')} isLabelHidden size="sm" options={options} value={mode} onChange={setMode} />;
-}
+// ModeSelect comes after the screen (mode-select.jsx): the selector box is the heaviest part of the public header, and
+// nothing on the screen waits for it. Its place is kept, and a chunk that will not load leaves the place empty.
+const ModeBox = lazy(() => import('./mode-select.jsx').catch(() => ({default: () => null})));
+export const ModeSelect = () => (
+  <span className="mode-box">
+    <Suspense fallback={null}>
+      <ModeBox />
+    </Suspense>
+  </span>
+);
 
 // LangNav is lang-nav: browser language links, or the saved setting with a link to change it.
 export function LangNav({data}) {

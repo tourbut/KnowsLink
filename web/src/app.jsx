@@ -8,7 +8,7 @@ import koKR from '@astryxdesign/core/locales/ko-KR.generated.js';
 import {knowslinkTheme} from './themes/built/knowslink.js';
 import {call, inApp} from './api.js';
 import {appText} from './app-text.js';
-import {tr} from './i18n.js';
+import {loadLang, tr} from './i18n.js';
 import {AppContext, PageTitle, PublicShell} from './ui.jsx';
 import {loadPage, pages} from './pages/index.js';
 import {answerView, browserLang, errorView, hashID, keepLang, reloadDone, reloadOnce} from './view.js';
@@ -80,11 +80,12 @@ export function App() {
           follow(from === '/home/friends' ? '/?n=expired&next=friends' : '/?n=expired', true);
           return;
         }
+        if (e.status === 0) e.lang = shownLang.current ?? firstLang; // no answer, so no language came with it
         v = keepLang(errorView(e, n), shownLang.current);
       }
       // The previous screen stays up (busy) until the new screen's chunk is in, so the view renders in one step.
       try {
-        await loadPage(v.page);
+        await Promise.all([loadPage(v.page), loadLang(v.lang)]);
       } catch {
         // A screen opened by a link reloads once to pick up a new build; a form answer is not re-requested.
         if (!fields && navigator.onLine !== false && reloadOnce()) return;

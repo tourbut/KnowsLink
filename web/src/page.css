@@ -33,3 +33,6 @@ a:not([class]):focus-visible,.skip:focus{outline:2px solid var(--color-accent);o
 .mcp-stuck{margin:0;display:grid;gap:var(--spacing-3);max-width:80ch}
 .mcp-stuck dd{margin:var(--spacing-1) 0 0}
 .mcp-stuck dt,.mcp-stuck dd{overflow-wrap:anywhere}
+
+/* The display mode choice loads after the screen; its place is kept so the header does not move (ui.jsx ModeSelect). */
+.mode-box{display:inline-flex;min-width:8.5rem;min-height:var(--size-element-md)}

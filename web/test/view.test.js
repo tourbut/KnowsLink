@@ -3,6 +3,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {answerView, asSelector, browserLang, errorView, hashID, keepLang, reloadDone, reloadOnce} from '../src/view.js';
 import {ApiError} from '../src/api.js';
+import {loadLang} from '../src/i18n.js';
+
+await loadLang('en');
 
 test('two answers naming the same page get different keys, so the page redraws and drops its inputs', () => {
   const sent = {page: 'human-conversation', data: {Text: ''}, status: 200, lang: 'ko'};
