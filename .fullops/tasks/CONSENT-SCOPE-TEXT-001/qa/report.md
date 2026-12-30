@@ -28,7 +28,7 @@ README 두 언어의 도구 표에는 메모리와 파일 도구가 없어 두 �
 | `TestConsentNamesEveryTool` | 모든 원격 도구의 갈래가 두 언어 문구에 있고, 알림만 허용하는 동의에는 없다 |
 | `TestRemoteBothScopesHTTP` | 로그인 전 두 동의 화면이 각자 여는 것만 말한다 |
 | `TestNameReturnsToFriends` | 두 로그인 길이 친구 화면으로 돌아오고 바깥 주소는 버린다 |
-| `TestRemoteTextPostgres`가 든 통합 시험 묶음 84개 | 통과(일회용 Postgres·Redis) |
+| `TestRemoteOAuthHTTP`(Google 콜백에서 친구 화면 링크까지 확인)가 든 통합 시험 묶음 84개 | 통과(일회용 Postgres·Redis) |
 | `go test ./internal/relay`, 웹 시험 19개, 웹 빌드 | 통과 |
 
 기존 시험의 기대 값은 바꾸지 않았다. 웹 화면의 로그인 길은 가짜 API를 붙인 브라우저로 끝까지 눌러 보았다. 실제 Google 계정으로는 보지 못했다.
