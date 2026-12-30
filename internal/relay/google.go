@@ -244,7 +244,8 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	setCookie(w, sessionCookie, result.Session, int(sessionAbsolute/time.Second))
-	// A same-site click sends the Strict session; a redirect chain from Google may not.
+	// This page goes on by itself: a navigation it starts is same-site and sends the Strict session, which a redirect
+	// chain from Google may not. The button stays for a browser that does not refresh.
 	next := "/home"
 	if a.Friends {
 		next = "/home/friends"
@@ -258,7 +259,7 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 	if a.Remote != "" {
 		next = "/remote/consent/" + a.Remote
 	}
-	render(w, 200, "google-complete", map[string]any{"Title": "Google 로그인 확인 완료", "Notice": "신원을 확인했습니다. 계속해서 연결을 확인하세요.", "Next": next})
+	render(w, 200, "google-complete", map[string]any{"Title": "Google 로그인 확인 완료", "Notice": "신원을 확인했습니다. 계속해서 연결을 확인하세요.", "Next": next, "Refresh": next})
 }
 
 // connectFailure names why a Google login for a client connection failed (W-02) and whether choosing another account

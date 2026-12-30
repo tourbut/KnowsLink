@@ -2,7 +2,9 @@
 package relay
 
 import (
+	"encoding/json"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 )
@@ -79,6 +81,43 @@ func TestSharedRefusalsNameTheNextStep(t *testing.T) {
 		}
 		if en := tr("en", text); en == text || hangul.MatchString(en) {
 			t.Fatal("untranslated", code, en)
+		}
+	}
+}
+
+// An app shows the person what the sign-in endpoints answer, so each JSON refusal says the cause and the next step in
+// the only characters RFC 6749 section 5.2 lets an error_description hold.
+func TestOAuthRefusalSaysCauseAndNextStep(t *testing.T) {
+	s := &Service{} // no public origin: nothing is served yet
+	post := func(h func(w *httptest.ResponseRecorder)) string {
+		w := httptest.NewRecorder()
+		h(w)
+		var v map[string]string
+		if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil || len(v) != 2 || v["error_description"] == "" || v["error_description"] != oauthNext[v["error"]] {
+			t.Error("no next step", w.Code, w.Body)
+		}
+		return v["error"]
+	}
+	if got := post(func(w *httptest.ResponseRecorder) {
+		s.remoteRegister(w, httptest.NewRequest("POST", "/remote/oauth/register", strings.NewReader(`{}`)))
+	}); got != "temporarily_unavailable" {
+		t.Error("register", got)
+	}
+	if got := post(func(w *httptest.ResponseRecorder) {
+		s.remoteToken(w, httptest.NewRequest("POST", "/remote/oauth/token", nil))
+	}); got != "invalid_request" {
+		t.Error("token", got)
+	}
+	guide, err := os.ReadFile("../../web/src/mcp-guide.jsx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for code, text := range oauthNext {
+		if strings.ContainsFunc(text, func(r rune) bool { return r < ' ' || r > '~' || r == '"' || r == '\\' }) || strings.Count(text, ".") < 2 {
+			t.Error(code, text)
+		}
+		if !strings.Contains(string(guide), code) {
+			t.Error("the web guide does not explain", code)
 		}
 	}
 }

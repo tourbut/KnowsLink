@@ -35,6 +35,7 @@ func TestRemoteRefusalSaysWhatToDoNext(t *testing.T) {
 		{"knowslink_send", `{"to":"orca","text":"MARKER","idempotency_key":"0123456789abcdeX","reply_to":"` + absent + `"}`, "sender_not_allowed", "leave reply_to out"},
 		{"knowslink_send", `{"to":"orca","text":"MARKER","idempotency_key":"0123456789abcdef"}`, "idempotency_conflict", "Use a new key"},
 		{"knowslink_send", `{"to":"orca","kind":"orca.task.v1","body":{"text":"MARKER"},"idempotency_key":"0123456789abcdeX"}`, "approval_required", "web My agents page"},
+		{"knowslink_status", `{"MARKER":1}`, "invalid_schema", "takes no arguments"},
 		{"knowslink_ack", `{"id":"MARKER"}`, "invalid_schema", "knowslink_receive"},
 		{"knowslink_memory_save", `{"scope":"MARKER","text":"x"}`, "invalid_schema", "user or agent"},
 		{"knowslink_memory_save", `{"scope":"user","text":"MARKER` + strings.Repeat("x", int(DefaultMemoryLimits.ItemBytes)) + `"}`, "memory_too_large", "Shorten it"},

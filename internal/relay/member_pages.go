@@ -29,7 +29,7 @@ button,.button{display:inline-flex;align-items:center;justify-content:center;min
 
 const memberSource = `
 {{define "lang-nav"}}{{if .LangSaved}}<span class="lang">{{if eq lang "en"}}English{{else}}한국어{{end}}<span aria-hidden="true">·</span><a href="/home/account#language">설정에서 변경</a></span>{{else}}<nav class="lang" aria-label="언어"><a href="/lang/ko?back={{or .Here "/"}}" lang="ko"{{if eq lang "ko"}} aria-current="true"{{end}}>한국어</a><span aria-hidden="true">/</span><a href="/lang/en?back={{or .Here "/"}}" lang="en"{{if eq lang "en"}} aria-current="true"{{end}}>English</a></nav>{{end}}{{end}}
-{{define "head"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{{.Title}} · KnowsLink</title>` + memberStyle + `
+{{define "head"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width">{{if .Refresh}}<meta http-equiv="refresh" content="0;url={{.Refresh}}">{{end}}<title>{{.Title}} · KnowsLink</title>` + memberStyle + `
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top"><span class="brand">KnowsLink</span>{{if .Member}}<a href="/home/account">설정</a><form method="post" action="/auth/logout"><button class="link">로그아웃</button></form>{{else if .Here}}{{template "lang-nav" .}}{{end}}</header>{{end}}
 {{define "intro"}}<h1>{{.Title}}</h1>

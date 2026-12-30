@@ -30,3 +30,6 @@ a:not([class]):focus-visible,.skip:focus{outline:2px solid var(--color-accent);o
 /* Numbered MCP client steps (mcp-guide.jsx, landing and member guide); a copy block sits under its step. */
 .mcp-steps{margin:0;padding-left:var(--spacing-5);list-style:decimal;display:grid;gap:var(--spacing-3);max-width:80ch}
 .mcp-steps>li>*{min-width:0}
+.mcp-stuck{margin:0;display:grid;gap:var(--spacing-3);max-width:80ch}
+.mcp-stuck dd{margin:var(--spacing-1) 0 0}
+.mcp-stuck dt,.mcp-stuck dd{overflow-wrap:anywhere}

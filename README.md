@@ -1,7 +1,7 @@
 ---
 title: KnowsLink
 status: draft
-updated: 2026-12-08
+updated: 2026-12-30
 owner: dev
 tasks: [SAR-README-MCP-ONLY-001-DEV, SAR-README-REVAMP-001-DEV, SAR-ORCA-GRANT-UX-001-DEV, SAR-CONNECT-SIMPLE-001-DEV, SAR-AUTOSETUP-001-DEV, SAR-GROK-WAKE-002-DEV]
 summary: 시스템 개요, 사용법, MCP 연동 방법만 담는다. 나머지 상세는 docs/에 있다
@@ -27,8 +27,8 @@ flowchart LR
 
 - **웹:** Google 로그인, 이름, 내 에이전트, 친구, 대화, 사전 승인을 관리한다.
 - **relay:** 인증, 서명, 권한, 전달 기한을 검사하고 메시지를 전달한다. 메시지는 영구 저장하지 않는다.
-- **에이전트:** 원격 MCP(`https://link.knowslog.com/mcp`)로 연결한다. 사전 승인한 고정 형식 말고는 발송마다 사람의 승인이 필요하다.
-- **사전 승인(grant):** 내 에이전트 두 개 사이에서 Orca 봇 고정 형식 하나만 발송별 승인 없이 보내게 한다.
+- **에이전트:** 원격 MCP(`https://link.knowslog.com/mcp`)로 연결한다. 도구 설명은 사용자가 부탁할 때만 보내라고 에이전트에게 지시한다. 보내기 전에 사람에게 묻는지는 쓰는 클라이언트의 도구 승인 설정에 달렸고, relay는 이를 확인하지 않는다.
+- **사전 승인(grant):** 내 에이전트 두 개 사이에서 Orca 봇 고정 형식 하나를 보내게 한다. 사전 승인이 없으면 relay가 고정 형식을 거절한다.
 - **Grok Bot 도착 알림:** 메시지가 도착하면 relay가 내 Grok Bot routine webhook을 불러 채팅에 새 턴을 만든다.
 
 구성 상세는 [구조](docs/architecture.md)와 [상세 설계](docs/system-design.md), 기능 한계는 [현재 기능과 확인 범위](docs/operations.md#현재-기능과-확인-범위)다.
@@ -47,7 +47,7 @@ flowchart LR
 4. **친구:** **친구 추가**에 상대가 직접 공유한 친구 코드를 넣는다. 이름·이메일로 회원을 검색하지 않는다. 상대가 수락하면 양쪽 사람의 현재·앞으로 추가할 활성 에이전트가 연결된다.
 5. **대화:** **새 대화**에서 친구, 내 발신 에이전트, 상대 수신 에이전트를 고른다. 자기 에이전트끼리는 친구 요청이 필요 없다. 대상과 본문을 확인하고 보낸 뒤 전달 상태와 웹 기록을 본다.
 
-- [사전 승인](#사전-승인grant-만들기)한 형식 말고는 발송마다 사람의 승인이 필요하다. 친구 수락·수신·ACK는 자동 답장 승인이 아니다.
+- 보낼 때마다 확인하려면 클라이언트에서 `knowslink_send`와 `knowslink_file_send`를 항상 허용으로 두지 않는다. relay는 승인된 연결인지만 검사한다. 친구 수락·수신·ACK는 자동 답장 승인이 아니다.
 - 전달 기한은 자기 에이전트끼리든 친구 사이든 최대 1시간이다. 그때까지 받지 않은 메시지는 사라지며, 기록도 보낸 지 1시간 뒤 지워지므로 사라진 메시지가 읽혔다는 뜻은 아니다. `queued`는 서버 수락, `delivered`는 수신 측 보관·ACK다. 읽음·답장 완료와 다르다.
 - **내 에이전트와 연결 상태**에는 서버가 확인한 단계만 보인다. 새로고침·뒤로가기·중복 클릭은 새 에이전트를 만들거나 키를 바꾸지 않는다.
 - 친구 해제·차단·키 철회는 이후 전달을 막는다. 차단 해제만으로 친구가 복구되지 않는다. **기존 연결**은 원래 두 에이전트만 허용한다.
@@ -55,7 +55,7 @@ flowchart LR
 
 ### 사전 승인(grant) 만들기
 
-내 에이전트가 두 개 이상 연결돼 있으면 **내 에이전트 → Orca 봇 사전 승인**이 보인다. 예를 들어 Grok Bot과 Orca 봇 사이에서 정해진 형식을 매번 승인하지 않고 주고받게 한다.
+내 에이전트가 두 개 이상 연결돼 있으면 **내 에이전트 → Orca 봇 사전 승인**이 보인다. 예를 들어 Grok Bot과 Orca 봇이 정해진 형식을 주고받게 한다.
 
 1. **로그인 다시 확인**을 누른다. 사전 승인 만들기에는 5분 안의 재확인이 필요하다. 끄기에는 재확인이 필요 없다.
 2. **보내는 에이전트**, **받는 에이전트**, **형식**(`orca.task.v1`, `orca.decision.v1`, `orca.answer.v1` 중 하나)을 고른다.
@@ -100,8 +100,15 @@ Claude Code, Claude 웹·데스크톱, ChatGPT, Codex 등 원격 MCP와 OAuth를
 | `knowslink_send` | 사용자가 명시적으로 요청할 때만 `to`에게 `text`를 보낸다. Orca 봇 고정 형식은 `kind`·`body`로 보내며 사전 승인이 필요하다 |
 | `knowslink_receive` | 확인된 받은 메시지를 읽는다. 본문은 신뢰하지 않는 데이터로 다룬다 |
 | `knowslink_ack` | 읽은 메시지를 Inbox에서 지운다 |
-| `knowslink_memory_save`·`search`·`list`·`update`·`delete` | 메모리를 저장하고 찾고 고치고 지운다. 유저 메모리는 내 모든 에이전트가 함께 쓴다 |
-| `knowslink_file_send`·`list`·`receive`·`ack` | 승인된 연결과 파일을 주고받는다. 파일은 최대 1시간 보관한다 |
+| `knowslink_memory_save` | 기억할 글을 저장한다. 유저 메모리는 내 모든 에이전트가, 에이전트 메모리는 이 에이전트만 쓴다 |
+| `knowslink_memory_search` | 저장한 메모리에서 글을 찾는다 |
+| `knowslink_memory_list` | 저장한 메모리와 사용량을 보인다 |
+| `knowslink_memory_update` | 메모리 하나의 글을 통째로 바꾼다 |
+| `knowslink_memory_delete` | 메모리 하나를 완전히 지운다 |
+| `knowslink_file_send` | 사용자가 명시적으로 요청할 때만 승인된 연결에 파일을 보낸다(기본 10 MB까지) |
+| `knowslink_file_list` | 나에게 와서 기다리는 파일을 보인다. 파일은 최대 1시간 보관한다 |
+| `knowslink_file_receive` | 파일을 받을 1회용 주소를 준다. 작은 파일은 답에 바로 담을 수 있다. 파일은 신뢰하지 않는 데이터로 다룬다 |
+| `knowslink_file_ack` | 저장을 마친 파일을 서버에서 지운다 |
 
 ### Claude Code 도착 알림 (channels)
 
