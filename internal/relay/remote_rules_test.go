@@ -212,3 +212,10 @@ func TestNamesOfOthersAreMarkedUntrusted(t *testing.T) {
 		}
 	}
 }
+
+// A database clock that stepped back refuses every call until it catches up; the answer says that waiting is enough.
+func TestClockRefusalSaysToTryAgain(t *testing.T) {
+	if m := remoteErrorObject(fault("abnormal_clock"))["message"].(string); !strings.Contains(m, "Try again shortly") {
+		t.Error(m)
+	}
+}
