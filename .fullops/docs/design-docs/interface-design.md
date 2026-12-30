@@ -315,7 +315,7 @@ GET `/`는 익명과 유효 세션 모두 서비스 안내 HTML을 200으로 반
 
 ## SAR-HUMAN-PEER-001 DEV 후보
 
-모든 새 회원 경로는 기존 세션·Origin/Fetch-Site·no-store·CSP·공유 HTTP/rate 제어를 사용한다. 이름이 없는 회원의 새 제품 화면은 `/home/name`으로 이동한다. `/home/legacy`는 기존 정확한 endpoint 관계 관리용이다.
+모든 새 회원 경로는 기존 세션·Origin/Fetch-Site·no-store·CSP·공유 HTTP/rate 제어를 사용한다. 이름이 없는 회원의 새 제품 화면은 `/home/name`으로 이동한다. `/home/friends`에서 왔으면 `?next=friends`를 붙이고 저장 뒤 `/home/friends`로 돌아간다. 다른 `next` 값은 버리고 `/home`으로 간다. `/home/legacy`는 기존 정확한 endpoint 관계 관리용이다.
 
 | 경로 | 계약 |
 |---|---|

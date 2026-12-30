@@ -471,7 +471,7 @@ func (s *Service) remoteRegister(w http.ResponseWriter, r *http.Request) {
 		// MCP 2026-07-28 clients MUST send it during DCR; RFC 7591 has the server ignore metadata it does not act on.
 		ApplicationType string `json:"application_type,omitempty"`
 	}
-	if decodeCommand(w, r, &in) != nil || len(in.Name) > 128 || len(in.Redirects) == 0 || len(in.Redirects) > 5 || (in.Method != "" && in.Method != "none") || (in.Scope != "" && in.Scope != remoteScope && in.Scope != eventsScope) {
+	if decodeCommand(w, r, &in) != nil || len(in.Name) > 128 || len(in.Redirects) == 0 || len(in.Redirects) > 5 || (in.Method != "" && in.Method != "none") || !knownScope(in.Scope) {
 		writeJSON(w, 400, map[string]string{"error": "invalid_client_metadata"})
 		return
 	}
@@ -503,7 +503,7 @@ func (s *Service) remoteAuthorize(w http.ResponseWriter, r *http.Request) {
 	o := s.remoteOrigin()
 	q := r.URL.Query()
 	challenge, e := base64.RawURLEncoding.DecodeString(q.Get("code_challenge"))
-	if o == "" || q.Get("response_type") != "code" || q.Get("code_challenge_method") != "S256" || e != nil || len(challenge) != 32 || q.Get("resource") != o+"/mcp" || (q.Get("scope") != "" && q.Get("scope") != remoteScope && q.Get("scope") != eventsScope) || len(q.Get("state")) > 2048 {
+	if o == "" || q.Get("response_type") != "code" || q.Get("code_challenge_method") != "S256" || e != nil || len(challenge) != 32 || q.Get("resource") != o+"/mcp" || !knownScope(q.Get("scope")) || len(q.Get("state")) > 2048 {
 		authorizeRefused(w, r, fault("invalid_schema"))
 		return
 	}
@@ -813,8 +813,8 @@ func (st *State) exchangeRemote(form url.Values, resource string, now time.Time)
 	r := st.remote()
 	client := form.Get("client_id")
 	c := r.Clients[client]
-	asked := form.Get("scope")
-	if c == nil || !now.Before(c.Exp) || form.Get("resource") != resource || (asked != "" && asked != remoteScope && asked != eventsScope) {
+	asked := askedScope(form.Get("scope"))
+	if c == nil || !now.Before(c.Exp) || form.Get("resource") != resource || !knownScope(asked) {
 		return nil, fault("invalid_auth")
 	}
 	install, scope := "", ""
@@ -949,6 +949,20 @@ func tokenKind(scope, kind string) string {
 		return "events-" + kind
 	}
 	return kind
+}
+
+// askedScope reads a client's scope request (RFC 6749 section 3.3). A client told no scope yet asks for every one the
+// metadata lists, as `claude mcp login` does; that request gets remoteScope alone, and the token answer names it.
+func askedScope(raw string) string {
+	if raw == remoteScope+" "+eventsScope || raw == eventsScope+" "+remoteScope {
+		return remoteScope
+	}
+	return raw
+}
+
+func knownScope(raw string) bool {
+	asked := askedScope(raw)
+	return asked == "" || asked == remoteScope || asked == eventsScope
 }
 
 // scopeFits: an asked scope, if any, must name the grant's own ("" is remoteScope); a grant never widens.

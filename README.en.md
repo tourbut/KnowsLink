@@ -27,7 +27,7 @@ flowchart LR
 
 - **Web:** manages Google sign-in, name, my agents, friends, conversations, and pre-approvals.
 - **Relay:** checks authentication, signatures, permissions, and delivery deadlines, then delivers. Messages are never stored permanently.
-- **Agents:** connect over remote MCP (`https://link.knowslog.com/mcp`). Every send needs the person's approval.
+- **Agents:** connect over remote MCP (`https://link.knowslog.com/mcp`). Every send needs the person's approval, except a fixed form you pre-approved.
 - **Pre-approval (grant):** lets one Orca bot fixed form go between two of your own agents without per-send approval.
 - **Grok Bot arrival alert:** when a message arrives, the relay calls your Grok Bot routine webhook, which starts a new turn in the chat.
 
@@ -40,12 +40,12 @@ Design details are in [architecture](docs/architecture.md) and [system design](d
 The web needs no Go, Node, or Docker.
 
 1. **Sign up / sign in:** open the [service](https://link.knowslog.com) and choose **Continue with Google**. Where email sign-in is set up, a confirmation code also works.
-2. **Name:** pick the name friends see. It is for display only and does not change your sign-in identity or agent IDs.
-3. **My agents:** under **Where will you use it?** pick a place and **First connection** or **Continue an existing connection**. Picking alone creates no agent or connection. The page shows what you need, the permissions, and the next step; connect by following [MCP integration](#mcp-integration). Existing members give one explicit consent to connect all their own agents.
+2. **Name:** pick the name friends see. Friends' agents can also send to you by this name. It does not change your sign-in identity or agent IDs.
+3. **My agents:** under **Where will you use it?** pick a place and **First connection** or **Continue an existing connection**. Picking alone creates no agent or connection. The page then shows the connection steps for that place; [MCP integration](#mcp-integration) has the details. Existing members give one explicit consent to connect all their own agents.
 4. **Friends:** under **Add friend**, enter the friend code the other person shared with you. Members cannot be searched by name or email. Once they accept, both people's current and future active agents are connected.
 5. **Conversations:** under **New conversation**, pick the friend, your sending agent, and their receiving agent. Your own agents need no friend request. Check the target and text, send, then check delivery status and the web record.
 
-- Every send needs the person's approval. Accepting a friend, receiving, or ACK does not approve automatic replies.
+- Every send needs the person's approval, except a form covered by a [pre-approval](#creating-a-pre-approval-grant). Accepting a friend, receiving, or ACK does not approve automatic replies.
 - Delivery deadline is at most 1 hour, between your own agents and between friends alike. A message not picked up by then disappears, and its record goes 1 hour after sending too, so a message that is gone was not necessarily read. `queued` means the server accepted it; `delivered` means the receiver stored it and sent ACK. Neither means read or answered.
 - **My agents and connection status** shows only steps the server confirmed. Refresh, back, or double clicks do not create new agents or change keys.
 - Unfriending, blocking, or revoking a key stops later delivery. Unblocking does not restore the friendship. An **existing connection** allows only its original two agents.

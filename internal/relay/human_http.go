@@ -227,7 +227,7 @@ func (st *State) humanView(id string, session *Session, path string, r *http.Req
 	case "home":
 		v["Title"] = "홈"
 	case "name":
-		v["Title"] = "내 이름"
+		v["Title"], v["Next"] = "내 이름", nameNext(r)
 	case "account":
 		v["Title"], v["Section"] = "설정", "account"
 	case "agents":
@@ -407,6 +407,15 @@ func humanClock(t, now time.Time, lang string) string {
 	return prefix + part + t.Format("3:04")
 }
 
+// nameNext is where a first-time member was going when asked for a name: the friends page, or "" for home. Any other
+// value reads as "", so the form never sends a member to an address from the URL.
+func nameNext(r *http.Request) string {
+	if r.FormValue("next") == "friends" {
+		return "friends"
+	}
+	return ""
+}
+
 func (s *Service) humanPage(path string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		v, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
@@ -415,6 +424,9 @@ func (s *Service) humanPage(path string) http.HandlerFunc {
 				return nil, e
 			}
 			if st.Members[id].Name == "" && path != "name" {
+				if path == "friends" {
+					return "/home/name?next=friends", nil
+				}
 				return "/home/name", nil
 			}
 			v, e := st.humanView(id, session, path, r, now)
@@ -465,9 +477,12 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 				name, ok := validName(r.FormValue("name"))
 				if !ok {
 					problem, kept := nameRefusal(r.FormValue("name"))
-					return map[string]any{"Title": "내 이름", "Name": kept, "Problem": problem}, nil
+					return map[string]any{"Title": "내 이름", "Name": kept, "Problem": problem, "Next": nameNext(r)}, nil
 				}
 				m.Name = name
+				if nameNext(r) == "friends" {
+					return "/home/friends", nil
+				}
 				return "/home", nil
 			case "agent-name":
 				a := st.Agents[r.FormValue("agent")]
