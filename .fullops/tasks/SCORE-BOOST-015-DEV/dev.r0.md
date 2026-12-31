@@ -38,8 +38,8 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 위 세 자리와 `.fullops/docs/design-docs/interface-design.md`의 같은 설명을 맞춘다. 로컬 어댑터의 파일 받기 도구(`adapters/src/mcp-files.ts:104`)도 이름을 짚지 않으면 같은 말을 짧게 넣는다. 그때 기존 시험이나 배포 묶음의 기대 값이 걸리면 어댑터는 그대로 두고 보고서에 적는다.
-- [ ] 도구 목록의 크기를 앞뒤로 적는다.
+- [x] 위 세 자리와 `.fullops/docs/design-docs/interface-design.md`의 같은 설명을 맞춘다. 로컬 어댑터의 파일 받기 도구(`adapters/src/mcp-files.ts:104`)도 이름을 짚지 않으면 같은 말을 짧게 넣는다. 그때 기존 시험이나 배포 묶음의 기대 값이 걸리면 어댑터는 그대로 두고 보고서에 적는다.
+- [x] 도구 목록의 크기를 앞뒤로 적는다.
 - 건드리지 않는 자리: README 둘, `docs/`, `web/`, 번역 파일(SCORE-BOOST-013-WEB이 고친다)
 
 ## 완료 기준과 검증
