@@ -26,27 +26,13 @@ summary: "서버 HTML(길 1)은 8f p75를 2,072ms에서 1,040ms로 줄여 1,800m
 
 ## 길 1: 서버가 첫 화면 HTML을 준다
 
-- **시제품** (`p1-ssr` 브랜치, 5파일 +30 −7)
-  - `ssr.jsx`가 `renderToString`으로 화면을 그린다.
-  - `App({initial})`은 받은 화면을 그대로 쓰고 다시 묻지 않는다.
-  - `mount.jsx`는 `#kl-view`가 있으면 `hydrateRoot`를 부르고, `main.jsx`는 그때 prefetch를 하지 않는다.
-  - SSR 빌드에는 `ssr.noExternal`을 준다. 새 의존성은 없다.
-  - Astryx는 Node에서 그대로 그려진다.
+- **시제품** (`p1-ssr`, 5파일 +30 −7, 새 의존성 없음): `ssr.jsx`가 `renderToString`으로 그리고, `App({initial})`은 받은 화면을 다시 묻지 않으며, `mount.jsx`는 `#kl-view`가 있으면 `hydrateRoot`를 부른다(그때 `main.jsx`는 prefetch하지 않음). SSR 빌드는 `ssr.noExternal`. Astryx는 Node에서 그대로 그려진다.
 - **줄어드는 시간:** 첫 화면 -1,032ms, 홈 -1,032ms. 그리기는 HTML과 CSS(약 38KB)만 기다린다.
 - **동작 시작:** JS는 그대로라, 단추가 동작하는 때는 지금 그리는 때와 같은 약 2.0~2.1초다. 그 사이 약 1초 동안은 링크(`<a href>`)만 브라우저 이동으로 동작하고 단추는 반응하지 않는다.
-- **hydrate 뒤 바뀌는 것** (시제품에서 본 것)
-  - 서버는 넓은 화면의 TopNav를 그리고, 390px 브라우저는 hydrate 뒤 휴대폰 메뉴로 바꾼다. 첫 화면의 "로그인"이 메뉴 안으로 들어가고, 홈의 "KnowsLink" 표지가 사라진다. 그래서 글이 바뀌고 CLS가 0.05(첫 화면)·0.048(홈)로 나왔다(좋음 0.1 안).
-  - 제품으로 만들려면 TopNav를 CSS(미디어·컨테이너 쿼리)만으로 바꾸거나, 서버가 휴대폰 판을 먼저 그려야 한다.
+- **hydrate 뒤 바뀌는 것:** 서버는 넓은 TopNav를 그리고, 390px 브라우저는 hydrate 뒤 휴대폰 메뉴로 바꾼다(첫 화면 "로그인"이 메뉴로 들어가고 홈의 "KnowsLink" 표지가 사라짐). 글이 바뀌고 CLS 0.05·0.048(좋음 0.1 안). 제품에서는 TopNav를 CSS(미디어·컨테이너 쿼리)만으로 바꾸거나 휴대폰 판을 먼저 그려야 한다.
 - **hydrate 오류:** 첫 화면에서 React #419가 한 번 난다. 서버가 끝내지 못한 Suspense 경계 하나를 브라우저가 다시 그린다. 어느 부품인지는 찾지 않았다. 홈은 오류 0이다.
-- **보안: CSP**
-  - 자료는 `<script type="application/json">`에 넣어 실행되지 않으므로 `script-src 'self'`에 걸리지 않는다.
-  - 첫 화면 HTML에 Astryx가 넣은 `style="--x-…"` 5개가 `style-src 'self'`에 막힌다(`style-src-attr` 위반). hydrate는 속성을 다시 쓰지 않으므로 그 폭·넘침 값은 끝까지 빠진다.
-  - 고치려면 `style-src-attr 'unsafe-inline'`을 열거나, hydrate 뒤 스타일을 다시 넣어야 한다. 앞의 것은 보안 판단이 필요하다.
-  - `style-src-elem` 위반(CodeBlock)은 기준에도 있다.
-- **보안: 로그인 전후**
-  - 홈 HTML에는 친구 코드, 가린 이메일, 한 번 쓰는 `Attempt` 토큰이 들어간다. 그래서 `Cache-Control: no-store`, `Vary: Cookie, Accept-Language`, 세션 확인(`boundedHTTP`)을 거쳐야 한다.
-  - 지금 셸은 누구에게나 같은 `no-cache` 바이트이고 세션을 읽지 않는다.
-  - 출력 이스케이프: 글은 React가 이스케이프한다. JSON 블록은 `<`, `>`, `&`를 `\u003c` 등으로 바꿔야 한다(Go `json.Marshal` 기본값).
+- **보안: CSP.** 자료는 `<script type="application/json">`이라 실행되지 않아 `script-src 'self'`에 걸리지 않는다. 첫 화면 HTML의 Astryx `style="--x-…"` 5개는 `style-src 'self'`에 막히고(`style-src-attr` 위반), hydrate가 속성을 다시 쓰지 않아 그 폭·넘침 값이 끝까지 빠진다. `style-src-attr 'unsafe-inline'`을 열거나(보안 판단 필요) hydrate 뒤 다시 넣어야 한다. `style-src-elem`(CodeBlock)은 기준에도 있다.
+- **보안: 로그인 전후.** 홈 HTML에는 친구 코드, 가린 이메일, 한 번 쓰는 `Attempt` 토큰이 들어가므로 `Cache-Control: no-store`, `Vary: Cookie, Accept-Language`, 세션 확인(`boundedHTTP`)이 필요하다. 지금 셸은 누구에게나 같은 `no-cache` 바이트이고 세션을 읽지 않는다. 글은 React가 이스케이프하고, JSON 블록은 `<`, `>`, `&`를 `\u003c` 등으로 바꿔야 한다(Go `json.Marshal` 기본값).
 - **접근성:** 같은 DOM을 hydrate하므로 초점과 낭독 순서는 같다. 단, 위의 TopNav 전환 때 메뉴가 바뀌고, 동작하기 전 1초 동안 단추가 반응하지 않는다.
 - **걸리는 기존 시험:** `TestWebUI`(web_ui_test.go). 셸 본문이 고정 바이트이고 `/`, `/home/*`가 `no-cache`라고 단정하므로 깨진다. verify.py `webui`는 `id="root"`, 모듈 스크립트, CSP만 보므로 통과할 것이다. `web/test`는 index·mount를 보지 않는다(`node --test web/test/*.test.js` 35/35 통과).
 - **주의:** 시제품 `mount.jsx`가 화면 묶음과 i18n을 정적으로 불러와 chunk가 40개에서 61개로 바뀌었다. 그래서 HTML 없이 셸만 받는 경로가 2,120에서 2,236ms로 느려졌다(공식 값). 제품에서는 그 경로의 묶음을 지금대로 둬야 한다.
@@ -61,12 +47,8 @@ summary: "서버 HTML(길 1)은 8f p75를 2,072ms에서 1,040ms로 줄여 1,800m
 - **시제품** (`p2-slim` 브랜치, 4파일 +34 −1): 빌드에서 바꿔치기한다. vite 플러그인이 `Tooltip/useTooltip.js`와 `Tooltip/Tooltip.js`를 빈 판으로, `intl-messageformat`을 `{이름}`만 채우는 판으로 바꾼다. 라이브러리 자체는 고치지 않았다. JS gzip 합은 446.8에서 434.2KB가 된다.
 - **떼지 못한 것:** Layer·motion·keyboard는 TabList(useKeyboardHint, useFocusTrap), FieldLabel→InfoTip, TopNav→MobileNav·Popover, 누름 효과가 따로 불러서 남는다. 이것들은 첫 화면과 홈이 실제로 쓴다(휴대폰 메뉴, 탭).
 - **줄어드는 시간:** 첫 화면 -52ms, 홈 -116ms. p75는 2,120에서 2,068ms다.
-- **접근성에서 잃는 것**
-  - CodeBlock 복사 단추의 "코드 복사" 도움말과 `aria-describedby`(첫 화면, MCP 안내)
-  - 잘린 단추·링크 글을 키보드 초점 때 다 보여 주는 도움말(모든 화면)
-  - 입력 칸·체크박스·선택기의 도움말(에이전트, 연결, 대화 화면)
-- **보안:** 바뀌는 것이 없다.
-- **그 밖에 잃는 것:** 다른 화면의 ICU 복수형·select 글이 깨진다. 제품에서는 해석기를 늦게 불러야 한다.
+- **접근성에서 잃는 것:** CodeBlock 복사 단추의 "코드 복사" 도움말과 `aria-describedby`(첫 화면, MCP 안내), 잘린 단추·링크 글을 초점 때 보여 주는 도움말(모든 화면), 입력 칸·체크박스·선택기 도움말(에이전트, 연결, 대화).
+- **보안:** 바뀌는 것이 없다. **그 밖에 잃는 것:** 다른 화면의 ICU 복수형·select 글이 깨진다. 제품에서는 해석기를 늦게 불러야 한다.
 - **판을 올릴 때의 부담:** 바꿔치기는 패키지가 공개하지 않은 dist 경로에 기대므로, 판을 올릴 때마다 다시 확인해야 한다(`layer-rules.js`와 같은 위험).
 - **걸리는 기존 시험:** 없다. `node --test web/test/*.test.js`가 35/35 통과하고, 공식 8b·8c도 24/24 통과한다. 시험이 원본만 읽으므로 빌드 바꿔치기는 시험으로 잡히지 않는다.
 - **권함:** 하지 않는다. 혼자서는 1,800ms에 못 닿고, 길 1과 함께 해도 50ms뿐이다.
