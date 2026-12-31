@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-005-WEB",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "할 일, 완료 기준, 지킬 조건이 중계 지시와 채점 근거로 분명하고 화면 역할 안에서 끝난다",
+  "request_file": ".fullops/local/req-005w.md",
+  "request_sha256": "019e4b664c4dcd3e9f190698539ec02bb5dfa966823d1ff95d5a2b47ba6b6419",
+  "tuples": {
+    "reviewer": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    },
+    "web": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1798687482,
+  "asked_at": 1798687428,
+  "history": []
+}
