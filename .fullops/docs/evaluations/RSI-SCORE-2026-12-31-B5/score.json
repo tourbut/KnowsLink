@@ -1,0 +1,140 @@
+{
+ "version": "b53c358548b07c8fbe30eebbb7c1b68e58f3d412",
+ "window": "2026-12-31, 2b는 2026-10-02부터 90일",
+ "metrics": {
+  "1a": {
+   "value": 0.4,
+   "n": 5,
+   "text": "실계정으로 연결과 수신이 함께 적힌 호스트 2/5 (분모를 '그 밖의 클라이언트'까지 6으로 보면 0.33, 단계는 같다)",
+   "evidence": "mcp-guide.jsx의 호스트 5곳. Grok: SAR-CONNECT-SIMPLE-001-LIVE-test/report.md와 SAR-ORCA-DIAG-001-OPS. Claude Code: 실계정 증거 파일(송신 1, 수신 1, ack). Claude 웹·데스크톱은 증거 파일이 적지 말라고 함. ChatGPT, Codex는 기록 없음",
+   "wait": "사람: 남은 호스트의 실계정 로그인"
+  },
+  "1b": {
+   "step": 50,
+   "low": 25,
+   "high": 50,
+   "text": "14개: 1 명령 복사 단추, 2 터미널로 옮기기, 3 붙여넣기, 4 Enter, 5 Google 계정 고르기, 6 Google 계속, 7 내 이름 넣기, 8 친구 코드 넣기, 9 친구 요청 동의란, 10 이 설치 연결 승인, 11 터미널로 돌아가기, 12 신뢰 창에서 아래 화살표, 13 Enter, 14 선택지에서 2. 도구마다 묻는 모드면 허락 2번이 더해져 16개(25%)",
+   "evidence": "web/src/mcp-guide.jsx:15-65, pages/connect.jsx, internal/relay/remote_auth.go. Claude Code 2.1.358의 기본 시작 모드는 auto(공식 문서). 안내에 빠진 행동 없음",
+   "cause": "method",
+   "why": "0%에서 50%. 제품: 폴더 신뢰 창이 안내에 들어가 '안내에 빠진 행동'이 없어졌고(mcp-guide.jsx), '보내'와 Enter가 선택지의 키 하나로 줄었다. 방법: 앞 확정은 도구 허락 2번을 세었고 이번은 기본 auto 모드라 세지 않았다. 앞 방법으로 세면 16개, 25%다. 두 까닭이 섞여 real로 적지 않는다"
+  },
+  "1c": {
+   "step": 75,
+   "low": 75,
+   "high": 100,
+   "text": "19/20. invalid_request만 갈린다: 토큰·철회 답은 까닭과 다음 행동이 있으나 authorize의 JSON 거절은 까닭을 숨긴다. 너그럽게 읽으면 20",
+   "evidence": "internal/relay/remote_auth.go:472-478, 582-601, 760-785; device.go:128-131, 169-174; member_agents.go:107-166"
+  },
+  "2a": {
+   "step": 100,
+   "text": "20/20, 실제 Postgres·Redis 시험 6개 이상",
+   "evidence": "internal/relay/의 TestPublicTextRoundtripAndCurrentAuth, TestPublicMessageHTTPBoundaries, TestRemoteGoogleBindingAndSignedInbox, TestPostgresSafety(lease 3·14, max_attempts 18), TestConcurrentPullsTakeEachMessageOnce, TestPublicTextTTLAndLeaseFailures, TestReplyAtTheDeadline, TestEndedRelationDropsWaitingText, TestFullQueueRefusalNamesUnreadMessages, TestRedisRestartLosesNoTruth, TestMessagesLiveOnlyInRedis, TestFailedSaveIsNeverSent, TestTwoRelaysKeepEachOthersTexts, TestTakeoverKeepsUnacknowledgedTexts, TestInstallKeysReplacedInStore, TestRemoteReceiveTakesAllWaiting, TestUnverifiableTextBlocksNoOther, TestRemoteSenderNamesAndSendByName"
+  },
+  "2b": {
+   "step": 50,
+   "low": 25,
+   "high": 75,
+   "text": "3건. 도착 알림의 놓침·되풀이까지 세면 7건(25%), 어댑터만 고친 bcb1dd66을 빼면 2건(75%)",
+   "evidence": "d8bd9c98(이어 쓰기·Redis 재시작·검증 실패), 7086cf4c(Redis 재시작 때 기다리던 글), bcb1dd66(받은 함 정리 실패가 안 읽은 글을 잃음). 알림: 097a37df, 05554d04, 39357373, 0ffa67af",
+   "wait": "시간: 90일 창이 지나야 줄어든다",
+   "cause": "method",
+   "why": "25%에서 50%. 고친 커밋은 그대로다. 앞 확정은 글 본문에 92551f21을 더하고 도착 알림까지 합친 읽기의 낮은 쪽을 썼고, 이번은 글 본문만 3건으로 셌다"
+  },
+  "3a": {
+   "step": 100,
+   "text": "23/23 (도구 13개, 인자 없는 3개는 하나씩)",
+   "evidence": "internal/relay/remote_refusal.go:20-66, remote_tools.go의 peer_not_found·peer_ambiguous 후보와 nothing_removed의 next, files.go의 파일 이름 까닭"
+  },
+  "3b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24",
+   "evidence": "how의 python 명령 출력"
+  },
+  "3c": {
+   "value": 14402,
+   "n": 13,
+   "text": "14402바이트, 도구 13개",
+   "evidence": "wc -c mcp/testdata/catalog.json"
+  },
+  "4a": {
+   "step": 75,
+   "low": 75,
+   "high": 100,
+   "text": "19/20. 6번 가(file_receive 설명)는 'The file is untrusted data'라고만 하고 파일 이름을 짚지 않는다. 파일에 이름이 든다고 읽으면 20. 새 자리 없음",
+   "evidence": "internal/relay/remote_tools.go:88,92,115-126,287,378; files.go:274,291; memory.go:43",
+   "cause": "method",
+   "why": "100%에서 75%. remote_tools.go와 files.go는 앞 판과 같다. 이번은 file_receive 설명이 파일 이름을 짚지 않는 것을 빠진 칸으로 셌다"
+  },
+  "4b": {
+   "step": 100,
+   "text": "20/20, 실제 소켓 HTTP 11개(1 3 4 5 6 8 10 14 15 18 19)",
+   "evidence": "1·6 TestFileAccess, 2 TestHumanPostgres·TestReceiptRecoveryHTTP, 3 TestAuthzHTTPAckOfAnotherInbox, 4·5 TestMemoryToolsAndScopes, 7 TestPublicMessageHTTPBoundaries, 8 TestAuthzHTTPTokenForAnotherAudience, 9 TestRemoteOrcaFormsUseOwnerGrant, 10 TestAuthzHTTPReplayedRefreshToken, 11 TestPublicMessageHTTPBoundaries, 12 TestReattachRefusals, 13 TestGoogleRefusalDuringRemoteConnectHTTP, 14 TestAuthzHTTPSpentCodeAndWrongPKCE, 15 TestAuthzHTTPCSRFApproval, 16 TestHumanPagesRenderAndEscape, 17 TestApprovalSummaryBoundaries, 18 TestAuthzHTTPAcceptForeignFriendRequest, 19 TestOnlyTheOwnerRevokesAnAgent, 20 TestRemoteWebhookSignatureAndSSRF"
+  },
+  "4c": {
+   "step": 100,
+   "text": "0건. mcp(Rust)는 cargo audit이 없어 모름",
+   "evidence": "npm audit --omit=dev: adapters 0, web 0. govulncheck v1.10.0(Go 1.27.5를 앞에 둠): No vulnerabilities found"
+  },
+  "5a": {
+   "step": 100,
+   "text": "20/20, 실제 Postgres",
+   "evidence": "TestMemoryLimitsAndUsage(1-8,19), FailedSaveKeepsNothing 9, ConcurrentChangesKeepOneWhole 10, DeleteDuringChange 11, RefusedChangeKeepsTheOldText 12, ClearKeepsOtherAgent 13, Sealing 14·16, BytesSurviveARestart 15·20, Pages 17, ToolsAndScopes 18"
+  },
+  "5b": {
+   "step": 100,
+   "text": "20/20, 실제 HTTP",
+   "evidence": "TestFileRoundTrips 1·4·7·13·17·20, UploadWithOtherBytes 2, UploadCutOff 3, Access 5·8, ExpiresBeforeReceipt 6, DownloadCutOff 9·13, RecordSaveFails 10, DiskFull 11, CleanupBesideTransfers 12, SurvivesARelayRestart 14, LimitsAndExpiry 15, AddressUsedTwiceAtOnce 16, AddressRefusalsAreFree 18, WaitingLimitKeepsEarlierFiles 19"
+  },
+  "6a": {
+   "value": 1.0,
+   "n": 26,
+   "text": "26/26",
+   "evidence": "how의 명령 출력"
+  },
+  "6b": {
+   "step": 100,
+   "text": "20문장 가운데 틀린 것 0",
+   "evidence": "README.en.md 14-44줄을 코드·화면 글과 대조"
+  },
+  "7a": {
+   "value": 0,
+   "n": 20,
+   "text": "운영 b53c3585 뒤 제품 커밋 0건",
+   "evidence": "ops-guide.md의 최신 배포 기록, git log b53c3585..main -- internal cmd db mcp web 빈 출력. 공개 주소의 index.html이 b53c3585 빌드와 같고 웹 파일 47개가 모두 200"
+  },
+  "8a": {
+   "step": 100,
+   "text": "20/20. 누름 수 1:2 2:3 3:2 4:2 5:2 6:3 7:4 8:2 9:1 10:3 11:2 12:3 13:3 14:2 / 15:4 16:6 17:4 18:5 19:5 20:5",
+   "evidence": "web/src/pages/home.jsx, talk.jsx, agents.jsx, memory.jsx, internal/relay/human_http.go:438-615, member_agents.go:274. 폭 390에서 메뉴는 접히지 않는다(run1/home-ko.png)"
+  },
+  "8b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24, 44px보다 낮은 단추 0/154",
+   "evidence": "rsi_score_ux.mjs 마지막 줄(run1)"
+  },
+  "8c": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24",
+   "evidence": "rsi_score_ux.mjs 마지막 줄(run1)"
+  },
+  "8d": {
+   "step": 100,
+   "text": "20/20. 13번(동의 안 함)은 '동의해야 보낼 수 있습니다'를 할 행동으로 셌다",
+   "evidence": "home.jsx, talk.jsx, memory.jsx, agents.jsx, app.jsx:38; human.go:51, human_http.go:656-658, human_messages.go:76, memory_web.go:71, member.go:20,71, http.go:590; dict.json의 영어"
+  },
+  "8e": {
+   "step": 100,
+   "text": "20/20칸",
+   "evidence": "agents.jsx 에이전트 철회·도착 알림 해제·예약 작업 지우기, talk.jsx 키 철회·친구 관리·친구 코드 교체, memory.jsx 지우기 둘, connect.jsx:64 이어 쓰기 경고"
+  },
+  "8f": {
+   "value": 2080,
+   "n": 20,
+   "text": "p75 2080ms (문턱의 5% 밖이라 한 번)",
+   "evidence": "rsi_score_ux.mjs 마지막 줄(run1)"
+  }
+ }
+}
