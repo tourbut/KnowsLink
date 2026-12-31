@@ -61,7 +61,7 @@ const after = [
 // neither, so the question is what stands before the send.
 const firstMessage = {
   claude: [
-    ['승인을 마치면 터미널로 돌아가세요. Claude Code는 열리기 전에 ‘Trust this folder?’ 창으로 지금 폴더를 믿는지 묻습니다. 믿으면 Claude Code가 이 폴더의 파일을 읽고 고치며 일하고, 이 폴더의 파일이 정한 명령도 묻지 않고 실행될 수 있습니다(창의 ‘Files here can run code without asking’). 새 터미널은 보통 홈 폴더에서 열리고, 홈 폴더는 이 답을 저장하지 않아 Claude Code를 열 때마다 묻습니다(‘Yes lasts for this session only’). 내 폴더가 맞으면 ↓로 ‘Yes, I trust this folder’를 골라 Enter를 누르세요. 처음 골라진 칸은 ‘No, exit’이고, 그대로 Enter를 누르면 Claude Code가 열리지 않고 끝납니다. 모르는 폴더라면 믿지 마세요. KnowsLink 연결은 그대로 남습니다.'],
+    ['승인을 마치면 터미널로 돌아가세요. Claude Code는 열리기 전에 ‘Trust this folder?’ 창으로 지금 폴더를 믿는지 묻습니다(폴더에 따라 창의 글이 조금 다를 수 있습니다). 믿으면 Claude Code가 이 폴더의 파일을 읽고 고치며 일하고, 이 폴더의 파일이 정한 명령도 묻지 않고 실행될 수 있습니다(창의 ‘Files here can run code without asking’). 새 터미널은 보통 홈 폴더에서 열리고, 홈 폴더는 이 답을 저장하지 않아 Claude Code를 열 때마다 묻습니다(‘Yes lasts for this session only’). 내 폴더가 맞으면 ↓로 ‘Yes, I trust this folder’를 골라 Enter를 누르세요. 처음 골라진 칸은 ‘No, exit’이고, 그대로 Enter를 누르면 Claude Code가 열리지 않고 끝납니다. 모르는 폴더라면 믿지 마세요. KnowsLink 연결은 그대로 남습니다.'],
     ['첫 메시지: Claude Code가 knowslink_status 사용을 물으면 허락하세요. 연결 상태만 읽습니다. 그다음 명령 끝의 부탁대로 수락된 친구가 한 명일 때만 받는 친구 이름과 첫 인사 글을 담아 보낼지 선택지로 묻습니다. 처음 골라진 칸은 ‘보내지 않기’이니, 보내려면 {{code "2"}}를 누르세요(↓로 ‘보내기’를 골라 Enter를 눌러도 됩니다). knowslink_send 사용을 물으면 받는 사람과 글을 보고 허락하세요. Claude Code의 기본 auto 모드는 이 두 도구를 묻지 않고 쓸 수 있으니, 선택지에서 받는 친구와 글을 확인하세요. 친구가 아직 수락하지 않았거나 여럿이면 보내지 않고 알려 주니, 수락한 뒤 다시 부탁하거나 보낼 친구를 고르세요.'],
   ],
 };
@@ -94,8 +94,9 @@ export function ClientSteps({id}) {
           </li>
         ))}
       </ol>
+      {/* auto mode runs MCP tools unasked unless an ask rule names them (SCORE-BOOST-011-WEB qa/report.md). */}
       <Text as="p" type="supporting">
-        <T k={'내가 승인한 상대와만 주고받습니다. 보내기 전마다 물어보게 하려면 클라이언트에서 {{code "knowslink_send"}}와 {{code "knowslink_file_send"}}를 항상 허용으로 두지 마세요.'} />
+        <T k={'내가 승인한 상대와만 주고받습니다. 보내기 전마다 물어보게 하려면 클라이언트에서 {{code "knowslink_send"}}와 {{code "knowslink_file_send"}}를 항상 허용으로 두지 마세요. Claude Code의 auto 모드는 그래도 묻지 않고 쓸 수 있으니, Claude Code에서는 {{code "/permissions"}}에서 {{code "mcp__knowslink__knowslink_send"}}와 {{code "mcp__knowslink__knowslink_file_send"}}를 ask 규칙으로 넣으세요. 그러면 auto 모드에서도 보내기 전마다 묻습니다.'} />
       </Text>
       {note && (
         <Text as="p" type="supporting">
