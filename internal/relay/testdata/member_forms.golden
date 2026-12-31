@@ -40,4 +40,4 @@ home-no-gates: post /home/agent-revoke {button:=@; input:hidden:agent=agent_0a1b
 home-no-gates: post /home/connect {button:=@; input:hidden:agent=agent_0a1b2c3d4e5f60718293a4b5; select:client; select:mode}
 home-no-gates: post /home/key-revoke {button:=@; input:hidden:agent=agent_0a1b2c3d4e5f60718293a4b5; input:hidden:kid=key_01}
 remote-login: post /auth/google {button:=@; input:hidden:remote=rem0te-1d}
-remote-consent: post  {button:decision=approve@; button:decision=deny@; input::name; input:hidden:csrf=synthetic-csrf}
+remote-consent: post  {button:decision=approve@; button:decision=deny@; input::friend_code; input::member_name; input::name; input:checkbox:friend_consent; input:hidden:csrf=synthetic-csrf}

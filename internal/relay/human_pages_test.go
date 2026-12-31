@@ -167,8 +167,8 @@ func TestHumanConversationKeepsDetailsAndDisambiguatesNames(t *testing.T) {
 func TestHumanEmptyChoicesOfferRecovery(t *testing.T) {
 	for _, name := range []string{"human-home", "human-new", "human-agents"} {
 		body := renderHumanPage(t, name, map[string]any{"Title": "빈 계정", "Section": "conversations"})
-		if strings.Contains(body, `name="from"`) || strings.Contains(body, "<textarea") || !strings.Contains(body, "첫 에이전트를 추가하세요") {
-			t.Fatal(name, "empty account must lead to agent setup")
+		if strings.Contains(body, `name="from"`) || strings.Contains(body, "<textarea") || !strings.Contains(body, "<p>아직 연결한 에이전트가 없습니다.</p><p>첫 에이전트를 추가하세요</p>") {
+			t.Fatal(name, "empty account must say its state and lead to agent setup")
 		}
 		if dir := os.Getenv("KNOWSLINK_UI_FIXTURE_DIR"); dir != "" {
 			if err := os.WriteFile(filepath.Join(dir, name+"-empty.html"), []byte(body), 0o644); err != nil {
@@ -183,6 +183,11 @@ func TestHumanEmptyChoicesOfferRecovery(t *testing.T) {
 		if strings.Contains(body, `name="from"`) || strings.Contains(body, "<textarea") || !strings.Contains(body, "연결된 에이전트가 없습니다") {
 			t.Fatal(name, "no peer agent must hide composer and selects")
 		}
+	}
+	v = humanPageFixture()
+	v["Peer"], v["Friends"] = nil, nil
+	if body := renderHumanPage(t, "human-new", v); !strings.Contains(body, `<p>아직 친구가 없습니다.</p><p>친구를 추가하거나 내 에이전트끼리 대화하세요</p><a href="/home/friends">`) {
+		t.Fatal("new conversation without friends must say so and link to the friends page")
 	}
 	v = humanPageFixture()
 	v["From"] = map[string]any{"ID": "agent_b"} // not the first agent, so the explicit choice must win

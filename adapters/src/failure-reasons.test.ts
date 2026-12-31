@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PrivateFolderError } from "./private-files.js";
 import { failureOf, type Reason } from "./reasons.js";
+import { relayHttpError } from "./core.js";
 
 const root = await mkdtemp(join(tmpdir(), "kl-reasons-"));
 const none = join(root, "none");
@@ -62,6 +63,25 @@ try {
       assert.doesNotMatch(f.message, /<|invalid_auth|Unexpected token/, label);
       if (reason === "unexpected" && !String(e).includes("relay HTTP"))
         assert.doesNotMatch(f.message, /HTTP/, label);
+    }
+    // The relay's cause and next step for a connect refusal shows with its code; damaged or code-less text never does.
+    const said = "This key is already registered. Start again from the app.";
+    for (const [status, body, shown] of [
+      [409, { error: "key_exists", error_description: said }, true],
+      [422, { error: "invalid_signature", error_description: said }, true],
+      [409, { error: "key_exists", error_description: "a\u001b[31mb" }, false],
+      [409, { error: "not_a_code", error_description: said }, false],
+    ] as const) {
+      const f = await failureOf(relayHttpError(status, body), none);
+      const label = `${language} ${JSON.stringify(body)}`;
+      assert.equal(f.reason, "unexpected", label);
+      assert.ok(f.message.includes(`(HTTP ${status})`), label);
+      assert.equal(
+        f.message.endsWith(` [${body.error}] ${said}`),
+        shown,
+        label,
+      );
+      assert.ok(!f.message.includes("\u001b"), label);
     }
   }
 } finally {

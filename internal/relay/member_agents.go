@@ -411,7 +411,11 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 			return "/home", nil
 		})
 		if err != nil {
-			refusedTo(w, "내 에이전트", refusal{503, "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.", false, false}, memberBack(path))
+			problem := "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요."
+			if path == "device-confirm" || path == "confirm" { // the person is approving a connection an app is waiting on
+				problem = connectUnavailable
+			}
+			refusedTo(w, "내 에이전트", refusal{503, problem, false, false}, memberBack(path))
 			return
 		}
 		switch v := value.(type) {
@@ -473,7 +477,7 @@ func (s *Service) connectionPage(w http.ResponseWriter, r *http.Request) {
 		if err.Error() == "invalid_auth" {
 			expired(w, r)
 		} else {
-			refused(w, "연결 확인", refusal{503, "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.", false, false})
+			refused(w, "연결 확인", refusal{503, connectUnavailable, false, false})
 		}
 		return
 	}

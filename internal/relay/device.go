@@ -122,9 +122,19 @@ func (s *Service) deviceAPI(start bool) http.HandlerFunc {
 	}
 }
 
+// connectNext is the error_description of a JSON refusal an app shows while a person connects it: the cause and what to
+// do next. Like oauthNext it is English, since a /v1 answer carries no page language; error itself is unchanged.
+var connectNext = map[string]string{
+	"invalid_signature": "The signature from this app did not match its key, so nothing was saved. Update the app or plugin, then start the KnowsLink connection again from it.",
+	"key_exists":        "This key is already registered, so it was not added again. Start the KnowsLink connection again from the app; it makes a new key.",
+}
+
 // errorBody is a JSON refusal; an agent_rate refusal also names when a new agent fits again.
 func errorBody(e error) map[string]string {
 	v := map[string]string{"error": e.Error()}
+	if next := connectNext[e.Error()]; next != "" {
+		v["error_description"] = next
+	}
 	if r, ok := e.(agentRefused); ok && !r.Retry.IsZero() {
 		v["retry_at"] = r.Retry.UTC().Add(time.Second - 1).Truncate(time.Second).Format(time.RFC3339)
 	}
@@ -152,6 +162,15 @@ func (st *State) deviceOutcome(c *Connection) map[string]any {
 	return map[string]any{"Title": titles[c.State], "Outcome": c.State, "Name": name}
 }
 
+// Shown to a person mid-connection: another account (remote_account here and in consentRefused) and a server that
+// could not answer (unavailable). Each keeps the older sentence and adds the cause or the way back.
+const (
+	otherAccount       = "지금 로그인한 계정이 이 연결을 시작한 Google 계정과 다르거나 로그인이 끝났습니다. 이 연결을 시작한 Google 계정으로 다시 시작하세요."
+	otherAccountNext   = "다른 계정으로 계속하려면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요."
+	deviceOtherAccount = otherAccount + " " + otherAccountNext
+	connectUnavailable = "지금 서버가 응답하지 못해 연결을 이어 가지 못했습니다. 잠시 뒤 다시 시도하세요. 앱이 보여 준 연결 링크를 다시 여세요. 10분이 지나 링크가 만료됐으면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요."
+)
+
 func (s *Service) devicePage(w http.ResponseWriter, r *http.Request) {
 	back := "/home"
 	value, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
@@ -172,7 +191,7 @@ func (s *Service) devicePage(w http.ResponseWriter, r *http.Request) {
 			return refusal{401, safeProblem(fault("invalid_auth")), false, false}, nil
 		}
 		if c.Owner != "" && (e != nil || st.Members[id].Owner != c.Owner) {
-			return refusal{403, "이 연결을 시작한 Google 계정으로 다시 시작하세요.", false, false}, nil
+			return refusal{403, deviceOtherAccount, false, false}, nil
 		}
 		public, _ := base64.RawURLEncoding.DecodeString(c.Public)
 		v := map[string]any{"Title": "내 클라이언트 연결", "ConnectionID": r.PathValue("id"), "Fingerprint": fingerprint(public), "Exp": clock(c.Exp), "Client": clientName(c.Host), "Google": s.Google != nil, "Here": "/connect/" + r.PathValue("id")}
@@ -184,7 +203,7 @@ func (s *Service) devicePage(w http.ResponseWriter, r *http.Request) {
 		return v, nil
 	})
 	if err != nil {
-		refused(w, "클라이언트 연결", refusal{503, "잠시 뒤 다시 시도하세요.", false, false})
+		refused(w, "클라이언트 연결", refusal{503, connectUnavailable, false, false})
 		return
 	}
 	if v, ok := value.(refusal); ok {

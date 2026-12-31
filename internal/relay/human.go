@@ -212,22 +212,13 @@ func (st *State) requestFriend(id, code string, now time.Time) {
 	if legacy != nil && open(legacy) {
 		return // a placeholder row stored before the one-row rule still answers for this code until it ends
 	}
-	active, pending, mine, theirs := 0, 0, 0, 0
+	theirs := 0
 	for _, f := range st.Friends {
-		if f.State == "active" {
-			active++
-		}
-		if open(f) {
-			pending++
-			if f.Inviter == id {
-				mine++
-			}
-		}
 		if f.State == "pending" && (f.A == target || f.B == target) && f.Inviter != target {
 			theirs++
 		}
 	}
-	if active >= 400 || pending >= 200 || mine >= 10 || (old == nil && legacy == nil && len(st.Friends) >= 20000) {
+	if st.friendsFull(id, now) || (old == nil && legacy == nil && len(st.Friends) >= 20000) {
 		return
 	}
 	seen, from, tail := "-", "", "" // what the receiver sees of this row now; kept while the request is held from them
@@ -261,6 +252,24 @@ func (st *State) requestFriend(id, code string, now time.Time) {
 	if b := st.Members[old.B]; b != nil {
 		old.NameB = b.Name
 	}
+}
+
+// friendsFull is requestFriend's cap that does not depend on the code: the service's friendships or open requests,
+// or the requester's own open requests, are full. The remote consent screen checks it to say a request was not sent.
+func (st *State) friendsFull(id string, now time.Time) bool {
+	active, pending, mine := 0, 0, 0
+	for _, f := range st.Friends {
+		if f.State == "active" {
+			active++
+		}
+		if f.State == "pending" || f.State == "blocked-pending" && now.Before(f.Exp) {
+			pending++
+			if f.Inviter == id {
+				mine++
+			}
+		}
+	}
+	return active >= 400 || pending >= 200 || mine >= 10
 }
 
 // codeTail keeps the last four characters of the requester's input, or "?" when that tail is not plain code text.

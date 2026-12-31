@@ -2,6 +2,7 @@
 import {useEffect, useState} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
+import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {Code} from '@astryxdesign/core/Code';
 import {CodeBlock} from '@astryxdesign/core/CodeBlock';
 import {Collapsible} from '@astryxdesign/core/Collapsible';
@@ -64,6 +65,63 @@ function Reattach({data, value, onChange}) {
   );
 }
 
+// FriendAsk is the optional friend request sent with the approval. Its fields start empty: only what the person types
+// here is sent, never a value from the address or the app; a 422 echoes back what they typed.
+function FriendAsk({data, consent, setConsent}) {
+  const t = useT();
+  const {lang} = useApp();
+  const [me, setMe] = useField(data.MemberName ?? '', data);
+  const [code, setCode] = useField(data.FriendCode ?? '', data);
+  const bad = id => (data.Invalid === id ? {type: 'error', message: ''} : undefined);
+  const problem = id => (data.Invalid === id ? ' problem' : '');
+  return (
+    <fieldset className="kl-friend-ask" aria-describedby="friend-ask-help">
+      <legend>{t('친구 코드가 있으면 함께 요청하기(선택)')}</legend>
+      <VStack gap={3}>
+        <Muted id="friend-ask-help">{t('비워 두면 연결만 합니다. 코드를 넣으면 승인할 때 친구 요청도 함께 보냅니다. 친구가 수락해야 메시지를 보낼 수 있습니다.')}</Muted>
+        {!data.Me && (
+          <TextInput
+            id="member-name"
+            label={t('내 이름')}
+            description={t('친구 요청을 받는 사람에게 보이는 내 이름입니다. 친구 코드를 넣을 때만 저장합니다.')}
+            htmlName="member_name"
+            maxLength={40}
+            autoComplete="off"
+            value={me}
+            onChange={setMe}
+            status={bad('member-name')}
+            hasAutoFocus={data.Invalid === 'member-name'}
+            aria-describedby={data.Invalid === 'member-name' ? 'problem' : undefined}
+          />
+        )}
+        <TextInput
+          id="friend-code"
+          htmlName="friend_code"
+          label={t('친구가 준 친구 코드')}
+          value={code}
+          onChange={setCode}
+          autoComplete="off"
+          hasSpellCheck={false}
+          aria-describedby="friend-help"
+        />
+        <Muted id="friend-help">{t('친구가 직접 공유한 코드를 입력하세요. 상대의 이름과 에이전트는 미리 보이지 않습니다.')}</Muted>
+        <P id="friend-scope">{t('연결 범위: 상대가 수락하면 서로의 현재·앞으로 추가할 활성 에이전트가 연결됩니다. 내 에이전트가 아직 없어도 요청할 수 있습니다.')}</P>
+        <CheckboxInput
+          id="friend-consent"
+          label={data.Me
+            ? t('내 이름 ‘{{name .Me}}’을 상대에게 공개하고 위 연결 범위에 동의합니다.', {'name .Me': agentName(lang, data.Me)})
+            : t('위에 넣은 내 이름을 상대에게 공개하고 위 연결 범위에 동의합니다.')}
+          value={consent}
+          onChange={setConsent}
+          aria-describedby={`friend-scope${problem('friend-consent')}`}
+          status={bad('friend-consent')}
+          hasAutoFocus={data.Invalid === 'friend-consent'}
+        />
+      </VStack>
+    </fieldset>
+  );
+}
+
 // EventsForm is the arrival-only consent (knowslink.events): pick one remote-connected agent; no name, no reattach.
 function EventsForm({data}) {
   const t = useT();
@@ -91,6 +149,8 @@ function Remote({data}) {
   const t = useT();
   const [reattach, setReattach] = useField(data.Reattach ?? '', data);
   const [name, setName] = useField(data.AgentName ?? '', data);
+  // CheckboxInput posts nothing itself, so the form sends "yes" like the template's checkbox (as talk.jsx RequestForm).
+  const [consent, setConsent] = useField(!!data.FriendConsent, data);
   return (
     <PublicShell data={data}>
       <PageTitle>{t('원격 호스트 연결')}</PageTitle>
@@ -121,7 +181,7 @@ function Remote({data}) {
           ) : data.Events ? (
             <EventsForm data={data} />
           ) : (
-            <ActionForm action={`/remote/consent/${data.ID}`} hidden={{csrf: data.CSRF}}>
+            <ActionForm action={`/remote/consent/${data.ID}`} hidden={consent ? {csrf: data.CSRF, friend_consent: 'yes'} : {csrf: data.CSRF}}>
               <VStack gap={4}>
                 <Reattach data={data} value={reattach} onChange={setReattach} />
                 <TextInput
@@ -133,8 +193,9 @@ function Remote({data}) {
                   isRequired
                   value={name}
                   onChange={setName}
-                  aria-describedby={data.Problem ? 'problem' : undefined}
+                  aria-describedby={data.Problem && !data.Invalid ? 'problem' : undefined}
                 />
+                <FriendAsk data={data} consent={consent} setConsent={setConsent} />
                 <HStack gap={2} wrap="wrap">
                   <Button type="submit" variant="primary" name="decision" value="approve" label={t('이 설치 연결 승인')} />
                   <Button type="submit" name="decision" value="deny" label={t('취소')} />
@@ -152,14 +213,32 @@ function Remote({data}) {
 // RemoteReturn mirrors the meta refresh: it opens the client's redirect at once and keeps the link as a fallback.
 function RemoteReturn({data}) {
   const t = useT();
+  const held = data.Friend === 'held';
   useEffect(() => {
-    if (data.Target) location.assign(data.Target);
-  }, [data.Target]);
+    if (data.Target && !held) location.assign(data.Target);
+  }, [data.Target, held]);
+  if (held) {
+    // The friend request was not sent: stay here so the person reads why, then returns to the app by the link.
+    return (
+      <PublicShell data={{}}>
+        <PageTitle>{t('연결을 승인했습니다. 친구 요청은 보내지 않았습니다')}</PageTitle>
+        <section aria-label={t('다음 동작')}>
+          <VStack gap={3}>
+            <Note role="alert" status="error" title={t('친구 요청은 보내지 않았습니다. 수락을 기다리는 요청이 많거나 친구 수가 상한에 닿았습니다. 친구 화면에서 보낸 요청을 정리한 뒤 다시 보내세요.')} />
+            <P>{t('앱 연결을 마치려면 1분 안에 아래 링크를 누르세요.')}</P>
+            <P><a href={data.Target}>{t('연결을 시작한 앱으로 돌아가기')}</a></P>
+            <Muted>{t('1분이 지나 링크가 만료되면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.')}</Muted>
+          </VStack>
+        </section>
+      </PublicShell>
+    );
+  }
   return (
     <PublicShell data={{}}>
       <PageTitle>{t('앱으로 돌아가는 중')}</PageTitle>
       <section aria-label={t('다음 동작')}>
         <VStack gap={3}>
+          {data.Friend === 'sent' && <Note title={t('친구 요청도 함께 보냈습니다. 가능한 요청은 상대가 확인할 수 있습니다. 친구가 수락해야 메시지를 보낼 수 있고, 오래 수락되지 않으면 코드가 맞는지 친구에게 확인하세요.')} />}
           <P>{data.Denied
             ? t('연결을 취소했습니다. 에이전트는 연결되지 않았습니다. 다시 연결하려면 앱에서 KnowsLink 연결을 다시 시작하세요.')
             : t('이 화면은 연결 완료를 뜻하지 않습니다. 앱에서 연결 결과를 확인하세요.')}</P>

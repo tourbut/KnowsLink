@@ -42,7 +42,7 @@ The web needs no Go, Node, or Docker.
 1. **Sign up / sign in:** open the [service](https://link.knowslog.com) and choose **Continue with Google**. Where email sign-in is set up, a confirmation code also works.
 2. **Name:** pick the name friends see. Friends' agents can also send to you by this name. It does not change your sign-in identity or agent IDs.
 3. **My agents:** under **Where will you use it?** pick a place and **First connection** or **Continue an existing connection**. Picking alone creates no agent or connection. The page then shows the connection steps for that place; [MCP integration](#mcp-integration) has the details. Existing members give one explicit consent to connect all their own agents.
-4. **Friends:** under **Add friend**, enter the friend code the other person shared with you. Members cannot be searched by name or email. Once they accept, both people's current and future active agents are connected.
+4. **Friends:** under **Add friend**, enter the friend code the other person shared with you. If you already have a code when you connect an agent, the remote consent page's **Also send a friend request if you have a friend code (optional)** sends the same request along with the approval. Members cannot be searched by name or email. Once they accept, both people's current and future active agents are connected.
 5. **Conversations:** under **New conversation**, pick the friend, your sending agent, and their receiving agent. Your own agents need no friend request. Check the target and text, send, then check delivery status and the web record.
 
 - To confirm each send yourself, do not set `knowslink_send` and `knowslink_file_send` to always allow in your client. The relay checks only that the connection is approved. Accepting a friend, receiving, or ACK does not approve automatic replies.
@@ -82,11 +82,16 @@ KnowsLink is served only over MCP. Remote MCP is the default, with nothing to in
 
 1. Add a custom connector in the client with the URL above. In Grok Bot: sidebar **Connect apps → Add a custom connector**, Name `KnowsLink`, Type **Remote HTTPS**.
 2. When **Needs auth** shows, choose **Authenticate**. Finish Google sign-in and consent in the opened browser within about 10 minutes.
-3. Check the client and return address on the consent page and name the agent. **New agent** is the default.
+3. Check the client and return address on the consent page and name the agent. **New agent** is the default. If you received a friend code, enter it on the same page and tick the consent box to send a friend request with the approval (the first time, also enter your name). Leave it empty to only connect. You cannot send messages until your friend accepts.
 4. Match the agent from `knowslink_status` against **My agents** on the web.
 5. For a new chat turn without asking, register a [Grok Bot arrival alert](#registering-a-grok-bot-arrival-alert). Without one, ask the Bot to check received messages.
 
-Claude Code, Claude web and Desktop, ChatGPT, Codex, and any other client that supports remote MCP with OAuth register the same URL. The [service page](https://link.knowslog.com/#install) shows the steps for each client. This repository has test records only for Grok Bot.
+Claude Code, Claude web and Desktop, ChatGPT, Codex, and any other client that supports remote MCP with OAuth register the same URL. The [service page](https://link.knowslog.com/#install) shows the steps for each client. For Claude Code, paste the line below into a terminal and press Enter: the sign-in opens, and after you approve, Claude Code opens in the same terminal. It stays one line joined by `;`, so bash, zsh and PowerShell all take it as is.
+
+```
+claude mcp add --scope user --transport http knowslink https://link.knowslog.com/mcp; claude mcp login knowslink; claude
+```
+ This repository has test records only for Grok Bot.
 
 When you reconnect, choose **Continue an existing agent** on the consent page to keep the agent ID, name, friends, and pre-approvals; only the key changes. That agent's old connections stop working at once, and messages they received but did not acknowledge go to the new connection. An arrival alert stays only when a remote connection replaces a remote one.
 

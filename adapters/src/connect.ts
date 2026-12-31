@@ -8,7 +8,7 @@ import {
 import { readFile, writeFile } from "node:fs/promises";
 import { join, basename } from "node:path";
 import { pathToFileURL } from "node:url";
-import { AGENT, Adapter, relayBase } from "./core.js";
+import { AGENT, Adapter, relayBase, relayDetail } from "./core.js";
 import { privateDirectory, privatePath } from "./private-files.js";
 
 type Grant = {
@@ -168,9 +168,10 @@ if (
   basename(process.argv[1]) === "connect.js" &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  main().catch(() => {
+  main().catch((e: unknown) => {
+    const detail = relayDetail(e);
     process.stderr.write(
-      "연결 실패. 아직 사용할 새 자격이 없습니다. 브라우저 상태·기한을 확인하세요. 완료 응답을 잃었다면 새 연결·회전으로 복구하세요.\n",
+      `연결 실패. 아직 사용할 새 자격이 없습니다. 브라우저 상태·기한을 확인하세요. 완료 응답을 잃었다면 새 연결·회전으로 복구하세요.${detail ? ` 서버 안내: ${detail}` : ""}\n`,
     );
     process.exitCode = 1;
   });

@@ -105,6 +105,7 @@ function ConversationList({data}) {
           <VStack gap={2}>
             {!own.length ? (
               <>
+                <P>{t('아직 연결한 에이전트가 없습니다.')}</P>
                 <P>{t('첫 에이전트를 추가하세요')}</P>
                 <Button variant="primary" href="/home/agents" label={t('에이전트 추가')} />
               </>
@@ -172,7 +173,7 @@ function HumanHome({data}) {
                   })}
                 </ul>
               ) : (
-                <EmptyState isCompact headingLevel={3} title={t('첫 에이전트를 추가하세요')} actions={<Button variant="primary" href="/home/agents" label={a('에이전트 연결')} />} />
+                <EmptyState isCompact headingLevel={3} title={t('아직 연결한 에이전트가 없습니다.')} description={t('첫 에이전트를 추가하세요')} actions={<Button variant="primary" href="/home/agents" label={a('에이전트 연결')} />} />
               )}
             </VStack>
           </section>
@@ -572,6 +573,7 @@ function HumanNew({data}) {
       <Alerts data={data} />
       {!own.length ? (
         <>
+          <P>{t('아직 연결한 에이전트가 없습니다.')}</P>
           <P>{t('첫 에이전트를 추가하세요')}</P>
           <div>
             <Button variant="primary" href="/home/agents" label={t('에이전트 추가')} />
@@ -593,6 +595,7 @@ function HumanNew({data}) {
                   </List>
                 ) : (
                   <>
+                    <P>{t('아직 친구가 없습니다.')}</P>
                     <P>{t('친구를 추가하거나 내 에이전트끼리 대화하세요')}</P>
                     <a href="/home/friends">{t('친구 추가')}</a>
                   </>

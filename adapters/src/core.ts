@@ -69,6 +69,7 @@ const RELAY_CODES = new Set([
   "sender_not_allowed",
   "human_invite_required",
   "invalid_signature",
+  "key_exists",
   "expired",
   "ttl_too_long",
   "idempotency_conflict",
@@ -95,7 +96,11 @@ const RELAY_CODES = new Set([
 export function relayHttpError(status: number, body: unknown): Error {
   const e =
     body && typeof body === "object"
-      ? (body as { error?: unknown; retry_at?: unknown })
+      ? (body as {
+          error?: unknown;
+          retry_at?: unknown;
+          error_description?: unknown;
+        })
       : {};
   const code =
     typeof e.error === "string" && RELAY_CODES.has(e.error)
@@ -105,7 +110,22 @@ export function relayHttpError(status: number, body: unknown): Error {
     typeof e.retry_at === "string" && /^[0-9TZ:.-]+$/.test(e.retry_at)
       ? ` retry_at=${e.retry_at}`
       : "";
-  return new Error(`relay HTTP ${status}${code}${retry}`);
+  // The relay's cause and next step for a known code rides beside the message, which other readers parse; no control characters.
+  const description =
+    code &&
+    typeof e.error_description === "string" &&
+    /^[^\p{Cc}]{1,400}$/u.test(e.error_description)
+      ? e.error_description
+      : undefined;
+  return Object.assign(new Error(`relay HTTP ${status}${code}${retry}`), {
+    description,
+  });
+}
+// "[code] cause and next step" when the relay explained its refusal, else "": shown with a failure, never instead of it.
+export function relayDetail(e: unknown): string {
+  const d = (e as { description?: unknown } | null)?.description;
+  const code = / ([a-z_]+)(?: |$)/.exec(String((e as Error)?.message))?.[1];
+  return typeof d === "string" && code ? `[${code}] ${d}` : "";
 }
 export class Adapter {
   constructor(
