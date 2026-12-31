@@ -344,8 +344,9 @@ var enMember = map[string]string{
 	"답장 기한 만료. 새 연결 확인 요청을 명시적으로 보내세요.":    "Reply deadline expired. Explicitly send a new connection-check request.",
 	"요청 제한": "Request limit",
 	"요청 대기": "Request pending",
-	"동시 처리 한도에 도달했습니다. 1초 뒤 수동으로 다시 조회하세요.":                "The concurrency limit was reached. Query again manually after 1 second.",
-	"동시 처리 한도에 도달했습니다. 1초 뒤 수동으로 다시 시도하세요. 성공 처리되지 않았습니다.": "The concurrency limit was reached. Try again manually after 1 second. Nothing was processed.",
+	"지금 서버가 응답하지 못해 요청을 처리하지 못했습니다. 바뀐 것은 없습니다. 잠시 뒤 다시 시도하세요.": "The server could not answer right now, so the request was not processed. Nothing changed. Try again in a moment.",
+	"동시 처리 한도에 도달했습니다. 1초 뒤 수동으로 다시 조회하세요.":                     "The concurrency limit was reached. Query again manually after 1 second.",
+	"동시 처리 한도에 도달했습니다. 1초 뒤 수동으로 다시 시도하세요. 성공 처리되지 않았습니다.":      "The concurrency limit was reached. Try again manually after 1 second. Nothing was processed.",
 
 	// googleStartFailed: why the Google login did not start and what to do next
 	"로그인 요청을 읽지 못해 로그인을 시작하지 못했습니다. 화면을 다시 연 뒤 다시 시작하세요.":                                          "The sign-in request could not be read, so sign-in did not start. Open the page again and start again.",
