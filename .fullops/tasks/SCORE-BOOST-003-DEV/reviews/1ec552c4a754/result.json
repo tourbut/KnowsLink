@@ -1,0 +1,128 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-003-DEV",
+  "base": "967e7ded4af9270819354e4ff9b5f3a84f643d83",
+  "head": "1ec552c4a754ac73a286ed986b53dd0cb44fc292",
+  "reviewer_session": "5a8798d1-f61e-42dc-8817-86a81cde3c73",
+  "implementer_session": "80523f90-7ed8-4ff8-873a-ef44ffb509cf",
+  "snapshot_path": "D:/workspace/.fullops-review-1cf12363",
+  "snapshot_head": "1ec552c4a754ac73a286ed986b53dd0cb44fc292",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/mockups/service-member-ui.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-003-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-003-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/ack_nothing_integration_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/authz_http_integration_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/autosetup_fixture_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connections.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files_rekey_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/memory_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_tools.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/store.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/src/catalog.rs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "mcp/testdata/catalog.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/connections.go",
+      "start_line": 296,
+      "end_line": 298,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그·전부터] '키 교체'(c.Mode == \"rotate\", rotateLocal)는 옛 로컬 키를 모두 끝내지만 그 키로 받은 내려받기 주소(File.Link)는 비우지 않는다. rekey만 고친 이번 변경(low 2)과 같은 종류다. 조건: 옛 로컬 연결이 knowslink_file_receive로 주소를 받은 뒤 owner가 키 교체를 하면, 그 주소는 최대 fileLinkTTL(10분) 동안 계속 내려받힌다. 받는 이의 다른 키가 살아 있어 current()가 참이므로 sweep도 파일을 지우지 않는다. 올리기 주소는 보낸 키가 끝나 sweepFiles가 지우므로 문제없다. 지시서가 connections.go를 rekey 안으로 막았으므로 이 과제의 잘못은 아니다. 고칠 것: Link 비우기를 rekey와 rotateLocal이 함께 쓰는 곳(또는 rotateLocal 안)으로 옮기고 TestReattachEndsOldDownloadAddress에 rotate 경우를 더한다."
+    },
+    {
+      "path": "internal/relay/authz_http_integration_test.go",
+      "start_line": 168,
+      "end_line": 187,
+      "severity": "nit",
+      "resolved": false,
+      "content": "[시험] TestAuthzHTTPCSRFApproval은 같은 요청이 올바른 csrf·같은 출처면 통과한다는 대조가 없다. 지금은 remoteFixture가 Clients[\"client\"]를 등록하고 세션이 Google·방금 확인이라 403이 각각 invalid_csrf와 crossOrigin(http.go:225)에서 온다는 것을 읽어서 확인했다. 픽스처가 바뀌어 다른 이유로 403이 나도 세 단언이 모두 통과한다. TestAuthzHTTPTokenForAnotherAudience의 다른 origin 서버도 그 서버가 제 audience 토큰은 받는다는 대조가 없다. 고칠 것: 끝에 올바른 승인 한 번이 303(또는 반환 화면)인지, foreign 서버는 discover가 401 말고 다른 이유로 막히지 않는지 하나씩 더한다."
+    }
+  ]
+}
