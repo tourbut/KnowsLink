@@ -90,12 +90,12 @@ KnowsLink는 MCP로만 서비스한다. 기본은 원격 MCP다. 내 컴퓨터�
 4. `knowslink_status`의 agent를 웹 **내 에이전트**와 대조한다.
 5. 질문 없이 채팅에 새 턴이 생기게 하려면 [Grok Bot 도착 알림](#grok-bot-도착-알림-등록)을 등록한다. 등록하지 않으면 받은 메시지를 확인해 달라고 요청한다.
 
-Claude Code, Claude 웹·데스크톱, ChatGPT, Codex 등 원격 MCP와 OAuth를 지원하는 클라이언트는 모두 같은 URL로 등록한다. 클라이언트별 순서는 [서비스 페이지](https://link.knowslog.com/#install)에 있다. Claude Code는 아래 한 줄을 터미널에 붙여 넣고 Enter를 누르면 로그인이 열리고, 승인 뒤 같은 터미널에 Claude Code가 열려 끝의 따옴표 안 부탁을 바로 시작한다. 이 부탁은 수락된 친구(내 다른 에이전트는 세지 않는다)가 정확히 한 명이고 이 연결이 최근 1시간에 그 친구에게 보낸 글이 없을 때만 첫 인사 한 통을 보내고, 친구가 없거나 수락 전이거나 여럿이면 보내지 않고 알리거나 묻는다. 웹이나 다른 에이전트로 보냈거나 새로 연결했으면 다시 붙여 넣을 때 한 통이 더 갈 수 있다. Claude Code는 knowslink_status와 knowslink_send를 쓸 때 저마다 허락을 묻는다. 연결만 하려면 끝의 `claude` 뒤 따옴표 부분을 뺀다. 줄을 나누지 않고 `;`로 이어 bash·zsh·PowerShell에서 같은 줄로 쓴다.
+Claude Code, Claude 웹·데스크톱, ChatGPT, Codex 등 원격 MCP와 OAuth를 지원하는 클라이언트는 모두 같은 URL로 등록한다. 클라이언트별 순서는 [서비스 페이지](https://link.knowslog.com/#install)에 있다. Claude Code는 아래 한 줄을 터미널에 붙여 넣고 Enter를 누르면 로그인이 열리고, 승인 뒤 같은 터미널에 Claude Code가 열려 끝의 따옴표 안 부탁을 바로 시작한다. 이 부탁은 수락된 친구(내 다른 에이전트는 세지 않는다)가 정확히 한 명이고 이 연결이 최근 1시간에 그 친구에게 보낸 글이 없을 때만 받는 친구 이름과 첫 인사 글을 보여 주고 멈추며, 사용자가 보내라고 답해야 한 통을 보낸다. 친구가 없거나 수락 전이거나 여럿이면 보내지 않고 알리거나 묻는다. 이 한 줄은 처음 연결할 때 한 번만 쓴다. Claude Code는 knowslink_status와 knowslink_send를 쓸 때 저마다 허락을 묻는다. 연결만 하려면 끝의 `claude` 뒤 따옴표 부분을 뺀다. 줄을 나누지 않고 `;`로 이어 bash·zsh·PowerShell에서 같은 줄로 쓴다.
 
 ```
-claude mcp add --scope user --transport http knowslink https://link.knowslog.com/mcp; claude mcp login knowslink; claude "KnowsLink 첫 인사: knowslink_status로 내 연결을 확인해. contacts에서 friend가 있는 상대만 친구로 세고, 그런 친구가 정확히 한 명이고 그 친구에게 보낸 글이 sent에 없을 때만 '안녕하세요, KnowsLink로 연결했어요.' 한 통을 보내. 둘 이상이면 보내지 말고 누구에게 보낼지 물어보고, 없거나 아직 수락 전이거나 이미 보낸 글이 있으면 보내지 말고 상태만 알려 줘."
+claude mcp add --scope user --transport http knowslink https://link.knowslog.com/mcp; claude mcp login knowslink; claude "KnowsLink 첫 인사: knowslink_status로 내 연결을 확인해. contacts에서 friend가 있는 상대만 친구로 세고, 그런 친구가 정확히 한 명이고 그 친구에게 보낸 글이 sent에 없을 때만, 보내기 전에 그 친구 이름과 보낼 글 '안녕하세요, KnowsLink로 연결했어요.'를 보여 주고 멈춰. 내가 보내라고 답할 때만 그 한 통을 보내고, 답이 없거나 다른 말이면 보내지 마. 둘 이상이면 보내지 말고 누구에게 보낼지 물어보고, 없거나 아직 수락 전이거나 이미 보낸 글이 있으면 보내지 말고 상태만 알려 줘."
 ```
-이미 knowslink를 등록했다면 add가 오류를 내도 로그인으로 넘어간다. 로그인 창을 닫았거나 실패했으면 `claude mcp login knowslink`를 다시 실행한다(기다리는 중이면 먼저 Ctrl+C). 로그인한 뒤에는 첫 인사를 다시 부탁한다.
+다시 연결할 때는 한 줄 대신 `claude mcp login knowslink`만 실행하고 동의 화면에서 **기존 에이전트 이어 쓰기**를 고른다. 기본값인 새 에이전트로 승인하면 에이전트가 하나 더 생긴다. 한 줄을 다시 붙여 넣으면 add가 오류를 내도 로그인으로 넘어가고, 첫 인사는 사용자가 보내라고 답해야 간다. 로그인 창을 닫았거나 실패했으면 `claude mcp login knowslink`를 다시 실행한다(기다리는 중이면 먼저 Ctrl+C). 로그인한 뒤에는 첫 인사를 다시 부탁한다.
 
 이 저장소의 시험 기록은 Grok Bot만 있다.
 
