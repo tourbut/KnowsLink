@@ -46,3 +46,11 @@ summary: "흔들리는 어댑터 연결 시험의 까닭을 고치고, 저장소
 - `node run-tests.mjs`(Node 22.22.2, 어댑터 30개 파일): PASS, connect-simple 48s.
 - `python3 scripts/make.py lint`: PASS.
 - `go test ./internal/relay/`, `go vet -tags=integration ./internal/relay/`: PASS.
+- `fullops lint --from 7f158fe`(head b16aad0b): product-lint PASS, product-test(`make test`) PASS 103.7s, ERROR 0, WARNING 2(SIZE-001: connect-simple.test.ts 447줄, capacity.go 324줄, 둘 다 전부터 상한 300 초과).
+
+## 확인하지 못한 것
+
+- 원래 두 실패(004·006)의 `error` 값은 기록에 없다. 같은 자리·같은 모양과 코드로 이번 까닭이라고 판단했다.
+- Linux에서는 ACL 검사가 없어 `startAuto`가 곧 끝나므로 이 시험이 경쟁을 거의 만들지 못한다. 새 함께 답하기 relay는 Windows에서 검출력을 보였다.
+- ACL 검사 시간 초과(10초)가 `failed`가 되는 길은 이번 까닭이 아니어서 그대로 두었다.
+- `-race`는 Windows에 cgo가 없어 돌리지 않았다.
