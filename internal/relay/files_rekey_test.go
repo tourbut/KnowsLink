@@ -1,4 +1,4 @@
-// A reattach ends the download addresses given to the connection it replaces (SCORE-BOOST-003 low 2).
+// A reattach or a key rotation ends the download addresses given under the old key (SCORE-BOOST-003 low 2).
 package relay
 
 import (
@@ -10,6 +10,15 @@ import (
 )
 
 func TestReattachEndsOldDownloadAddress(t *testing.T) {
+	endsOldDownloadAddress(t, func(st *State, now time.Time) { st.rekey("agent_b", "new", &Key{}, now) })
+}
+
+func TestRotateEndsOldDownloadAddress(t *testing.T) {
+	endsOldDownloadAddress(t, func(st *State, now time.Time) { st.rotateLocal("agent_b", "new", now) })
+}
+
+func endsOldDownloadAddress(t *testing.T, change func(*State, time.Time)) {
+	t.Helper()
 	keys, err := NewSealer("1:" + base64.StdEncoding.EncodeToString([]byte(strings.Repeat("k", 32))))
 	if err != nil {
 		t.Fatal(err)
@@ -34,7 +43,7 @@ func TestReattachEndsOldDownloadAddress(t *testing.T) {
 	if !works(link, token) {
 		t.Fatal("first address")
 	}
-	st.rekey("agent_b", "new", &Key{}, now)
+	change(st, now)
 	if works(link, token) {
 		t.Fatal("the old connection's address still works")
 	}

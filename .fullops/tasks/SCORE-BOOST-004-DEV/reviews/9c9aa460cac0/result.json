@@ -1,0 +1,164 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-004-DEV",
+  "base": "b30c72fb1f7f9bf95e09c92c4a2ccb4bcb0dd05c",
+  "head": "9c9aa460cac0c74320010cdb4fc15eb59ade7510",
+  "reviewer_session": "59050fb1-230d-4759-bc76-1185369eb62c",
+  "implementer_session": "befc70f9-7856-42e5-b70a-13d5fc377b27",
+  "snapshot_path": "D:/workspace/.fullops-review-acbb7cf2",
+  "snapshot_head": "9c9aa460cac0c74320010cdb4fc15eb59ade7510",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-004-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-004-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/core.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/failure-reasons.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/synthetic.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/authz_http_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connections.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/device.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files_rekey_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_connect.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_friend_ask_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/connect.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "web/src/pages/connect.jsx",
+      "line_start": 216,
+      "line_end": 227,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] 웹 앱 RemoteReturn의 새 held-service 갈래(자동 이동 없음, 서비스 상한 문장)를 보는 web 시험이 없다. 서버 틀은 TestRemoteConsentFriendAskHTTP가 두 갈래를 모두 보지만, 웹 앱은 Friend 값 비교 한 줄이 틀려도 잡히지 않는다(옛 held 갈래도 시험이 없던 기존 공백). 후속으로 web/test에 held·held-service 렌더 시험을 둔다."
+    },
+    {
+      "path": "internal/relay/connect_refusal_test.go",
+      "line_start": 147,
+      "line_end": 171,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] TestNonConnectRefusalHasNoConnectAdvice는 /v1/send·/v1/agents 핸들러를 지나지 않고 respond를 직접 불러 '그 길이 respond를 쓴다'는 가정을 시험 안에 둔다. 지금 http.go operation()은 respond를 쓰므로 맞지만, 핸들러가 connectionResponse로 바뀌면 이 시험은 잡지 못한다. 후속으로 Handler를 거치는 HTTP 단언 하나를 더하면 된다."
+    }
+  ]
+}

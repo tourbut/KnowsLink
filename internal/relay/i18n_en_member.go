@@ -443,8 +443,9 @@ var enMember = map[string]string{
 	"{{code \"knowslink_status\"}}의 에이전트가 웹의 내 에이전트와 같은지 확인하세요.":                          "Check that the agent in {{code \"knowslink_status\"}} matches My agents on the web.",
 
 	// Web landing and MCP client guide (web/src/pages/start.jsx, web/src/mcp-guide.jsx); no Go template uses them.
-	"새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.": "To get new-text notices right in the session, add the knowslink-channel plugin (Claude Code channels, research preview). Install and start commands are in the README of tourbut/KnowsLink on GitHub.",
-	"로그인이 열리지 않았을 때만 Claude Code에서 {{code \"/mcp\"}}를 열고 knowslink를 골라 로그인하세요.":                                                             "Only if the sign-in did not open: in Claude Code, open {{code \"/mcp\"}}, pick knowslink and sign in.",
+	"새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.":                                                 "To get new-text notices right in the session, add the knowslink-channel plugin (Claude Code channels, research preview). Install and start commands are in the README of tourbut/KnowsLink on GitHub.",
+	"이미 knowslink를 등록했다면 add가 already exists 오류를 내도 그대로 로그인으로 넘어갑니다.":                                                                                                                       "If knowslink is already registered, add prints an already exists error and the sign-in still goes on.",
+	"로그인 창을 닫았거나 로그인에 실패했으면 터미널에서 {{code \"claude mcp login knowslink\"}}를 다시 실행하세요. 터미널이 아직 기다리고 있으면 먼저 Ctrl+C를 누릅니다. 이미 열린 Claude Code에서는 {{code \"/mcp\"}}를 열고 knowslink를 골라 로그인해도 됩니다.": "If you closed the sign-in window or the sign-in failed, run {{code \"claude mcp login knowslink\"}} again in the terminal; if the terminal is still waiting, press Ctrl+C first. In a Claude Code that is already open, you can instead open {{code \"/mcp\"}}, pick knowslink and sign in.",
 	"Claude 웹·데스크톱": "Claude web & Desktop",
 	"Customize → Connectors에서 Add → Custom → Web을 고르세요.":           "In Customize → Connectors, choose Add → Custom → Web.",
 	"이름은 KnowsLink, 서버 URL은 아래 주소를 넣으세요.":                          "Name it KnowsLink and enter this server URL.",
