@@ -17,7 +17,7 @@ summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 |---|---|---|
 | `knowslink_file_send` | `to`, `file{name, mimeType, size, digest?{algorithm:"sha-256", value}, id?, data?}` | `data`(base64, 256 KB까지)가 있으면 `{state:"sent", file, notice}`. 없으면 `{state:"upload_required", file, upload{url, method:"PUT", headers, credentials:"omit", expiresAt}}` |
 | `knowslink_file_list` | 없음 | `{files:[file], untrusted:true}` |
-| `knowslink_file_receive` | `id`, `inline?` | `{file, download{url, …}, untrusted:true}`와 `resource_link`. `inline:true`면 주소 대신 내장 blob(256 KB까지) |
+| `knowslink_file_receive` | `id`, `inline?` | `{file, download{url, …}, untrusted:true}`와 `resource_link`. `inline:true`면 주소 대신 내장 blob(256 KB까지). 도구 설명은 파일과 그 이름을 untrusted data라고 적는다 |
 | `knowslink_file_ack` | `id` | 지웠으면 `{state:"acknowledged"}`. 서버에서 지운다. 지운 것이 없으면(이미 확인함·만료·남의 것·없는 id) 거절이 아닌 `{state:"nothing_removed", next}`이고 네 경우가 글자까지 같아 남의 것이 있는지 드러나지 않는다. 다시 불러도 실패가 아니다(SCORE-BOOST-003-DEV). `next`는 `knowslink_file_list`가 보인 id를 쓰라고 한다 |
 
 - `file`은 files 초안(`io.modelcontextprotocol/files`)의 FileInput과 같은 모양(`id`·`name`·`mimeType`·`size`·`digest`)에 `from`·`expiresAt`을 더했다. `digest.value`는 padding 없는 base64url이다. 초안의 `x-mcp-file`·`resultType: upload_required`·`requestState`는 쓰지 않는다(지원 호스트 없음, [QA 보고](../../tasks/SAR-FILES-001-DEV/qa/report.md)).
