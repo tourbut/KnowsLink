@@ -177,6 +177,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SCORE-BOOST-004-DEV | 완료(9c9aa46) | dev |
 | SCORE-BOOST-005-DEV | 완료(04e7b1c) | dev |
 | SCORE-BOOST-007-DEV | 대기 선행: SCORE-BOOST-005-WEB | dev |
+| WEB-VERIFY-ASSETS-001-OPS | 대기 | ops |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
 
@@ -357,3 +358,5 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-31 13:26 SCORE-BOOST-005-WEB → web | review | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -
 - 2026-12-31 15:03 WEB-ASSET-404-001-OPS → ops | build | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | 운영 장애라 ops 기본 모델보다 확실한 것을 쓴다
 - 2026-12-31 15:30 WEB-ASSET-404-001-OPS → ops | review | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | 운영 장애라 ops 기본 모델보다 확실한 것을 쓴다
+- 2026-12-31 14:58 SCORE-BOOST-008-WEB → web | build | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -
+- 2026-12-31 15:51 SCORE-BOOST-008-WEB → web | review | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -

@@ -16,7 +16,7 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
 import {agentName, tr} from '../i18n.js';
 import {ActionForm, AgentLabel, Alerts, NAME_MAX, PageTitle, PublicShell, StateBadge, T, useApp, useT} from '../ui.jsx';
-import {heldReason} from '../view.js';
+import {autoGoogle, heldReason} from '../view.js';
 import './connect.css';
 
 const P = ({children, ...rest}) => <Text as="p" {...rest}>{children}</Text>;
@@ -152,6 +152,7 @@ function Remote({data}) {
   const [name, setName] = useField(data.AgentName ?? '', data);
   // CheckboxInput posts nothing itself, so the form sends "yes" like the template's checkbox (as talk.jsx RequestForm).
   const [consent, setConsent] = useField(!!data.FriendConsent, data);
+  const google = useGoogleOnce(data);
   return (
     <PublicShell data={data}>
       <PageTitle>{t('원격 호스트 연결')}</PageTitle>
@@ -177,7 +178,12 @@ function Remote({data}) {
           {data.Account && <P><T k="승인하는 Google 계정: {{.Account}}" v={{'.Account': <strong>{data.Account}</strong>}} /></P>}
           {data.Login ? (
             <ActionForm action="/auth/google" hidden={{remote: data.ID}}>
-              <Button type="submit" variant="primary" label={t('Google 계정 확인')} />
+              <VStack gap={2}>
+                {google && <P>{t(google === 'go' ? 'Google 계정 확인 화면으로 넘어갑니다. 넘어가지 않으면 아래 단추를 누르세요.' : 'Google 계정을 아직 확인하지 않았습니다. 아래 단추를 눌러 확인하세요.')}</P>}
+                <HStack gap={2}>
+                  <Button type="submit" variant="primary" label={t('Google 계정 확인')} />
+                </HStack>
+              </VStack>
             </ActionForm>
           ) : data.Events ? (
             <EventsForm data={data} />
@@ -209,6 +215,22 @@ function Remote({data}) {
       </section>
     </PublicShell>
   );
+}
+
+// useGoogleOnce sends a signed-out person on to Google with the same request as the button, once per consent request
+// (autoGoogle); a page the browser restores from its back cache shows the button with why instead.
+function useGoogleOnce(data) {
+  const {submit} = useApp();
+  const [state, setState] = useState('');
+  useEffect(() => {
+    const now = autoGoogle(data);
+    setState(now);
+    if (now === 'go') submit('/auth/google', {remote: data.ID});
+    const back = e => e.persisted && setState('again');
+    addEventListener('pageshow', back);
+    return () => removeEventListener('pageshow', back);
+  }, []);
+  return state;
 }
 
 // RemoteReturn mirrors the meta refresh: it opens the client's redirect at once and keeps the link as a fallback.

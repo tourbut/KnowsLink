@@ -11,11 +11,13 @@ import {T, useT} from './ui.jsx';
 
 export const MCP_URL = 'https://link.knowslog.com/mcp';
 
-// The first request the one-line command hands to Claude Code. It names no friend and sends only when exactly one
+// The first request the one-line command hands to Claude Code. It names no friend, and shows the hello and waits for
+// the person's answer before it sends, so pasting the line again never sends a second hello unseen, even with
+// knowslink_send always allowed (SCORE-BOOST-008). It sends only when exactly one
 // contact with a friend field (status gives the owner's own agents none) shows and nothing sent to them shows in
 // knowslink_status (this agent's last hour), so own agents, no, several or a pending friend never get a stray text. No ", $, %, ! or backtick: bash, PowerShell 5.1
 // and 7 and npm's claude.cmd pass it as one argument.
-const FIRST_ASK = "KnowsLink 첫 인사: knowslink_status로 내 연결을 확인해. contacts에서 friend가 있는 상대만 친구로 세고, 그런 친구가 정확히 한 명이고 그 친구에게 보낸 글이 sent에 없을 때만 '안녕하세요, KnowsLink로 연결했어요.' 한 통을 보내. 둘 이상이면 보내지 말고 누구에게 보낼지 물어보고, 없거나 아직 수락 전이거나 이미 보낸 글이 있으면 보내지 말고 상태만 알려 줘.";
+const FIRST_ASK = "KnowsLink 첫 인사: knowslink_status로 내 연결을 확인해. contacts에서 friend가 있는 상대만 친구로 세고, 그런 친구가 정확히 한 명이고 그 친구에게 보낸 글이 sent에 없을 때만, 보내기 전에 그 친구 이름과 보낼 글 '안녕하세요, KnowsLink로 연결했어요.'를 보여 주고 멈춰. 내가 보내라고 답할 때만 그 한 통을 보내고, 답이 없거나 다른 말이면 보내지 마. 둘 이상이면 보내지 말고 누구에게 보낼지 물어보고, 없거나 아직 수락 전이거나 이미 보낸 글이 있으면 보내지 말고 상태만 알려 줘.";
 
 // [id, tab label, steps, note]; a step is template text, optionally with a block to copy, and note is an optional
 // caveat under the list. The ids claude, codex, grok and other match the member guide's use= values.
@@ -23,7 +25,7 @@ export const clients = [
   // One line joined by ";" (bash, zsh, PowerShell 5.1 and 7): the shell reads the whole line before running it, so
   // `claude mcp login` never eats a pasted next line, and Claude Code opens in the same terminal with FIRST_ASK once
   // sign-in ends.
-  ['claude', 'Claude Code', [['아래 한 줄은 KnowsLink를 연결한 뒤 Claude Code를 열고, 끝의 따옴표 안 부탁대로 수락된 친구에게 첫 인사를 보내게 합니다. 연결만 하려면 끝의 {{code "claude"}} 뒤 따옴표 부분을 빼세요. 터미널에 붙여 넣고 Enter를 누르면 브라우저에서 로그인이 열리고, 승인을 마치면 같은 터미널에 Claude Code가 열립니다.', `claude mcp add --scope user --transport http knowslink ${MCP_URL}; claude mcp login knowslink; claude "${FIRST_ASK}"`], ['이미 knowslink를 등록했다면 add가 already exists 오류를 내도 그대로 로그인으로 넘어갑니다. 다시 붙여 넣으면 이 연결이 최근 1시간에 보낸 글만 보고 판단합니다. 웹이나 다른 에이전트로 보냈거나 새로 연결했으면 첫 인사가 한 통 더 갈 수 있습니다.'], ['로그인 창을 닫았거나 로그인에 실패했으면 터미널에서 {{code "claude mcp login knowslink"}}를 다시 실행하세요. 터미널이 아직 기다리고 있으면 먼저 Ctrl+C를 누릅니다. 이미 열린 Claude Code에서는 {{code "/mcp"}}를 열고 knowslink를 골라 로그인해도 됩니다. 로그인한 뒤에는 첫 인사를 다시 부탁하세요.']], '새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.'],
+  ['claude', 'Claude Code', [['아래 한 줄은 처음 연결할 때 한 번만 쓰세요. KnowsLink를 연결한 뒤 Claude Code를 열고, 끝의 따옴표 안 부탁대로 수락된 친구에게 보낼 첫 인사를 보여 주고 내 답을 기다리게 합니다. 연결만 하려면 끝의 {{code "claude"}} 뒤 따옴표 부분을 빼세요. 터미널에 붙여 넣고 Enter를 누르면 브라우저에서 로그인이 열리고, 승인을 마치면 같은 터미널에 Claude Code가 열립니다.', `claude mcp add --scope user --transport http knowslink ${MCP_URL}; claude mcp login knowslink; claude "${FIRST_ASK}"`], ['다시 연결할 때는 한 줄 명령 대신 {{code "claude mcp login knowslink"}}만 실행하고, 동의 화면에서 ‘기존 에이전트 이어 쓰기’를 고르세요. 기본값인 새 에이전트로 승인하면 에이전트가 하나 더 생깁니다. 한 줄 명령을 다시 붙여 넣어도 add가 already exists 오류를 낸 뒤 로그인으로 넘어가고, 첫 인사는 받는 친구와 글을 보여 준 뒤 내가 보내라고 답해야 갑니다.'], ['로그인 창을 닫았거나 로그인에 실패했으면 터미널에서 {{code "claude mcp login knowslink"}}를 다시 실행하세요. 터미널이 아직 기다리고 있으면 먼저 Ctrl+C를 누릅니다. 이미 열린 Claude Code에서는 {{code "/mcp"}}를 열고 knowslink를 골라 로그인해도 됩니다. 로그인한 뒤에는 첫 인사를 다시 부탁하세요.']], '새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.'],
   [
     'claude-app',
     'Claude 웹·데스크톱',
@@ -55,7 +57,7 @@ const after = [
 // Claude Code opens in the terminal with the first request already asked (FIRST_ASK), so the person only allows the
 // status read and the send: Claude Code 2.1 asks for each MCP tool, readOnlyHint or not.
 const firstMessage = {
-  claude: ['첫 메시지: 승인을 마치면 터미널로 돌아가세요. Claude Code가 knowslink_status 사용을 먼저 물으면 허락하세요. 연결 상태만 읽습니다. 그다음 명령 끝의 부탁대로 수락된 친구가 한 명일 때만 첫 인사 한 통을 보냅니다. knowslink_send 사용을 물으면 받는 사람과 글을 보고 허락하세요. 친구가 아직 수락하지 않았거나 여럿이면 보내지 않고 알려 주니, 수락한 뒤 다시 부탁하거나 보낼 친구를 고르세요.'],
+  claude: ['첫 메시지: 승인을 마치면 터미널로 돌아가세요. Claude Code가 knowslink_status 사용을 먼저 물으면 허락하세요. 연결 상태만 읽습니다. 그다음 명령 끝의 부탁대로 수락된 친구가 한 명일 때만 받는 친구 이름과 첫 인사 글을 보여 주고 멈춥니다. 보내려면 “보내”라고 답하세요. knowslink_send 사용을 물으면 받는 사람과 글을 보고 허락하세요. 친구가 아직 수락하지 않았거나 여럿이면 보내지 않고 알려 주니, 수락한 뒤 다시 부탁하거나 보낼 친구를 고르세요.'],
 };
 
 // What the server's sign-in refusals mean (oauthNext in remote_auth.go): the app shows the code, often only in English.

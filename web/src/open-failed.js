@@ -3,7 +3,7 @@
 import {appText} from './app-text.js';
 import {reloadOnce} from './view.js';
 
-export function openFailed(lang, storage = globalThis.sessionStorage, reload = () => location.reload()) {
+export function openFailed(lang, storage, reload = () => location.reload()) {
   if (navigator.onLine !== false && reloadOnce(storage, reload)) return;
   const add = (tag, text, props) => Object.assign(document.createElement(tag), {textContent: appText(lang, text)}, props);
   const main = add('main', '', {className: 'page open-failed'});
