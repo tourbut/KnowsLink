@@ -37,8 +37,8 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] `EmailLogin`이 켜진 `start`와 `verify`에서 `loadPage`가 끝났을 때 입력 칸이 준비돼 있음을 단언한다. 꺼진 `start`에서는 그 묶음을 받지 않는 것도 단언한다.
-- [ ] `loadPage`에서 `prepare`를 기다리는 줄을 잠깐 빼면 새 시험이 실패하는지 보고, 되돌린 뒤 통과하는지 본다. 둘 다 보고서에 적는다.
+- [x] `EmailLogin`이 켜진 `start`와 `verify`에서 `loadPage`가 끝났을 때 입력 칸이 준비돼 있음을 단언한다. 꺼진 `start`에서는 그 묶음을 받지 않는 것도 단언한다.
+- [x] `loadPage`에서 `prepare`를 기다리는 줄을 잠깐 빼면 새 시험이 실패하는지 보고, 되돌린 뒤 통과하는지 본다. 둘 다 보고서에 적는다.
 - 건드리지 않는 자리: `web/src`, `internal`, 안내 글
 
 ## 완료 기준과 검증
