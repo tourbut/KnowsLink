@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-014-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "버리는 시제품으로 재고 보고서만 남김, 제품 변경 없음",
+  "request_file": ".fullops/local/req-014.md",
+  "request_sha256": "cadbc7f7c1f24368ef0d2f8a4f3f60604ca7a49f8ba43ea3d7b442c9fcef8218",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1798708073,
+  "asked_at": 1798708019,
+  "history": []
+}
