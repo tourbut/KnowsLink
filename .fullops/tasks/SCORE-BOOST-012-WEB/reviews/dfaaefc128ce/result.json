@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-012-WEB",
+  "base": "b3cfcbcf1264a95010fc85df1ca487237d0b46ea",
+  "head": "dfaaefc128ce597fffc2aa39543f01f3b55a36fa",
+  "reviewer_session": "0ec740dd-d81d-4517-92a2-b600ede39560",
+  "implementer_session": "2bc9423e-ee5b-47ba-baa8-8c9a49a49ff0",
+  "snapshot_path": "D:/workspace/.fullops-review-4bb9df65",
+  "snapshot_head": "dfaaefc128ce597fffc2aa39543f01f3b55a36fa",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-012-WEB/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-012-WEB/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "web/test/prepare.test.js",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": []
+}
