@@ -133,9 +133,6 @@ var connectNext = map[string]string{
 // errorBody is a JSON refusal; an agent_rate refusal also names when a new agent fits again.
 func errorBody(e error) map[string]string {
 	v := map[string]string{"error": e.Error()}
-	if next := connectNext[e.Error()]; next != "" {
-		v["error_description"] = next
-	}
 	if r, ok := e.(agentRefused); ok && !r.Retry.IsZero() {
 		v["retry_at"] = r.Retry.UTC().Add(time.Second - 1).Truncate(time.Second).Format(time.RFC3339)
 	}
@@ -144,6 +141,10 @@ func errorBody(e error) map[string]string {
 
 func connectionResponse(w http.ResponseWriter, value any, err error) {
 	if v, ok := value.(map[string]string); ok && v["error"] != "" {
+		// Only the connect flow says "connect again"; the same codes elsewhere (/v1/send, /v1/agents) mean something else.
+		if next := connectNext[v["error"]]; next != "" {
+			v["error_description"] = next
+		}
 		writeJSON(w, statusFor(fault(v["error"])), v)
 		return
 	}

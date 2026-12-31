@@ -218,7 +218,7 @@ func (st *State) requestFriend(id, code string, now time.Time) {
 			theirs++
 		}
 	}
-	if st.friendsFull(id, now) || (old == nil && legacy == nil && len(st.Friends) >= 20000) {
+	if st.friendsFull(id, now) != "" || (old == nil && legacy == nil && len(st.Friends) >= 20000) {
 		return
 	}
 	seen, from, tail := "-", "", "" // what the receiver sees of this row now; kept while the request is held from them
@@ -254,9 +254,10 @@ func (st *State) requestFriend(id, code string, now time.Time) {
 	}
 }
 
-// friendsFull is requestFriend's cap that does not depend on the code: the service's friendships or open requests,
-// or the requester's own open requests, are full. The remote consent screen checks it to say a request was not sent.
-func (st *State) friendsFull(id string, now time.Time) bool {
+// friendsFull is requestFriend's cap that does not depend on the code: "mine" when the requester's own open requests
+// are full, "service" when the service's friendships or open requests are, else "". The remote consent screen checks
+// it to say why a request was not sent; neither answer depends on the target.
+func (st *State) friendsFull(id string, now time.Time) string {
 	active, pending, mine := 0, 0, 0
 	for _, f := range st.Friends {
 		if f.State == "active" {
@@ -269,7 +270,13 @@ func (st *State) friendsFull(id string, now time.Time) bool {
 			}
 		}
 	}
-	return active >= 400 || pending >= 200 || mine >= 10
+	switch {
+	case mine >= 10:
+		return "mine" // tidying one's own sent requests frees this cap, so it is the one to name
+	case active >= 400 || pending >= 200:
+		return "service"
+	}
+	return ""
 }
 
 // codeTail keeps the last four characters of the requester's input, or "?" when that tail is not plain code text.

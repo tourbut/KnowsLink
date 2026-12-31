@@ -111,6 +111,28 @@ func TestAuthzHTTPTokenForAnotherAudience(t *testing.T) {
 	if got := received(t, f.post(f.b, receiveCall)); got[receipt["id"].(string)] != "still waiting" {
 		t.Fatal("a refused token touched the inbox", got)
 	}
+	// Control: the other origin is a working relay, so its 401 above is the audience check: its own token passes.
+	var own string
+	f.s.mutateState(t, func(st *State) {
+		now := time.Now().UTC()
+		owner := "owner_" + randomToken()[:12]
+		st.Owners[owner] = &Owner{Active: true}
+		st.Members[owner] = &Member{Owner: owner, Active: true}
+		verifier := strings.Repeat("A", 43)
+		a := &remoteAttempt{Client: "client", Redirect: "https://chatgpt.com/callback", Challenge: oauth2.S256ChallengeFromVerifier(verifier), Resource: "https://foreign.example/mcp", Owner: owner, Exp: now.Add(codeTTL)}
+		code, e := st.approveRemote(a, "Dots", "", now, now)
+		if e != nil {
+			t.Fatal(e)
+		}
+		v, e := st.exchangeRemote(url.Values{"grant_type": {"authorization_code"}, "client_id": {"client"}, "code": {code}, "redirect_uri": {a.Redirect}, "resource": {a.Resource}, "code_verifier": {verifier}}, a.Resource, now)
+		if e != nil {
+			t.Fatal(e)
+		}
+		own = v.(map[string]any)["access_token"].(string)
+	})
+	if r := f.do("POST", foreign.URL+"/mcp", own, authzDiscover); r.status != 200 {
+		r.fail(t, "the other origin's own token")
+	}
 }
 
 // Attempt #10: a spent refresh token replayed is 400 invalid_grant, mints nothing, and ends its own family only.
@@ -182,6 +204,13 @@ func TestAuthzHTTPCSRFApproval(t *testing.T) {
 	f.s.mutateState(t, func(st *State) {
 		if rs := st.remote(); rs.Attempts[id] == nil || len(rs.Codes) != codes {
 			t.Fatal("a refused approval consumed the request or issued a code")
+		}
+	})
+	// Control: the same session, csrf and same-site request goes through, so the 403s above came from the checks.
+	expect(t, me.do("POST", "/remote/consent/"+id, approve, "Sec-Fetch-Site", "same-origin"), 200, "앱으로 돌아가는 중")
+	f.s.mutateState(t, func(st *State) {
+		if rs := st.remote(); rs.Attempts[id] != nil || len(rs.Codes) != codes+1 {
+			t.Fatal("the right approval did not consume the request and issue one code")
 		}
 	})
 }

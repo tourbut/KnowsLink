@@ -45,14 +45,14 @@ parallel: on
 
 web 과제가 돌고 있지 않으니 아래에 적은 `web/**` 파일도 이 과제가 고친다. 줄 번호는 리뷰한 커밋의 것이다.
 
-- [ ] 1. `adapters/src/synthetic.ts`의 화면 단언을 지금 소유자 승인 화면의 말로 맞춘다. 전에 보던 셋을 계속 하나씩 본다: 무엇을 허락하는지(요청 유형과 시간 단위), 아직 대기 중인지, 허락해도 공개 정책이 없어 상대에게 공개되지 않는다는 것. 그 뒤의 승인과 거절 흐름까지 두 단계가 끝까지 통과하는지 본다. 셋 가운데 하나를 화면에서 빼면 실패하는 것을 한 번 확인하고 되돌린다.
-- [ ] 2. 키 교체(`rotateLocal`, connections.go:296)도 이어 쓰기(`rekey`)처럼 그 에이전트가 받은 파일의 옛 내려받기 주소를 곧바로 끝낸다. 파일은 그대로이고 새 키로 새 주소를 받는다. `files_rekey_test.go`처럼 시험을 더한다.
-- [ ] 3. 연결용 안내(`connectNext`, device.go:134)를 연결하는 길의 거절에만 붙인다. `/v1/send`의 서명 실패와 owner API의 agent ID 중복에는 붙이지 않는다. 두 쪽을 모두 단언한다.
-- [ ] 4. 동의 화면에서 친구 요청이 가지 않았을 때의 글(remote_auth.go:716)을 까닭에 맞춘다. 내가 보낸 요청이 많은 경우에만 "보낸 요청을 정리하라"고 한다. 서비스 전체 상한이면 지금은 요청을 보낼 수 없으니 나중에 친구 화면에서 다시 보내라고 한다. 서버 틀, connect.jsx, ko와 en 사전을 함께 맞춘다.
-- [ ] 5. 한 줄 명령의 안내(web/src/mcp-guide.jsx:19)에 두 경우를 더한다: 이미 knowslink를 등록해 add가 오류를 내도 로그인은 이어진다는 것, 로그인 창을 닫거나 실패했으면 터미널에서 `claude mcp login knowslink`를 다시 실행한다는 것. 실제 명령이 그렇게 도는지 빈 설정 폴더와 로컬 주소로 확인하고 쓴다. 길게 늘리지 않는다. README 두 곳과 어긋나면 함께 맞춘다.
-- [ ] 6. 어댑터가 relay의 설명을 보일 때(core.ts:117) 보이지 않는 서식 문자(`\p{Cf}`, 방향 바꾸기 등)가 있어도 버린다. failure-reasons.test.ts에 경우를 더한다.
-- [ ] 7. 동의 화면의 답 비교 시험(remote_friend_ask_integration_test.go:170)에 내 코드와 나를 막은 사람의 코드를 더한다.
-- [ ] 8. authz_http_integration_test.go:168-187의 CSRF 시험과 다른 audience 시험에 "올바른 요청은 통과한다"는 대조를 더한다.
+- [x] 1. `adapters/src/synthetic.ts`의 화면 단언을 지금 소유자 승인 화면의 말로 맞춘다. 전에 보던 셋을 계속 하나씩 본다: 무엇을 허락하는지(요청 유형과 시간 단위), 아직 대기 중인지, 허락해도 공개 정책이 없어 상대에게 공개되지 않는다는 것. 그 뒤의 승인과 거절 흐름까지 두 단계가 끝까지 통과하는지 본다. 셋 가운데 하나를 화면에서 빼면 실패하는 것을 한 번 확인하고 되돌린다.
+- [x] 2. 키 교체(`rotateLocal`, connections.go:296)도 이어 쓰기(`rekey`)처럼 그 에이전트가 받은 파일의 옛 내려받기 주소를 곧바로 끝낸다. 파일은 그대로이고 새 키로 새 주소를 받는다. `files_rekey_test.go`처럼 시험을 더한다.
+- [x] 3. 연결용 안내(`connectNext`, device.go:134)를 연결하는 길의 거절에만 붙인다. `/v1/send`의 서명 실패와 owner API의 agent ID 중복에는 붙이지 않는다. 두 쪽을 모두 단언한다.
+- [x] 4. 동의 화면에서 친구 요청이 가지 않았을 때의 글(remote_auth.go:716)을 까닭에 맞춘다. 내가 보낸 요청이 많은 경우에만 "보낸 요청을 정리하라"고 한다. 서비스 전체 상한이면 지금은 요청을 보낼 수 없으니 나중에 친구 화면에서 다시 보내라고 한다. 서버 틀, connect.jsx, ko와 en 사전을 함께 맞춘다.
+- [x] 5. 한 줄 명령의 안내(web/src/mcp-guide.jsx:19)에 두 경우를 더한다: 이미 knowslink를 등록해 add가 오류를 내도 로그인은 이어진다는 것, 로그인 창을 닫거나 실패했으면 터미널에서 `claude mcp login knowslink`를 다시 실행한다는 것. 실제 명령이 그렇게 도는지 빈 설정 폴더와 로컬 주소로 확인하고 쓴다. 길게 늘리지 않는다. README 두 곳과 어긋나면 함께 맞춘다.
+- [x] 6. 어댑터가 relay의 설명을 보일 때(core.ts:117) 보이지 않는 서식 문자(`\p{Cf}`, 방향 바꾸기 등)가 있어도 버린다. failure-reasons.test.ts에 경우를 더한다.
+- [x] 7. 동의 화면의 답 비교 시험(remote_friend_ask_integration_test.go:170)에 내 코드와 나를 막은 사람의 코드를 더한다.
+- [x] 8. authz_http_integration_test.go:168-187의 CSRF 시험과 다른 audience 시험에 "올바른 요청은 통과한다"는 대조를 더한다.
 
 ## 완료 기준과 검증
 
@@ -75,5 +75,6 @@ web 과제가 돌고 있지 않으니 아래에 적은 `web/**` 파일도 이 �
 
 ## 완료 보고
 
-- 증거: `tasks/<과제 키>/qa/report.md`
-- 남은 일:
+- 증거: [tasks/SCORE-BOOST-004-DEV/qa/report.md](../tasks/SCORE-BOOST-004-DEV/qa/report.md). 구현 9a7a9182, `python3 scripts/make.py verify-mvp` 종료 0(통합 -race 전체, synthetic 두 단계, trial-check).
+- 디자인 스킬: 없음(화면 구조·스타일은 바꾸지 않았다. 동의 화면 held 문장 둘과 안내 문장만 바꿨다)
+- 남은 일: 병합 전 독립 리뷰(lead가 맡김). 로그인 창을 닫았을 때 `claude mcp login`이 기다리는지는 OAuth를 끝까지 하는 로컬 relay가 없어 보지 못했다(안내는 조건부로 씀).

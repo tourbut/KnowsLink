@@ -16,7 +16,7 @@ export const MCP_URL = 'https://link.knowslog.com/mcp';
 export const clients = [
   // One line joined by ";" (bash, zsh, PowerShell 5.1 and 7): the shell reads the whole line before running it, so
   // `claude mcp login` never eats a pasted next line, and Claude Code opens in the same terminal once sign-in ends.
-  ['claude', 'Claude Code', [['터미널에 붙여 넣고 Enter를 누르세요. 브라우저에서 로그인이 열리고, 승인을 마치면 같은 터미널에 Claude Code가 열립니다.', `claude mcp add --scope user --transport http knowslink ${MCP_URL}; claude mcp login knowslink; claude`], ['로그인이 열리지 않았을 때만 Claude Code에서 {{code "/mcp"}}를 열고 knowslink를 골라 로그인하세요.']], '새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.'],
+  ['claude', 'Claude Code', [['터미널에 붙여 넣고 Enter를 누르세요. 브라우저에서 로그인이 열리고, 승인을 마치면 같은 터미널에 Claude Code가 열립니다.', `claude mcp add --scope user --transport http knowslink ${MCP_URL}; claude mcp login knowslink; claude`], ['이미 knowslink를 등록했다면 add가 already exists 오류를 내도 그대로 로그인으로 넘어갑니다.'], ['로그인 창을 닫았거나 로그인에 실패했으면 터미널에서 {{code "claude mcp login knowslink"}}를 다시 실행하세요. 터미널이 아직 기다리고 있으면 먼저 Ctrl+C를 누릅니다. 이미 열린 Claude Code에서는 {{code "/mcp"}}를 열고 knowslink를 골라 로그인해도 됩니다.']], '새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.'],
   [
     'claude-app',
     'Claude 웹·데스크톱',

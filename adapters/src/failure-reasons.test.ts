@@ -70,6 +70,8 @@ try {
       [409, { error: "key_exists", error_description: said }, true],
       [422, { error: "invalid_signature", error_description: said }, true],
       [409, { error: "key_exists", error_description: "a\u001b[31mb" }, false],
+      [409, { error: "key_exists", error_description: "a\u202eb" }, false],
+      [409, { error: "key_exists", error_description: "a\u200bb" }, false],
       [409, { error: "not_a_code", error_description: said }, false],
     ] as const) {
       const f = await failureOf(relayHttpError(status, body), none);
@@ -81,7 +83,8 @@ try {
         shown,
         label,
       );
-      assert.ok(!f.message.includes("\u001b"), label);
+      for (const hidden of ["\u001b", "\u202e", "\u200b"])
+        assert.ok(!f.message.includes(hidden), label);
     }
   }
 } finally {
