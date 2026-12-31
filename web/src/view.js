@@ -12,8 +12,12 @@ export function errorView(e, n) {
   const lang = e.lang ?? 'ko';
   return e.data?.page
     ? {page: e.data.page, data: e.data.view ?? {}, status: e.status, lang, n}
-    : {page: 'error', data: {code: e.code, message: e.message, lang}, status: e.status, lang, n};
+    : {page: 'error', data: {code: e.code, message: e.code === 'unavailable' ? unavailable : e.message, lang}, status: e.status, lang, n};
 }
+
+// A bare 503 (server or storage down) carries no message: say it in the server's own 503 words (member.go), which
+// claim nothing about whether a submit took effect. The error page translates it.
+const unavailable = '일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.';
 
 // heldReason is why the remote-return page stays put: the friend request sent with the approval was held by the
 // person's own limit (held) or the service's (held-service). Empty for any other answer, which goes to the app at once.

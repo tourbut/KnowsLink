@@ -25,6 +25,13 @@ test('a refused page and a bare failure carry the answer number too', () => {
   assert.equal(bare.lang, 'ko');
 });
 
+test('a bare 503 (server or storage down) shows a reason and what to do, in both languages', () => {
+  const ko = errorView(new ApiError(503, 'unavailable', '', null, 'ko'), 5).data.message;
+  assert.equal(ko, '일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.');
+  const en = errorView(new ApiError(503, 'unavailable', '', null, 'en'), 6);
+  assert.equal(tr(en.lang, en.data.message), 'Temporarily unable to process. Try again in a moment.');
+});
+
 test('hashID decodes a fragment and gives no target for a malformed escape', () => {
   assert.equal(hashID('#use-guide'), 'use-guide');
   assert.equal(hashID('#%EC%95%88'), '안');
