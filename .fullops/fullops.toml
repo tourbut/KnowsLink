@@ -1,5 +1,5 @@
 schema = 2
-applied_version = "2.18.0"
+applied_version = "2.19.0"
 mode = "coor"
 routing = "split"
 tech_plan_role = "dev"
@@ -14,6 +14,10 @@ remote = "origin"
 [integration]
 # 주인 결정 2026-12-30(쿠어 항목 129): 리뷰가 필요 없는 단순한 완료와 리뷰가 수락한 과제를 스스로 병합한다.
 auto_merge_on_accept = true
+
+[test]
+# 쿠어 중계(msg_351dbad2247d): 2.19.0은 적지 않으면 검사를 한 번에 하나씩만 돌린다. 전처럼 둘까지 함께 돌게 한다.
+lint_slots = 2
 
 [decision]
 # 쿠어(주인 대리 조율자) Orca 발신자. 쿠어 채팅이 바뀌면 갱신한다.
