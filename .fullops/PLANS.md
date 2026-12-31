@@ -183,6 +183,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 운영 main 반영 SHA 66f7ffc와 origin/main 일반 push를 확인했다. coor c9b2a8e·유휴 dev 25f03ad 동기화 완료다. designer/ops는 미커밋 자료, tester 및 임시 체크아웃은 실제 상태 불명으로 동기화를 예약한다. coor가 다음 배정 전 처리한다. 제품 hold와 현재 작업 완료 뒤 중지 지시는 유지한다.
 
 ## 완료 보고 후속 요청
+- SCORE-BOOST-004-DEV(대기): SCORE-BOOST-003-DEV 독립 리뷰의 low 1건과 nit 1건. (1) 키 교체(`rotateLocal`, connections.go:296)도 이어 쓰기(`rekey`)처럼 그 에이전트가 받은 파일의 옛 내려받기 주소를 끝낸다. 지금은 최대 10분 유효하다. (2) authz_http_integration_test.go:168-187의 CSRF·audience 시험에 올바른 요청은 통과한다는 대조를 더한다. 근거: `.fullops/tasks/SCORE-BOOST-003-DEV/reviews/1ec552c4a754/report.md`
 - 처리(coor 2026-10-21): 위 SCHEDULE 후속은 VISUAL-FIX(c7e510f)·VISUAL-RECHECK(6e7e3df)·QA(419ccc2) 통합으로 끝났다. SC-09 실계정 1경로는 D011 뒤 coor가 사용자 승인 아래 확인한다. QA not_run 중 자동 검사 부재 3경로는 SAR-SCHEDULE-001-TESTGAP-DEV로 배정.
 - [ ] SAR-CODEX-RECV-001-DEV(D-CR-01 수정) → coor: 코드 3f9648e4 병합 판단(tester 재QA는 회귀 도구 결과로 갈음 여부 coor 판단). designer — D11 Codex 안내(YOLO 불가·확인 코드 입력) (완료 보고 자동 등재 2026-10-22, 템플릿 문장을 실제 남은 일로 교정)
 - [ ] SAR-AUTOSETUP-001-DEV → tester: 큰 틀 검수 1회(S1–S7, 호스트별). DEV 미실행 실세션 부분 AC-01 N7–N8, AC-02/03 첫 발송, AC-04 10분 측정. 실계정·실제 호스트 설정 사용 범위는 사용자 승인 필요
