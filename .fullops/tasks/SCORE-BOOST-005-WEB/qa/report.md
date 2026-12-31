@@ -77,6 +77,18 @@ summary: "첫 메시지까지의 행동을 15개 이하로 줄이고, 첫 화면
 - 8b·8c: 24/24, low44 0(최종 빌드).
 - `python3 scripts/make.py test`(전체, 한 번): 통과(go test -race, adapters 30파일, web, shell guard, autosetup, plugin puller 등). 바꾼 통합 시험은 없다.
 
+## 명령과 결과
+
+- `node --test web/test/*.test.js` → 27 통과, 0 실패(main 병합 뒤 다시 돌림)
+- `go test ./internal/relay/` → ok(main 병합 뒤 다시 돌림)
+- `KL_WEB_DICT=write go test ./internal/relay -run TestWebDictionary` → ok(main 병합의 dict.json 충돌을 Go 표에서 다시 만듦)
+- `python3 scripts/make.py lint` → 통과
+- `python3 scripts/make.py test` → 통과(exit 0)
+- `fullops lint --from main` → ERROR 0, WARNING 1(connect.jsx 444줄)
+- `node scripts/rsi_score_ux.mjs <dist-final> …` → {"8b":{"pass":24,"n":24,"low44":0},"8c":{"pass":24,"n":24},"8f":{"p75ms":2208,"n":20}}
+- `node scripts/rsi_score_ux.mjs <dist-base> …` → 8f p75 2300ms, 8b·8c 24/24
+- 이동 검사 `node nav.mjs <dist-final> …` → {"gaps":0,"titles":["홈","친구","홈","에이전트","홈"]}
+
 ## 확인하지 못한 것
 
 - 실제 Claude Code로 연결하고 첫 부탁이 status를 부르고 조건대로 멈추는지(실제 계정 금지). 모델이 부탁을 어떻게 따르는지는 모델과 판단에 달려 있다. 허용 창이 마지막 안전장치다.
@@ -85,4 +97,6 @@ summary: "첫 메시지까지의 행동을 15개 이하로 줄이고, 첫 화면
 
 ## 마감
 
-lead가 D198·D199 답 없이 멈췄다. lead 지시대로 (a)는 만들지 않았고(1b 16개), 홈 분리 c7ec91b0은 그대로 두었다. D198이 허락되면 위 설계대로 (a)를 만들고, D199가 거절되면 c7ec91b0을 revert한다.
+- D199: pages.test.js의 기존 기대 값 한 곳(`'/home': 'talk'` → `'home'`)을 바꿨고 주인의 답을 기다린다. 허락된 것이 아니다. 커밋 c7ec91b0은 따로 되돌릴 수 있게 그대로 두었고, 답이 오기 전에는 lead가 병합하지 않는다.
+- D198: 답이 없어 (a)를 만들지 않았다. 1b는 16개다. 허락되면 위 설계로 따로 과제를 연다.
+- `fullops decision add`로 적은 "D198·D199 답 없이 lead가 멈춤" 항목은 답을 기다리는 동안의 처리일 뿐이고 D198·D199의 답이 아니다.
