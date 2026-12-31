@@ -180,7 +180,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | WEB-VERIFY-ASSETS-001-OPS | 완료(53cf3c1) | ops |
 | INBOX-STORE-RACE-001-DEV | 완료(7da6d54) | dev |
 | SCORE-BOOST-010-DEV | 완료(859a915) | dev |
-| SCORE-BOOST-012-WEB | 대기 선행: SCORE-BOOST-011-WEB | web |
+| SCORE-BOOST-012-WEB | 완료(dfaaefc) | web |
 | SCORE-BOOST-013-WEB | 대기 선행: SCORE-BOOST-012-WEB | web |
 | SCORE-BOOST-015-DEV | 대기 선행: SCORE-BOOST-014-DEV | dev |
 
@@ -379,3 +379,5 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-31 17:37 SCORE-BOOST-010-DEV → dev | review | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -
 - 2026-12-31 17:33 SCORE-BOOST-011-WEB → web | build | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -
 - 2026-12-31 17:45 SCORE-BOOST-011-WEB → web | review | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -
+- 2026-12-31 18:08 SCORE-BOOST-012-WEB → web | build | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -
+- 2026-12-31 18:32 SCORE-BOOST-012-WEB → web | review | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -
