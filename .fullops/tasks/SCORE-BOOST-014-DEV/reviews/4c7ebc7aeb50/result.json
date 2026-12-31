@@ -1,0 +1,60 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-014-DEV",
+  "base": "bdc96fa7d5e93d6f013f938a5df10b7286ab7d59",
+  "head": "4c7ebc7aeb502b9433bf929cd0c3957e8e13cc41",
+  "reviewer_session": null,
+  "implementer_session": "10271b07-77f7-4373-9419-adc97767684a",
+  "snapshot_path": "D:/workspace/.fullops-review-c3bbfd7f",
+  "snapshot_head": "4c7ebc7aeb502b9433bf929cd0c3957e8e13cc41",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-014-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-014-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-014-DEV/qa/report.md",
+      "line_start": 42,
+      "line_end": 43,
+      "severity": "medium",
+      "resolved": false,
+      "content": "[결론 과장] 43행 '첫 화면과 홈을 모두 지키려면 (a)뿐'이 42행 '(c) Go 템플릿으로 다시 쓰기: 홈까지 된다'와 어긋난다. (c)는 불가능이 아니라 유지 부담(StyleX 해시·Astryx 마크업 맞추기)이 큰 길이다. 또 재 보지 않은 길이 하나 빠졌다: (b)처럼 빌드 때 홈의 틀(MemberShell, '홈' 제목, 세 소제목)만 그려 누구에게나 같은 바이트로 주는 길. 회원 자료와 새 실행 환경이 없어 안전하지만, 390px에서 가장 큰 요소가 회원 자료(에이전트 목록·최근 메시지 글)이면 LCP가 자료가 그려지는 약 1.9초로 옮겨 가고, 자료 없는 틀은 '먼저 그린 것은 진짜 내용' 기준에 걸리기 쉬워 닿을 가능성은 낮다. 처분: 43행을 '(a) 또는 유지 부담이 큰 (c). 홈 틀만 미리 그리기는 LCP 요소가 회원 자료라 닿지 않을 것으로 보지만 재 보지 않았다'로 고치면 된다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-014-DEV/qa/report.md",
+      "line_start": 24,
+      "line_end": 25,
+      "severity": "low",
+      "resolved": false,
+      "content": "[길 1에 유리한 가정] 복사본 서버는 홈 자료를 메모리 fixture에서 꺼내 같은 프로세스에서 renderToString한다. 렌더 시간은 TTFB에 들어가 0이 아니지만, 세션 확인·admission·DB 조회와 Go→Node 렌더러 왕복은 0이다. 기준에서는 이 시간이 /web/api 요청으로 JS 받기와 겹쳐 숨지만 길 1에서는 첫 바이트 앞에 놓인다. 어림 수십~150ms로 1,040ms와 1,800ms 사이 여유(약 760ms)보다 훨씬 작아 결론은 그대로다. 회선(150ms·1.6Mbps), 빈 캐시, 10번씩, p75 고르기(sorted[ceil(0.75n)-1]), ko만 재기는 공식 8f와 같다. LCP를 hydrate 뒤에 마지막 항목으로 읽어 hydrate 뒤 바뀜까지 담으므로 그 점은 길 1에 불리한 쪽이다. 처분: 보고서에 이 가정과 크기를 한 줄 적기를 권한다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-014-DEV/qa/report.md",
+      "line_start": 35,
+      "line_end": 35,
+      "severity": "low",
+      "resolved": false,
+      "content": "[보안 빠짐] (1) 운영은 Cloudflare 뒤인데 Cloudflare 캐시는 Vary: Cookie를 따르지 않으므로 지키는 것은 Cache-Control(private, no-store)과 /home에 캐시 규칙이 없다는 확인이다. (2) (a)처럼 오래 도는 Node 렌더러는 모듈 수준 상태가 요청 사이에 남아 한 회원의 자료가 다른 회원 HTML에 섞일 수 있다. 지금 web/src의 모듈 상태는 api.js early(prefetch, SSR 경로 밖)와 i18n.js en·patterns(누구에게나 같은 사전)뿐이라 당장 위험은 낮지만 제품으로 만들 때 지킬 규칙으로 적어야 한다. (3) style-src-attr에는 'unsafe-inline' 외에 'unsafe-hashes'+해시 선택지도 있다(값이 고정된 경우). 나머지(application/json 블록은 script-src와 무관, 서버 HTML의 style 속성은 style-src 'self'에 막히고 React hydrate가 고치지 않음, json.Marshal의 <>& 이스케이프, 셸 no-cache와 세션 미확인, TestWebUI 단정)는 코드와 맞다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-014-DEV/qa/report.md",
+      "line_start": 22,
+      "line_end": 33,
+      "severity": "low",
+      "resolved": false,
+      "content": "[기록 정밀도] 표 값 20개와 동작 시작·CLS·CSP 위반 수는 out/*/result.json과 모두 같고, 공식과 복사본 값을 섞은 곳은 없다(1,908은 복사본 p1 첫 화면+복사본 기준 홈, 길 2 -52·-116은 공식끼리). 다만 (1) 표 행과 태그(base-off-1, base-copy-1, p2-off-1, p1-off-1, p1-copy-1, p12-off-1, p12-copy-1)의 짝이 보고서에 없다. (2) '가운데'는 med.cjs의 아래쪽 가운데(10개 중 5번째)다. (3) 복사본이 같은 판을 첫 화면·홈 모두 48·32ms 빠르게 재 우연보다 한쪽 치우침으로 보이고 ±60ms의 출처가 없다. (4) #419는 10번 가운데 첫 번째 로드에서만 났다. 결론은 바뀌지 않는다."
+    }
+  ]
+}
