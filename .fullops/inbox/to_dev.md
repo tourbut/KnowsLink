@@ -41,10 +41,10 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] `deploy/knowslink/verify.py`: `webui <local|public>`(on)이 빌드된 `/assets` 파일 전부를 받아 보고, 하나라도 200이 아니거나 형식(js, css)이 틀리면 그 이름과 상태를 모두 적고 실패한다. 이름을 어디서 얻을지(실행 중인 이미지, 또는 공개 화면에서 부르는 이름을 끝까지 따라가기)는 근거를 적고 고른다. 목록이 비었거나 첫 화면의 스크립트가 목록에 없으면 실패한다. 출력에 받은 개수를 적는다. 동시 요청은 8개 이하로 한다.
-- [ ] `webui … off`와 다른 확인의 동작, 지금 있는 단언은 그대로 둔다.
-- [ ] 작은 자동 시험을 하나 둔다: 표준 라이브러리의 로컬 HTTP 서버로 (1) 모두 200이면 통과, (2) 조각 하나가 404이면 그 이름을 짚어 실패, (3) 점이 든 이름(`container.stylex-XXXXXXXX.js`)도 목록에 들어 404이면 실패, (4) 목록이 비면 실패. 가까운 시험(`deploy/knowslink/test_pull_plugin.py`)이 도는 방식에 맞춰 `make test`나 `make lint`에서 돌게 한다.
-- [ ] `.fullops/docs/operations/ops-guide.md`에 배포 뒤 확인으로 `webui public`이 웹 파일 전부를 본다는 것을 한두 문장으로 적는다. 배포 기록 절은 고치지 않는다.
+- [x] `deploy/knowslink/verify.py`: `webui <local|public>`(on)이 빌드된 `/assets` 파일 전부를 받아 보고, 하나라도 200이 아니거나 형식(js, css)이 틀리면 그 이름과 상태를 모두 적고 실패한다. 이름을 어디서 얻을지(실행 중인 이미지, 또는 공개 화면에서 부르는 이름을 끝까지 따라가기)는 근거를 적고 고른다. 목록이 비었거나 첫 화면의 스크립트가 목록에 없으면 실패한다. 출력에 받은 개수를 적는다. 동시 요청은 8개 이하로 한다.
+- [x] `webui … off`와 다른 확인의 동작, 지금 있는 단언은 그대로 둔다.
+- [x] 작은 자동 시험을 하나 둔다: 표준 라이브러리의 로컬 HTTP 서버로 (1) 모두 200이면 통과, (2) 조각 하나가 404이면 그 이름을 짚어 실패, (3) 점이 든 이름(`container.stylex-XXXXXXXX.js`)도 목록에 들어 404이면 실패, (4) 목록이 비면 실패. 가까운 시험(`deploy/knowslink/test_pull_plugin.py`)이 도는 방식에 맞춰 `make test`나 `make lint`에서 돌게 한다.
+- [x] `.fullops/docs/operations/ops-guide.md`에 배포 뒤 확인으로 `webui public`이 웹 파일 전부를 본다는 것을 한두 문장으로 적는다. 배포 기록 절은 고치지 않는다.
 
 ## 완료 기준과 검증
 
