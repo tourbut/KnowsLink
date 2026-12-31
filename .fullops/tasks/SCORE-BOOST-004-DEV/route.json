@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-004-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "파일, 완료 기준, 검증 명령이 두 리뷰 보고서와 주인 답으로 분명하고 한 worker 안에서 끝난다",
+  "request_file": ".fullops/local/req-004.md",
+  "request_sha256": "c360b3dbedfde8084e24eb9a26b57c34b680c7af88508539e0fdcb25ea97cf90",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    },
+    "reviewer": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1798685433,
+  "asked_at": 1798684537,
+  "history": []
+}
