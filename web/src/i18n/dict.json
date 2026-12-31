@@ -31,6 +31,8 @@
   "Create as a plugin을 누르고 설치한 뒤 연결하세요.": "Select Create as a plugin, then install and connect it.",
   "Customize → Connectors에서 Add → Custom → Web을 고르세요.": "In Customize → Connectors, choose Add → Custom → Web.",
   "Google 계정 확인": "Confirm Google account",
+  "Google 계정 확인 화면으로 넘어갑니다. 넘어가지 않으면 아래 단추를 누르세요.": "Going on to confirm your Google account. If nothing happens, select the button below.",
+  "Google 계정을 아직 확인하지 않았습니다. 아래 단추를 눌러 확인하세요.": "Your Google account is not confirmed yet. Select the button below to confirm it.",
   "Google 로그인": "Google sign-in",
   "Google 로그인 확인 완료": "Google sign-in confirmed",
   "Google 로그인 후 동의 화면에서 에이전트 이름과 권한을 확인하고 동의하세요.": "After signing in with Google, check the agent name and permissions on the consent screen, then consent.",

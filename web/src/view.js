@@ -27,6 +27,23 @@ export function heldReason(friend) {
   return '';
 }
 
+const AUTO_KEY = 'kl-google-auto';
+// autoGoogle says what the remote consent page does with a person who has no session at all (SignedOut): 'go' sends
+// them on to Google by itself, once per request; 'again' is that request coming back (cancel, failure, back, reload)
+// and keeps the button with why; '' is everyone else, and a browser that cannot keep the mark, so it never repeats.
+export function autoGoogle(data, storage = globalThis.localStorage) {
+  if (!data.Login || !data.SignedOut || !data.ID) return '';
+  try {
+    const done = JSON.parse(storage.getItem(AUTO_KEY) ?? '[]');
+    if (done.includes(data.ID)) return 'again';
+    const kept = JSON.stringify([data.ID, ...done].slice(0, 20)); // recent requests only; one lives 10 minutes
+    storage.setItem(AUTO_KEY, kept);
+    return storage.getItem(AUTO_KEY) === kept ? 'go' : '';
+  } catch {
+    return '';
+  }
+}
+
 // hashID decodes a URL fragment into an element id; a malformed escape (#%E0) gives no target instead of throwing.
 export function hashID(hash) {
   try {

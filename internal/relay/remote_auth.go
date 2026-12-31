@@ -636,7 +636,8 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 			view["Account"] = maskEmail(st.Members[member].Email)
 		}
 		if r.Method == "GET" {
-			view["Login"] = login
+			// SignedOut (no session at all) lets the app go on to Google once by itself; it names no account.
+			view["Login"], view["SignedOut"] = login, e != nil
 			if !login {
 				host := "" // A-04: numbered "내 에이전트 N" when taken; a self-declared Grok client only changes the editable suggestion
 				if strings.Contains(strings.ToLower(c.Name), "grok") {
