@@ -14,7 +14,9 @@ summary: ask 규칙 안내 8곳에 옛 판 Claude Code는 이 규칙을 몰라 �
 - README 둘은 같은 뜻 한 문장, `docs/hosts.md`·`docs/operations.md`는 괄호 안 짧은 문장. 판 번호는 적지 않았다(최소 판은 재지 않음).
 - 규칙 꼴, 도구 정의, FIRST_ASK, 화면 구조, 서버 동작은 그대로.
 ## 시험
-- `npm test`(web) 38 통과 0 실패, `go test ./internal/relay` 통과(TestWebDictionary 포함). 기대 값·제한 시간은 바꾸지 않았다.
-- 빌드본을 헤드리스 Chrome 390px 한·영으로 열어(013 스크립트 복사, 새 문장 확인 조건만 더함) 7단계, 새 문장 보임, 가로 넘침 없음, 영어 화면 한글 없음.
+- `npm test`(web) → 38 통과, 0 실패
+- `go test ./internal/relay` → ok(TestWebDictionary 포함). 기대 값·제한 시간은 바꾸지 않았다.
+- `node view/shot.mjs <chrome> <serve.mjs 주소>` → 390 ko OK, 390 en OK(7단계, 새 문장 보임, 가로 넘침 없음, 영어 화면 한글 없음)
+- `fullops lint --from 41915d24` → 통과, ERROR 0
 ## 확인하지 못한 것
 - 실제 옛 판에서 규칙을 모르는지는 재지 않았다(과제 범위 밖, 진짜 `claude` 미호출).
