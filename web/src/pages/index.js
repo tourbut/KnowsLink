@@ -32,13 +32,19 @@ export function groupAt(path) {
 }
 
 export const pages = {};
+// prepare[name](data) loads what that screen shows only for some data, before it is drawn.
+const prepare = {};
 
 export async function loadGroup(g) {
-  Object.assign(pages, (await loaders[g]()).pages);
+  const m = await loaders[g]();
+  Object.assign(pages, m.pages);
+  Object.assign(prepare, m.prepare);
 }
 
-// loadPage resolves once name's component is in pages; a name no group holds (the app's error page) resolves at once.
-export async function loadPage(name) {
+// loadPage resolves once name's component, and what it needs for data, is loaded; a name no group holds (the app's
+// error page) resolves at once.
+export async function loadPage(name, data) {
   const g = groupOf(name);
   if (g && !(name in pages)) await loadGroup(g);
+  await prepare[name]?.(data);
 }

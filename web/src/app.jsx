@@ -90,7 +90,7 @@ export function App() {
       }
       // The previous screen stays up (busy) until the new screen's chunk is in, so the view renders in one step.
       try {
-        await Promise.all([loadPage(v.page), loadLang(v.lang)]);
+        await Promise.all([loadPage(v.page, v.data), loadLang(v.lang)]);
       } catch {
         // A screen opened by a link reloads once to pick up a new build; a form answer is not re-requested.
         if (!fields && navigator.onLine !== false && reloadOnce()) return;
