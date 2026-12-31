@@ -1,6 +1,6 @@
 ---
 title: SCORE-BOOST-015-DEV 검증 보고
-status: done
+status: review
 updated: 2026-12-31
 owner: dev
 tasks: [SCORE-BOOST-015-DEV]
