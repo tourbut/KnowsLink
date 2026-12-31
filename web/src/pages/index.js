@@ -6,7 +6,8 @@ export const groups = {
   connect: ['remote', 'remote-return', 'device', 'connection'],
   agents: ['human-agents', 'human-account', 'human-name'],
   memory: ['human-memory'],
-  talk: ['human-home', 'human-friends', 'human-friend', 'human-new', 'human-conversation', 'human-gate', 'receipt', 'legacy-home'],
+  home: ['human-home'],
+  talk: ['human-friends', 'human-friend', 'human-new', 'human-conversation', 'human-gate', 'receipt', 'legacy-home'],
 };
 
 const loaders = {
@@ -14,6 +15,7 @@ const loaders = {
   connect: () => import('./connect.jsx'),
   agents: () => import('./agents.jsx'),
   memory: () => import('./memory.jsx'),
+  home: () => import('./home.jsx'),
   talk: () => import('./talk.jsx'),
 };
 
@@ -25,6 +27,7 @@ export function groupAt(path) {
   if (path === '/' || path.startsWith('/lang/') || path.startsWith('/auth/')) return 'start';
   if (/^\/(connect|remote\/consent|home\/connections)\//.test(path)) return 'connect';
   if (/^\/home\/(agents|account|name)$/.test(path)) return 'agents';
+  if (path === '/home') return 'home';
   return path === '/home/memory' ? 'memory' : 'talk';
 }
 
