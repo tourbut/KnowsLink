@@ -1,3 +1,4 @@
+// English text for the remote consent screen's optional friend request and its return page (SCORE-BOOST-003 1b).
 package relay
 
 // enConnect is the English for the remote consent screen's optional friend request (SCORE-BOOST-003 1b).
