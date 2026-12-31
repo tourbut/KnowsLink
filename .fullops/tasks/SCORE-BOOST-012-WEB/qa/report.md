@@ -4,7 +4,7 @@ status: draft
 updated: 2026-12-31
 owner: web
 tasks: [SCORE-BOOST-012-WEB]
-summary: "web/test/prepare.test.js가 loadPage 뒤 이메일 로그인 start와 verify에 입력 칸이 그려지고 꺼진 start는 TextInput을 받지 않음을 단언한다. prepare 대기 줄을 빼면 2개가 실패하고 되돌리면 3개가 통과한다"
+summary: web/test/prepare.test.js가 loadPage 뒤 이메일 로그인 start와 verify에 입력 칸이 그려지고 꺼진 start는 TextInput을 받지 않음을 단언한다. prepare 대기 줄을 빼면 2개가 실패하고 되돌리면 3개가 통과한다
 ---
 
 # SCORE-BOOST-012-WEB 검증 보고
