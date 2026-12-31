@@ -4,7 +4,7 @@ status: draft
 updated: 2026-12-31
 owner: web
 tasks: [SCORE-BOOST-013-WEB]
-summary: "ask 규칙 이름을 mcp__*__knowslink_send·mcp__*__knowslink_file_send로 바꿔 Claude 웹 커넥터 도구(mcp__claude_ai_<이름>__…)까지 덮었다. 가짜 서버 실측에서 glob 규칙은 두 이름 모두에서 물었다"
+summary: ask 규칙 이름을 mcp__*__knowslink_send·mcp__*__knowslink_file_send로 바꿔 Claude 웹 커넥터 도구(mcp__claude_ai_<이름>__…)까지 덮었다. 가짜 서버 실측에서 glob 규칙은 두 이름 모두에서 물었다
 ---
 
 # SCORE-BOOST-013-WEB 검증 보고
