@@ -112,7 +112,7 @@ tester = [
 [rsi]
 level = 2
 enabled = true
-lead = "term_f3851744-64dd-4bbc-b004-c4abf4134da3"
+lead = "term_a1a0a46b-2a12-416a-afbf-b4fd58d90738"
 autonomy = "agent"
 release = ".fullops/docs/operations/plugin-release.md"
 
