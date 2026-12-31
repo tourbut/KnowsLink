@@ -38,8 +38,10 @@ test:
 test-orca-plugin:
 	@if [ -n "$$ORCA_APP_VERSION" ] && command -v orca >/dev/null 2>&1; then orca plugin test orca-plugin --json; else echo 'skip test-orca-plugin: orca CLI not on PATH'; fi
 
+# Builds web/dist as the Dockerfile does, then checks every built name against the public ingress rule (WEB-ASSET-404-001).
 test-web:
-	cd web && node --test test/*.test.js
+	cd web && npm run build && node --test test/*.test.js
+	python3 scripts/check_public_ingress.py --dist web/dist
 
 # cd, not --manifest-path: rustup reads mcp/rust-toolchain.toml from the working directory.
 test-mcp:
