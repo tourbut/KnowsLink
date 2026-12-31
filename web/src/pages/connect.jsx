@@ -16,6 +16,7 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
 import {agentName, tr} from '../i18n.js';
 import {ActionForm, AgentLabel, Alerts, NAME_MAX, PageTitle, PublicShell, StateBadge, T, useApp, useT} from '../ui.jsx';
+import {heldReason} from '../view.js';
 import './connect.css';
 
 const P = ({children, ...rest}) => <Text as="p" {...rest}>{children}</Text>;
@@ -213,7 +214,7 @@ function Remote({data}) {
 // RemoteReturn mirrors the meta refresh: it opens the client's redirect at once and keeps the link as a fallback.
 function RemoteReturn({data}) {
   const t = useT();
-  const held = data.Friend === 'held' || data.Friend === 'held-service';
+  const held = heldReason(data.Friend);
   useEffect(() => {
     if (data.Target && !held) location.assign(data.Target);
   }, [data.Target, held]);
@@ -224,7 +225,7 @@ function RemoteReturn({data}) {
         <PageTitle>{t('연결을 승인했습니다. 친구 요청은 보내지 않았습니다')}</PageTitle>
         <section aria-label={t('다음 동작')}>
           <VStack gap={3}>
-            <Note role="alert" status="error" title={data.Friend === 'held' ? t('친구 요청은 보내지 않았습니다. 수락을 기다리는 내 요청이 상한에 닿았습니다. 친구 화면에서 보낸 요청을 정리한 뒤 다시 보내세요.') : t('친구 요청은 보내지 않았습니다. 지금은 서비스 전체의 친구 수나 수락을 기다리는 요청이 상한에 닿아 새 요청을 보낼 수 없습니다. 나중에 친구 화면에서 다시 보내세요.')} />
+            <Note role="alert" status="error" title={t(held)} />
             <P>{t('앱 연결을 마치려면 1분 안에 아래 링크를 누르세요.')}</P>
             <P><a href={data.Target}>{t('연결을 시작한 앱으로 돌아가기')}</a></P>
             <Muted>{t('1분이 지나 링크가 만료되면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.')}</Muted>

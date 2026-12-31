@@ -34,7 +34,7 @@ function readMode() {
 // ErrorPage answers a failure that names no page (network, unknown route, a bare status).
 function ErrorPage({data}) {
   const {lang} = data;
-  const message = data.code === 'network' ? appText(lang, '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.') : data.message;
+  const message = data.code === 'network' ? appText(lang, '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.') : tr(lang, data.message);
   return (
     <PublicShell data={{}}>
       <PageTitle>{appText(lang, '화면을 열지 못했습니다.')}</PageTitle>

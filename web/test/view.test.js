@@ -1,9 +1,9 @@
 // Unit tests for screen state: every answer gets its own page key, and a malformed hash never throws.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {answerView, asSelector, browserLang, errorView, hashID, keepLang, noticeSpot, reloadDone, reloadOnce} from '../src/view.js';
+import {answerView, asSelector, heldReason, browserLang, errorView, hashID, keepLang, noticeSpot, reloadDone, reloadOnce} from '../src/view.js';
 import {ApiError} from '../src/api.js';
-import {loadLang} from '../src/i18n.js';
+import {loadLang, tr} from '../src/i18n.js';
 
 await loadLang('en');
 
@@ -23,6 +23,13 @@ test('a refused page and a bare failure carry the answer number too', () => {
   assert.equal(bare.page, 'error');
   assert.equal(bare.n, 4);
   assert.equal(bare.lang, 'ko');
+});
+
+test('a bare 503 (server or storage down) shows a reason and what to do, in both languages', () => {
+  const ko = errorView(new ApiError(503, 'unavailable', '', null, 'ko'), 5).data.message;
+  assert.equal(ko, '일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.');
+  const en = errorView(new ApiError(503, 'unavailable', '', null, 'en'), 6);
+  assert.equal(tr(en.lang, en.data.message), 'Temporarily unable to process. Try again in a moment.');
 });
 
 test('hashID decodes a fragment and gives no target for a malformed escape', () => {
@@ -71,4 +78,15 @@ test('a notice is drawn at the section its address names, and at the top otherwi
   assert.equal(noticeSpot('#routines'), 'routines');
   assert.equal(noticeSpot('#agent-agent_1'), '');
   assert.equal(noticeSpot(''), '');
+});
+
+test('a held friend request keeps the return page up with its own reason; any other answer goes to the app', () => {
+  const own = heldReason('held');
+  const service = heldReason('held-service');
+  assert.match(own, /내 요청이 상한/);
+  assert.match(service, /서비스 전체/);
+  assert.notEqual(own, service);
+  for (const friend of ['sent', '', undefined, 'other']) assert.equal(heldReason(friend), '', String(friend));
+  // Both reasons have English, or an English page would show Korean.
+  for (const k of [own, service]) assert.doesNotMatch(tr('en', k), /[가-힣]/, k);
 });

@@ -30,7 +30,7 @@ test('loading a name no group holds resolves without loading anything', async ()
 test('an address names the group its first screen is in', () => {
   const at = {
     '/': 'start', '/auth/google/callback': 'start', '/remote/consent/a': 'connect', '/connect/a': 'connect', '/home/connections/a': 'connect',
-    '/home': 'talk', '/home/friends': 'talk', '/home/conversations/1': 'talk', '/home/legacy': 'talk', '/home/agents': 'agents',
+    '/home': 'home', '/home/friends': 'talk', '/home/conversations/1': 'talk', '/home/legacy': 'talk', '/home/agents': 'agents',
     '/home/account': 'agents', '/home/memory': 'memory',
   };
   for (const [path, group] of Object.entries(at)) assert.equal(groupAt(path), group, path);
