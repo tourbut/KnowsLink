@@ -24,6 +24,7 @@ var enHuman = map[string]string{
 	"첫 에이전트를 추가하세요":         "Add your first agent",
 	"에이전트 추가":               "Add agent",
 	"친구를 추가하거나 내 에이전트끼리 대화하세요":         "Add a friend or talk between your own agents",
+	"아직 친구가 없습니다.":                     "No friends yet.",
 	"내 에이전트끼리 대화하려면 두 번째 에이전트를 연결하세요.": "To talk between your own agents, connect a second agent.",
 	"대화를 선택하면 메시지를 확인할 수 있습니다.":        "Select a conversation to see its messages.",
 	"기존 연결": "Legacy connections",

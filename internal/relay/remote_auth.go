@@ -597,9 +597,10 @@ func authorizeRefused(w http.ResponseWriter, r *http.Request, err error) {
 
 // remoteTemplates join the member set so the consent and return screens follow the same language choice.
 const remoteTemplates = `
-{{define "remote"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span>{{template "lang-nav" .}}</header><main id="main" class="page"><h1>원격 호스트 연결</h1>{{if .Problem}}<p class="problem" role="alert" id="name-error">{{.Problem}}</p>{{end}}{{if .Notice}}<p class="note" role="status">{{.Notice}}</p>{{end}}<section aria-label="연결 요청"><p>클라이언트: {{.Name}}</p><p>반환 주소: {{.Redirect}}</p>{{if .Events}}<p>이 앱은 고른 에이전트에 새 메시지가 도착했다는 알림만 받습니다. 메시지를 읽거나 보내지 못하고, 새 에이전트를 만들거나 기존 연결을 끊지 않습니다.</p>{{else}}<p id="scope">승인하면 이 앱이 할 수 있는 일</p><ul aria-labelledby="scope"><li>연결한 상대의 이름을 보고, 메시지와 파일을 주고받습니다.</li><li>메모리를 저장하고 찾고 고치고 지웁니다. 유저 메모리는 내 모든 에이전트가 함께 쓰므로 다른 에이전트가 저장한 것도 포함됩니다.</li></ul><p>자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.</p>{{end}}{{if .Account}}<p>승인하는 Google 계정: {{.Account}}</p>{{end}}{{if .Login}}<form method="post" action="/auth/google"><input type="hidden" name="remote" value="{{.ID}}"><button class="primary">Google 계정 확인</button></form>{{else if .Events}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">{{if .Own}}<fieldset role="radiogroup"><legend>알림을 받을 에이전트</legend>{{range $i, $a := .Own}}<label class="choice"><input type="radio" name="agent" value="{{$a.ID}}" required{{if eq $i 0}} checked{{end}}><span>{{template "human-agent-label" $a}}</span></label>{{end}}</fieldset><button class="primary" name="decision" value="approve">도착 알림 연결 승인</button>{{else}}<p class="note" role="status">원격 MCP로 연결한 에이전트가 없습니다. 먼저 KnowsLink 원격 MCP를 연결하세요.</p>{{end}}<button name="decision" value="deny" formnovalidate>취소</button></form>{{else}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">{{template "reattach" .}}<label for="remote-agent-name">에이전트 이름</label><input id="remote-agent-name" name="name" required maxlength="80" value="{{.AgentName}}" aria-describedby="remote-name-help{{if .Problem}} name-error{{end}}"><p id="remote-name-help">친구에게도 이 이름이 보입니다.</p><button class="primary" name="decision" value="approve">이 설치 연결 승인</button><button name="decision" value="deny" formnovalidate>취소</button></form>{{end}}<p><a href="/home/agents">내 에이전트 관리</a></p></section></main></html>{{end}}
+{{define "remote"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span>{{template "lang-nav" .}}</header><main id="main" class="page"><h1>원격 호스트 연결</h1>{{if .Problem}}<p class="problem" role="alert" id="name-error">{{.Problem}}</p>{{end}}{{if .Notice}}<p class="note" role="status">{{.Notice}}</p>{{end}}<section aria-label="연결 요청"><p>클라이언트: {{.Name}}</p><p>반환 주소: {{.Redirect}}</p>{{if .Events}}<p>이 앱은 고른 에이전트에 새 메시지가 도착했다는 알림만 받습니다. 메시지를 읽거나 보내지 못하고, 새 에이전트를 만들거나 기존 연결을 끊지 않습니다.</p>{{else}}<p id="scope">승인하면 이 앱이 할 수 있는 일</p><ul aria-labelledby="scope"><li>연결한 상대의 이름을 보고, 메시지와 파일을 주고받습니다.</li><li>메모리를 저장하고 찾고 고치고 지웁니다. 유저 메모리는 내 모든 에이전트가 함께 쓰므로 다른 에이전트가 저장한 것도 포함됩니다.</li></ul><p>자동 답장 권한은 없습니다. 서명키와 webhook 비밀값은 KnowsLink 서버의 비공개 DB에 보관합니다.</p>{{end}}{{if .Account}}<p>승인하는 Google 계정: {{.Account}}</p>{{end}}{{if .Login}}<form method="post" action="/auth/google"><input type="hidden" name="remote" value="{{.ID}}"><button class="primary">Google 계정 확인</button></form>{{else if .Events}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">{{if .Own}}<fieldset role="radiogroup"><legend>알림을 받을 에이전트</legend>{{range $i, $a := .Own}}<label class="choice"><input type="radio" name="agent" value="{{$a.ID}}" required{{if eq $i 0}} checked{{end}}><span>{{template "human-agent-label" $a}}</span></label>{{end}}</fieldset><button class="primary" name="decision" value="approve">도착 알림 연결 승인</button>{{else}}<p class="note" role="status">원격 MCP로 연결한 에이전트가 없습니다. 먼저 KnowsLink 원격 MCP를 연결하세요.</p>{{end}}<button name="decision" value="deny" formnovalidate>취소</button></form>{{else}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}">{{template "reattach" .}}<label for="remote-agent-name">에이전트 이름</label><input id="remote-agent-name" name="name" required maxlength="80" value="{{.AgentName}}" aria-describedby="remote-name-help{{if and .Problem (not .Invalid)}} name-error{{end}}"><p id="remote-name-help">친구에게도 이 이름이 보입니다.</p>{{template "friend-ask" .}}<button class="primary" name="decision" value="approve">이 설치 연결 승인</button><button name="decision" value="deny" formnovalidate>취소</button></form>{{end}}<p><a href="/home/agents">내 에이전트 관리</a></p></section></main></html>{{end}}
 {{define "reattach"}}{{if .Own}}<fieldset role="radiogroup" aria-describedby="reattach-help"><legend>연결할 에이전트</legend><label class="choice"><input type="radio" name="reattach" value=""{{if not .Reattach}} checked{{end}}><span>새 에이전트로 연결</span></label>{{range .Own}}<label class="choice"><input type="radio" name="reattach" value="{{.ID}}"{{if eq $.Reattach .ID}} checked{{end}}><span>기존 에이전트 이어 쓰기: {{template "human-agent-label" .}}</span></label>{{end}}<p id="reattach-help" class="muted">이어 쓰면 에이전트 ID·이름·친구·사전 승인은 그대로이고 키만 바뀝니다. 이름 칸은 새 에이전트에만 씁니다.</p><p class="note reattach-warn" role="note">이 연결 요청을 직접 시작한 경우에만 이어 쓰세요. 기존 연결은 끊깁니다.</p></fieldset>{{end}}{{end}}
-{{define "remote-return"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="0;url={{.Target}}"><title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span></header><main id="main" class="page"><h1>앱으로 돌아가는 중</h1><section aria-label="다음 동작">{{if .Denied}}<p>연결을 취소했습니다. 에이전트는 연결되지 않았습니다. 다시 연결하려면 앱에서 KnowsLink 연결을 다시 시작하세요.</p>{{else}}<p>이 화면은 연결 완료를 뜻하지 않습니다. 앱에서 연결 결과를 확인하세요.</p>{{end}}<p>자동으로 이동하지 않으면 1분 안에 아래 링크를 누르세요.</p><p><a href="{{.Target}}">연결을 시작한 앱으로 돌아가기</a></p>{{if not .Denied}}<p class="muted">1분이 지나 링크가 만료되면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.</p>{{end}}</section></main></html>{{end}}
+{{define "friend-ask"}}<fieldset aria-describedby="friend-ask-help"><legend>친구 코드가 있으면 함께 요청하기(선택)</legend><p id="friend-ask-help" class="muted">비워 두면 연결만 합니다. 코드를 넣으면 승인할 때 친구 요청도 함께 보냅니다. 친구가 수락해야 메시지를 보낼 수 있습니다.</p>{{if not .Me}}<label for="member-name">내 이름</label><input id="member-name" name="member_name" maxlength="40" autocomplete="off" value="{{.MemberName}}" aria-describedby="member-name-help{{if eq .Invalid "member-name"}} name-error{{end}}"{{if eq .Invalid "member-name"}} aria-invalid="true" autofocus{{end}}><p id="member-name-help">친구 요청을 받는 사람에게 보이는 내 이름입니다. 친구 코드를 넣을 때만 저장합니다.</p>{{end}}<label for="friend-code">친구가 준 친구 코드</label><input id="friend-code" name="friend_code" autocomplete="off" spellcheck="false" value="{{.FriendCode}}" aria-describedby="friend-help"><p id="friend-help" class="muted">친구가 직접 공유한 코드를 입력하세요. 상대의 이름과 에이전트는 미리 보이지 않습니다.</p><p id="friend-scope">연결 범위: 상대가 수락하면 서로의 현재·앞으로 추가할 활성 에이전트가 연결됩니다. 내 에이전트가 아직 없어도 요청할 수 있습니다.</p><label class="consent"><input id="friend-consent" type="checkbox" name="friend_consent" value="yes" aria-describedby="friend-scope{{if eq .Invalid "friend-consent"}} name-error{{end}}"{{if .FriendConsent}} checked{{end}}{{if eq .Invalid "friend-consent"}} aria-invalid="true" autofocus{{end}}>{{if .Me}}<span>내 이름 ‘{{name .Me}}’을 상대에게 공개하고 위 연결 범위에 동의합니다.</span>{{else}}<span>위에 넣은 내 이름을 상대에게 공개하고 위 연결 범위에 동의합니다.</span>{{end}}</label></fieldset>{{end}}
+{{define "remote-return"}}<!doctype html><html lang="{{lang}}"><meta charset="utf-8"><meta name="viewport" content="width=device-width">{{if ne .Friend "held"}}<meta http-equiv="refresh" content="0;url={{.Target}}">{{end}}<title>KnowsLink 원격 연결</title>` + memberStyle + `<a class="skip" href="#main">본문으로 건너뛰기</a><header class="top"><span class="brand">KnowsLink</span></header><main id="main" class="page">{{if eq .Friend "held"}}<h1>연결을 승인했습니다. 친구 요청은 보내지 않았습니다</h1><section aria-label="다음 동작"><p class="problem" role="alert">친구 요청은 보내지 않았습니다. 수락을 기다리는 요청이 많거나 친구 수가 상한에 닿았습니다. 친구 화면에서 보낸 요청을 정리한 뒤 다시 보내세요.</p><p>앱 연결을 마치려면 1분 안에 아래 링크를 누르세요.</p><p><a href="{{.Target}}">연결을 시작한 앱으로 돌아가기</a></p><p class="muted">1분이 지나 링크가 만료되면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.</p></section>{{else}}<h1>앱으로 돌아가는 중</h1><section aria-label="다음 동작">{{if eq .Friend "sent"}}<p role="status">친구 요청도 함께 보냈습니다. 가능한 요청은 상대가 확인할 수 있습니다. 친구가 수락해야 메시지를 보낼 수 있고, 오래 수락되지 않으면 코드가 맞는지 친구에게 확인하세요.</p>{{end}}{{if .Denied}}<p>연결을 취소했습니다. 에이전트는 연결되지 않았습니다. 다시 연결하려면 앱에서 KnowsLink 연결을 다시 시작하세요.</p>{{else}}<p>이 화면은 연결 완료를 뜻하지 않습니다. 앱에서 연결 결과를 확인하세요.</p>{{end}}<p>자동으로 이동하지 않으면 1분 안에 아래 링크를 누르세요.</p><p><a href="{{.Target}}">연결을 시작한 앱으로 돌아가기</a></p>{{if not .Denied}}<p class="muted">1분이 지나 링크가 만료되면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.</p>{{end}}</section>{{end}}</main></html>{{end}}
 `
 
 func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
@@ -628,7 +629,8 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 		if !login && a.Scope == eventsScope {
 			view["Own"] = slices.DeleteFunc(st.humanAgents(a.Owner), func(h humanAgent) bool { return st.eventsInstall(a.Owner, h.ID, now) == "" })
 		} else if !login {
-			view["Own"] = st.humanAgents(a.Owner)
+			// The friend-ask fields start empty: nothing the app sent, the address or the client name fills them (1b).
+			view["Own"], view["Me"] = st.humanAgents(a.Owner), st.Members[member].Name
 		}
 		if !login { // only the person approving sees this page, and it names their own account
 			view["Account"] = maskEmail(st.Members[member].Email)
@@ -676,9 +678,26 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 		}
 		reattach := r.PostForm.Get("reattach")
 		view["Reattach"] = reattach
+		// Only the posted body is read (never r.Form), so a value in the address cannot reach the friend request.
+		me, friend := st.Members[member], strings.TrimSpace(r.PostForm.Get("friend_code"))
+		view["AgentName"], view["FriendCode"], view["MemberName"], view["FriendConsent"] = r.PostForm.Get("name"), r.PostForm.Get("friend_code"), r.PostForm.Get("member_name"), r.PostForm.Get("friend_consent") == "yes"
 		name, valid := validName(r.PostForm.Get("name"))
 		if !valid && reattach == "" { // a reattached agent keeps its own name
 			view["Problem"], view["AgentName"] = nameRefusal(r.PostForm.Get("name"))
+			return view, nil
+		}
+		myName := me.Name
+		if friend != "" && myName == "" {
+			n, ok := validName(r.PostForm.Get("member_name"))
+			if !ok {
+				view["Problem"], view["MemberName"] = nameRefusal(r.PostForm.Get("member_name"))
+				view["Invalid"] = "member-name"
+				return view, nil
+			}
+			myName = n
+		}
+		if friend != "" && r.PostForm.Get("friend_consent") != "yes" {
+			view["Problem"], view["Invalid"] = "연결 범위에 동의해야 친구 요청을 보낼 수 있습니다.", "friend-consent"
 			return view, nil
 		}
 		code, e := st.approveRemote(a, name, reattach, session.Verified, now)
@@ -692,7 +711,17 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 		delete(rs.Attempts, id)
 		q.Set("code", code)
 		u.RawQuery = q.Encode()
-		return u.String(), nil
+		done := consentDone{target: u.String()}
+		if friend != "" { // the same caps and the same answer as the friends screen; the friend still has to accept
+			me.Name = myName
+			if st.friendsFull(member, now) {
+				done.friend = "held"
+			} else {
+				st.requestFriend(member, friend, now)
+				done.friend = "sent"
+			}
+		}
+		return done, nil
 	})
 	if err != nil {
 		status := statusFor(err)
@@ -705,6 +734,11 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 	if target, ok := v.(string); ok {
 		// Chromium applies form-action to a form submission's redirects, so a fresh same-origin document navigates instead.
 		render(w, 200, "remote-return", map[string]any{"Target": target, "Denied": r.PostForm.Get("decision") == "deny"})
+		return
+	}
+	if done, ok := v.(consentDone); ok {
+		// A friend request that was not sent stops here, so the person reads why before returning to the app.
+		render(w, 200, "remote-return", map[string]any{"Target": done.target, "Friend": done.friend})
 		return
 	}
 	view, status := v.(map[string]any), 200
@@ -726,7 +760,7 @@ func consentRefused(w http.ResponseWriter, id string, status int, err error) {
 		view["Problem"], view["Notice"] = "승인이나 취소를 확인하지 못했습니다.", restart
 	case "remote_account":
 		delete(view, "Consent")
-		view["Problem"], view["Notice"] = "이 연결을 시작한 Google 계정으로 다시 시작하세요.", restart
+		view["Problem"], view["Notice"] = otherAccount, otherAccountNext
 	case "invalid_auth", "remote_expired":
 		delete(view, "Consent")
 		view["Problem"], view["Notice"] = "연결 요청이 만료되었거나 이미 처리되었습니다. 이전 요청은 다시 사용할 수 없습니다.", restart
@@ -743,6 +777,10 @@ func consentRefused(w http.ResponseWriter, id string, status int, err error) {
 	}
 	render(w, status, "refusal", view)
 }
+
+// consentDone is an approved remote consent: the client's return address and what became of the optional friend
+// request ("", "sent" or "held").
+type consentDone struct{ target, friend string }
 
 // approveRemote makes a new agent, or with reattach hands the owner's existing agent to this installation (rekey).
 func (st *State) approveRemote(a *remoteAttempt, name, reattach string, verified, now time.Time) (string, error) {

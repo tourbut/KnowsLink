@@ -198,19 +198,10 @@ func (st *State) defaultName(owner, host, lang string) string {
 	return name
 }
 
-// reattachDefault is the one live agent of owner named host's default name (A-04), preselected for reattaching;
-// with none or several it is "" and a new agent stays the default.
-func (st *State) reattachDefault(owner, host string) string {
-	found := ""
-	for id, a := range st.Agents {
-		if a.Owner == owner && !a.Revoked && hostNames[host] != "" && a.Name == hostNames[host] {
-			if found != "" {
-				return ""
-			}
-			found = id
-		}
-	}
-	return found
+// deviceChoice is the device consent's agent choice (D192): a new agent is the default; continuing an existing one,
+// which ends its old connection, is only ever the person's own pick.
+func (st *State) deviceChoice(owner string) map[string]any {
+	return map[string]any{"Own": st.humanAgents(owner), "Reattach": ""}
 }
 
 // ownAttempt is one client-started connection still waiting for its key on the agents page (M-02).
@@ -411,7 +402,11 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 			return "/home", nil
 		})
 		if err != nil {
-			refusedTo(w, "내 에이전트", refusal{503, "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.", false, false}, memberBack(path))
+			problem := "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요."
+			if path == "device-confirm" || path == "confirm" { // the person is approving a connection an app is waiting on
+				problem = connectUnavailable
+			}
+			refusedTo(w, "내 에이전트", refusal{503, problem, false, false}, memberBack(path))
 			return
 		}
 		switch v := value.(type) {
@@ -473,7 +468,7 @@ func (s *Service) connectionPage(w http.ResponseWriter, r *http.Request) {
 		if err.Error() == "invalid_auth" {
 			expired(w, r)
 		} else {
-			refused(w, "연결 확인", refusal{503, "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.", false, false})
+			refused(w, "연결 확인", refusal{503, connectUnavailable, false, false})
 		}
 		return
 	}

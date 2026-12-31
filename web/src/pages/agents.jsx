@@ -679,7 +679,7 @@ function AgentsBody({data}) {
             ))}
           </Grid>
         ) : (
-          <EmptyState isCompact headingLevel={3} title={t('첫 에이전트를 추가하세요')} actions={<Button variant="primary" href="#add-agent" label={t('에이전트 추가')} />} />
+          <EmptyState isCompact headingLevel={3} title={t('아직 연결한 에이전트가 없습니다.')} description={t('첫 에이전트를 추가하세요')} actions={<Button variant="primary" href="#add-agent" label={t('에이전트 추가')} />} />
         )}
       </Section>
       <Use data={data} />

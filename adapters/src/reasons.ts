@@ -1,6 +1,7 @@
 // Connection failure reasons (D02 E): one code and its member-language text; never a key, token or credential.
 import { PrivateFolderError } from "./private-files.js";
 import { approvedAttempt } from "./login.js";
+import { relayDetail } from "./core.js";
 
 export type Reason =
   | "expired"
@@ -121,7 +122,10 @@ export async function failureOf(e: unknown, folder: string): Promise<Failure> {
     /^(empty relay response|relay response too large|invalid (login response|approval|credential response))$/.test(
       m,
     )
-  )
-    return failure("unexpected", "", undefined, status);
+  ) {
+    const f = failure("unexpected", "", undefined, status);
+    const detail = relayDetail(e);
+    return detail ? { ...f, message: `${f.message} ${detail}` } : f;
+  }
   return failure("unreachable");
 }

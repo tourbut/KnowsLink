@@ -4,3 +4,5 @@
 .kl-fp{font-size:1.25em;overflow-wrap:anywhere}
 .kl-select{user-select:all;overflow-wrap:anywhere}
 .kl-nowrap{white-space:nowrap}
+.kl-friend-ask{margin:0;padding:0;border:0;min-width:0}
+.kl-friend-ask>legend{padding:0;margin-block-end:var(--spacing-2,8px);font-weight:600}

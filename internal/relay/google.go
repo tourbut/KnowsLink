@@ -202,7 +202,7 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 	})
 	googleAttemptCookie(w, "", -1)
 	if err != nil {
-		s.googleFailure(w, 503, "로그인을 처리할 수 없습니다. 다시 시작하세요.")
+		s.googleFailure(w, 503, "지금 서버가 응답하지 못해 로그인을 처리할 수 없습니다. 잠시 뒤 다시 시작하세요. 앱을 연결하던 중이었다면 앱이 보여 준 연결 링크를 다시 여세요.")
 		return
 	}
 	a := value.(*googleAttempt)
@@ -232,7 +232,11 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 		return st.finishGoogleLogin(a, subject, email, now), nil
 	})
 	if err != nil {
-		s.googleStopped(w, a, 503, "로그인을 완료하지 못했습니다. 다시 시작하세요.")
+		problem := "로그인을 완료하지 못했습니다. 다시 시작하세요."
+		if a.Connection != "" || a.Remote != "" {
+			problem = connectUnavailable
+		}
+		s.googleStopped(w, a, 503, problem)
 		return
 	}
 	result := value.(verifyResult)

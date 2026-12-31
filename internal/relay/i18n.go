@@ -320,5 +320,6 @@ var en = func() map[string]string {
 	m := map[string]string{"한국어": "한국어"}
 	maps.Copy(m, enMember)
 	maps.Copy(m, enHuman)
+	maps.Copy(m, enConnect)
 	return m
 }()

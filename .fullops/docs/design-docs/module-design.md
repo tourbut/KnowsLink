@@ -147,6 +147,9 @@ V04 해석(사용자 결정 2026-10-17): 세션 연결(`/knowslink-session on`�
 | `human_pages.go` `human-account`, `human_http.go` `language` | ‘설정’ 제목·헤더, 내 이름·내 친구 코드·언어(radio 한국어/English, ‘언어 저장’)·로그인과 보안 순서. 저장값이 없으면 언어 절에 ‘아직 계정에 저장되지 않았습니다’ 안내(`LangUnsaved`)를 radio 설명으로 연결한다. 저장은 `Member.Locale`만 바꾸고 선택만으로는 제출하지 않는다 | `TestLanguagePreferencePostgres`, `TestHumanPagesRenderAndEscape` |
 | `human_http.go` `humanClock(lang)` | 짧은 대화 시각의 단어만 언어별로 바꾸고 KST 시각은 같다 | `TestHumanClockKeepsInstantAcrossLanguages` |
 | `remote_auth.go` `remoteTemplates` | remote 동의·복귀 화면을 같은 템플릿 집합의 `remote`·`remote-return`으로 옮겨 언어 선택을 따른다 | `TestMemberUIFixtures`, `TestEnglishScreensHaveNoKorean` |
+| `remote_auth.go` `friend-ask`·`consentDone`, `human.go` `friendsFull` (SCORE-BOOST-003 1b) | 원격 동의 화면의 선택 친구 요청. 본문(`r.PostForm`)의 내 이름·친구 코드·동의란만 읽고, 연결 승인 뒤 `requestFriend`를 같은 상한으로 부른다. 코드와 상관없는 상한(`friendsFull`)에 걸리면 연결만 하고 `remote-return`이 저절로 넘어가지 않고 까닭과 앱 링크를 보인다. 취소·승인 거절이면 요청하지 않는다 | integration `TestRemoteConsentFriendAskHTTP` |
+| `device.go` `connectNext`·`errorBody`, `otherAccount`·`connectUnavailable`, adapters `relayHttpError`·`relayDetail` (1c) | invalid_signature·key_exists JSON에 `error_description`(영어), 어댑터는 알려진 코드일 때만 `[code] 글`로 실패 글 뒤에 붙인다. 다른 계정·연결 도중 503은 까닭과 다시 여는 법 | `TestConnectJSONRefusalSaysCauseAndNextStep`, `TestConnectStopsSayWhyAndWayOn`, failure-reasons.test |
+| `member_agents.go` `deviceChoice` (8e, D192) | 기기 동의 화면은 늘 새 에이전트가 기본이다. 이어 쓰기는 사람이 고른다(`reattachDefault` 삭제) | `TestAgentListShowsConnectionKindAndLastUse` |
 | `lang_browser_fixture_test.go` | opt-in `langfixture` 격리 fixture: 저장 English·저장 한국어·미저장 회원, 각 지정 화면에 닿는 합성 상태, loopback origin, 허용 GET/POST | DEV 보고의 실제 기동·probe |
 
 ## SAR-UX-ISSUES-002 조회 입력과 복귀

@@ -389,6 +389,13 @@ var enMember = map[string]string{
 	"연결 화면 다시 열기": "Open the connection screen again",
 	"연결을 취소했습니다. 에이전트는 연결되지 않았습니다. 다시 연결하려면 앱에서 KnowsLink 연결을 다시 시작하세요.": "You cancelled the connection. No agent was connected. To connect, start the KnowsLink connection again from the app.",
 
+	// device.go, member_agents.go, google.go, remote_auth.go consentRefused: why a connection stopped and how to go on
+	"지금 로그인한 계정이 이 연결을 시작한 Google 계정과 다르거나 로그인이 끝났습니다. 이 연결을 시작한 Google 계정으로 다시 시작하세요.":                                                   "You are signed in with a different account than the Google account that started this connection, or your sign-in has ended. Start again with the Google account that started this connection.",
+	"다른 계정으로 계속하려면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.":                                                                                   "To continue with another account, start the KnowsLink connection again from the app that started it.",
+	"지금 로그인한 계정이 이 연결을 시작한 Google 계정과 다르거나 로그인이 끝났습니다. 이 연결을 시작한 Google 계정으로 다시 시작하세요. 다른 계정으로 계속하려면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.": "You are signed in with a different account than the Google account that started this connection, or your sign-in has ended. Start again with the Google account that started this connection. To continue with another account, start the KnowsLink connection again from the app that started it.",
+	"지금 서버가 응답하지 못해 연결을 이어 가지 못했습니다. 잠시 뒤 다시 시도하세요. 앱이 보여 준 연결 링크를 다시 여세요. 10분이 지나 링크가 만료됐으면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.":         "The server could not answer right now, so the connection did not continue. Try again in a moment. Open the connection link the app showed you again. If 10 minutes have passed and the link has expired, start the KnowsLink connection again from the app that started it.",
+	"지금 서버가 응답하지 못해 로그인을 처리할 수 없습니다. 잠시 뒤 다시 시작하세요. 앱을 연결하던 중이었다면 앱이 보여 준 연결 링크를 다시 여세요.":                                                 "The server could not answer right now, so sign-in could not be processed. Start again in a moment. If you were connecting an app, open the connection link the app showed you again.",
+
 	// http.go, gate_summary.go
 	"이 승인 요청을 볼 수 없습니다. 승인 목록에서 내 요청을 다시 선택하세요.":                                   "This approval request cannot be viewed. Select your request again from the approval list.",
 	"이번 제출은 적용되지 않았습니다. 요청이 이미 처리됐거나 기한·권한·원문이 바뀌었을 수 있습니다. 승인 목록에서 현재 상태를 확인하세요.": "This submission was not applied. The request may already be handled, or its deadline, permissions or original content may have changed. Check the current status in the approval list.",
@@ -437,7 +444,6 @@ var enMember = map[string]string{
 
 	// Web landing and MCP client guide (web/src/pages/start.jsx, web/src/mcp-guide.jsx); no Go template uses them.
 	"새 메시지 도착을 세션에 바로 받으려면 knowslink-channel 플러그인을 더하세요(Claude Code channels, 연구 미리보기). 설치와 시작 명령은 GitHub tourbut/KnowsLink의 README에 있습니다.": "To get new-text notices right in the session, add the knowslink-channel plugin (Claude Code channels, research preview). Install and start commands are in the README of tourbut/KnowsLink on GitHub.",
-	"터미널에서 두 줄을 실행하세요. 브라우저에서 로그인이 열립니다.":                                                                                                   "Run these two lines in a terminal. The sign-in opens in your browser.",
 	"로그인이 열리지 않았을 때만 Claude Code에서 {{code \"/mcp\"}}를 열고 knowslink를 골라 로그인하세요.":                                                             "Only if the sign-in did not open: in Claude Code, open {{code \"/mcp\"}}, pick knowslink and sign in.",
 	"Claude 웹·데스크톱": "Claude web & Desktop",
 	"Customize → Connectors에서 Add → Custom → Web을 고르세요.":           "In Customize → Connectors, choose Add → Custom → Web.",
@@ -448,13 +454,9 @@ var enMember = map[string]string{
 	"Grok Bot 사이드바에서 Connect apps → Add a custom connector를 고르세요.": "In the Grok Bot sidebar, choose Connect apps → Add a custom connector.",
 	"이름은 KnowsLink, 유형은 Remote HTTPS, URL은 아래 주소를 넣으세요.":           "Name it KnowsLink, set the type to Remote HTTPS and enter this URL.",
 	"그 밖의 클라이언트": "Other clients",
-	"원격 MCP 서버(Streamable HTTP)로 아래 주소를 추가하고 OAuth로 로그인하세요.":                                     "Add this URL as a remote MCP server (Streamable HTTP) and sign in with OAuth.",
-	"Google로 로그인하고 동의 화면에서 에이전트 이름과 권한을 확인하세요.":                                                  "Sign in with Google. On the consent screen, check the agent name and permissions.",
-	"{{.Friends}}에서 친구가 준 코드를 넣고 연결 범위에 동의해 요청하세요. 처음이면 친구에게 보일 이름부터 정합니다. 친구가 수락하면 대화할 수 있습니다.": "On the {{.Friends}}, enter the code your friend gave you, agree to the connection scope and send the request. The first time, you pick the name friends see. You can talk once your friend accepts.",
+	"원격 MCP 서버(Streamable HTTP)로 아래 주소를 추가하고 OAuth로 로그인하세요.": "Add this URL as a remote MCP server (Streamable HTTP) and sign in with OAuth.",
 	"친구 화면": "Friends page",
-	"첫 메시지: 에이전트에게 “KnowsLink로 민지에게 안녕이라고 보내 줘.”라고 부탁하세요.":           "First message: ask your agent, “Send Minji ‘hi’ on KnowsLink.”",
-	"첫 메시지: 터미널에서 실행하면 Claude Code가 열리며 바로 부탁합니다. 민지를 친구 이름으로 바꾸세요.": "First message: run this in a terminal. Claude Code opens and asks right away. Change Minji to your friend's name.",
-	"claude \"KnowsLink로 민지에게 안녕이라고 보내 줘.\"":                         "claude \"Send Minji 'hi' on KnowsLink.\"",
+	"첫 메시지: 에이전트에게 “KnowsLink로 민지에게 안녕이라고 보내 줘.”라고 부탁하세요.": "First message: ask your agent, “Send Minji ‘hi’ on KnowsLink.”",
 	"연결이 막혔을 때":                "If the connection is blocked",
 	"앱에 아래 코드가 보이면 그 줄대로 하세요.": "If your app shows one of these codes, do what its line says.",
 	"로그인이 만료됐거나 이미 쓰였거나, 연결이 끊겼거나 바뀌었습니다. 앱에서 KnowsLink에 다시 로그인하세요. Claude Code는 터미널에서 {{code \"claude mcp login knowslink\"}}, Codex는 {{code \"codex mcp login knowslink\"}}를 실행합니다.": "The sign-in expired or was already used, or the connection was ended or replaced. Sign in to KnowsLink again from the app. In a terminal, run {{code \"claude mcp login knowslink\"}} for Claude Code or {{code \"codex mcp login knowslink\"}} for Codex.",

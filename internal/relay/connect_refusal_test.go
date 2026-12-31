@@ -121,3 +121,43 @@ func TestOAuthRefusalSaysCauseAndNextStep(t *testing.T) {
 		}
 	}
 }
+
+// An app connecting a person shows these JSON refusals as they are, so each names the cause and the next step; the
+// code stays as it was for clients that read only error.
+func TestConnectJSONRefusalSaysCauseAndNextStep(t *testing.T) {
+	for code, status := range map[string]int{"invalid_signature": 422, "key_exists": 409} {
+		w := httptest.NewRecorder()
+		connectionResponse(w, errorBody(fault(code)), nil)
+		var v map[string]string
+		if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil || w.Code != status || len(v) != 2 || v["error"] != code || v["error_description"] != connectNext[code] {
+			t.Fatal(code, w.Code, w.Body)
+		}
+		if text := v["error_description"]; strings.ContainsFunc(text, func(r rune) bool { return r < ' ' || r > '~' || r == '"' || r == '\\' }) || !strings.Contains(text, "again") || strings.Count(text, ".") < 2 {
+			t.Fatal(code, text)
+		}
+	}
+	if v := errorBody(fault("invalid_auth")); len(v) != 1 {
+		t.Fatal("other refusals gained a description", v)
+	}
+}
+
+// Another account and a server that could not answer each say why the connection stopped and how to go on (ko, en).
+func TestConnectStopsSayWhyAndWayOn(t *testing.T) {
+	ko, en := refusalPages(t, func(w *httptest.ResponseRecorder) { consentRefused(w, "att", 401, fault("remote_account")) })
+	if body := ko.Body.String(); !strings.Contains(body, "계정과 다르거나") || !strings.Contains(body, "이 연결을 시작한 Google 계정으로 다시 시작하세요.") || !strings.Contains(body, "연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.") {
+		t.Fatal("remote_account ko", body)
+	}
+	if body := en.Body.String(); !strings.Contains(body, "different account") || !strings.Contains(body, "from the app that started it") {
+		t.Fatal("remote_account en", body)
+	}
+	for _, v := range []refusal{{403, deviceOtherAccount, false, false}, {503, connectUnavailable, false, false}} {
+		ko, en := refusalPages(t, func(w *httptest.ResponseRecorder) { refused(w, "클라이언트 연결", v) })
+		want := map[int][2]string{403: {"계정과 다르거나", "different account"}, 503: {"서버가 응답하지 못해", "could not answer"}}[v.status]
+		if !strings.Contains(ko.Body.String(), want[0]) || !strings.Contains(ko.Body.String(), "연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.") || !strings.Contains(en.Body.String(), want[1]) || !strings.Contains(en.Body.String(), "from the app that started it") {
+			t.Fatal(v.status, ko.Body, en.Body)
+		}
+	}
+	if !strings.Contains(connectUnavailable, "잠시 뒤 다시 시도하세요.") || !strings.Contains(connectUnavailable, "링크를 다시 여세요.") || !strings.Contains(connectUnavailable, "만료") {
+		t.Fatal("unavailable lost the retry, the reopen or the expired step", connectUnavailable)
+	}
+}
