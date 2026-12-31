@@ -61,8 +61,8 @@ summary: "저장소가 멈춰 입장 transaction이 실패하면 사람 화면 �
 - 검출력: `admissionFailed` 호출을 옛 `respond(w, nil, err)`로 되돌리면 같은 시험이 `store_stopped_integration_test.go:27: missing "지금 서버가 응답하지 못해 요청을…"`으로 실패함을 확인하고 되돌렸다.
 - 함께 돌린 통합 시험: `TestGoogleStartConnectionRefusalsMatch`, `TestConnectRefusalRecoveryHTTP` PASS.
 - `go test ./internal/relay/` PASS, `node --test web/test/*.test.js` PASS, `python3 scripts/make.py lint` PASS, `KL_WEB_DICT=write go test -run TestWebDictionary`로 dict.json에 새 글 한 줄.
-- 전체 통합 `go test -tags=integration -count=1 ./internal/relay`: 아래 결과 절.
-- 컨테이너: compose 프로젝트 `kl-score6dev`(postgres·redis·relay, relay는 마이그레이션 뒤 정지). 로그 `D:/workspace/KnowsLink/.devtools/score-boost-006-dev/`.
+- 전체 통합 `go test -tags=integration -count=1 ./internal/relay`: PASS(191s), 끝에 한 번.
+- 컨테이너: compose 프로젝트 `kl-score6dev`(postgres·redis·relay, relay는 마이그레이션 뒤 정지). 끝난 뒤 `down --volumes`와 두 이미지를 이름으로 지웠다. 로그 `D:/workspace/KnowsLink/.devtools/score-boost-006-dev/`.
 
 ## 앞 리뷰 low
 
