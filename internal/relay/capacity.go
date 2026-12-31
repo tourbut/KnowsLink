@@ -343,11 +343,13 @@ const storeStopped = "지금 서버가 응답하지 못해 요청을 처리하�
 
 // admissionFailed answers a request whose admission transaction failed. A person's screen says why and what to do next
 // with the same status; every address a machine or the web app reads (JSON API, /v1/, /files/, /mcp, OAuth, owner,
-// install) keeps its JSON error unchanged. The OAuth authorize page is left as JSON too: its own refusal page uses 400.
+// install) keeps its JSON error unchanged. OAuth authorize is opened in a person's browser by the app, so like its own
+// refusals (authorizeRefused) it is a page only when Accept names text/html.
 func (s *Service) admissionFailed(w http.ResponseWriter, r *http.Request, api bool, err error) {
 	p := r.URL.Path
+	browser := p == "/remote/oauth/authorize" && strings.Contains(r.Header.Get("Accept"), "text/html")
 	switch {
-	case api || !(webAPIPath(p) || p == "/auth/google/callback" || p == "/privacy" || p == "/terms"):
+	case api || !(webAPIPath(p) || browser || p == "/auth/google/callback" || p == "/privacy" || p == "/terms"):
 		respond(w, nil, err)
 	case r.Method == "POST" && p == "/auth/google":
 		s.googleStartFailed(w, r, false, err) // a device or remote connection keeps the next step its login page names
