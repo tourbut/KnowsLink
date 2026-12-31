@@ -1,9 +1,9 @@
 // Unit tests for screen state: every answer gets its own page key, and a malformed hash never throws.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {answerView, asSelector, browserLang, errorView, hashID, keepLang, noticeSpot, reloadDone, reloadOnce} from '../src/view.js';
+import {answerView, asSelector, heldReason, browserLang, errorView, hashID, keepLang, noticeSpot, reloadDone, reloadOnce} from '../src/view.js';
 import {ApiError} from '../src/api.js';
-import {loadLang} from '../src/i18n.js';
+import {loadLang, tr} from '../src/i18n.js';
 
 await loadLang('en');
 
@@ -71,4 +71,15 @@ test('a notice is drawn at the section its address names, and at the top otherwi
   assert.equal(noticeSpot('#routines'), 'routines');
   assert.equal(noticeSpot('#agent-agent_1'), '');
   assert.equal(noticeSpot(''), '');
+});
+
+test('a held friend request keeps the return page up with its own reason; any other answer goes to the app', () => {
+  const own = heldReason('held');
+  const service = heldReason('held-service');
+  assert.match(own, /내 요청이 상한/);
+  assert.match(service, /서비스 전체/);
+  assert.notEqual(own, service);
+  for (const friend of ['sent', '', undefined, 'other']) assert.equal(heldReason(friend), '', String(friend));
+  // Both reasons have English, or an English page would show Korean.
+  for (const k of [own, service]) assert.doesNotMatch(tr('en', k), /[가-힣]/, k);
 });
