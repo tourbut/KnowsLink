@@ -45,14 +45,14 @@ parallel: on
 
 이 과제의 파일: internal/relay의 google.go, i18n_en_*.go와 그 시험, connect_refusal_test.go, `web/src/i18n/dict.json`(Go 표에서 `KL_WEB_DICT=write`로 다시 만들기만). web 과제가 동시에 `web/src/**`, README, remote_auth.go를 고치니 그 파일은 건드리지 않는다. 꼭 필요하면 `ask`로 묻는다.
 
-- [ ] 1. `googleStart`의 실패를 까닭별로 나눈다. 저마다 까닭 한 문장과 다음 할 일 한 문장을 한국어와 영어로 적는다.
+- [x] 1. `googleStart`의 실패를 까닭별로 나눈다. 저마다 까닭 한 문장과 다음 할 일 한 문장을 한국어와 영어로 적는다.
   - 연결을 쓸 수 없음(`invalid_auth`): 기한이 지났거나 이미 쓴 연결이니 연결을 시작한 앱에서 다시 시작한다. 연결이 없는 로그인 다시 확인(reauth)의 `invalid_auth`는 뜻이 다르니 그 경우에 맞는 글을 쓴다.
   - 서버나 저장소가 멈춤(`unavailable`): 내 잘못이 아니며 잠시 뒤 다시 한다. 원격 연결 중이면 동의 화면으로 돌아가는 길을 준다(`googleStopped`와 `consentRefused`가 이미 하는 방식을 쓴다).
   - 요청 한도: 짧은 동안 너무 많이 눌렀으니 얼마 뒤 다시 한다. 기다릴 시간은 코드의 실제 한도에서 가져온다. 모르면 숫자를 쓰지 않는다.
   - 그 밖의 까닭이 있으면 보고서에 적고, 틀린 까닭을 말하지 않는 기본 글을 남긴다.
-- [ ] 2. 86, 90, 190줄의 글도 까닭과 다음 할 일이 둘 다 있는지 보고, 빠졌으면 맞춘다.
-- [ ] 3. 시험: 까닭마다 상태 값, 까닭, 다음 할 일을 한국어와 영어로 단언한다. 기한 지난 연결, 없는 연결, 남의 연결의 답이 같은 것도 단언한다. 저장소가 멈춘 경우는 기존 시험의 방법을 쓴다.
-- [ ] 4. 앞 리뷰의 low: connect_refusal_test.go의 `TestNonConnectRefusalHasNoConnectAdvice`가 `respond`를 직접 부른다. `/v1/send`와 `/v1/agents`의 거절을 실제 HTTP 핸들러를 거쳐 보게 바꾼다. 단언은 그대로 두거나 더 엄하게만 한다.
+- [x] 2. 86, 90, 190줄의 글도 까닭과 다음 할 일이 둘 다 있는지 보고, 빠졌으면 맞춘다.
+- [x] 3. 시험: 까닭마다 상태 값, 까닭, 다음 할 일을 한국어와 영어로 단언한다. 기한 지난 연결, 없는 연결, 남의 연결의 답이 같은 것도 단언한다. 저장소가 멈춘 경우는 기존 시험의 방법을 쓴다.
+- [x] 4. 앞 리뷰의 low: connect_refusal_test.go의 `TestNonConnectRefusalHasNoConnectAdvice`가 `respond`를 직접 부른다. `/v1/send`와 `/v1/agents`의 거절을 실제 HTTP 핸들러를 거쳐 보게 바꾼다. 단언은 그대로 두거나 더 엄하게만 한다.
 
 ## 완료 기준과 검증
 
@@ -73,5 +73,7 @@ parallel: on
 
 ## 완료 보고
 
-- 증거: `tasks/<과제 키>/qa/report.md`
-- 남은 일:
+- 증거: [tasks/SCORE-BOOST-005-DEV/qa/report.md](../tasks/SCORE-BOOST-005-DEV/qa/report.md)
+- 요청 한도: `googleStart` 안에서는 나오지 않는다. `boundedHTTP`가 핸들러보다 먼저 실제 재시도 시각(`limited(retry)`)으로 거절하므로 그 글은 두고, 틀린 까닭이던 "요청 한도 확인"을 시작 실패 글에서 뺐다.
+- 산출물: D10(module-design.md)에 W-05 줄을 더했다.
+- 남은 일: 독립 리뷰(lead가 맡긴다). 화면을 브라우저로 직접 보지 않았다(lite). 재확인 실패를 하던 화면(Back)으로 돌려보내는 길은 만들지 않았다.

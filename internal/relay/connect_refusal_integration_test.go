@@ -81,6 +81,47 @@ func TestConnectRefusalRecoveryHTTP(t *testing.T) {
 	}
 }
 
+// The same codes outside the connect flow keep a bare error: "connect again" is wrong advice for a bad /v1/send
+// signature or an agent ID the owner API already holds.
+func TestNonConnectRefusalHasNoConnectAdvice(t *testing.T) {
+	f := setup(t, messagePool(t))
+	badSig := wire(t, f.private["agent_b"], firstID, "agent_a", "agent_b", "schedule.query", "idempotency-key-01", "", queryBody(), time.Now().Add(180*time.Second))
+	taken, _ := json.Marshal(map[string]any{"agent": "agent_a", "kid": "key2"})
+	for code, w := range map[string]*httptest.ResponseRecorder{
+		"invalid_signature": f.request("POST", "/v1/send", f.tokens["agent_a"], badSig, ""),
+		"key_exists":        f.request("POST", "/v1/agents", f.tokens["agent_a_owner"], taken, ""),
+	} {
+		var v map[string]string
+		if json.Unmarshal(w.Body.Bytes(), &v) != nil || len(v) != 1 || v["error"] != code || w.Code != statusFor(fault(code)) {
+			t.Error(code, w.Code, w.Body)
+		}
+	}
+}
+
+// An expired, a missing and another account's device connection refuse the Google start with the same status and page,
+// so the answer does not tell whether a connection exists or whose it is.
+func TestGoogleStartConnectionRefusalsMatch(t *testing.T) {
+	s, mail := identityService(t, messagePool(t))
+	s.Google = &GoogleLogin{config: oauth2.Config{RedirectURL: "https://example.com/auth/google/callback"}}
+	b := &browser{t, s.Handler(), "192.0.2.78", map[string]string{}}
+	login(t, b, mail, "start@connect.invalid")
+	s.mutateState(t, func(st *State) {
+		st.Connections["start-expired"] = &Connection{Client: supportedClient, Device: true, State: "requested", Exp: time.Now().Add(time.Second)}
+		st.Connections["start-foreign"] = &Connection{Owner: "other-owner", Client: supportedClient, Device: true, State: "prepared", Exp: time.Now().Add(connectionTTL)}
+	})
+	time.Sleep(1100 * time.Millisecond) // past start-expired's Exp, so the start judges it, not a sweep before it
+	first := ""
+	for _, id := range []string{"start-expired", "start-missing", "start-foreign"} {
+		w := b.do("POST", "/auth/google", url.Values{"connection": {id}})
+		expect(t, w, 401, "기한이 지났거나 이미 쓰였거나", "연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.")
+		if first == "" {
+			first = w.Body.String()
+		} else if w.Body.String() != first {
+			t.Fatal(id, "reads differently from start-expired", w.Body)
+		}
+	}
+}
+
 // credentials reads what a refused connection must not create or change from the committed state row: sessions, members,
 // owners, agents, keys, grants, codes, tokens and installs.
 func credentials(t *testing.T, s *Service) (out string) {

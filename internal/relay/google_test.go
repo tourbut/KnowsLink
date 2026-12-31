@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -172,5 +173,48 @@ func TestGoogleAttemptAndConfiguration(t *testing.T) {
 	cookie := w.Result().Cookies()[0]
 	if !cookie.Secure || !cookie.HttpOnly || cookie.SameSite != http.SameSiteLaxMode || cookie.Path != "/" {
 		t.Fatal("weak attempt cookie")
+	}
+}
+
+// Each way the Google start fails keeps its status and says its cause and the next step, in Korean and English. A
+// stopped store is fault("unavailable"), as the consent refusal test draws it.
+func TestGoogleStartFailureSaysCauseAndNext(t *testing.T) {
+	s := &Service{Google: &GoogleLogin{}}
+	server := [2]string{"서버가 응답하지 못해 로그인을 시작하지 못했습니다. 바뀐 것은 없습니다. 잠시 뒤 다시 시도하세요.", "The server could not answer right now, so sign-in did not start. Nothing changed. Try again in a moment."}
+	for _, c := range []struct {
+		code, form string
+		signedOut  bool
+		status     int
+		ko, en     []string
+	}{
+		{"invalid_auth", "connection=c", false, 401, []string{"기한이 지났거나 이미 쓰였거나 지금 로그인과 맞지 않아", "연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요."}, []string{"has expired, was already used or does not match", "from the app that started it."}},
+		{"invalid_auth", "", true, 401, []string{"로그인이 끝났거나 Google 계정 로그인이 아니어서", "다시 로그인하세요."}, []string{"has ended or is not a Google sign-in", "Sign in again."}},
+		{"unavailable", "", false, 503, []string{server[0]}, []string{server[1]}},
+		{"abnormal_clock", "", false, 503, []string{server[0]}, []string{server[1]}},
+		{"unavailable", "remote=att", false, 503, []string{server[0], `href="/remote/consent/att"`}, []string{server[1], `href="/remote/consent/att"`}},
+		{"unavailable", "connection=c", false, 503, []string{"연결을 이어 가지 못했습니다", "링크를 다시 여세요."}, []string{"the connection did not continue", "Open the connection link"}},
+		{"invalid_schema", "", false, 422, []string{"로그인을 시작하지 못했습니다. 바뀐 것은 없습니다. 잠시 뒤 다시 시작하세요."}, []string{"Sign-in did not start. Nothing changed. Start again in a moment."}},
+	} {
+		ko, en := refusalPages(t, func(w *httptest.ResponseRecorder) {
+			r := httptest.NewRequest("POST", "/auth/google", strings.NewReader(c.form))
+			r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+			s.googleStartFailed(w, r, c.signedOut, fault(c.code))
+		})
+		for _, page := range []struct {
+			w    *httptest.ResponseRecorder
+			want []string
+		}{{ko, c.ko}, {en, c.en}} {
+			if page.w.Code != c.status {
+				t.Fatal(c.code, c.form, page.w.Code)
+			}
+			for _, want := range page.want {
+				if !strings.Contains(page.w.Body.String(), want) {
+					t.Fatal(c.code, c.form, "missing", want, page.w.Body)
+				}
+			}
+			if strings.Contains(page.w.Body.String(), "요청 한도") || strings.Contains(page.w.Body.String(), "request limit") {
+				t.Fatal(c.code, "still blames the request limit")
+			}
+		}
 	}
 }
