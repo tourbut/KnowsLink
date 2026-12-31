@@ -52,3 +52,9 @@ summary: "서버 HTML(길 1)은 8f p75를 2,072ms에서 1,040ms로 줄여 1,800m
 - **판을 올릴 때의 부담:** 바꿔치기는 패키지가 공개하지 않은 dist 경로에 기대므로, 판을 올릴 때마다 다시 확인해야 한다(`layer-rules.js`와 같은 위험).
 - **걸리는 기존 시험:** 없다. `node --test web/test/*.test.js`가 35/35 통과하고, 공식 8b·8c도 24/24 통과한다. 시험이 원본만 읽으므로 빌드 바꿔치기는 시험으로 잡히지 않는다.
 - **권함:** 하지 않는다. 혼자서는 1,800ms에 못 닿고, 길 1과 함께 해도 50ms뿐이다.
+
+## 확인한 명령
+
+- `node scripts/rsi_score_ux.mjs dist-base … out/base-off-1`(공식, 고치지 않은 판) → `{"8b":{"pass":24,"n":24},"8c":{"pass":24,"n":24},"8f":{"p75ms":2120,"n":20}}`
+- `KL_SSR=ssr-p1-ssr/… node f8-ssr.mjs dist-p1-ssr … out/p1-copy-1` → `"8f":{"p75ms":1040,"n":20}`, hydrate 오류 첫 화면 1·홈 0
+- `node --test web/test/*.test.js`(p1-ssr, p2-slim 클론) → 35 통과, 0 실패
