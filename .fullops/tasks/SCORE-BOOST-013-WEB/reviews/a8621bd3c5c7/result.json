@@ -1,0 +1,84 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-013-WEB",
+  "base": "16cb5068a7505cc0fd0277cfdd97f58209e05aa9",
+  "head": "a8621bd3c5c762956d8e3a116239605249ba7f89",
+  "reviewer_session": null,
+  "implementer_session": "6e847070-2b0b-4b09-8d8f-5b56dc415656",
+  "snapshot_path": "D:/workspace/.fullops-review-d6e380f1",
+  "snapshot_head": "a8621bd3c5c762956d8e3a116239605249ba7f89",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-013-WEB/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-013-WEB/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/hosts.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/operations.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/landing_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "README.md",
+      "line_start": 50,
+      "line_end": 50,
+      "severity": "low",
+      "resolved": false,
+      "content": "[판 제한, 문서로만 확인] 공식 changelog는 2.1.166(2026-06-06)에 deny 규칙의 도구 이름 자리 glob을 넣었다고만 적고, ask 규칙 glob이 들어온 판은 찾지 못했다. 그보다 옛 Claude Code는 `mcp__*__knowslink_send`를 이름 그대로 읽어 아무 도구에도 걸리지 않을 수 있고, 그러면 사람은 묻는 줄 아는데 auto 모드에서 묻지 않고 보낸다(시작 경고도 deny만 적혀 있다). 옛 안내 `mcp__knowslink__…`는 옛 판에서도 CLI 서버에는 걸렸다. 실측은 2.1.358 하나뿐이다. Claude Code는 기본으로 스스로 갱신하고 auto 모드 자체가 최근 기능이라 막을 일은 아니다. 후속으로 최소 판을 실측해 README에 \"Claude Code 2.1.x 이후\" 한 마디를 더할지 본다. 화면 한 문장에는 넣지 않는 편이 맞다."
+    }
+  ]
+}
