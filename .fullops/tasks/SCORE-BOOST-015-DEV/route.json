@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-015-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "도구 설명 한 줄과 사본을 맞춤",
+  "request_file": ".fullops/local/req-015.md",
+  "request_sha256": "a42aa230a8eb0c70f924336705f66f9081fe5a855ce506c1a7c817d1fd7a989f",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1798709970,
+  "asked_at": 1798709233,
+  "history": []
+}
