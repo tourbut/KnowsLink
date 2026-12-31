@@ -47,12 +47,12 @@ parallel: on
 
 이 과제의 파일: web/vite.config.js, scripts/check_public_ingress.py, Makefile, 필요하면 scripts/make.py와 .github/workflows/test.yml. 다른 과제가 `web/src/**`, internal, adapters를 고치고 있으니 건드리지 않는다.
 
-- [ ] 1. 이 워크트리에서 `git switch -c hotfix/web-asset-names e807679f20244e3a48a118d7b324e1bc5e650c2d`로 갈라 고침과 검사를 커밋 하나로 만든다.
-- [ ] 2. 고치기 전 설정으로 빌드한 파일에서 검사가 `container.stylex-…js`를 짚어 실패하고, 고친 뒤 통과하는 것을 둘 다 기록한다.
-- [ ] 3. 갈라진 가지에서 빌드해 `/assets`의 이름 모두를 적고, index.html과 조각들이 부르는 이름이 실제 파일과 모두 맞는지 확인한다. 운영과 같은 Dockerfile로 이미지를 한 번 만들어 그 안의 웹도 같은 이름인지 본다.
-- [ ] 4. 그 이미지나 로컬 relay 앞에 공개 규칙과 같은 문지기를 두고(규칙에 맞지 않으면 404) 새 프로필의 실제 브라우저로 첫 화면이 그려지는지, 콘솔 오류와 404가 없는지 본다. 고치기 전 판은 "화면을 열지 못했습니다."가 다시 나오는지도 본다.
-- [ ] 5. `python3 scripts/make.py lint`와 `python3 scripts/make.py test`를 갈라진 가지에서 통과시킨다.
-- [ ] 6. `git switch fullops/ops` 뒤 고침 커밋을 merge로 합친다(cherry-pick 하지 않는다. 배포할 SHA가 main의 조상이어야 한다). main 위의 웹 빌드에서도 검사가 통과하는지 본 뒤 보고서를 커밋하고 완료 보고한다.
+- [x] 1. 이 워크트리에서 `git switch -c hotfix/web-asset-names e807679f20244e3a48a118d7b324e1bc5e650c2d`로 갈라 고침과 검사를 커밋 하나로 만든다.
+- [x] 2. 고치기 전 설정으로 빌드한 파일에서 검사가 `container.stylex-…js`를 짚어 실패하고, 고친 뒤 통과하는 것을 둘 다 기록한다.
+- [x] 3. 갈라진 가지에서 빌드해 `/assets`의 이름 모두를 적고, index.html과 조각들이 부르는 이름이 실제 파일과 모두 맞는지 확인한다. 운영과 같은 Dockerfile로 이미지를 한 번 만들어 그 안의 웹도 같은 이름인지 본다.
+- [x] 4. 그 이미지나 로컬 relay 앞에 공개 규칙과 같은 문지기를 두고(규칙에 맞지 않으면 404) 새 프로필의 실제 브라우저로 첫 화면이 그려지는지, 콘솔 오류와 404가 없는지 본다. 고치기 전 판은 "화면을 열지 못했습니다."가 다시 나오는지도 본다.
+- [x] 5. `python3 scripts/make.py lint`와 `python3 scripts/make.py test`를 갈라진 가지에서 통과시킨다.
+- [x] 6. `git switch fullops/ops` 뒤 고침 커밋을 merge로 합친다(cherry-pick 하지 않는다. 배포할 SHA가 main의 조상이어야 한다). main 위의 웹 빌드에서도 검사가 통과하는지 본 뒤 보고서를 커밋하고 완료 보고한다.
 
 ## 완료 기준과 검증
 
@@ -74,4 +74,6 @@ parallel: on
 ## 완료 보고
 
 - 증거: `tasks/WEB-ASSET-404-001-OPS/qa/report.md`
-- 남은 일:
+- 고침 커밋: `5adeae53d0d6a1280a88fd889120b776c7c37898`(e807679f에서 갈라짐, fullops/ops에 merge `d3025c98`)
+- 산출물: D10(module-design.md)·D12(ops-guide.md)에 `--dist` 검사와 이름 규칙을 적었다. D13(transition.md) 고칠 필요 없음 — 인수 항목의 ingress 규칙과 변경 절차가 그대로다
+- 남은 일: 독립 리뷰, 배포와 배포 뒤 바깥 확인(lead). Chrome 임시 프로필은 shell guard가 삭제를 막아 `.devtools/web-asset-404/`에 남음

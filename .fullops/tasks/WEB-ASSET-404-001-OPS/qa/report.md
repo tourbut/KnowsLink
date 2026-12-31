@@ -1,6 +1,6 @@
 ---
 title: WEB-ASSET-404-001-OPS 검증 보고
-status: done
+status: review
 updated: 2026-12-31
 owner: ops
 tasks: [WEB-ASSET-404-001-OPS]
