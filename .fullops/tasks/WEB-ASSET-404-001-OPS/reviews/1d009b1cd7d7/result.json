@@ -1,0 +1,71 @@
+{
+  "v": 1,
+  "key": "WEB-ASSET-404-001-OPS",
+  "base": "7d88af5292f163f85a98386091df80e504a31d44",
+  "head": "1d009b1cd7d7c3322a7ae1cd8c7550d56a137934",
+  "reviewer_session": null,
+  "implementer_session": "67430dbc-8cb9-45f9-a4fa-601bfcad4136",
+  "snapshot_path": "D:/workspace/.fullops-review-6c353e77",
+  "snapshot_head": "1d009b1cd7d7c3322a7ae1cd8c7550d56a137934",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "--dist 검사 설명이 스크립트 동작(빌드 없으면 실패, page·조각 참조 대조)과 맞다."
+    },
+    {
+      "path": ".fullops/docs/operations/ops-guide.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "이름 치환 예(container.stylex→container_stylex)와 make test-web 순서가 실제 Makefile·빌드 결과와 맞다."
+    },
+    {
+      "path": ".fullops/tasks/WEB-ASSET-404-001-OPS/ops.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/WEB-ASSET-404-001-OPS/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/WEB-ASSET-404-001-OPS/qa/shot-fix.png",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "Makefile",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "test-web이 npm run build 뒤 node 시험과 --dist 검사를 돈다. 건너뛰는 분기가 없다. CI(npm ci --prefix web 뒤 make test)와 Windows w64devkit make에서 직접 돌려 통과(26 pass, 36 files)."
+    },
+    {
+      "path": "scripts/check_public_ingress.py",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "고치기 전 빌드에서 container.stylex-e6qJeHRc.js로 실패, 고친 빌드 통과, 빌드 없음·인자 오류는 실패한다. 인자 없는 기존 호출(lint-config)은 그대로다."
+    },
+    {
+      "path": "web/vite.config.js",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "직접 빌드: 조각 36개·크기 동일, container_stylex-DIxzeRKj.js로 바뀌고 모든 이름이 공개 규칙에 맞다. preloadApp 4개, index css 해시 D5lJM7UE 동일."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "file": "deploy/knowslink/verify.py",
+      "line": 162,
+      "title": "공개 webui 검사가 셸의 진입 스크립트 하나만 받아 본다",
+      "detail": "이번 장애(조각 container.stylex 404)는 verify.py webui public on으로 잡히지 않는다. 셸의 modulepreload와 조각이 부르는 이름까지 공개 경로로 받아 보면 배포 뒤 검사가 같은 장애를 잡는다. 이번 고침의 차단 사유는 아니다(빌드 시점 검사가 막는다)."
+    }
+  ]
+}

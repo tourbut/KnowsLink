@@ -389,7 +389,7 @@ integration은 실제 Postgres HTTP에서 초대 notice redirect 3종, 반대 �
 
 `internal/relay/device.go`는 시작·서명 조회·동의 페이지와 agent 생성을 담당한다. `google.go`는 기존 callback 검증 후 연결 회원을 고정한다. `member_agents.go`와 `member.go`는 기존 최근 인증·Origin 검사 및 자기 홈 선택 UI를 재사용한다. `adapters/src/login.ts`는 로컬 키 생성·승인 대기·기존 complete·자동 저장을 담당한다. `private-files.ts`는 connect/text의 파일 검사를 공유하고 Windows .NET ACL로 소유자와 접근자를 검사한다. 새 패키지는 없다.
 
-Device 단위 검사와 GoogleDeviceHTTP 합성 OAuth/DB 검사가 회원·키 결합, 명시적 동의, 만료, replay, 별도 agent를 확인한다. Node login 검사는 실제 HTTP 서명과 자동 저장·권한을 확인한다. `.gitattributes`의 LF는 Windows gofmt 및 동결 registry digest를 동일하게 유지한다. `check_public_ingress.py`는 공개 경로와 관리자 경로 분리를 assert로 검사한다. 실계정·외부 Bot 검증은 부모 QA/OPS 인계다.
+Device 단위 검사와 GoogleDeviceHTTP 합성 OAuth/DB 검사가 회원·키 결합, 명시적 동의, 만료, replay, 별도 agent를 확인한다. Node login 검사는 실제 HTTP 서명과 자동 저장·권한을 확인한다. `.gitattributes`의 LF는 Windows gofmt 및 동결 registry digest를 동일하게 유지한다. `check_public_ingress.py`는 공개 경로와 관리자 경로 분리를 assert로 검사한다. `--dist web/dist`를 주면 빌드된 웹 파일 이름과 page·조각이 부르는 이름도 같은 규칙으로 검사하고, 빌드가 없으면 실패한다(WEB-ASSET-404-001). 실계정·외부 Bot 검증은 부모 QA/OPS 인계다.
 ## Google 연결 최소 보완 — SAR-GOOGLE-CONNECT-002-DEV
 
 - `login.ts/beginLogin`: 상위 폴더가 없으면 mkdir recursive로 생성한다. 마지막 키 폴더는 기존 privateDirectory exclusive 생성과 Windows ACL/POSIX 검사를 유지한다. 기존 폴더 덮어쓰기를 거부한다.

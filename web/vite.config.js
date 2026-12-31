@@ -51,8 +51,17 @@ const preloadApp = {
   },
 };
 
+// The public ingress serves only /assets/<[A-Za-z0-9_-]+>-<8-char hash>.(js|css) (deploy/knowslink/tunnel/public-ingress.yml),
+// so a module name such as container.stylex keeps its hash but loses the extra dot. scripts/check_public_ingress.py --dist checks the build.
+const safe = name => name.replace(/[^A-Za-z0-9_-]/g, '_');
+const chunkName = chunk => `assets/${safe(chunk.name)}-[hash].js`;
+const assetName = asset => `assets/${safe((asset.names[0] || 'asset').replace(/\.[^.]*$/, ''))}-[hash][extname]`;
+
 export default defineConfig({
   plugins: [react(), usedAstryxCSS, preloadApp],
-  build: {outDir: 'dist', emptyOutDir: true, assetsInlineLimit: 0, modulePreload: {polyfill: false}},
+  build: {
+    outDir: 'dist', emptyOutDir: true, assetsInlineLimit: 0, modulePreload: {polyfill: false},
+    rolldownOptions: {output: {entryFileNames: chunkName, chunkFileNames: chunkName, assetFileNames: assetName}},
+  },
   server: {proxy: Object.fromEntries(proxied.map(p => [p, {target: relay}]))},
 });
