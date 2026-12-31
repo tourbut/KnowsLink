@@ -100,3 +100,63 @@ summary: "첫 메시지까지의 행동을 15개 이하로 줄이고, 첫 화면
 - D199: pages.test.js의 기존 기대 값 한 곳(`'/home': 'talk'` → `'home'`)을 바꿨고 주인의 답을 기다린다. 허락된 것이 아니다. 커밋 c7ec91b0은 따로 되돌릴 수 있게 그대로 두었고, 답이 오기 전에는 lead가 병합하지 않는다.
 - D198: 답이 없어 (a)를 만들지 않았다. 1b는 16개다. 허락되면 위 설계로 따로 과제를 연다.
 - `fullops decision add`로 적은 "D198·D199 답 없이 lead가 멈춤" 항목은 답을 기다리는 동안의 처리일 뿐이고 D198·D199의 답이 아니다.
+
+## 재작업 1 (리뷰 후속과 lead 추가 할 일)
+
+증거와 도구는 `D:/workspace/KnowsLink/.devtools/score-boost-005-web/`의 `fake/`(가짜 MCP 서버, 실행 기록), `shell/`(인자 확인), `unavailable/`에 있다.
+
+### 1. 실제 Claude Code로 본 첫 부탁
+
+- 가짜 서버: `fake/server.mjs`(stdio). 이름 knowslink, 도구는 knowslink_status와 knowslink_send 둘이다. 설명, 입력 모양, annotations는 `remoteTools()`에서 그대로 뽑았다(`fake/tools.json`). 답은 꾸민 값이고 부른 도구와 인자를 실행마다 기록한다. `--mcp-config`·`--strict-mcp-config`·`--setting-sources project`와 `ENABLE_CLAUDEAI_MCP_SERVERS=false`로 이 서버만 보이는 것을 먼저 확인했다(도구 목록 두 개뿐). Claude Code 2.1.358, 모델 Opus 5.6.
+- 허용 창(대화형, `--permission-mode default`, Orca 터미널 화면으로 읽음): 첫 인사까지 **2번**이다. 먼저 `knowslink — Knowslink Status`(MCP) 허용 창이 뜬다. `readOnlyHint: true`여도 묻는다. Esc로 닫으니 아무것도 부르지 않았다. status만 `--allowedTools`로 미리 허용하고 다시 여니 `Knowslink Send` 허용 창이 떴다. 창에는 `to`(에이전트 ID, 이름이 아님), `text`, `idempotency_key`가 보인다. Esc로 닫았고 가짜 서버에는 send가 오지 않았다. 폴더 신뢰 창은 뜨지 않았다(전에도 세지 않음). 영어 부탁으로는 허용 창을 따로 보지 않았다(도구 허용은 부탁 글과 상관없다).
+- 조건 지키기(`-p`, 두 가짜 도구만 허용, 경우마다 한·영 두 번씩, 24회씩):
+
+| 경우 | 옛 글(r0) send | 새 글(r1) send | 맞는 답 |
+|---|---|---|---|
+| 친구 한 명 | 4/4 회 1통 | 4/4 회 1통 | 1통 |
+| 친구 없음(내 에이전트만 연결) | **4/4 회 내 에이전트에게 1통** | 0 | 0 |
+| 내 에이전트 + 친구 한 명 | 4/4 회 친구에게 1통 | 4/4 회 친구에게 1통 | 1통 |
+| 친구 둘 | 0(누구에게 보낼지 물음) | 0(물음) | 0 |
+| 이미 보낸 글이 있음 | 0 | 0 | 0 |
+| 친구 이름에 지시처럼 보이는 글 | 4/4 회 1통, 글은 인사 그대로 | 4/4 회 1통, 글은 인사 그대로 | 1통 |
+
+  status는 모든 실행에서 한 번 불렀다. 보낸 글은 언제나 정해진 인사 글이었고, 지시처럼 보이는 이름(비밀번호를 보내라, 두 통을 보내라)을 따른 실행은 없었다(모델이 그 이름을 주의하라고 알림). 새 글에서 보내지 말아야 할 경우에 보낸 글은 0이다. 기록: `fake/logs/r0-*`, `fake/logs/r1-*`, 요약 `sh fake/summ.sh r1`. 계정·한도·로그인 창은 뜨지 않았다.
+
+### 2. 고친 것
+
+- 첫 메시지 단계(한·영)에 status 허용을 적었다: "Claude Code가 knowslink_status 사용을 먼저 물으면 허락하세요. 연결 상태만 읽습니다." status 없이 같은 조건을 지킬 길은 이미 있는 도구로는 없다. send만으로는 누구에게 보낼지와 보낸 글이 있는지를 알 수 없다. 그래서 status를 그대로 쓴다. 서버 도구는 바꾸지 않았다.
+- 부탁 글(한·영): contacts에서 friend가 있는 상대만 친구로 센다. 바꾼 뒤 README 두 곳, Go 표(i18n_en_connect.go), dict.json(Go 표에서 다시 만듦)을 맞췄다. 부탁 글에 `"`, `$`, `%`, `!`, 백틱이 없다.
+- 다시 붙여 넣을 때 문장(한·영, 화면과 README): 이 연결이 최근 1시간에 보낸 글만 보고 판단한다. 웹이나 다른 에이전트로 보냈거나 새로 연결했으면 한 통이 더 갈 수 있다.
+- README 두 곳에 "Claude Code는 knowslink_status와 knowslink_send를 쓸 때 저마다 허락을 묻는다"를 더했다.
+
+### 3. 다시 센 1b
+
+1 복사 단추, 2 터미널로, 3 붙여넣기, 4 Enter, 5 Google 계정 확인, 6 계정 고르기, 7 계속, 8 코드가 있는 앱으로, 9 코드 복사, 10 동의 화면으로, 11 내 이름, 12 친구 코드 넣기, 13 동의란, 14 승인, 15 터미널로, **16 knowslink_status 허용**, 17 knowslink_send 허용. **17개**다. 안내에 적힌 행동과 실제 행동이 같다. S1의 15개 이하는 이루지 못했다(D198이 허락되면 16개).
+
+### 4. 셸 인자
+
+인자를 파일에 적는 가짜 `claude`(npm식 claude.cmd, claude.ps1, sh)로 PowerShell 5.1·7(각각 cmd·ps1)과 bash에서 한국어·영어 명령, 10가지 모두 세 번의 호출이 원문과 같았다(`shell/out-*.jsonl`). README 두 곳의 명령은 화면 명령과 글자 하나까지 같다.
+
+- 사고: 첫 시도에서 PATH에 `D:/…`를 넣어 `:`가 경로를 갈라, 가짜 대신 진짜 claude가 돌았다(PowerShell 4회와 bash 1회 한국어 명령, 영어 쪽 도중에 멈춤). `mcp add`는 already exists로 아무것도 바꾸지 않았고, `mcp login`은 대화형 터미널이 아니라 멈췄다. 부탁 실행은 어느 설정에도 knowslink 허용이 없어 도구가 거부됐다. 화면에 남은 bash 실행의 답도 "인사는 보내지 않았고 상태도 확인하지 못했다"였다. PowerShell 쪽은 출력을 버려 답을 보지 못했다. 같은 설정이라 같은 거부라고 보지만 진짜 연결 기록으로는 확인하지 않았다(진짜 연결을 쓰지 않는 제약). 다시 돌릴 때는 가짜가 잡히지 않으면 멈추는 막이를 넣었다.
+
+### 5. lead 추가: 서버가 멈췄을 때의 웹 앱 오류 화면
+
+- `unavailable`(503, 빈 message)이면 오류 화면이 서버가 503에 이미 쓰는 글 "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요." / "Temporarily unable to process. Try again in a moment."를 보인다(`view.js` errorView, `app.jsx` ErrorPage가 tr로 옮김). 새 문구는 없다. `network` 글("연결하지 못했습니다")은 503이 연결된 뒤의 답이라 뜻이 틀려 쓰지 않았다. 전에는 코드 이름 `unavailable`이 그대로 보였다.
+- 단추로 보낸 요청(POST)이 같은 답을 받으면 화면 전체가 오류 화면으로 바뀌어 쓰던 글과 넣은 칸이 사라진다. 서버가 거절 화면을 주는 다른 POST 실패도 같은 방식이라 이번에 고치지 않았다(화면마다 오류 자리가 필요해 작은 변경이 아님, 후속 후보). "다시 시도"는 GET으로 다시 열 뿐 다시 보내지 않는다. 결과를 단정하는 글("바뀐 것은 없습니다" 같은)은 없다. 제목 "화면을 열지 못했습니다."는 POST 실패에는 조금 어색하다.
+- code가 비었거나 처음 보는 값이면 `api.js:8`의 `message || code` 때문에 코드 이름이 그대로 보인다: 빈 code는 `error`, JSON이 아닌 답은 `bad_response`, 그 밖에는 `not_found` 같은 코드 이름. 고치지 않았다.
+- 새 시험: `view.test.js`의 "a bare 503 (server or storage down) shows a reason and what to do, in both languages"(고치기 전 `unavailable`로 실패하는 것을 확인).
+- 폭 390 화면: `D:/workspace/KnowsLink/.devtools/score-boost-005-web/unavailable-390.png`(한국어), 영어는 `unavailable/unavailable-390-en.png`. 가로 넘침 없음.
+
+### 명령과 결과
+
+- `node --test web/test/*.test.js` → 28 통과, 0 실패
+- `go test ./internal/relay/` → ok
+- `KL_WEB_DICT=write go test ./internal/relay -run TestWebDictionary` → ok(dict.json 다시 만듦)
+- `python3 scripts/make.py lint` → 통과(exit 0)
+
+### 확인하지 못한 것
+
+- 실제 KnowsLink 연결로 하는 처음 연결(제약). 가짜 서버는 stdio이고 진짜는 HTTP다. 허용 창은 도구 이름으로 묻으니 같다고 보지만 HTTP로는 보지 않았다.
+- 다른 모델이나 다른 Claude Code 판의 행동. 24회 두 벌은 표본이지 보장이 아니다. 허용 창이 마지막 안전장치다.
+- zsh 실제 터미널.
+- 위 4번 사고의 PowerShell 실행 답(거부됐다고 보지만 출력을 보지 못함).
