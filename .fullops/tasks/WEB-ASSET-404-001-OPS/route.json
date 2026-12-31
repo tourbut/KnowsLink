@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "key": "WEB-ASSET-404-001-OPS",
+  "class": "direct",
+  "role": "ops",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "원인과 고칠 자리가 분명한 배포 결함. dev와 web은 다른 과제를 하는 중",
+  "request_file": ".fullops/local/req-404.md",
+  "request_sha256": "a4b131f014cc2de0060d1db5e57058531dc6474f5db8bd6bcf66f305e201dbec",
+  "tuples": {
+    "ops": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": "운영 장애라 ops 기본 모델보다 확실한 것을 쓴다"
+    }
+  },
+  "created_at": 1798696953,
+  "asked_at": 1798696917,
+  "history": []
+}
