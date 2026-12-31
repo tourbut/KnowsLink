@@ -31,9 +31,10 @@ const AUTO_KEY = 'kl-google-auto';
 // autoGoogle says what the remote consent page does with a person who has no session at all (SignedOut): 'go' sends
 // them on to Google by itself, once per request; 'again' is that request coming back (cancel, failure, back, reload)
 // and keeps the button with why; '' is everyone else, and a browser that cannot keep the mark, so it never repeats.
-export function autoGoogle(data, storage = globalThis.localStorage) {
+export function autoGoogle(data, storage) {
   if (!data.Login || !data.SignedOut || !data.ID) return '';
   try {
+    storage ??= globalThis.localStorage; // a browser that blocks storage throws on this read itself
     const done = JSON.parse(storage.getItem(AUTO_KEY) ?? '[]');
     if (done.includes(data.ID)) return 'again';
     const kept = JSON.stringify([data.ID, ...done].slice(0, 20)); // recent requests only; one lives 10 minutes
@@ -64,8 +65,9 @@ export function keepLang(v, lang) {
 const RELOAD_KEY = 'kl-chunk-reload';
 // reloadOnce reloads the page when a screen chunk will not load: a tab opened before a redeploy asks for a file the
 // new build no longer has. A flag in sessionStorage allows one reload, so a chunk that still fails shows the error page.
-export function reloadOnce(storage = globalThis.sessionStorage, reload = () => location.reload()) {
+export function reloadOnce(storage, reload = () => location.reload()) {
   try {
+    storage ??= globalThis.sessionStorage;
     if (storage.getItem(RELOAD_KEY)) return false;
     storage.setItem(RELOAD_KEY, '1');
   } catch {
@@ -76,8 +78,9 @@ export function reloadOnce(storage = globalThis.sessionStorage, reload = () => l
 }
 
 // reloadDone clears the flag once a screen loads, so a later redeploy may reload again.
-export function reloadDone(storage = globalThis.sessionStorage) {
+export function reloadDone(storage) {
   try {
+    storage ??= globalThis.sessionStorage;
     storage.removeItem(RELOAD_KEY);
   } catch {
     // nothing to clear

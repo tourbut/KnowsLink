@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {autoGoogle} from '../src/view.js';
+import {autoGoogle, reloadDone, reloadOnce} from '../src/view.js';
 
 const memory = () => {
   const m = new Map();
@@ -75,4 +75,18 @@ test('the return page stays and shows heldReason when the friend request was hel
   assert.match(ret, /const held = heldReason\(data\.Friend\);/);
   assert.match(ret, /if \(data\.Target && !held\) location\.assign\(data\.Target\);/);
   assert.match(ret, /if \(held\) \{[\s\S]*title=\{t\(held\)\}/);
+});
+
+test('a browser that blocks storage, where reading localStorage or sessionStorage itself throws, still draws', t => {
+  const blocked = () => {
+    throw new DOMException('blocked', 'SecurityError');
+  };
+  for (const name of ['localStorage', 'sessionStorage']) {
+    const before = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, {get: blocked, configurable: true});
+    t.after(() => (before ? Object.defineProperty(globalThis, name, before) : delete globalThis[name]));
+  }
+  assert.equal(autoGoogle(signedOut), '');
+  assert.equal(reloadOnce(undefined, () => assert.fail('reloaded without a mark')), false);
+  assert.doesNotThrow(() => reloadDone());
 });
