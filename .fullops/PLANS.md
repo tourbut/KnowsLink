@@ -176,7 +176,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SCORE-BOOST-002-WEB | 완료(b3eb911e, 배정받은 세션이 직접 구현, 묶음 독립 리뷰 accept·low 4건은 다음 묶음, 2026-12-30 운영 배포 bcf50d2c) | web |
 | SCORE-BOOST-004-DEV | 완료(9c9aa46) | dev |
 | SCORE-BOOST-005-DEV | 완료(04e7b1c) | dev |
-| SCORE-BOOST-007-DEV | 대기 선행: SCORE-BOOST-005-WEB | dev |
+| SCORE-BOOST-007-DEV | 완료(7deda0d) | dev |
 | WEB-VERIFY-ASSETS-001-OPS | 대기 | ops |
 | INBOX-STORE-RACE-001-DEV | 대기 | dev |
 
@@ -361,3 +361,5 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-31 15:30 WEB-ASSET-404-001-OPS → ops | review | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | 운영 장애라 ops 기본 모델보다 확실한 것을 쓴다
 - 2026-12-31 14:58 SCORE-BOOST-008-WEB → web | build | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -
 - 2026-12-31 15:51 SCORE-BOOST-008-WEB → web | review | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -
+- 2026-12-31 14:59 SCORE-BOOST-007-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -
+- 2026-12-31 15:59 SCORE-BOOST-007-DEV → dev | review | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 0 | -
