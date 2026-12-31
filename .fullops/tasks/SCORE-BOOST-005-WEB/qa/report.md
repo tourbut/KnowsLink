@@ -75,6 +75,7 @@ summary: "첫 메시지까지의 행동을 15개 이하로 줄이고, 첫 화면
 - `go test ./internal/relay/`: 통과. `KL_WEB_DICT=write`로 dict.json을 다시 만든 뒤 TestWebDictionary 통과.
 - `python3 scripts/make.py lint`: 통과. gofmt는 레포 툴체인(`go env GOROOT`)의 것을 써야 한다. PATH의 Go 1.27.5 gofmt는 정렬이 달라 lint와 어긋난다.
 - 8b·8c: 24/24, low44 0(최종 빌드).
+- `python3 scripts/make.py test`(전체, 한 번): 통과(go test -race, adapters 30파일, web, shell guard, autosetup, plugin puller 등). 바꾼 통합 시험은 없다.
 
 ## 확인하지 못한 것
 
