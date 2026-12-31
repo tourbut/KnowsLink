@@ -96,7 +96,7 @@ export function ClientSteps({id}) {
       </ol>
       {/* auto mode runs MCP tools unasked unless an ask rule names them (SCORE-BOOST-011-WEB qa/report.md). */}
       <Text as="p" type="supporting">
-        <T k={'내가 승인한 상대와만 주고받습니다. 보내기 전마다 물어보게 하려면 클라이언트에서 {{code "knowslink_send"}}와 {{code "knowslink_file_send"}}를 항상 허용으로 두지 마세요. Claude Code의 auto 모드는 그래도 묻지 않고 쓸 수 있으니, Claude Code에서는 {{code "/permissions"}}에서 {{code "mcp__*__knowslink_send"}}와 {{code "mcp__*__knowslink_file_send"}}를 ask 규칙으로 넣으세요. 그러면 auto 모드에서도 보내기 전마다 묻습니다.'} />
+        <T k={'내가 승인한 상대와만 주고받습니다. 보내기 전마다 물어보게 하려면 클라이언트에서 {{code "knowslink_send"}}와 {{code "knowslink_file_send"}}를 항상 허용으로 두지 마세요. Claude Code의 auto 모드는 그래도 묻지 않고 쓸 수 있으니, Claude Code에서는 {{code "/permissions"}}에서 {{code "mcp__*__knowslink_send"}}와 {{code "mcp__*__knowslink_file_send"}}를 ask 규칙으로 넣으세요. 그러면 auto 모드에서도 보내기 전마다 묻습니다. 옛 판의 Claude Code는 이 규칙을 몰라 묻지 않고 보낼 수 있으니, 넣은 뒤 가도 괜찮은 글을 한 번 보내 정말 묻는지 확인하세요.'} />
       </Text>
       {note && (
         <Text as="p" type="supporting">

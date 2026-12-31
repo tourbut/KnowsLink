@@ -40,7 +40,7 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 013이 고친 자리 가운데 사용자가 읽는 안내 모두에 넣는다: `web/src/mcp-guide.jsx`, `internal/relay/landing_pages.go`, `internal/relay/i18n_en_member.go`, `web/src/i18n/dict.json`(만드는 방법은 011 보고서), README 둘, `docs/hosts.md`, `docs/operations.md`. 긴 글에서는 같은 뜻의 짧은 괄호로 충분하다.
+- [x] 013이 고친 자리 가운데 사용자가 읽는 안내 모두에 넣는다: `web/src/mcp-guide.jsx`, `internal/relay/landing_pages.go`, `internal/relay/i18n_en_member.go`, `web/src/i18n/dict.json`(만드는 방법은 011 보고서), README 둘, `docs/hosts.md`, `docs/operations.md`. 긴 글에서는 같은 뜻의 짧은 괄호로 충분하다.
 
 ## 완료 기준과 검증
 
