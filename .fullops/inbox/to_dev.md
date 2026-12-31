@@ -45,11 +45,11 @@ parallel: on
 
 이 과제의 파일: internal/relay의 capacity.go, i18n_en_*.go와 시험 파일, `web/src/i18n/dict.json`(`KL_WEB_DICT=write`로 다시 만들기만). web 과제가 `web/src/**`, README, remote_auth.go를 고치니 건드리지 않는다.
 
-- [ ] 1. 입장 transaction이 실패했을 때 사람 화면의 주소면 까닭 한 문장과 다음 할 일 한 문장이 있는 화면으로 답한다. 이미 있는 `refused`를 쓰고, 주소를 가르는 조건은 요청 한도 갈래와 함께 쓸 수 있으면 함께 쓴다.
-- [ ] 2. `POST /auth/google`에서 앱 연결 중(connection, remote)이면 SCORE-BOOST-005-DEV가 만든 글과 같은 다음 할 일이 나오는지 본다. 이미 있는 함수로 작게 되면 맞추고, 앞단이 요청 내용을 새로 해석해야 하면 일반 글로 두고 보고서에 적는다.
-- [ ] 3. 동의 화면(`/remote/consent/…`), 기기 연결 화면(`/connect/…`), 홈, 첫 화면도 같은 경우에 사람이 읽을 화면이 나오는지 본다. 웹 앱이 그 답을 받았을 때 무엇을 보이는지도 코드로 확인한다(web/src는 고치지 않는다).
-- [ ] 4. 시험: 닫은 pool처럼 저장소가 정말 멈춘 상태에서 실제 HTTP 핸들러로 사람 화면 주소는 503과 까닭·다음 할 일(한국어, 영어), 기계 주소는 전과 같은 본문인 것을 단언한다. 막는 코드를 지우면 실패하는지 한 번 확인한다.
-- [ ] 5. 앞 리뷰의 low: connect_refusal_integration_test.go:49 주석이 실제와 다르다(같은 transaction의 `sweepConnections`가 먼저 expired로 바꾼다). 주석을 맞춘다.
+- [x] 1. 입장 transaction이 실패했을 때 사람 화면의 주소면 까닭 한 문장과 다음 할 일 한 문장이 있는 화면으로 답한다. 이미 있는 `refused`를 쓰고, 주소를 가르는 조건은 요청 한도 갈래와 함께 쓸 수 있으면 함께 쓴다.
+- [x] 2. `POST /auth/google`에서 앱 연결 중(connection, remote)이면 SCORE-BOOST-005-DEV가 만든 글과 같은 다음 할 일이 나오는지 본다. 이미 있는 함수로 작게 되면 맞추고, 앞단이 요청 내용을 새로 해석해야 하면 일반 글로 두고 보고서에 적는다.
+- [x] 3. 동의 화면(`/remote/consent/…`), 기기 연결 화면(`/connect/…`), 홈, 첫 화면도 같은 경우에 사람이 읽을 화면이 나오는지 본다. 웹 앱이 그 답을 받았을 때 무엇을 보이는지도 코드로 확인한다(web/src는 고치지 않는다).
+- [x] 4. 시험: 닫은 pool처럼 저장소가 정말 멈춘 상태에서 실제 HTTP 핸들러로 사람 화면 주소는 503과 까닭·다음 할 일(한국어, 영어), 기계 주소는 전과 같은 본문인 것을 단언한다. 막는 코드를 지우면 실패하는지 한 번 확인한다.
+- [x] 5. 앞 리뷰의 low: connect_refusal_integration_test.go:49 주석이 실제와 다르다(같은 transaction의 `sweepConnections`가 먼저 expired로 바꾼다). 주석을 맞춘다.
 
 ## 완료 기준과 검증
 
@@ -70,5 +70,6 @@ parallel: on
 
 ## 완료 보고
 
-- 증거: `tasks/<과제 키>/qa/report.md`
-- 남은 일:
+- 증거: [qa/report.md](../tasks/SCORE-BOOST-006-DEV/qa/report.md), 커밋 bfcdeb58
+- 산출물: D10(module-design.md) W-05 (SCORE-BOOST-006) 줄 추가
+- 남은 일: 웹 앱 `ErrorPage`는 503 `unavailable`에 까닭 문장 없이 제목·다시 시도만 보인다(web 과제 범위, 후속 권고). `/remote/oauth/authorize`·`/owner`는 애매해 JSON을 그대로 두었다.
