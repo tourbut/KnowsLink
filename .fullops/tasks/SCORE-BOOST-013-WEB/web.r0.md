@@ -39,9 +39,9 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 공식 문서(Context7 `/websites/code_claude`)로 ask 규칙에서 서버 이름 자리에 `*`를 쓸 수 있는지(예: `mcp__*__knowslink_send`) 확인한다. allow는 안 된다고 적혀 있고 ask와 deny는 다를 수 있다. 된다고 문서에 있고 가짜 서버로 실제로 묻는 것까지 보면, 규칙을 둘로 유지하면서 두 경우를 모두 덮는 이 방법이 가장 짧다. 안 되거나 분명하지 않으면 커넥터 이름을 넣는 문장을 더한다.
-- [ ] 정한 안내를 011이 고친 자리 모두에 맞춘다: `web/src/mcp-guide.jsx`, `internal/relay/landing_pages.go`, `internal/relay/i18n_en_member.go`, `web/src/i18n/dict.json`(만드는 방법은 011 보고서), README 둘, `docs/hosts.md`, `docs/operations.md`.
-- [ ] README 둘의 도구 표에서 `knowslink_file_receive` 줄에 파일 이름도 믿지 않는 데이터라는 말을 짧게 넣는다(SCORE-BOOST-015-DEV의 도구 설명과 맞추는 것이다. README는 이 과제만 고친다).
+- [x] 공식 문서(Context7 `/websites/code_claude`)로 ask 규칙에서 서버 이름 자리에 `*`를 쓸 수 있는지(예: `mcp__*__knowslink_send`) 확인한다. allow는 안 된다고 적혀 있고 ask와 deny는 다를 수 있다. 된다고 문서에 있고 가짜 서버로 실제로 묻는 것까지 보면, 규칙을 둘로 유지하면서 두 경우를 모두 덮는 이 방법이 가장 짧다. 안 되거나 분명하지 않으면 커넥터 이름을 넣는 문장을 더한다.
+- [x] 정한 안내를 011이 고친 자리 모두에 맞춘다: `web/src/mcp-guide.jsx`, `internal/relay/landing_pages.go`, `internal/relay/i18n_en_member.go`, `web/src/i18n/dict.json`(만드는 방법은 011 보고서), README 둘, `docs/hosts.md`, `docs/operations.md`.
+- [x] README 둘의 도구 표에서 `knowslink_file_receive` 줄에 파일 이름도 믿지 않는 데이터라는 말을 짧게 넣는다(SCORE-BOOST-015-DEV의 도구 설명과 맞추는 것이다. README는 이 과제만 고친다).
 - 건드리지 않는 자리: `internal/relay/remote_tools.go`, `mcp/`, `interface-design.md`(SCORE-BOOST-015-DEV가 고친다)
 
 ## 완료 기준과 검증
@@ -63,4 +63,5 @@ parallel: on
 ## 완료 보고
 
 - 증거: `tasks/SCORE-BOOST-013-WEB/qa/report.md`
-- 남은 일:
+- 남은 일: 없음. `/permissions` 실화면과 실제 claude.ai 커넥터 동작은 문서·가짜 서버로만 확인(보고서 끝 절)
+- 디자인 스킬: 없음(규칙 이름 문자열만 바뀌어 화면 구조·길이가 그대로이고 390px 넘침 검사로 확인)

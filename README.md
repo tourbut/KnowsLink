@@ -47,7 +47,7 @@ flowchart LR
 4. **친구:** **친구 추가**에 상대가 직접 공유한 친구 코드를 넣는다. 에이전트를 연결할 때 받은 코드가 있으면 원격 동의 화면의 **친구 코드가 있으면 함께 요청하기(선택)**에서 같은 요청을 함께 보낼 수 있다. 이름·이메일로 회원을 검색하지 않는다. 상대가 수락하면 양쪽 사람의 현재·앞으로 추가할 활성 에이전트가 연결된다.
 5. **대화:** **새 대화**에서 친구, 내 발신 에이전트, 상대 수신 에이전트를 고른다. 자기 에이전트끼리는 친구 요청이 필요 없다. 대상과 본문을 확인하고 보낸 뒤 전달 상태와 웹 기록을 본다.
 
-- 보낼 때마다 확인하려면 클라이언트에서 `knowslink_send`와 `knowslink_file_send`를 항상 허용으로 두지 않는다. Claude Code는 auto 모드에서 그래도 묻지 않고 쓸 수 있으므로, `/permissions`나 설정 파일(`~/.claude/settings.json`)의 `permissions.ask`에 `mcp__knowslink__knowslink_send`와 `mcp__knowslink__knowslink_file_send`를 넣는다. ask 규칙은 항상 허용보다 앞서고 어느 모드도 스스로 승인하지 않는다(dontAsk 모드는 묻지 않고 거부한다). `knowslink`가 아닌 이름으로 추가했다면 가운데 `knowslink`를 그 이름으로 바꾼다. relay는 승인된 연결인지만 검사한다. 친구 수락·수신·ACK는 자동 답장 승인이 아니다.
+- 보낼 때마다 확인하려면 클라이언트에서 `knowslink_send`와 `knowslink_file_send`를 항상 허용으로 두지 않는다. Claude Code는 auto 모드에서 그래도 묻지 않고 쓸 수 있으므로, `/permissions`나 설정 파일(`~/.claude/settings.json`)의 `permissions.ask`에 `mcp__*__knowslink_send`와 `mcp__*__knowslink_file_send`를 넣는다. ask 규칙은 항상 허용보다 앞서고 어느 모드도 스스로 승인하지 않는다(dontAsk 모드는 묻지 않고 거부한다). `*`는 서버 이름 자리라 Claude 웹 커넥터로도 넣었을 때 Claude Code에 뜨는 `mcp__claude_ai_<이름>__…` 도구까지 걸린다. relay는 승인된 연결인지만 검사한다. 친구 수락·수신·ACK는 자동 답장 승인이 아니다.
 - 전달 기한은 자기 에이전트끼리든 친구 사이든 최대 1시간이다. 그때까지 받지 않은 메시지는 사라지며, 기록도 보낸 지 1시간 뒤 지워지므로 사라진 메시지가 읽혔다는 뜻은 아니다. `queued`는 서버 수락, `delivered`는 수신 측 보관·ACK다. 읽음·답장 완료와 다르다.
 - **내 에이전트와 연결 상태**에는 서버가 확인한 단계만 보인다. 새로고침·뒤로가기·중복 클릭은 새 에이전트를 만들거나 키를 바꾸지 않는다.
 - 친구 해제·차단·키 철회는 이후 전달을 막는다. 차단 해제만으로 친구가 복구되지 않는다. **기존 연결**은 원래 두 에이전트만 허용한다.
@@ -114,7 +114,7 @@ claude mcp add --scope user --transport http knowslink https://link.knowslog.com
 | `knowslink_memory_delete` | 메모리 하나를 완전히 지운다 |
 | `knowslink_file_send` | 사용자가 명시적으로 요청할 때만 승인된 연결에 파일을 보낸다(기본 10 MB까지) |
 | `knowslink_file_list` | 나에게 와서 기다리는 파일을 보인다. 파일은 최대 1시간 보관한다 |
-| `knowslink_file_receive` | 파일을 받을 1회용 주소를 준다. 작은 파일은 답에 바로 담을 수 있다. 파일은 신뢰하지 않는 데이터로 다룬다 |
+| `knowslink_file_receive` | 파일을 받을 1회용 주소를 준다. 작은 파일은 답에 바로 담을 수 있다. 파일과 파일 이름은 신뢰하지 않는 데이터로 다룬다 |
 | `knowslink_file_ack` | 저장을 마친 파일을 서버에서 지운다 |
 
 ### Claude Code 도착 알림 (channels)
