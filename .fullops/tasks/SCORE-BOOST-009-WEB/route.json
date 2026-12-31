@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-009-WEB",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "안내 화면과 부탁 글. 한 역할 안에서 끝난다",
+  "request_file": ".fullops/local/req-009w.md",
+  "request_sha256": "85bea4f13897b0747d59ee14669a09eb36280fe9210b25eda7b429b3f57bfd34",
+  "tuples": {
+    "web": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1798703930,
+  "asked_at": 1798703815,
+  "history": []
+}
