@@ -1,0 +1,56 @@
+{
+  "v": 1,
+  "key": "INBOX-STORE-RACE-001-DEV",
+  "base": "d667eccddf1e6846d1e98110f08c39bcf0af4158",
+  "head": "7da6d54210ad81469d38fb22d3f5add4de6ab066",
+  "reviewer_session": "5a9d4c2e-990c-43e0-b436-5c7da88714c2",
+  "implementer_session": "0c344b31-aa7a-4bf4-83e1-1440ca05bd6d",
+  "snapshot_path": "D:/workspace/.fullops-review-6e9b7f1d",
+  "snapshot_head": "7da6d54210ad81469d38fb22d3f5add4de6ab066",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/INBOX-STORE-RACE-001-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/INBOX-STORE-RACE-001-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/inbox-retry.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/inbox.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "adapters/src/inbox.ts",
+      "start_line": 33,
+      "end_line": 41,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] 첫 쓰기가 거절된 뒤 첫 호출의 finally가 Map에서 지우기 전(마이크로태스크 한 번)의 틈에 들어온 같은 id 저장은 새로 쓰지 않고 그 낡은 거절을 그대로 받는다. ACK하지 않으므로 메시지는 잃지 않고 다음 lease에서 다시 저장되며, 틈이 마이크로태스크 하나라 실제로 맞기 어렵다. 기록만 남긴다."
+    },
+    {
+      "path": "adapters/src/inbox.ts",
+      "start_line": 34,
+      "end_line": 34,
+      "severity": "low",
+      "resolved": false,
+      "content": "[설계] 기다리는 쪽에 제한 시간이 없어 첫 쓰기가 끝나지 않으면(디스크가 멈춘 경우) 같은 id의 뒤 저장도 함께 묶인다. 전에는 둘째가 EEXIST로 바로 실패했다. 다만 relay pull은 이미 serial로 묶여 있어 첫 쓰기가 멈추면 어차피 뒤가 묶이므로 실질적으로 나빠지지 않는다. 기록만 남긴다."
+    }
+  ]
+}
