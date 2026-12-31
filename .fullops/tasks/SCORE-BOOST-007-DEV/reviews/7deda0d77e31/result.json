@@ -1,0 +1,74 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-007-DEV",
+  "base": "444c23a686412dce7a575b6362339bdf73dc245d",
+  "head": "7deda0d77e31aba0df837425e16937b0e86dcf0c",
+  "reviewer_session": "c3d0eead-28a0-4540-9df8-50d366db2d23",
+  "implementer_session": "7b5bd74b-6f6e-4545-9886-c4e0992c0419",
+  "snapshot_path": "D:/workspace/.fullops-review-b075c8e4",
+  "snapshot_head": "7deda0d77e31aba0df837425e16937b0e86dcf0c",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-007-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-007-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/connect-simple.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp-receive.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/mcp-text.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/store_stopped_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "adapters/src/mcp-text.ts",
+      "start_line": 110,
+      "end_line": 119,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] 경쟁 창이 좁아졌지만 닫히지는 않았다. 수동 receive가 autoStarted()를 이미 지난 뒤 같은 프로세스에서 startAuto가 새로 시작되면(receive가 도는 중에 knowslink_connect가 끝나는 경우) 수동 pull은 serial 밖에서 돌고 자동 루프 첫 tick이 같은 메시지를 lease할 수 있다. 근본인 Inbox.store(inbox.ts:33)의 `<id>.json.<pid>.tmp` 고정 이름도 그대로라 같은 id를 동시에 저장하면 여전히 EEXIST로 failed가 된다. 후속으로 store가 같은 id의 동시 저장을 중복으로 처리(또는 tmp 이름 고유화)하는 것을 권한다."
+    },
+    {
+      "path": "adapters/src/mcp-text.ts",
+      "start_line": 102,
+      "end_line": 110,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] 수동 receive가 state.busy를 쥔 채 autoStarted()를 기다린다. beginAuto는 모든 예외를 잡아 사슬이 거절된 채 남지 않고, 대기는 privatePaths의 PowerShell ACL 검사 제한 시간(10초씩)으로 묶이지만, 바쁜 Windows에서는 그동안 사용자에게 진행 표시나 취소 없이 수십 초 걸릴 수 있다. 막힘은 아니며 기록만 남긴다."
+    }
+  ]
+}
