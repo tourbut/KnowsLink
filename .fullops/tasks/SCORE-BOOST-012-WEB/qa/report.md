@@ -19,3 +19,7 @@ summary: web/test/prepare.test.js가 loadPage 뒤 이메일 로그인 start와 v
 ## lint — lead 허락(`lint 시작`) 뒤
 - 첫 `fullops lint --from 184aee5`는 이 보고서 머리글 DOC-003(summary 따옴표)으로 막혔고 `fullops doc stamp`로 고쳐 c4e0e0c0에 커밋했다.
 - 다시 돌려 통과: product-lint(40.9초)·product-test(80.2초, 새 시험 포함) passed, ERROR 0 / WARNING 0. 출력은 `lint.txt`.
+## 명령과 결과
+- `node --test web/test/prepare.test.js` → pass 3 / fail 0
+- `node --test web/test/prepare.test.js`(prepare 대기 줄 뺌) → pass 1 / fail 2, 되돌린 뒤 pass 3 / fail 0
+- `fullops lint --from 184aee5` → 통과: ERROR 0 / WARNING 0
