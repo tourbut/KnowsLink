@@ -1,0 +1,110 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-009-WEB",
+  "base": "42ced41fbcea3b1e8b8b6df484f3cf26a9b1186b",
+  "head": "4c96b8effcae7b687693479d9c91ccc37e129043",
+  "reviewer_session": "69fee228-2e87-4633-a983-19db385c5b4f",
+  "implementer_session": "96823134-1268-476f-907d-420dbf2730e7",
+  "snapshot_path": "D:/workspace/.fullops-review-245d8bfc",
+  "snapshot_head": "4c96b8effcae7b687693479d9c91ccc37e129043",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/planning/intents/SCORE-BOOST-009.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-009-WEB/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-009-WEB/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_connect.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-009-WEB/qa/report.md",
+      "line_start": 48,
+      "line_end": 49,
+      "severity": "medium",
+      "resolved": false,
+      "content": "[준수] 행동 15개는 신뢰 창의 ↓와 Enter를 하나로 셀 때만 맞다. 기준표 1b는 \"Enter 1(글 넣기나 붙여넣기와 따로)\"로 Enter를 따로 세고, 전 목록도 \"보내\" 넣기와 Enter를 둘로 셌다. 신뢰 창은 숫자 키로 고를 수 없고 처음 칸이 No, exit라 ↓와 Enter 두 번이 꼭 든다. 그렇게 세면 default 모드는 16개, 기본으로 시작하는 auto 모드는 14개다. 보고서가 스스로 적었고 안내에 빠진 행동은 아니다. 세는 법은 lead가 정한다."
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "line_start": 64,
+      "line_end": 64,
+      "severity": "low",
+      "resolved": false,
+      "content": "[준수] 신뢰 창 안내는 'Trust this folder?' 글만 적는다. 저장소 안 폴더에서는 다른 글(\"Trust this repository and your home folder?\")이 뜨는 것을 구현자가 봤다(qa/report.md 1절). 안내는 \"보통 홈 폴더\"라고 적어 틀린 말은 아니지만, 프로젝트 폴더의 터미널(VS Code 등)에 붙여 넣은 사람은 다른 제목과 칸을 본다. 후속으로 \"폴더에 따라 제목이 다를 수 있다\" 정도를 더할지 본다."
+    },
+    {
+      "path": "README.md",
+      "line_start": 93,
+      "line_end": 93,
+      "severity": "low",
+      "resolved": false,
+      "content": "[nit] \"기본(default) 모드의 Claude Code는 … 묻고, 기본으로 시작하는 auto 모드는 묻지 않을 수 있다\"에서 \"기본\"이 두 모드를 가리켜 읽기 헷갈린다. 영어(README.en.md 89행)는 \"In default mode … auto mode, where it starts by default\"로 같은 뜻이다. 예: \"default 모드는 … 묻고, 처음 시작하는 모드인 auto 모드는 …\"."
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "line_start": 16,
+      "line_end": 16,
+      "severity": "low",
+      "resolved": false,
+      "content": "[nit] 주석의 \"AskUserQuestion is the one prompt no mode approves by itself\"는 공식 문서(permission-modes, Actions no mode auto-approves)와 조금 다르다. 그 목록에는 ask 규칙, requiresUserInteraction MCP 도구 등도 있다. \"one of the prompts\"가 맞다. 화면 글에는 영향이 없다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-009-WEB/qa/report.md",
+      "line_start": 27,
+      "line_end": 27,
+      "severity": "low",
+      "resolved": false,
+      "content": "[준수] mtime 증거(trust/mtimes-before·after, 17:01:52~17:17:28)는 ~/.claude.json, ~/.claude/settings.json·.credentials.json, Orca 프로필의 .credentials.json·settings.json을 덮고 앞뒤가 같다. 모델 측정 48회(17:09~17:13)도 이 구간 안이다. 다만 실제 계정으로 돈 claude -p가 쓰는 Orca 프로필의 .claude.json은 목록에 없다. 다음 측정부터 그 파일의 수정 시각도 함께 적는다."
+    }
+  ]
+}
