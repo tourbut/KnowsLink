@@ -83,7 +83,7 @@ func (s *Service) googleStopped(w http.ResponseWriter, a *googleAttempt, status 
 func (s *Service) googleStart(w http.ResponseWriter, r *http.Request, reauth bool) {
 	r.Body = http.MaxBytesReader(w, r.Body, 8192)
 	if r.ParseForm() != nil {
-		s.googleFailure(w, 422, "로그인을 시작할 수 없습니다. 다시 시작하세요.")
+		s.googleFailure(w, 422, "로그인 요청을 읽지 못해 로그인을 시작하지 못했습니다. 화면을 다시 연 뒤 다시 시작하세요.")
 		return
 	}
 	if s.Google == nil {
@@ -91,9 +91,11 @@ func (s *Service) googleStart(w http.ResponseWriter, r *http.Request, reauth boo
 		return
 	}
 	state := randomToken()
+	signedOut := false // the re-check's own sign-in is gone, not a connection
 	value, err := s.transaction(r.Context(), func(st *State, now time.Time) (any, error) {
 		id, _, sessionErr := s.memberHit(w, st, r, now)
 		if reauth && (sessionErr != nil || st.Members[id].Issuer != googleIssuer) {
+			signedOut = true
 			return nil, fault("invalid_auth")
 		}
 		a := &googleAttempt{Nonce: randomToken(), Verifier: oauth2.GenerateVerifier(), CurrentHash: hashToken(readCookie(r, sessionCookie)), Created: now, Exp: now.Add(codeTTL)}
@@ -137,12 +139,8 @@ func (s *Service) googleStart(w http.ResponseWriter, r *http.Request, reauth boo
 		st.GoogleAttempts[hashToken(state)] = a
 		return a, nil
 	})
-	if err != nil && (err.Error() == "remote_expired" || err.Error() == "remote_account") {
-		consentRefused(w, r.FormValue("remote"), 401, err)
-		return
-	}
 	if err != nil {
-		s.googleFailure(w, statusFor(err), "로그인을 시작할 수 없습니다. 현재 로그인과 요청 한도를 확인한 뒤 다시 시도하세요.")
+		s.googleStartFailed(w, r, signedOut, err)
 		return
 	}
 	a := value.(*googleAttempt)
@@ -150,6 +148,27 @@ func (s *Service) googleStart(w http.ResponseWriter, r *http.Request, reauth boo
 	// An explicit account selection/consent plus a fresh nonce-bound ID token re-verifies identity, not the Google password.
 	redirect := s.Google.config.AuthCodeURL(state, oidc.Nonce(a.Nonce), oauth2.S256ChallengeOption(a.Verifier), oauth2.SetAuthURLParam("prompt", "select_account consent"))
 	http.Redirect(w, r, redirect, http.StatusSeeOther)
+}
+
+// googleStartFailed says why the login did not start and what to do next. An expired, used, missing or another
+// account's device connection is one invalid_auth with one text, so the page never tells them apart. The request
+// budget is spent and refused with its retry time in boundedHTTP before googleStart runs.
+func (s *Service) googleStartFailed(w http.ResponseWriter, r *http.Request, signedOut bool, err error) {
+	status, remote := statusFor(err), r.FormValue("remote")
+	switch {
+	case err.Error() == "remote_expired" || err.Error() == "remote_account":
+		consentRefused(w, remote, 401, err)
+	case err.Error() == "invalid_auth" && signedOut:
+		s.googleFailure(w, status, "로그인이 끝났거나 Google 계정 로그인이 아니어서 다시 확인하지 못했습니다. 바뀐 것은 없습니다. 다시 로그인하세요.")
+	case err.Error() == "invalid_auth":
+		s.googleFailure(w, status, "이 기기 연결은 기한이 지났거나 이미 쓰였거나 지금 로그인과 맞지 않아 로그인을 시작하지 못했습니다. 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.")
+	case status == 503 && r.FormValue("connection") != "":
+		s.googleFailure(w, status, connectUnavailable)
+	case status == 503:
+		s.googleStopped(w, &googleAttempt{Remote: remote}, status, "지금 서버가 응답하지 못해 로그인을 시작하지 못했습니다. 바뀐 것은 없습니다. 잠시 뒤 다시 시도하세요.")
+	default:
+		s.googleFailure(w, status, "로그인을 시작하지 못했습니다. 바뀐 것은 없습니다. 잠시 뒤 다시 시작하세요.")
+	}
 }
 
 func (st *State) consumeGoogleAttempt(state, cookie string, now time.Time) (*googleAttempt, error) {
@@ -187,7 +206,7 @@ func (g *GoogleLogin) verify(ctx context.Context, raw string, a *googleAttempt) 
 
 func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 	if s.Google == nil {
-		s.googleFailure(w, 503, "Google 로그인이 아직 설정되지 않았습니다.")
+		s.googleFailure(w, 503, "Google 로그인이 아직 설정되지 않았습니다. 잠시 뒤 다시 시도하세요.")
 		return
 	}
 	ended := false // the remote connection request this login was for is gone
