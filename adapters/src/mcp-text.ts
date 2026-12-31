@@ -4,7 +4,7 @@ import { z } from "zod";
 import { configuredMemberTransport, PeerChoice } from "./text.js";
 import { Inbox } from "./inbox.js";
 import { approving } from "./mcp-approval.js";
-import { codexSession } from "./mcp-receive.js";
+import { autoStarted, codexSession } from "./mcp-receive.js";
 import {
   codexHost,
   denied,
@@ -107,6 +107,7 @@ export function registerTextTools(s: McpServer) {
         const s = codexHost ? await codexSession() : null;
         const deny = await s?.refusal();
         if (deny) return denied(deny);
+        await autoStarted();
         const receiver = s ?? state.auto;
         const inbox =
           s?.inbox ??

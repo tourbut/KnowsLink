@@ -27,6 +27,10 @@ func TestStoppedStoreAnswersHTTP(t *testing.T) {
 		expect(t, b.do(page.method, page.path, nil), 503, storeStopped)
 		expect(t, b.do(page.method, page.path, nil, en...), 503, "so the request was not processed. Nothing changed. Try again in a moment.")
 	}
+	// The app opens OAuth authorize in a person's browser: a page only when Accept names text/html, else the same JSON.
+	html := []string{"Accept", "text/html,application/xhtml+xml"}
+	expect(t, b.do("GET", "/remote/oauth/authorize", nil, html...), 503, storeStopped)
+	expect(t, b.do("GET", "/remote/oauth/authorize", nil, append(html, en...)...), 503, "so the request was not processed. Nothing changed. Try again in a moment.")
 	// The Google start keeps the next step its own failure page names for a device or remote connection.
 	expect(t, b.do("POST", "/auth/google", url.Values{"connection": {"c"}}), 503, "앱이 보여 준 연결 링크를 다시 여세요.")
 	expect(t, b.do("POST", "/auth/google", url.Values{"remote": {"r"}}), 503, "로그인을 시작하지 못했습니다", `href="/remote/consent/r"`)
@@ -43,13 +47,17 @@ func TestStoppedStoreAnswersHTTP(t *testing.T) {
 		{"GET", "/.well-known/oauth-authorization-server", before.Body.String()},
 		{"POST", "/remote/oauth/register", before.Body.String()},
 		{"POST", "/remote/oauth/token", before.Body.String()},
-		{"GET", "/remote/oauth/authorize", before.Body.String()},
 		{"GET", "/web/api/home", `{"error":{"code":"unavailable","data":null,"message":""}}`},
 		{"GET", "/web/api/", `{"error":{"code":"unavailable","data":null,"message":""}}`},
 	} {
 		w := b.do(machine.method, machine.path, nil, "Accept", "text/html")
 		if w.Code != 503 || w.Body.String() != machine.body {
 			t.Errorf("%s %s changed: %d %s", machine.method, machine.path, w.Code, w.Body)
+		}
+	}
+	for _, accept := range [][]string{nil, {"Accept", "application/json"}} {
+		if w := b.do("GET", "/remote/oauth/authorize", nil, accept...); w.Code != 503 || w.Body.String() != before.Body.String() {
+			t.Errorf("authorize without text/html changed: %d %s", w.Code, w.Body)
 		}
 	}
 }

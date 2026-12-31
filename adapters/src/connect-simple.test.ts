@@ -34,6 +34,7 @@ let decision: "wait" | "approve" | "cancel" = "wait";
 const inject = new Map<string, [number, object]>();
 const injectOnce = new Map<string, [number, object]>();
 const queue: TextEnvelope[] = [];
+let leaseAt = 0;
 const relay = createServer(async (req, res) => {
   requests++;
   let raw = "";
@@ -75,6 +76,12 @@ const relay = createServer(async (req, res) => {
         .subarray(-32)
         .toString("base64url"),
     });
+  // Lease answers for one message come back together, as a busy disk makes two overlapping stores do: a pull not
+  // serialized behind another gets the same message at the same moment (SCORE-BOOST-007).
+  if (url === "/v1/text/pull" && queue[0]) {
+    leaseAt ||= Date.now() + 2000;
+    await new Promise((r) => setTimeout(r, leaseAt - Date.now()));
+  }
   if (url === "/v1/text/pull")
     return reply(
       200,
@@ -83,7 +90,10 @@ const relay = createServer(async (req, res) => {
   const body = JSON.parse(raw || "{}") as Record<string, string>;
   if (url === "/v1/text/send")
     return reply(200, { id: body.id, transport: "queued" });
-  if (url === "/v1/text/ack") queue.shift();
+  if (url === "/v1/text/ack") {
+    queue.shift();
+    leaseAt = 0;
+  }
   if (!url.startsWith("/v1/connect/")) return reply(200, { state: "ok" });
   if (url === "/v1/connect/start") {
     starts.push(body);
@@ -386,9 +396,15 @@ try {
   const received = await m.call("knowslink_text_receive");
   inject.clear();
   assert.deepEqual(
-    { state: received.state, me: received.me, peer: received.peer },
+    {
+      state: received.state,
+      error: received.error,
+      me: received.me,
+      peer: received.peer,
+    },
     {
       state: "received",
+      error: undefined,
       me: done.me,
       peer: { agent: "agent_xyz9", name: "이름 없는 에이전트 (xyz9)" },
     },

@@ -32,7 +32,15 @@ export function codexSession(): Promise<CodexSession | null> {
   return sessionInit;
 }
 // Automatic receive is on for a connected public-node folder unless KNOWSLINK_AUTO_RECEIVE=off. It only stores and announces text.
-export async function startAuto(): Promise<void> {
+// Starts run one at a time and a manual receive waits for them, so it never leases beside a loop that is just starting:
+// both would get the same message and race on its local copy (SCORE-BOOST-007).
+let starting: Promise<void> = Promise.resolve();
+export function startAuto(): Promise<void> {
+  starting = starting.then(beginAuto);
+  return starting;
+}
+export const autoStarted = (): Promise<void> => starting;
+async function beginAuto(): Promise<void> {
   const folder = process.env.KNOWSLINK_AGENT_FOLDER;
   if (
     state.auto ||
