@@ -83,7 +83,8 @@ summary: "로그인하지 않은 사람은 원격 동의에서 한 번만 바로
 - 통합(태그 integration, `kl-score8web-pg`·`kl-score8web-redis` 컨테이너, migrate): `TestRemoteConsentSignedOutHTTP`(새, 세션 없음·도착 알림·주인 있는 요청은 SignedOut 참, 로그인 처음 보는 요청·내 요청·다른 계정·5분 지남은 거짓, HTML 화면 200 그대로), 기존 `TestRemoteBothScopesHTTP`·`TestRemoteOAuthHTTP`·`TestConnectRefusalRecoveryHTTP` 모두 PASS(`integration.txt`). 기존 시험의 기대 값은 바꾸지 않았다.
 - 브라우저(헤드리스 Chrome, 새 fixture `TestRemoteGoogleBrowserFixture`, 태그 integration·googlefixture, 가짜 Google은 취소만 주고 방문을 셈, 로컬 서버) 12/12(`browser2.txt`): 세션 없으면 가짜 Google로 바로 감 → 취소하면 까닭과 "연결 화면 다시 열기" → 돌아오면 머물고 단추와 까닭 → 새로 고침도 머묾 → 다른 요청은 한 번 감 → 뒤로 가기는 머묾 → 도착 알림도 한 번 감 → 저장소를 막으면 가지 않음 → 로그인한 사람(처음 보는 요청, 10분 전 확인)은 가지 않음 → 가짜 Google 방문은 세션 없는 요청마다 1, 나머지 0.
 - `python3 scripts/make.py lint` → 통과.
-- 전체 시험(`make test`)은 lead의 "다시 돌려도 됩니다"를 기다려 돌리지 않았다.
+- 전체 시험(`make test`): lead가 "다시 돌려도 됩니다"까지 기다리라고 했는데, `fullops lint --from <base>`가 product-test로 스스로 돌렸다(154.5초, 통과). 미리 알아보지 않고 부른 내 잘못이다. 도커 빌드와 verify-mvp는 돌리지 않았다.
+- `fullops lint --from 7f158fec` → ERROR 0, WARNING 1(connect.jsx 463줄, 전 444).
 
 ## 확인하지 못한 것
 
