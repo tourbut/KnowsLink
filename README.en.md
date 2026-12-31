@@ -53,19 +53,19 @@ The web needs no Go, Node, or Docker.
 
 ### Creating a pre-approval (grant)
 
-With two or more of your own agents connected, **My agents → Orca bot pre-approval** appears. For example, it lets a Grok Bot and an Orca bot exchange a fixed form.
+With two or more of your own agents connected and linked to each other (**Change how your agents connect**, under the same place), **Agents → Show advanced settings → Auto-approval (Orca)** appears. For example, it lets a Grok Bot and an Orca bot exchange a fixed form.
 
 1. Choose **Confirm sign-in again**. Creating a pre-approval needs a re-check within 5 minutes. Turning one off needs none.
-2. Pick the **sending agent**, the **receiving agent**, and the **form** (one of `orca.task.v1`, `orca.decision.v1`, `orca.answer.v1`).
-3. Tick the consent box and choose **Create pre-approval**. If it is refused, the reason shows on the same page.
+2. Pick the **Sending agent**, the **Receiving agent**, and the **Form** (one of `orca.task.v1`, `orca.decision.v1`, `orca.answer.v1`).
+3. Tick the consent box (**I agree to send only this form without per-send approval for 30 days.**) and choose **Create pre-approval**. If it is refused, the reason shows on the same page.
 
 - One pre-approval allows one form only. Body up to 2 KB, up to 30 per hour, and it ends after 30 days. Revoking the key or agent also ends it.
-- Each row shows the end time and sends in the last hour. With 7 days or less left, **Ends soon** appears. There is no extension, so create the same pre-approval again before it ends.
+- Each row shows the end time and sends in the last hour. With 7 days or less left, **Expires soon** appears. There is no extension, so create the same pre-approval again before it ends.
 - **Turn off pre-approval** ends it at once. Received bodies stay untrusted data even under a pre-approval.
 
 ### Registering a Grok Bot arrival alert
 
-Under **My agents → Grok Bot arrival alerts**, register the routine webhook URL and key for a remote Grok agent. Registering and removing also need a re-check within 5 minutes. Steps and limits are in [arrival alert](docs/hosts.md#grok-bot-도착-알림-routine-wake) (Korean).
+Under **Agents → Show advanced settings → Arrival alerts (Grok)**, choose **Register arrival alert** for a remote Grok agent and enter the routine webhook URL and key. **Remove arrival alert** takes it off. Registering and removing also need a re-check within 5 minutes. Steps and limits are in [arrival alert](docs/hosts.md#grok-bot-도착-알림-routine-wake) (Korean).
 
 ## MCP integration
 
