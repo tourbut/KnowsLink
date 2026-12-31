@@ -1,0 +1,66 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-006-DEV",
+  "base": "809855dca4adb09728baf82a2511bf14b85aa1e7",
+  "merge_base": "809855dca4adb09728baf82a2511bf14b85aa1e7",
+  "head": "653073f458955110a546cf11fa355f75fea0f91d",
+  "policy_sha256": "cdce7f68e775893271409647f184d2fdc2e6f2e7bdcbe51998428cfa188c65ad",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-006-DEV/dev.r0.md",
+      "status": "R",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-006-DEV/qa/report.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_integration_test.go",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/store_stopped_integration_test.go",
+      "status": "A",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "rule": "Check valid configuration and consistency with this repository: roles coor/designer/dev/ops/tester, fullops/<role> branches, origin/main, actual project phase status, and no secrets. Product planning belongs to designer; technical design and implementation belong to dev.",
+      "preset": null,
+      "reason": ""
+    }
+  ]
+}

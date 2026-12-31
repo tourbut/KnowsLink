@@ -1,0 +1,80 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-006-DEV",
+  "base": "809855dca4adb09728baf82a2511bf14b85aa1e7",
+  "head": "653073f458955110a546cf11fa355f75fea0f91d",
+  "reviewer_session": "term_3711ff37-8067-462f-b259-745725d10034",
+  "implementer_session": "a388e224-17ab-42fb-b070-739fb8b2a22f",
+  "snapshot_path": "D:/workspace/.fullops-review-39fb8846",
+  "snapshot_head": "653073f458955110a546cf11fa355f75fea0f91d",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-006-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-006-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/store_stopped_integration_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/capacity.go",
+      "line_start": 349,
+      "line_end": 352,
+      "severity": "low",
+      "resolved": false,
+      "content": "[범위·후속] GET /remote/oauth/authorize는 MCP 연결 때 브라우저가 여는 사람 화면인데 저장소가 멈추면 여전히 JSON {\"error\":\"unavailable\"}(503)를 본다. 주석의 까닭('자체 거절 화면은 400')은 503 화면을 막을 이유는 아니다. 다만 과제 기준이 '가리기 애매하면 그대로 둔다'이고 qa/report.md와 완료 보고에 정직하게 적혀 있어 퇴행도 기준 위반도 아니다. /owner는 Basic 인증 관리 주소라 JSON 유지가 맞다. 후속 과제로 authorize만 refused(503)로 그릴지 정한다."
+    },
+    {
+      "path": "internal/relay/store_stopped_integration_test.go",
+      "line_start": 24,
+      "line_end": 30,
+      "severity": "low",
+      "resolved": false,
+      "content": "[시험 범위] 사람 주소 목록에 /terms, GET /lang/{code}, 일반 POST /auth/google(connection·remote 없음 → 시작 화면) 갈래가 없다. 코드는 같은 조건식(webAPIPath·/privacy·/terms)과 googleStartFailed의 기존 갈래를 지나므로 동작은 맞다. 막을 필요는 없고 다음에 시험을 만질 때 한 줄씩 더하면 된다."
+    }
+  ]
+}
