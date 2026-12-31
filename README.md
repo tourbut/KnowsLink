@@ -95,7 +95,7 @@ Claude Code, Claude 웹·데스크톱, ChatGPT, Codex 등 원격 MCP와 OAuth를
 ```
 claude mcp add --scope user --transport http knowslink https://link.knowslog.com/mcp; claude mcp login knowslink; claude
 ```
- 이 저장소의 시험 기록은 Grok Bot만 있다.
+이 저장소의 시험 기록은 Grok Bot만 있다.
 
 연결을 다시 만들 때 동의 화면에서 **기존 에이전트 이어 쓰기**를 고르면 agent ID·이름·친구·사전 승인이 남고 키만 바뀐다. 그 agent의 옛 연결은 즉시 끊기고, 옛 연결이 받고 확인하지 않은 메시지는 새 연결이 다시 받는다. 도착 알림은 원격끼리 이어 쓸 때만 남는다.
 
