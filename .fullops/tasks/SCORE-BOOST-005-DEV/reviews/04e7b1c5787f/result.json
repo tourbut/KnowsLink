@@ -1,0 +1,86 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-005-DEV",
+  "base": "d79a190f55c465a9ba075bb4359a58ac3c91e0d2",
+  "head": "04e7b1c5787f97990ef86e6402a8cbd7c588f265",
+  "reviewer_session": "term_89a8a940-c520-492d-99f6-af701a24c3ac",
+  "implementer_session": "fe38c038-e578-4182-a11b-25d2ab2b6192",
+  "snapshot_path": "D:/workspace/.fullops-review-d9b79c99",
+  "snapshot_head": "04e7b1c5787f97990ef86e6402a8cbd7c588f265",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-005-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-005-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/connect_refusal_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/google.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/google_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/capacity.go",
+      "line_start": 276,
+      "line_end": 282,
+      "severity": "medium",
+      "resolved": false,
+      "content": "[범위 밖·기존] 저장소가 정말 멈추면 POST /auth/google은 googleStart에 닿기 전에 boundedHTTP의 입장 transaction이 먼저 fault(\"unavailable\")로 실패하고 respond가 JSON {\"error\":\"unavailable\"}(503)를 쓴다. 폼을 보낸 사람은 까닭도 다음 할 일도 없는 JSON을 본다. 새 503 글(googleStartFailed)은 입장은 지나고 googleStart의 transaction만 실패할 때(슬롯 대기 시간 초과 등)에만 나온다. 이번 변경이 만든 퇴행은 아니고 완료 기준('googleStart에서 나오는 실패마다')도 채운다. 다만 S2의 '서버 멈춤을 가려 말한다'는 흔한 경우에 화면에 닿지 않는다. 후속으로 boundedHTTP의 err 갈래에서 /v1/가 아니고 JSON API도 아닌 요청이면 refused(503, 까닭과 다음 할 일)로 그리는 과제를 둔다. capacity.go는 이 과제의 파일 묶음 밖이다."
+    },
+    {
+      "path": "internal/relay/connect_refusal_integration_test.go",
+      "line_start": 49,
+      "line_end": 49,
+      "severity": "low",
+      "resolved": false,
+      "content": "[주석] 'past start-expired's Exp, so the start judges it, not a sweep before it'은 실제와 조금 다르다. transaction은 operation 전에 같은 transaction 안에서 state.sweep(now)→sweepConnections가 지난 연결을 State=\"expired\"로 바꾸므로 googleStart는 Exp 비교가 아니라 State 검사로 거절한다. 결과(invalid_auth, 같은 본문)는 같아 시험의 단언은 맞다. 주석만 '스윕이 expired로 바꾼 연결도 같은 답'으로 고치면 된다."
+    }
+  ]
+}

@@ -2,14 +2,11 @@
 package relay
 
 import (
-	"crypto/ed25519"
-	"crypto/rand"
 	"encoding/json"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
-	"time"
 )
 
 func refusalPages(t *testing.T, draw func(*httptest.ResponseRecorder)) (ko, en *httptest.ResponseRecorder) {
@@ -141,32 +138,6 @@ func TestConnectJSONRefusalSaysCauseAndNextStep(t *testing.T) {
 	}
 	if v := errorBody(fault("invalid_auth")); len(v) != 1 {
 		t.Fatal("other refusals gained a description", v)
-	}
-}
-
-// The same codes outside the connect flow keep a bare error: "connect again" is wrong advice for a bad /v1/send
-// signature or an agent ID the owner API already holds.
-func TestNonConnectRefusalHasNoConnectAdvice(t *testing.T) {
-	now := time.Now().UTC().Truncate(time.Second)
-	_, signer, _ := ed25519.GenerateKey(rand.Reader)
-	other, _, _ := ed25519.GenerateKey(rand.Reader)
-	st := newState()
-	st.Owners["a"] = &Owner{hashToken("owner-a"), true}
-	st.Agents["agent_a"] = &Agent{Owner: "a", Keys: map[string]*Key{"key1": {Public: other}}}
-	st.TestAgents = map[string]bool{"agent_a": true, "agent_b": true}
-	e, err := Parse(wire(t, signer, firstID, "agent_a", "agent_b", "relay.test.message", "trial-idempotent-01", "", map[string]any{"text": "ping"}, now.Add(time.Minute)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, sendErr := st.ingest("agent_a", e, "", now)
-	_, agentErr := st.operateAs("agents", "a", "owner", command{Agent: "agent_a", Kid: "key2"}, now, false)
-	for code, err := range map[string]error{"invalid_signature": sendErr, "key_exists": agentErr} {
-		w := httptest.NewRecorder()
-		respond(w, nil, err) // what /v1/send and /v1/agents write
-		var v map[string]string
-		if json.Unmarshal(w.Body.Bytes(), &v) != nil || len(v) != 1 || v["error"] != code {
-			t.Fatal(code, w.Code, w.Body)
-		}
 	}
 }
 

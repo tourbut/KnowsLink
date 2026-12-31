@@ -347,17 +347,21 @@ var enMember = map[string]string{
 	"동시 처리 한도에 도달했습니다. 1초 뒤 수동으로 다시 조회하세요.":                "The concurrency limit was reached. Query again manually after 1 second.",
 	"동시 처리 한도에 도달했습니다. 1초 뒤 수동으로 다시 시도하세요. 성공 처리되지 않았습니다.": "The concurrency limit was reached. Try again manually after 1 second. Nothing was processed.",
 
+	// googleStartFailed: why the Google login did not start and what to do next
+	"로그인 요청을 읽지 못해 로그인을 시작하지 못했습니다. 화면을 다시 연 뒤 다시 시작하세요.":                                          "The sign-in request could not be read, so sign-in did not start. Open the page again and start again.",
+	"로그인이 끝났거나 Google 계정 로그인이 아니어서 다시 확인하지 못했습니다. 바뀐 것은 없습니다. 다시 로그인하세요.":                          "Your sign-in has ended or is not a Google sign-in, so it could not be checked again. Nothing changed. Sign in again.",
+	"이 기기 연결은 기한이 지났거나 이미 쓰였거나 지금 로그인과 맞지 않아 로그인을 시작하지 못했습니다. 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.": "This device connection has expired, was already used or does not match your current sign-in, so sign-in did not start. Start the KnowsLink connection again from the app that started it.",
+	"지금 서버가 응답하지 못해 로그인을 시작하지 못했습니다. 바뀐 것은 없습니다. 잠시 뒤 다시 시도하세요.":                                   "The server could not answer right now, so sign-in did not start. Nothing changed. Try again in a moment.",
+	"로그인을 시작하지 못했습니다. 바뀐 것은 없습니다. 잠시 뒤 다시 시작하세요.":                                                  "Sign-in did not start. Nothing changed. Start again in a moment.",
+
 	// google.go, device.go, remote_auth.go
 	"Google 로그인":       "Google sign-in",
 	"Google 로그인 확인 완료": "Google sign-in confirmed",
 	"신원을 확인했습니다. 계속해서 연결을 확인하세요.":                                                        "Identity verified. Continue by checking the connection.",
-	"Google 로그인이 아직 설정되지 않았습니다.":                                                         "Google sign-in is not set up yet.",
 	"Google 로그인이 아직 설정되지 않았습니다. 잠시 뒤 다시 시도하세요.":                                          "Google sign-in is not set up yet. Try again in a moment.",
 	"Google 로그인이 취소되었거나 요청이 만료되었습니다. 로그인되지 않았습니다. 다시 시작하세요.":                             "Google sign-in was cancelled or the request expired. You are not signed in. Start again.",
 	"Google 신원을 확인하지 못했습니다. 다시 시작하세요.":                                                   "The Google identity could not be verified. Start again.",
 	"Google 인증에 실패했습니다. 다시 시작하세요.":                                                       "Google authentication failed. Start again.",
-	"로그인을 시작할 수 없습니다. 다시 시작하세요.":                                                         "Sign-in could not be started. Start again.",
-	"로그인을 시작할 수 없습니다. 현재 로그인과 요청 한도를 확인한 뒤 다시 시도하세요.":                                    "Sign-in could not be started. Check your current sign-in and the request limit, then try again.",
 	"로그인을 완료하지 못했습니다. 다시 시작하세요.":                                                         "Sign-in could not be completed. Start again.",
 	"로그인을 처리할 수 없습니다. 다시 시작하세요.":                                                         "Sign-in could not be processed. Start again.",
 	"이 계정으로 로그인하거나 재확인할 수 없습니다. 기존 회원의 같은 Google 계정으로 다시 시도하세요. 신규 가입 한도도 적용됩니다.":        "This account cannot sign in or re-confirm. Try again with the same Google account of the existing member. The new sign-up limit also applies.",
