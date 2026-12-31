@@ -146,16 +146,38 @@ def mcp_network():
     print("mcp network ok: healthy, nonroot, limits; internal listener reachable on mcp-internal only")
 
 
+ASSET_NAME = re.compile(r"(?:assets/|\./)([A-Za-z0-9_.-]+\.(?:js|css|svg|png|woff2?))")  # wider than the ingress rule on purpose: a name it misses must show up here as a 404
+ASSET_TYPE = {"js": "javascript", "css": "text/css"}
+
+
+def crawl_assets(get, body):
+    """Every /assets name reachable from the shell: the shell's names, then the names each fetched js/css names, until none is new.
+    The running image is not used because public runs have no server access; what the browser can reach is what must load."""
+    from concurrent.futures import ThreadPoolExecutor
+    seen, wave, failures = set(), set(ASSET_NAME.findall(body)), []
+    with ThreadPoolExecutor(8) as pool:
+        while wave:
+            seen |= wave
+            for name, (code, response, text) in zip(sorted(wave), pool.map(lambda n: get("/assets/" + n, read=None), sorted(wave))):
+                want = ASSET_TYPE.get(name.rsplit(".", 1)[1])
+                if code != 200 or (want and want not in (response.getheader("Content-Type") or "")):
+                    failures.append(f"{name} {code} {response.getheader('Content-Type')}")
+                elif want:
+                    wave |= set(ASSET_NAME.findall(text))
+            wave -= seen
+    return seen, failures
+
+
 def webui(where="local", mode="on", port="8080"):
-    """Web app (SAR-WEB-ASTRYX-001). on: / is the app shell with script-src 'self', its script loads, and /web/api/ answers JSON.
+    """Web app (SAR-WEB-ASTRYX-001). on: / is the app shell with script-src 'self', every /assets file it reaches loads, and /web/api/ answers JSON.
     off: the server-rendered pages (no shell, no script-src) and no /assets. `public` goes through the Tunnel, so it also proves ingress."""
     scheme, host, port = ("https", HOST, None) if where == "public" else ("http", "127.0.0.1", int(port))
 
-    def get(path, headers=None):
+    def get(path, headers=None, read=1 << 20):
         connection = (http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection)(host, port, timeout=15)
         connection.request("GET", path, headers=headers or {})
         response = connection.getresponse()
-        return response.status, response, response.read(1 << 20).decode("utf-8", "replace")
+        return response.status, response, response.read(read).decode("utf-8", "replace")
     status, response, body = get("/")
     csp = response.getheader("Content-Security-Policy") or ""
     need(status == 200 and "text/html" in (response.getheader("Content-Type") or ""), f"/ {status}")
@@ -170,10 +192,13 @@ def webui(where="local", mode="on", port="8080"):
     need("script-src 'self'" in csp and "unsafe-inline" not in csp.split("style-src")[0] and "unsafe-eval" not in csp, "CSP script-src")
     code, asset, _ = get(script.group(1))
     need(code == 200 and "javascript" in (asset.getheader("Content-Type") or ""), f"app script {code}")
+    names, failures = crawl_assets(get, body)
+    need(script.group(1)[len("/assets/"):] in names, f"app script missing from the asset list {sorted(names)}")
+    need(not failures, f"{len(failures)} of {len(names)} /assets files failed: " + "; ".join(failures))
     code, api, text = get("/web/api/", {"Accept": "application/json"})
     need(code == 200 and "application/json" in (api.getheader("Content-Type") or "") and json.loads(text)["page"] == "start", f"/web/api/ {code}")
     need(missing == 404 and get("/web/api/unknown")[0] == 404 and get("/assets/x.html")[0] == 404, "unknown /assets and /web/api paths must be 404")
-    print(f"webui {where} on: shell + script-src 'self' + app script 200 + /web/api/ page=start + unknown paths 404")
+    print(f"webui {where} on: shell + script-src 'self' + {len(names)} /assets files 200 with js/css types + /web/api/ page=start + unknown paths 404")
 
 
 def redis_memory(info):

@@ -55,6 +55,7 @@ test-claude-mod:
 
 test-plugin-puller:
 	python3 deploy/knowslink/test_pull_plugin.py
+	python3 deploy/knowslink/test_verify_webui.py
 
 test-go:
 	go test -race ./cmd/... ./internal/...
