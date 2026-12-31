@@ -1,0 +1,248 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-003-WEB",
+  "base": "774beede1f3537aabe6b0d5222b4f3f9db4fbd74",
+  "head": "c42734a3b601549e1cc164569fa8986b8e96230e",
+  "reviewer_session": "cbbdec04-c918-4ec7-a817-6c55619b1fcb",
+  "implementer_session": "7465ebee-ed53-4cec-ba3c-df9e254e1367",
+  "snapshot_path": "D:/workspace/.fullops-review-214b41ec",
+  "snapshot_head": "c42734a3b601549e1cc164569fa8986b8e96230e",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-003-WEB/qa/consent-en.png",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-003-WEB/qa/consent-ko.png",
+      "status": "A",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-003-WEB/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-003-WEB/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/connect.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/core.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/failure-reasons.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/reasons.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/device.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/google.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_pages_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_connect.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_human.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member_agents.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/reattach_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_friend_ask_integration_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/testdata/member_forms.golden",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/agents.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/connect.css",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/connect.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/talk.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/device.go",
+      "start_line": 134,
+      "end_line": 139,
+      "severity": "low",
+      "resolved": false,
+      "content": "[1c 문구 범위] errorBody는 모든 /v1 JSON 거절에 쓰이는데(http.go:250 respond, member_agents.go connectAPI, device.go deviceAPI), connectNext는 코드만 보고 붙는다. 그래서 연결이 아닌 자리에도 연결용 안내가 붙는다. 조건: /v1/send의 서명 검증 실패(store.go:525,528 invalid_signature)는 \"start the KnowsLink connection again\"을 받고, owner API /v1/agents의 agent ID 중복(http.go:314 key_exists)은 \"This key is already registered\"를 받는데 실제로는 키가 아니라 agent ID 충돌이다. 전에도 error 코드로 드러나던 것이라 새로 드러나는 정보는 없고, 어댑터는 연결 실패(connect.ts, reasons.ts failureOf)에서만 보여 지금 사람이 볼 일은 적다. 고칠 것: connectAPI·deviceAPI만 description을 붙이도록 하거나, connectNext 주석과 시험에 '모든 /v1 거절'임을 적고 문구를 경로 중립으로 바꾼다."
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "start_line": 716,
+      "end_line": 719,
+      "severity": "low",
+      "resolved": false,
+      "content": "[3번 답의 수준] friendsFull(human.go:259)의 active>=400·pending>=200은 서비스 전체의 수다. 그 상한에 걸려 held가 나면 화면은 '친구 화면에서 보낸 요청을 정리한 뒤 다시 보내세요'라고 하지만 본인 정리로는 풀리지 않는다. 같은 상태에서 친구 화면(human_http.go:668)은 '요청함'으로 조용히 답해, 두 화면이 같은 상태를 다르게 말한다. 남의 코드나 남의 상태는 드러나지 않는다(코드와 무관한 값만 보고, 대상의 수신 수 theirs>=10은 여전히 sent). 드러나는 것은 '서비스 전체 상한에 닿았다'는 사실뿐이라 위험은 낮다. 고칠 것: held 문구에 '잠시 뒤 다시'를 더하거나 내 보낸 요청 수(mine)와 서비스 상한을 나눠 말한다. 친구 화면도 같은 답을 쓸지 정한다."
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "start_line": 19,
+      "end_line": 19,
+      "severity": "low",
+      "resolved": false,
+      "content": "[9번 한 줄 명령] (1) 이미 user scope에 knowslink를 등록한 사람은 첫 명령 `claude mcp add`가 '이미 있음' 오류를 찍은 뒤 login으로 넘어간다. 막히지는 않지만 안내에는 이 오류를 무시해도 된다는 말이 없다. (2) 로그인 창을 닫거나 실패하면 `;` 때문에 Claude Code가 연결 없이 열린다. 대체 안내는 '로그인이 열리지 않았을 때만 /mcp…'라서 열렸다가 실패·취소한 사람에게 맞지 않는다. bash에서 login 도중 Ctrl+C를 누르면 줄의 나머지(`claude`)도 함께 멈춰 '같은 터미널에 Claude Code가 열립니다'와 다르다. 고칠 것: 대체 안내를 '로그인이 열리지 않았거나 끝내지 못했으면'으로 넓히고, 이미 등록한 사람은 add 오류를 무시해도 된다는 한 문장을 더한다."
+    },
+    {
+      "path": "adapters/src/core.ts",
+      "start_line": 117,
+      "end_line": 117,
+      "severity": "nit",
+      "resolved": false,
+      "content": "[12번 글 거르기] 길이(1~400)와 \\p{Cc} 제어 문자는 막지만 \\p{Cf} 서식 문자(U+202E 같은 양방향 덮어쓰기, U+200B)는 지나가 터미널 글의 보이는 순서를 바꿀 수 있다. 글의 출처는 설정한 relay 하나라 위험은 낮다. 고칠 것: 정규식을 /^[^\\p{Cc}\\p{Cf}]{1,400}$/u로 넓히고 failure-reasons.test에 U+202E 경우를 하나 더한다."
+    },
+    {
+      "path": "internal/relay/remote_friend_ask_integration_test.go",
+      "start_line": 170,
+      "end_line": 180,
+      "severity": "nit",
+      "resolved": false,
+      "content": "[시험 빈칸] 동의 화면 답을 견주는 것은 있는 코드와 없는 코드 둘뿐이다. 내 코드와 나를 막은 사람의 코드는 이 경로에서 견주지 않는다. 지금은 friendsFull이 코드와 무관하고 requestFriend가 바뀌지 않아 코드를 읽으면 같은 답이다. 그러나 동의 화면 쪽 분기가 바뀌면 이 시험으로는 잡히지 않는다. 고칠 것: 루프에 자기 코드와 상대가 막은 뒤의 코드를 더해 네 답이 같은지 본다."
+    }
+  ]
+}
