@@ -1,0 +1,164 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-005-WEB",
+  "base": "809855dca4adb09728baf82a2511bf14b85aa1e7",
+  "head": "a1ea97836ab7b0eec6f84fdfd84e08a67ae78bd6",
+  "reviewer_session": "b2f67af2-1a6f-4856-91dc-bf2abce4c016",
+  "implementer_session": "afdb0c73-08db-4c6b-9b8b-5dd2b139bbff",
+  "snapshot_path": "D:/workspace/.fullops-review-0a48d418",
+  "snapshot_head": "a1ea97836ab7b0eec6f84fdfd84e08a67ae78bd6",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/guide/roles/web.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-005-WEB/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-005-WEB/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_connect.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/connect.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/home.css",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/home.jsx",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/index.js",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/talk.css",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/talk.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/view.js",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/test/pages.test.js",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/test/view.test.js",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "line_start": 18,
+      "line_end": 58,
+      "severity": "medium",
+      "resolved": false,
+      "content": "[1b 세기·안내 누락, 실제 Claude Code로 확인 못 함] FIRST_ASK가 knowslink_status를 먼저 부르게 정해 두었다. Claude Code 기본 권한 방식에서 MCP 도구는 readOnlyHint가 있어도 처음 부를 때 허용을 묻는 것으로 안다(Context7 문서에서 readOnlyHint는 isReadOnly 보고로만 쓰이고 자동 허용 근거는 찾지 못함). 그렇다면 첫 인사 전에 knowslink_status 허용이 한 번 더 있고, 안내(firstMessage claude 단계)는 knowslink_send 허용만 적는다. rubric 1b의 세는 법으로는 17개가 되고 안내에 빠진 행동이 생겨 가장 낮은 단계가 된다. 전에는 사람이 이름을 넣어 부탁해 에이전트가 status 없이 send로 갈 수 있었으니 이번 변경이 늘린 행동이다. 실제 Claude Code에서 status가 허용을 묻는지 보고, 묻으면 첫 메시지 단계에 \"knowslink_status와 knowslink_send 사용을 물으면 …\"처럼 함께 적거나 세는 수를 고친다."
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "line_start": 18,
+      "line_end": 18,
+      "severity": "low",
+      "resolved": false,
+      "content": "[뜻하지 않은 글] status의 contacts에는 친구의 에이전트뿐 아니라 내 다른 에이전트(SelfConnected거나 서로 연결한 것)도 friend 칸 없이 들어 있다(remote_tools.go remoteContacts·friendName). 친구가 없고 내 Grok 에이전트만 연결된 기존 회원이 다시 붙여 넣으면 모델이 그 내 에이전트를 \"수락된 친구 한 명\"으로 볼 수 있다. 내 에이전트에 가는 글이라 해는 작지만 도착 알림이 걸린 Grok이면 routine이 깨어난다. 부탁 글에 \"friend 이름이 있는 상대만 친구로 센다(내 에이전트는 빼라)\"를 넣으면 막힌다. 같은 친구가 에이전트를 둘 가진 경우도 contacts가 둘이라 \"친구 한 명\"과 \"보낼 곳 둘\"이 어긋난다(이때는 send가 이름으로 peer_ambiguous를 내 안전하다)."
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "line_start": 451,
+      "line_end": 451,
+      "severity": "low",
+      "resolved": false,
+      "content": "[과장된 조건] \"다시 붙여 넣어도 첫 인사는 … 최근 1시간 안에 그 친구에게 보낸 글이 없을 때만 갑니다\"(영어 같음)는 status의 sent가 이 설치 에이전트가 보낸 글만 보여 준다는 점을 빠뜨린다(sentTexts: From == 이 agent, 웹에서 주인이 쓴 글 제외). 웹에서 직접 보냈거나 다른 내 에이전트로 보냈거나, mcp remove 뒤 새로 연결해 에이전트가 바뀌었으면 1시간 안이라도 같은 인사가 한 통 더 간다. 보고서는 1시간이 지난 경우만 적었다. 문장을 \"이 연결로 최근 1시간 안에 보낸 글이 없을 때만\"으로 좁히면 맞다."
+    },
+    {
+      "path": "web/test/view.test.js",
+      "line_start": 76,
+      "line_end": 85,
+      "severity": "low",
+      "resolved": false,
+      "content": "[시험이 잡지 못하는 것] 새 시험은 heldReason 자체만 본다. connect.jsx의 RemoteReturn이 이 함수를 쓰지 않고 다시 직접 비교하게 바뀌어도(예: held-service를 빠뜨려도) 시험은 통과한다. 판단 자체는 옮기기 전과 같다(held·held-service만 머물고 그 밖은 바로 location.assign, 두 글은 Go 표와 같은 키). 화면 코드까지 묶으려면 connect.jsx 원문에 heldReason(data.Friend)가 있는지 보는 정도의 단언이 필요하다."
+    },
+    {
+      "path": "README.md",
+      "line_start": 93,
+      "line_end": 93,
+      "severity": "low",
+      "resolved": false,
+      "content": "[확인 범위] README 두 언어는 \"bash·zsh·PowerShell에서 같은 줄로 쓴다\"고 적지만 보고서의 실제 터미널 확인은 PowerShell 5.1·7과 Git Bash뿐이고 zsh는 없다(보고서는 zsh를 확인했다고 적지 않았다). 부탁 글에 큰따옴표·$·백틱·!·%가 없어 zsh의 큰따옴표 안 확장(변수, 명령 치환, 대화형 history의 !)에 걸릴 것이 없으니 글로 보아 안전하다. 결함은 아니고, 확인하지 않은 셸로 남긴다."
+    }
+  ]
+}
