@@ -1,0 +1,49 @@
+{
+  "v": 1,
+  "base": "747f9eb6f886abfd247cc6f5ddf8d73c79f82bf6",
+  "merge_base": "747f9eb6f886abfd247cc6f5ddf8d73c79f82bf6",
+  "head": "ac08df4bc731e07d45c63d2cac6af8000e80f9c5",
+  "config_sha256": "2cf7a7a4dd8569053c1870640bfef84c486a2dd1d0df66a0ae0b3c924ba70206",
+  "test_level": "lite",
+  "started_at": 1798710337,
+  "seconds": 112.1,
+  "commands": [
+    {
+      "name": "product-lint",
+      "kind": "lint",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "lint"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 43.0,
+      "reason": "",
+      "output_tail": "Public ingress: Google/member and policy paths only; owner, administrative APIs and trial remain outside this rule\nbash deploy/knowslink/test_public_config.sh\nrendered public candidate; D12 review and edge app removal required before activation\nPublic config: render-only, private, default deny, no overwrite, validation failures propagated\nbash deploy/knowslink/test_beta_up.sh\nbeta.sh up: mcp kept when defined, stopped only after a rollback is up, nothing touched when the list fails\nsh -n scripts/install_bot_mcp.sh\npython3 -m compileall -q -f scripts deploy\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\nmake[1]: Entering directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\ngo vet ./cmd/... ./internal/...\ngo vet -tags=integration,approvalfixture,autosetupfixture,browser,connectfixture,landingfixture,langfixture,namesfixture,orcafixture,receiptfixture ./cmd/... ./internal/...\ngo mod verify\nall modules verified\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\nmake[1]: Entering directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\nnpm run check --prefix adapters\n\n> @knowslink/adapters@0.0.0 check\n> npm run format:check && npm run lint && npm run typecheck\n\n\n> @knowslink/adapters@0.0.0 format:check\n> prettier --check src package.json tsconfig.json eslint.config.mjs mcp.json .cursor-plugin/plugin.json .mcp.json .grok-plugin/plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json config/local.mcp.json manifest.json hooks/hooks.json hooks/register.ts hooks/register.test.ts\n\nChecking formatting...\nAll matched files use Prettier code style!\n\n> @knowslink/adapters@0.0.0 lint\n> eslint src eslint.config.mjs\n\n\n> @knowslink/adapters@0.0.0 typecheck\n> tsc --noEmit\n\nmake[1]: Leaving directory 'C:/Users/shin/orca/workspaces/KnowsLink/dev'\n--- stderr ---\n/src/deploy/knowslink/beta.sh: line 91: /tmp/tmp.nMFd14O6PI/state/tunnel/config.public.yml: cannot overwrite existing file\nERROR: candidate exists or cannot be written; live config unchanged\nERROR: invalid tunnel UUID",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/dev/fullops/lint/logs/product-lint.log"
+    },
+    {
+      "name": "product-test",
+      "kind": "test",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "test"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 68.0,
+      "reason": "",
+      "output_tail": "ok 9 - a refused connection logs the origin and the socket error code, never the credential\n  ---\n  duration_ms: 46.7343\n  type: 'test'\n  ...\n# Subtest: failure names a fetch-style TypeError cause\nok 10 - failure names a fetch-style TypeError cause\n  ---\n  duration_ms: 0.5763\n  type: 'test'\n  ...\n1..10\n# tests 10\n# suites 0\n# pass 10\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3168.7974\n............\n----------------------------------------------------------------------\nRan 12 tests in 9.069s\n\nOK\n....\n----------------------------------------------------------------------\nRan 4 tests in 2.110s\n\nOK\nshell guard evidence workspace (kept): C:\\Users\\shin\\AppData\\Local\\Temp\\shell-guard-ws-8tuh8gue\n....\n----------------------------------------------------------------------\nRan 4 tests in 41.639s\n\nOK\n\n  dist\\plugin.js  1.5mb\n\nDone in 66ms",
+      "log": "D:/workspace/KnowsLink/.git/worktrees/dev/fullops/lint/logs/product-test.log"
+    }
+  ],
+  "findings": [],
+  "errors": 0,
+  "warnings": 0,
+  "unrunnable": 0,
+  "passed": true
+}
