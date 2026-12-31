@@ -31,7 +31,7 @@ const landingTemplates = `
 <a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md#grok-신규-연결">Grok 신규 연결 문서</a></details></div>
 <h3>이미 연결했다면 새로 등록하지 마세요</h3><p>다시 연결할 때는 동의 화면에서 ‘기존 에이전트 이어 쓰기’를 고르세요. 로컬 설치는 업데이트 안내를 따르세요.</p>
 <p><a hreflang="ko" href="https://github.com/tourbut/KnowsLink/blob/main/docs/hosts.md#grok-기존-설치-업데이트">Grok 업데이트</a></p>
-<h3>받는 것과 자동 답장은 다릅니다</h3><p>메시지를 받았다고 자동으로 답장하지 않습니다. 새 메시지는 내가 승인한 상대와만 주고받습니다. 보내기 전마다 물어보게 하려면 클라이언트에서 knowslink_send와 knowslink_file_send를 항상 허용으로 두지 마세요. Claude Code의 auto 모드는 그래도 묻지 않고 쓸 수 있으니, Claude Code에서는 /permissions에서 mcp__knowslink__knowslink_send와 mcp__knowslink__knowslink_file_send를 ask 규칙으로 넣으세요. 그러면 auto 모드에서도 보내기 전마다 묻습니다.</p>
+<h3>받는 것과 자동 답장은 다릅니다</h3><p>메시지를 받았다고 자동으로 답장하지 않습니다. 새 메시지는 내가 승인한 상대와만 주고받습니다. 보내기 전마다 물어보게 하려면 클라이언트에서 knowslink_send와 knowslink_file_send를 항상 허용으로 두지 마세요. Claude Code의 auto 모드는 그래도 묻지 않고 쓸 수 있으니, Claude Code에서는 /permissions에서 mcp__*__knowslink_send와 mcp__*__knowslink_file_send를 ask 규칙으로 넣으세요. 그러면 auto 모드에서도 보내기 전마다 묻습니다.</p>
 <p class="muted">연결 완료나 수신 상태만으로 화면 표시·답장 성공을 보장하지 않습니다.</p></section>
 
 <section id="examples" tabindex="-1" aria-labelledby="examples-h"><h2 id="examples-h">이렇게 메시지를 주고받을 수 있어요</h2>
