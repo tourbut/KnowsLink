@@ -17,8 +17,8 @@ func TestRemoteConsentFriendAskHTTP(t *testing.T) {
 	s, _ := identityService(t, messagePool(t))
 	s.Sealer = testSealer(t, 9)
 	b := &browser{t, s.Handler(), "192.0.2.91", map[string]string{}}
-	const path, peerCode = "/remote/consent/ask", "fixture-code-ask-peer"
-	var me, owner, peer string
+	const path, peerCode, myCode, blockerCode = "/remote/consent/ask", "fixture-code-ask-peer", "fixture-code-ask-mine", "fixture-code-ask-blocker"
+	var me, owner, peer, blocker string
 	s.mutateState(t, func(st *State) {
 		now := time.Now()
 		v := st.signIn(googleIssuer, "ask-me", "ask-me@example.test", "", "", now)
@@ -28,6 +28,10 @@ func TestRemoteConsentFriendAskHTTP(t *testing.T) {
 		p := st.signIn(googleIssuer, "ask-peer", "ask-peer@example.test", "", "", now)
 		peer = st.Sessions[hashToken(p.Session)].Member
 		st.Members[peer].Name, st.Members[peer].FriendCode = "합성 친구", peerCode
+		st.Members[me].FriendCode = myCode
+		k := st.signIn(googleIssuer, "ask-blocker", "ask-blocker@example.test", "", "", now)
+		blocker = st.Sessions[hashToken(k.Session)].Member
+		st.Members[blocker].Name, st.Members[blocker].FriendCode = "합성 차단자", blockerCode
 	})
 	// open starts a fresh consent request of this owner; reset also clears what an earlier case left.
 	open := func(scope string) {
@@ -164,12 +168,18 @@ func TestRemoteConsentFriendAskHTTP(t *testing.T) {
 			t.Fatalf("events consent sent a request: %+v", after)
 		}
 	})
-	// The answer for a real code and an unknown one is the same; only the client's one-time code differs.
+	// The answer for a real code, an unknown one, my own and that of someone who blocked me is the same; only the
+	// client's one-time code differs.
 	code := regexp.MustCompile(`code=[^&"]+`)
 	var answers []string
-	for _, c := range []string{peerCode, "fixture-code-nobody"} {
+	for _, c := range []string{peerCode, "fixture-code-nobody", myCode, blockerCode} {
 		t.Run("sent with code "+c, func(t *testing.T) {
 			open(remoteScope)
+			if c == blockerCode {
+				s.mutateState(t, func(st *State) {
+					st.Friends[pairID(me, blocker)] = &Friend{ID: "ask-block-row", A: blocker, B: me, Inviter: me, State: "removed", Generation: 1, Exp: time.Now(), BlockA: true}
+				})
+			}
 			before := look()
 			w := post(path, ask(url.Values{"friend_code": {c}}))
 			expect(t, w, 200, `http-equiv="refresh"`, "친구 요청도 함께 보냈습니다.", "코드가 맞는지 친구에게 확인하세요")
@@ -180,8 +190,8 @@ func TestRemoteConsentFriendAskHTTP(t *testing.T) {
 			answers = append(answers, code.ReplaceAllString(w.Body.String(), "code=X"))
 		})
 	}
-	if len(answers) != 2 || answers[0] != answers[1] {
-		t.Fatal("a real and an unknown friend code answer differently")
+	if len(answers) != 4 || answers[0] != answers[1] || answers[0] != answers[2] || answers[0] != answers[3] {
+		t.Fatal("a real, an unknown, my own and a blocker's friend code answer differently")
 	}
 	t.Run("a refused approval sends no friend request", func(t *testing.T) {
 		open(remoteScope)
@@ -210,6 +220,7 @@ func TestRemoteConsentFriendAskHTTP(t *testing.T) {
 			}
 		})
 	})
+	const mineFull, serviceFull = "수락을 기다리는 내 요청이 상한에 닿았습니다. 친구 화면에서 보낸 요청을 정리한 뒤 다시 보내세요.", "지금은 서비스 전체의 친구 수나 수락을 기다리는 요청이 상한에 닿아 새 요청을 보낼 수 없습니다. 나중에 친구 화면에서 다시 보내세요."
 	t.Run("full requests still connect and say so", func(t *testing.T) {
 		open(remoteScope)
 		s.mutateState(t, func(st *State) {
@@ -220,12 +231,37 @@ func TestRemoteConsentFriendAskHTTP(t *testing.T) {
 		})
 		before := look()
 		w := post(path, ask(nil))
-		expect(t, w, 200, "친구 요청은 보내지 않았습니다.", `href="https://app.invalid/cb?`)
-		if strings.Contains(w.Body.String(), `http-equiv="refresh"`) {
-			t.Fatal("a held friend request moved on before the person could read why")
+		expect(t, w, 200, "친구 요청은 보내지 않았습니다.", mineFull, `href="https://app.invalid/cb?`)
+		if strings.Contains(w.Body.String(), `http-equiv="refresh"`) || strings.Contains(w.Body.String(), serviceFull) {
+			t.Fatal("a held friend request moved on before the person could read why, or named the service cap")
 		}
 		if after := look(); before.requests != 10 || after.requests != 10 || after.agents != before.agents+1 || after.toPeer {
 			t.Fatalf("held request: before %+v after %+v", before, after)
 		}
+	})
+	t.Run("a full service still connects and says to try later", func(t *testing.T) {
+		open(remoteScope)
+		s.mutateState(t, func(st *State) {
+			for i := range 200 { // other people's open requests fill the service-wide cap; none is mine or the peer's
+				id := "ask-service-fill-" + string(rune('a'+i%26)) + string(rune('a'+i/26))
+				st.Friends[id] = &Friend{ID: id, A: id + "-a", B: id + "-b", Inviter: id + "-a", State: "pending", Generation: 1, Exp: time.Now().Add(time.Hour)}
+			}
+		})
+		before := look()
+		w := post(path, ask(nil))
+		expect(t, w, 200, "친구 요청은 보내지 않았습니다.", serviceFull, `href="https://app.invalid/cb?`)
+		if strings.Contains(w.Body.String(), `http-equiv="refresh"`) || strings.Contains(w.Body.String(), mineFull) {
+			t.Fatal("a service-held friend request moved on, or told the person to tidy their own requests")
+		}
+		if after := look(); after.requests != 0 || after.agents != before.agents+1 || after.toPeer {
+			t.Fatalf("service-held request: before %+v after %+v", before, after)
+		}
+		s.mutateState(t, func(st *State) {
+			for key := range st.Friends {
+				if strings.HasPrefix(key, "ask-service-fill-") {
+					delete(st.Friends, key)
+				}
+			}
+		})
 	})
 }

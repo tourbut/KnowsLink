@@ -110,11 +110,11 @@ export function relayHttpError(status: number, body: unknown): Error {
     typeof e.retry_at === "string" && /^[0-9TZ:.-]+$/.test(e.retry_at)
       ? ` retry_at=${e.retry_at}`
       : "";
-  // The relay's cause and next step for a known code rides beside the message, which other readers parse; no control characters.
+  // The relay's cause and next step for a known code rides beside the message, which other readers parse; no control or invisible format characters (bidi overrides and the like).
   const description =
     code &&
     typeof e.error_description === "string" &&
-    /^[^\p{Cc}]{1,400}$/u.test(e.error_description)
+    /^[^\p{Cc}\p{Cf}]{1,400}$/u.test(e.error_description)
       ? e.error_description
       : undefined;
   return Object.assign(new Error(`relay HTTP ${status}${code}${retry}`), {

@@ -212,10 +212,23 @@ async function main() {
     headers: { Authorization: `Bearer ${b.owner.credential}` },
   });
   const html = await response.text();
+  // The owner page in people's words: what is asked (type and time unit), that it still waits, and that no disclosure follows.
   assert(
-    html.includes("granularity_min") &&
-      html.includes("pending") &&
-      html.includes("disclosure policy absent"),
+    html.includes("<dt>요청 유형</dt><dd>일정 가능 시간 확인</dd>") &&
+      html.includes("<dt>시간 단위</dt><dd>30분</dd>"),
+    "gate page lacks the request type or time unit",
+  );
+  assert(
+    /<dt>상태<\/dt><dd><span class="badge [a-z]+"><span aria-hidden="true">[^<]*<\/span> 대기<\/span>/.test(
+      html,
+    ),
+    "gate page is not pending",
+  );
+  assert(
+    html.includes(
+      "가능 시간 공개 정책이 없어 승인해도 상대에게 가능 시간이 공개되지 않습니다.",
+    ),
+    "gate page lacks the absent disclosure policy",
   );
   const csrf = /name="csrf" value="([^"]+)"/.exec(html)?.[1];
   assert(csrf);
