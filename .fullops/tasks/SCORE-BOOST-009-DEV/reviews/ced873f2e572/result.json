@@ -1,0 +1,63 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-009-DEV",
+  "base": "87f6d1d41f223001a2c8268440ea8457d2e363f4",
+  "head": "ced873f2e57254484d87de0efc11daab860cbf95",
+  "reviewer_session": "5dd592f2-2655-4a07-aa62-7e7804a9609f",
+  "implementer_session": "af1b209c-cd4d-4762-b50e-c63ccf75d40b",
+  "snapshot_path": "D:/workspace/.fullops-review-0030591f",
+  "snapshot_head": "ced873f2e57254484d87de0efc11daab860cbf95",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/planning/intents/SCORE-BOOST-009.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-009-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-009-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/connect_refusal_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": []
+}
