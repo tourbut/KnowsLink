@@ -7,11 +7,18 @@ import {CodeBlock} from '@astryxdesign/core/CodeBlock';
 import {Heading} from '@astryxdesign/core/Heading';
 import {HStack} from '@astryxdesign/core/HStack';
 import {Text} from '@astryxdesign/core/Text';
-import {TextInput} from '@astryxdesign/core/TextInput';
 import {VStack} from '@astryxdesign/core/VStack';
 import {ClientGuide, MCP_URL} from '../mcp-guide.jsx';
 import {ActionForm, Alerts, Footer, PageTitle, PublicShell, T, useApp, useT} from '../ui.jsx';
 import './start.css';
+
+// TextInput (with its keyboard and motion code) is a third of this group's download and only the email form and the
+// code entry show it. loadPage waits for prepare, so the field is drawn with the rest of the screen, never after it.
+let TextInput;
+const loadTextInput = async () => {
+  TextInput ??= (await import('@astryxdesign/core/TextInput')).TextInput;
+};
+export const prepare = {start: data => data?.EmailLogin && loadTextInput(), verify: loadTextInput};
 
 const DOCS = {ko: 'https://github.com/tourbut/KnowsLink/blob/main/README.md', en: 'https://github.com/tourbut/KnowsLink/blob/main/README.en.md'};
 
