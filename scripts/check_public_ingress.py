@@ -1,6 +1,7 @@
 """Check the render-only Google member ingress fragment without changing Cloudflare or deployment state."""
 from pathlib import Path
 import re
+import sys
 
 source = (Path(__file__).resolve().parents[1] / "deploy/knowslink/tunnel/public-ingress.yml").read_text()
 rules = re.findall(r"^  path: '(.+)'\n  service: (\S+)$", source, re.M)
@@ -67,4 +68,24 @@ for path in ("/web/api/home/claude-routine-x", "/web/api/home/claude-routine-set
     assert not public.fullmatch(path), f"protected path exposed: {path}"
 assert "hostname: link.knowslog.com" in source and "service: http://relay:8080" in source
 assert "required: false" in source
+# --dist <web/dist>: every built file must be one the public rule serves, and every name the page and chunks load must exist
+# (WEB-ASSET-404-001: container.stylex-*.js was built, embedded and 404 outside). A missing build fails, never passes.
+if len(sys.argv) == 3 and sys.argv[1] == "--dist":
+    dist = Path(sys.argv[2])
+    assert (dist / "index.html").is_file(), f"no web build at {dist}: run npm run build in web/ first"
+    built = sorted(f.relative_to(dist).as_posix() for f in dist.rglob("*") if f.is_file() and f.name != "index.html")
+    assert built, f"no built assets under {dist}"
+    blocked = [f for f in built if not public.fullmatch("/" + f)]
+    assert not blocked, f"built files the public ingress answers 404 for: {blocked}"
+    page = (dist / "index.html").read_text(encoding="utf-8")
+    loaded = set(re.findall(r'(?:src|href)="/(assets/[^"]+)"', page))
+    for f in built:
+        if f.endswith(".js"):
+            loaded |= {"assets/" + m for m in re.findall(r'["\'`](?:\./|/?assets/)([^"\'`/]+\.(?:js|css))["\'`]', (dist / f).read_text(encoding="utf-8"))}
+    assert len(loaded) > 1, "found no file names the page loads; check the reference scan"
+    missing = sorted(loaded - set(built))
+    assert not missing, f"names the page or chunks load that the build lacks: {missing}"
+    print(f"Web build: {len(built)} files, all served by the public ingress; {len(loaded)} loaded names all present")
+elif sys.argv[1:]:
+    raise SystemExit("usage: check_public_ingress.py [--dist <web/dist>]")
 print("Public ingress: Google/member and policy paths only; owner, administrative APIs and trial remain outside this rule")
