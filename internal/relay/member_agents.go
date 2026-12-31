@@ -198,19 +198,10 @@ func (st *State) defaultName(owner, host, lang string) string {
 	return name
 }
 
-// reattachDefault is the one live agent of owner named host's default name (A-04), preselected for reattaching;
-// with none or several it is "" and a new agent stays the default.
-func (st *State) reattachDefault(owner, host string) string {
-	found := ""
-	for id, a := range st.Agents {
-		if a.Owner == owner && !a.Revoked && hostNames[host] != "" && a.Name == hostNames[host] {
-			if found != "" {
-				return ""
-			}
-			found = id
-		}
-	}
-	return found
+// deviceChoice is the device consent's agent choice (D192): a new agent is the default; continuing an existing one,
+// which ends its old connection, is only ever the person's own pick.
+func (st *State) deviceChoice(owner string) map[string]any {
+	return map[string]any{"Own": st.humanAgents(owner), "Reattach": ""}
 }
 
 // ownAttempt is one client-started connection still waiting for its key on the agents page (M-02).

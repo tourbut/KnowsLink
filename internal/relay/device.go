@@ -4,6 +4,7 @@ package relay
 import (
 	"crypto/ed25519"
 	"encoding/base64"
+	"maps"
 	"net/http"
 	"time"
 )
@@ -198,7 +199,7 @@ func (s *Service) devicePage(w http.ResponseWriter, r *http.Request) {
 		v["Login"] = c.Owner == "" || e != nil || now.Sub(session.Verified) >= reauthWindow
 		if c.Owner != "" {
 			v["Name"] = st.defaultName(c.Owner, c.Host, responseLang(w))
-			v["Own"], v["Reattach"] = st.humanAgents(c.Owner), st.reattachDefault(c.Owner, c.Host)
+			maps.Copy(v, st.deviceChoice(c.Owner))
 		}
 		return v, nil
 	})

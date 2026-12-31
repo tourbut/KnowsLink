@@ -183,6 +183,33 @@ func TestRemoteConsentFriendAskHTTP(t *testing.T) {
 	if len(answers) != 2 || answers[0] != answers[1] {
 		t.Fatal("a real and an unknown friend code answer differently")
 	}
+	t.Run("a refused approval sends no friend request", func(t *testing.T) {
+		open(remoteScope)
+		s.mutateState(t, func(st *State) {
+			for _, a := range st.Agents {
+				if a.Owner == owner {
+					a.Created = time.Now() // every agent of this owner counts toward today's rate
+				}
+			}
+			for i := range agentRate {
+				id := "agent_ask_rate_" + string(rune('a'+i))
+				st.Agents[id] = &Agent{Owner: owner, Name: id, Created: time.Now(), Keys: map[string]*Key{}}
+			}
+		})
+		before := look()
+		w := post(path, ask(nil))
+		if w.Code == 303 || strings.Contains(w.Body.String(), `http-equiv="refresh"`) {
+			t.Fatal("a refused approval moved on", w.Code)
+		}
+		if after := look(); after.requests != 0 || after.agents != before.agents || after.name != "" || !after.attempt {
+			t.Fatalf("refused approval: before %+v after %+v", before, after)
+		}
+		s.mutateState(t, func(st *State) {
+			for i := range agentRate {
+				delete(st.Agents, "agent_ask_rate_"+string(rune('a'+i)))
+			}
+		})
+	})
 	t.Run("full requests still connect and say so", func(t *testing.T) {
 		open(remoteScope)
 		s.mutateState(t, func(st *State) {
