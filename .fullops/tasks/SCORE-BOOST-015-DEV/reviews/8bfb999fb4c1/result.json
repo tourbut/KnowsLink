@@ -1,0 +1,57 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-015-DEV",
+  "base": "4f184213074c12afce3a4f37b7f8b7f06ca7eca7",
+  "head": "8bfb999fb4c1ca895bd1491f98b4e02e2d8a7193",
+  "reviewer_session": null,
+  "implementer_session": "5f6e3a70-a662-44ad-a518-211148824bcd",
+  "snapshot_path": "D:/workspace/.fullops-review-6daad50f",
+  "snapshot_head": "8bfb999fb4c1ca895bd1491f98b4e02e2d8a7193",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "file_receive 행에 이름도 untrusted라고 적은 한 문장. 코드 설명과 맞다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-015-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-015-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/mcp-files.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "local_file_receive 설명만 'The file and its name are'로 바꿈. 동작·스키마 변화 없음."
+    },
+    {
+      "path": "internal/relay/remote_tools.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "file_receive 설명 글만 바꿈. 다른 도구 그대로. go test Catalog|Rules 통과."
+    },
+    {
+      "path": "mcp/src/catalog.rs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "Go와 같은 글로 바꿈. golden(catalog.json) 비교 시험이 둘을 묶는다. lint 통과."
+    },
+    {
+      "path": "mcp/testdata/catalog.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": "새 글이 한 번 들어 있고 Go 시험(catalog.json 비교)이 통과한다."
+    }
+  ],
+  "findings": []
+}
