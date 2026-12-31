@@ -1,0 +1,92 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-016-WEB",
+  "base": "c0b57e428e9224a3f4f55e5068814c046a8365b0",
+  "head": "86c57b0e5765a14d2461eb4587e88dadcb1cbcd9",
+  "reviewer_session": null,
+  "implementer_session": "5584374c-13a4-433a-aacb-c80e17aff8f3",
+  "snapshot_path": "D:/workspace/.fullops-review-1b6448c3",
+  "snapshot_head": "86c57b0e5765a14d2461eb4587e88dadcb1cbcd9",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-016-WEB/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-016-WEB/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/hosts.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/operations.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/landing_pages.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "line_start": 99,
+      "line_end": 99,
+      "severity": "low",
+      "resolved": false,
+      "content": "[확인 대상을 적지 않음] '가도 괜찮은 글을 한 번 보내'는 받는 상대를 말하지 않는다. 규칙이 듣지 않으면 그 글은 친구에게 바로 간다. 내 다른 에이전트에게 보내 보라고 하면 더 안전하지만, 글이 길어지고 에이전트가 하나뿐인 사용자도 있어 이번 판에서 막을 일은 아니다. 같은 뜻이 landing_pages.go:34, README 둘, docs 둘에도 있다."
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "line_start": 209,
+      "line_end": 209,
+      "severity": "low",
+      "resolved": false,
+      "content": "[단수·복수 차이] 화면 영어는 규칙 둘을 넣으라고 한 뒤 'may not know this rule … after adding it'라고 단수로 받는다. README.en.md는 'these rules … adding them'이다. 뜻은 통하고 한국어 '이 규칙'도 수를 가리지 않아 고칠 필요는 낮다(518행 같음)."
+    }
+  ]
+}
