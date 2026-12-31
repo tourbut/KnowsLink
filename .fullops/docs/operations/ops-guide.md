@@ -13,6 +13,25 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 
 - **2026-12-30 빌드 캐시 비움:** 주인의 답(쿠어 항목 137, e3549 "비우기")에 따라 운영 서버에서 `docker builder prune -af`만 돌렸다. 캐시 322개 18.94GB(모두 KnowsLink 빌드)를 지워 디스크 여유가 18G에서 35G가 됐다. 컨테이너 ID·시작 시각, 이미지 태그, 볼륨은 앞과 같고 relay·mcp healthy, 서버 안 `/healthz` 200이다. 다음 배포의 빌드는 캐시 없이 처음부터 돌아 더 오래 걸린다.
 
+## 승인 화면의 친구 요청·막힌 까닭·새 에이전트 기본 운영 배포 기록 — 2026-12-31 (실행됨)
+
+승인: 주인의 답(항목 137 "배포하고 실패하면 되돌리기")을 쿠어가 중계했다(msg_be5a8a3e233e, D196). 처음 받은 D194는 결정을 연 뒤 문서 커밋이 더해져 묶인 커밋이 달라졌고, fullops(T-21)가 막아 같은 명령으로 다시 받았다. 운영 SHA는 `e807679f20244e3a48a118d7b324e1bc5e650c2d`다(직전 `bcf50d2c`). 나간 과제는 SCORE-BOOST-003-DEV(병합 `991f0ff3`)와 SCORE-BOOST-003-WEB(병합 `10a69b19`)이다(만들지 않은 세션 둘의 리뷰 accept). relay(웹 포함)와 mcp(도구 설명)를 함께 바꿨다. migration·환경 변수·compose·의존성 변경은 없다. 스크립트는 레포의 `beta.sh`(sha256 `98186b87…bf13ac`, 레포와 서버가 같음)다.
+
+| 시각(UTC) | 단계 | 결과 |
+|---|---|---|
+| 02:18, 02:35 | 사전 확인, rollback 태그 `knowslink-{relay,mcp}:rollback-bcf50d2c` | relay·mcp healthy, 두 태그의 이미지 manifest가 돌고 있는 것과 같음. compose 설정 해시가 redis·postgres·relay·mcp 모두 같음. 메시지 기록 0건 |
+| 02:35–02:49 | `beta.sh deploy`, 배포 전 백업 `bcf50d2c-20261231T023556Z.dump`. 빌드 캐시 없이 약 13분. 02:48:46에 relay, 02:48:52에 mcp 교체 | 성공. `verify.py local`·`redis`·`mcp`·`mcp-public`과 `webui`·`skills`의 local·public 통과 |
+| 02:48:46–02:48:51 | 공개 홈과 `/mcp`를 약 2초 간격으로 354회 | 홈 1회, `/mcp` 3회 502. 멈춘 시간은 홈 최대 약 5초, `/mcp` 최대 약 9초다. 429는 없었다 |
+| 02:49 | 공개 주소 | 홈·`/home`·`/privacy`·`/terms`·OAuth 안내 문서 셋 200, 토큰 없는 `/mcp` 401 `invalid_token`, 없는 경로 404. 새 문구가 공개 웹 파일과 실행 중인 relay에 있고, 새 도구 설명이 실행 중인 mcp에 있다 |
+| 02:50 | 상태 | relay·mcp healthy, 재시작 0, 오류 로그 0. Redis 컨테이너 ID(`36736ab1a6a0`)와 시작 시각은 배포 전과 같다. 디스크 32G 남음 |
+
+- **확인하지 못함:** 실제 Google 계정으로 새 승인 화면을 끝까지 지나 친구 요청을 보내는 것, 로그인을 마친 뒤 한 줄 명령이 Claude Code로 넘어가는 것, macOS의 zsh, Safari와 Firefox. 실제 회원에게 메시지를 보내지 않았고 회원 내용은 읽지 않았다.
+- **되돌리기:** 배포가 실패할 때만 쓰는 조건부 승인(D197)이 있었고 쓰지 않아 닫았다. 이제 되돌리려면 새 승인이 필요하다. DB는 되돌릴 것이 없다.
+  - 태그로 되돌리기: 체크아웃을 `bcf50d2c`로 옮기고 두 `rollback-bcf50d2c` 태그를 `:latest`로 붙인 뒤 `up -d --no-build --wait relay mcp`를 돌린다. 이 PC의 Docker에서 새 판이 건강할 때 24초, relay가 고장 났을 때 14초, mcp가 고장 났을 때 19초에 돌아왔다. 두 판이 서로 쓴 서명된 업무 요청(`/v1/send`)을 내용과 서명까지 그대로 읽었다. 운영에서는 돌려 보지 않았다.
+  - 다시 빌드해 되돌리기: `beta.sh deploy bcf50d2c8f0a6b2dbf26f0ad112594b844c18013`.
+- **배포 승인을 받은 뒤에는 배포가 끝날 때까지 레포에 커밋하지 않는다.** 승인은 그때의 HEAD에 묶인다.
+- **점수를 재는 세션에:** 7a의 배포 SHA는 `e807679f`다. 바뀐 것과 닿는 지표는 [SCORE-BOOST-003-DEV 보고서](../../tasks/SCORE-BOOST-003-DEV/qa/report.md)와 [SCORE-BOOST-003-WEB 보고서](../../tasks/SCORE-BOOST-003-WEB/qa/report.md)에 있다. RSI 레저의 과제가 아니라 `fullops rsi release`는 적지 않았다.
+
 ## 글 지키기·하던 화면으로 돌아오기·지우기 전 확인 운영 배포 기록 — 2026-12-30 (실행됨)
 
 승인: 주인의 조건부 답(항목 137, e3455 "조건을 지키면 묻지 않기")에 따라 쿠어가 중계했다(msg_f2848fc43cdf, D190). 운영 SHA는 `bcf50d2c8f0a6b2dbf26f0ad112594b844c18013`이다(직전 `ddd6e59b`). 나간 과제는 SCORE-BOOST-002와 SCORE-BOOST-002-WEB이다(병합 `b3eb911e`, 만들지 않은 세션 둘의 리뷰 accept, low 4건은 다음 묶음). relay(웹 포함)만 바꿨다. migration·환경 변수·compose·의존성·mcp 변경은 없고, 조회문 하나가 바뀐 행 수를 돌려준다. 스크립트는 레포의 `beta.sh`(sha256 `98186b87…bf13ac`, 레포와 서버가 같음)다.
