@@ -16,3 +16,6 @@ summary: web/test/prepare.test.js가 loadPage 뒤 이메일 로그인 start와 v
 - 그대로: 3개 통과(꺼진 start는 TextInput을 받지 않고 `<input>`이 없음 / 켜진 start에 `<input id="email"` / verify에 `<input id="code"`).
 - `web/src/pages/index.js`의 `await prepare[name]?.(data);`를 뺐을 때: 켜진 start와 verify 2개 실패(`Element type is invalid ... got: undefined`), 꺼진 start 1개 통과. `git checkout`으로 되돌린 뒤 다시 3개 통과.
 - 전체 시험과 `fullops lint`는 lead 허락을 받은 뒤 돌린다(아래에 덧붙임).
+## lint — lead 허락(`lint 시작`) 뒤
+- 첫 `fullops lint --from 184aee5`는 이 보고서 머리글 DOC-003(summary 따옴표)으로 막혔고 `fullops doc stamp`로 고쳐 c4e0e0c0에 커밋했다.
+- 다시 돌려 통과: product-lint(40.9초)·product-test(80.2초, 새 시험 포함) passed, ERROR 0 / WARNING 0. 출력은 `lint.txt`.
