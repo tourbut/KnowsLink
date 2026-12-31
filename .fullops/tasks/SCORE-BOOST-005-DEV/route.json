@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-005-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "파일, 완료 기준, 지킬 조건이 중계 지시와 채점 근거로 분명하고 한 worker 안에서 끝난다",
+  "request_file": ".fullops/local/req-005d.md",
+  "request_sha256": "8b21995baa3b8df9e901a0d09db61e64a37ac85e12c381347aac5168e03d7bc8",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    },
+    "reviewer": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1798688031,
+  "asked_at": 1798687428,
+  "history": []
+}
