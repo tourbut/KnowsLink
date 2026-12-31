@@ -15,6 +15,8 @@ import { exists, reopenPrivateDirectory, writeWhole } from "./private-files.js";
 import type { ReceivedText, TextTransport } from "./text.js";
 
 const KEEP_READ_MS = 24 * 3600 * 1000; // Relay TTL is at most 1 hour, so a read marker only needs to outlive any re-lease of the same ID.
+// In-flight stores by file path, module-wide because every caller opens its own Inbox on the same folder.
+const storing = new Map<string, Promise<boolean>>();
 
 export class Inbox {
   private constructor(private readonly dir: string) {}
@@ -27,6 +29,18 @@ export class Inbox {
   async store(m: ReceivedText): Promise<boolean> {
     if (!MESSAGE_ID.test(m.id)) throw new Error("invalid message ID");
     const file = join(this.dir, `${m.id}.json`);
+    // A parallel store of the same ID shares the first write: it answers false (no second notice, no late rename reviving a taken .json) or rethrows its failure so nothing is ACKed unstored.
+    const running = storing.get(file);
+    if (running) return running.then(() => false);
+    const run = this.write(m, file);
+    storing.set(file, run);
+    try {
+      return await run;
+    } finally {
+      storing.delete(file);
+    }
+  }
+  private async write(m: ReceivedText, file: string): Promise<boolean> {
     if ((await exists(file)) || (await exists(join(this.dir, `${m.id}.read`))))
       return false;
     // A leftover tmp would make every re-lease fail on open(wx) until prune, so the relay would drop the message; writeWhole removes it.
