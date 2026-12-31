@@ -58,3 +58,9 @@ summary: "서버 HTML(길 1)은 8f p75를 2,072ms에서 1,040ms로 줄여 1,800m
 - `node scripts/rsi_score_ux.mjs dist-base … out/base-off-1`(공식, 고치지 않은 판) → `{"8b":{"pass":24,"n":24},"8c":{"pass":24,"n":24},"8f":{"p75ms":2120,"n":20}}`
 - `KL_SSR=ssr-p1-ssr/… node f8-ssr.mjs dist-p1-ssr … out/p1-copy-1` → `"8f":{"p75ms":1040,"n":20}`, hydrate 오류 첫 화면 1·홈 0
 - `node --test web/test/*.test.js`(p1-ssr, p2-slim 클론) → 35 통과, 0 실패
+
+## 독립 리뷰 뒤 바로잡음 (lead)
+
+- "S4를 지키려면 (a)뿐이다"는 지나친 말이다. (c) Go 템플릿으로도 홈까지 된다. 홈의 회원 자료 없이 틀만 미리 그리는 길은 다루지 않았다. 리뷰어는 가장 큰 글이 회원 자료로 옮겨 가 1,800ms에 닿기 어렵다고 봤지만 재지 않았다.
+- 복사본은 서버가 자료를 모으는 시간을 0으로 두었다. 실제로는 수십~150ms가 더 걸릴 것으로 어림한다. 결론은 바뀌지 않는다.
+- 보안에서 빠진 것: Cloudflare는 `Vary: Cookie`를 따르지 않으므로 회원 HTML은 `no-store`여야 한다. 오래 도는 렌더 서버에서는 요청 사이에 모듈 상태가 남아 다른 회원에게 보일 수 있다.
