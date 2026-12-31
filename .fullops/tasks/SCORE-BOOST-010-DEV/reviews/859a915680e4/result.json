@@ -1,0 +1,54 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-010-DEV",
+  "base": "cc60ce81199c451cc81fa9d789270825ba8758d8",
+  "head": "859a915680e491277dcaa67d58bc3cb50dcea0af",
+  "reviewer_session": null,
+  "implementer_session": "14bdab37-dc6d-473f-8694-bbcb7f181afa",
+  "snapshot_path": "D:/workspace/.fullops-review-729f5551",
+  "snapshot_head": "859a915680e491277dcaa67d58bc3cb50dcea0af",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-010-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-010-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "web/src/app.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/index.js",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/start.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "web/src/pages/start.jsx",
+      "line_start": 15,
+      "line_end": 21,
+      "severity": "low",
+      "resolved": false,
+      "content": "[시험 공백] prepare 갈래(EmailLogin이 켜진 start, verify)를 지키는 자동 시험이 없다. 지금 코드는 맞다: 화면을 바꾸는 길은 run 하나뿐이고(링크, 뒤로 가기, 언어 바꾸기, 폼 답, 오류 화면, 이미 pages에 있는 화면에 새 자료가 온 때 모두) 매번 setView 전에 loadPage가 prepare[name](data)를 기다린다. 깨지는 길은 앞으로의 변경이다: 같은 묶음의 google-complete·refusal이나 Start의 다른 조건에서 <TextInput>을 쓰면서 prepare를 고치지 않으면 TextInput이 undefined라 React가 던지고, 오류 경계가 없어 화면 전체가 빈다. 수동 확인(10ms 간격 관찰, 한·영)은 보고서에 있다. 처분: 막을 일은 아니다. 다음에 이 파일을 고칠 때 test/pages.test.js에 start.jsx에서 <TextInput을 쓰는 컴포넌트가 Start·Verify뿐인지 읽는 단언 하나를 두면 된다."
+    }
+  ]
+}
