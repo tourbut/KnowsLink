@@ -282,7 +282,7 @@ func (s *Service) boundedHTTP(next http.Handler) http.Handler {
 			if receiptFailure(w, r, 503, "상태를 확인할 수 없습니다. 잠시 뒤 같은 화면에서 다시 조회하세요.", receiptView, receiptInput, receiptAt) {
 				return
 			}
-			respond(w, nil, err)
+			s.admissionFailed(w, r, apiOf(inner) != nil, err)
 			return
 		}
 		if retry, ok := v.(time.Time); ok {
@@ -337,6 +337,25 @@ func rateLimited(w http.ResponseWriter, retry time.Time) {
 	w.Header().Set("Retry-After", retry.Format(http.TimeFormat))
 	writeJSON(w, 429, map[string]string{"error": "rate_limited", "retry_at": retry.Format(time.RFC3339)})
 }
+
+// storeStopped is why a person's screen did not open when admission could not reach the state store, and what to do next.
+const storeStopped = "지금 서버가 응답하지 못해 요청을 처리하지 못했습니다. 바뀐 것은 없습니다. 잠시 뒤 다시 시도하세요."
+
+// admissionFailed answers a request whose admission transaction failed. A person's screen says why and what to do next
+// with the same status; every address a machine or the web app reads (JSON API, /v1/, /files/, /mcp, OAuth, owner,
+// install) keeps its JSON error unchanged. The OAuth authorize page is left as JSON too: its own refusal page uses 400.
+func (s *Service) admissionFailed(w http.ResponseWriter, r *http.Request, api bool, err error) {
+	p := r.URL.Path
+	switch {
+	case api || !(webAPIPath(p) || p == "/auth/google/callback" || p == "/privacy" || p == "/terms"):
+		respond(w, nil, err)
+	case r.Method == "POST" && p == "/auth/google":
+		s.googleStartFailed(w, r, false, err) // a device or remote connection keeps the next step its login page names
+	default:
+		refused(w, "요청 대기", refusal{status: statusFor(err), problem: storeStopped})
+	}
+}
+
 func capacityResponse(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Retry-After", "1")
 	if receiptFailure(w, r, 429, "동시 처리 한도에 도달했습니다. 1초 뒤 수동으로 다시 조회하세요.", nil, receiptDraft{}, time.Time{}) {

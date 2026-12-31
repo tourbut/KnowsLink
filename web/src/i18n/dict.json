@@ -759,6 +759,7 @@
   "지금 서버가 응답하지 못해 로그인을 시작하지 못했습니다. 바뀐 것은 없습니다. 잠시 뒤 다시 시도하세요.": "The server could not answer right now, so sign-in did not start. Nothing changed. Try again in a moment.",
   "지금 서버가 응답하지 못해 로그인을 처리할 수 없습니다. 잠시 뒤 다시 시작하세요. 앱을 연결하던 중이었다면 앱이 보여 준 연결 링크를 다시 여세요.": "The server could not answer right now, so sign-in could not be processed. Start again in a moment. If you were connecting an app, open the connection link the app showed you again.",
   "지금 서버가 응답하지 못해 연결을 이어 가지 못했습니다. 잠시 뒤 다시 시도하세요. 앱이 보여 준 연결 링크를 다시 여세요. 10분이 지나 링크가 만료됐으면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.": "The server could not answer right now, so the connection did not continue. Try again in a moment. Open the connection link the app showed you again. If 10 minutes have passed and the link has expired, start the KnowsLink connection again from the app that started it.",
+  "지금 서버가 응답하지 못해 요청을 처리하지 못했습니다. 바뀐 것은 없습니다. 잠시 뒤 다시 시도하세요.": "The server could not answer right now, so the request was not processed. Nothing changed. Try again in a moment.",
   "지금은 메모리를 열 수 없습니다. 잠시 뒤 다시 시도하세요.": "Memories cannot be opened right now. Try again later.",
   "지금은 메시지를 보낼 수 없습니다": "Messages cannot be sent right now",
   "지금은 서비스 용량 때문에 새 에이전트를 만들 수 없습니다. 기존 에이전트는 그대로 쓸 수 있습니다. 나중에 다시 연결하세요.": "The service can't add new agents right now. Your existing agents still work. Try again later.",

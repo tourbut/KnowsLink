@@ -109,7 +109,7 @@ func TestGoogleStartConnectionRefusalsMatch(t *testing.T) {
 		st.Connections["start-expired"] = &Connection{Client: supportedClient, Device: true, State: "requested", Exp: time.Now().Add(time.Second)}
 		st.Connections["start-foreign"] = &Connection{Owner: "other-owner", Client: supportedClient, Device: true, State: "prepared", Exp: time.Now().Add(connectionTTL)}
 	})
-	time.Sleep(1100 * time.Millisecond) // past start-expired's Exp, so the start judges it, not a sweep before it
+	time.Sleep(1100 * time.Millisecond) // past start-expired's Exp: the sweep in the start's own transaction marks it expired, and the start refuses it like the others
 	first := ""
 	for _, id := range []string{"start-expired", "start-missing", "start-foreign"} {
 		w := b.do("POST", "/auth/google", url.Values{"connection": {id}})
