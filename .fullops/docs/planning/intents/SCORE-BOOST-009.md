@@ -1,10 +1,10 @@
 ---
-title: SCORE-BOOST-009 — 신뢰 창까지 안내하고, 앱에도 까닭을 말하고, 첫 화면을 가볍게 하는 다섯째 묶음
+title: "SCORE-BOOST-009 — 신뢰 창까지 안내하고, 앱에도 까닭을 말하고, 첫 화면을 가볍게 하는 다섯째 묶음"
 status: approved
 updated: 2026-12-31
 owner: coor
 tasks: [SCORE-BOOST-009-WEB, SCORE-BOOST-009-DEV, SCORE-BOOST-010-DEV]
-summary: Claude Code의 폴더 신뢰 창을 안내에 적고 첫 메시지까지의 행동을 그 창까지 넣어 15개 이하로 줄이고, authorize의 JSON 거절에 까닭을 넣고, 첫 화면을 1800ms 이하로 줄이는 다섯째 묶음
+summary: "Claude Code의 폴더 신뢰 창을 안내에 적고 첫 메시지까지의 행동을 그 창까지 넣어 15개 이하로 줄이고, authorize의 JSON 거절에 까닭을 넣고, 첫 화면을 1800ms 이하로 줄이는 다섯째 묶음"
 ---
 
 # SCORE-BOOST-009 — 신뢰 창까지 안내하고, 앱에도 까닭을 말하고, 첫 화면을 가볍게 하는 다섯째 묶음

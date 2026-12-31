@@ -576,11 +576,16 @@ func (s *Service) remoteAuthorize(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/remote/consent/"+id, 303)
 }
 
+// authorizeNext is the one error_description of every JSON authorize refusal: an app learns no more than invalid_request
+// about which cause it was, so the next step holds for all of them, a bad request, an unknown or expired registration,
+// too many attempts and a server that cannot answer.
+const authorizeNext = "KnowsLink cannot start this sign-in now. Wait 10 minutes, then connect KnowsLink again from the app. If it still fails, update the app, remove KnowsLink from it and add it again as the KnowsLink web page shows."
+
 // authorizeRefused answers a refused authorize request: a person's browser gets the cause and the next step as a page,
-// any other client the same status as JSON. It never redirects, as the redirect address is not proven here.
+// any other client the same status and text as JSON. It never redirects, as the redirect address is not proven here.
 func authorizeRefused(w http.ResponseWriter, r *http.Request, err error) {
 	if !strings.Contains(r.Header.Get("Accept"), "text/html") {
-		writeJSON(w, 400, map[string]string{"error": "invalid_request"})
+		writeJSON(w, 400, map[string]string{"error": "invalid_request", "error_description": authorizeNext})
 		return
 	}
 	problem, notice := "지금 서버가 요청을 처리하지 못했습니다.", "잠시 뒤 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요."

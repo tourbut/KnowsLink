@@ -3,8 +3,11 @@ package relay
 
 import (
 	"encoding/json"
+	"maps"
+	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -44,13 +47,22 @@ func TestConsentRefusalSaysCauseAndWayBack(t *testing.T) {
 
 func TestAuthorizeRefusalByClient(t *testing.T) {
 	seen := map[string]bool{}
+	if strings.ContainsFunc(authorizeNext, func(r rune) bool { return r < ' ' || r > '~' || r == '"' || r == '\\' }) || strings.Count(authorizeNext, ".") < 2 {
+		t.Fatal(authorizeNext)
+	}
+	var header http.Header
 	for _, code := range []string{"invalid_schema", "invalid_auth", "capacity", "unavailable"} {
 		r := httptest.NewRequest("GET", "/remote/oauth/authorize", nil)
 		w := httptest.NewRecorder()
 		authorizeRefused(w, r, fault(code))
-		if w.Code != 400 || strings.TrimSpace(w.Body.String()) != `{"error":"invalid_request"}` {
+		if w.Code != 400 || strings.TrimSpace(w.Body.String()) != `{"error":"invalid_request","error_description":"KnowsLink cannot start this sign-in now. Wait 10 minutes, then connect KnowsLink again from the app. If it still fails, update the app, remove KnowsLink from it and add it again as the KnowsLink web page shows."}` {
 			t.Fatal("client answer changed", w.Code, w.Body)
 		}
+		// The app reads the same answer whatever the cause: nothing in it says which one it was.
+		if header != nil && !maps.EqualFunc(header, w.Header(), slices.Equal) {
+			t.Fatal(code, "header differs", w.Header())
+		}
+		header = w.Header()
 		r.Header.Set("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
 		ko, _ := refusalPages(t, func(w *httptest.ResponseRecorder) { authorizeRefused(w, r, fault(code)) })
 		body := ko.Body.String()
