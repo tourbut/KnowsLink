@@ -1,0 +1,76 @@
+{
+  "v": 1,
+  "key": "WEB-VERIFY-ASSETS-001-OPS",
+  "base": "be037a6d255c4d4c52f5712f038816ae399b483e",
+  "head": "53cf3c1e25808e19631709373d6436770bb08090",
+  "reviewer_session": null,
+  "implementer_session": "9f8b4414-1868-4f9e-bdd3-2c60343510f8",
+  "snapshot_path": "D:/workspace/.fullops-review-5a61d52e",
+  "snapshot_head": "53cf3c1e25808e19631709373d6436770bb08090",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/operations/ops-guide.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/WEB-VERIFY-ASSETS-001-OPS/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/WEB-VERIFY-ASSETS-001-OPS/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "Makefile",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "deploy/knowslink/test_verify_webui.py",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "deploy/knowslink/verify.py",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "deploy/knowslink/verify.py",
+      "line_start": 149,
+      "line_end": 149,
+      "severity": "low",
+      "resolved": false,
+      "content": "[견고성] ASSET_NAME 정규식은 확장자 뒤에 경계가 없고 앞쪽 경로도 가리지 않는다. 그래서 js 안의 `\"./package.json\"`은 `package.js`로, `./x.jsx`는 `x.js`로, 다른 곳의 `https://cdn…/assets/lib.js`는 `lib.js`로 잡혀 우리 /assets에서 404가 나고, 정상 배포가 실패로 나온다. 실패 쪽으로만 틀리고 잘못 통과하는 길은 아니다. 지금 빌드(web/dist 44개)에서는 그런 이름이 0개다. 처분: 확장자 뒤에 `(?![A-Za-z0-9_])`를 두는 것을 다음에 고칠 때 넣으면 되고, 막을 일은 아니다."
+    },
+    {
+      "path": "deploy/knowslink/verify.py",
+      "line_start": 149,
+      "line_end": 165,
+      "severity": "low",
+      "resolved": false,
+      "content": "[범위] 따라가는 확장자는 js·css·svg·png·woff·woff2뿐이다. 앞으로 jpg·webp·ttf·ico 같은 파일이 빌드에 들어오면 목록에 없어 404여도 통과한다. 지금 빌드는 js 37·css 7개뿐이라 빠진 것이 없다(오프라인 따라가기에서 44개 중 44개). 한 가져오기가 연결 오류나 시간 초과를 내면 pool.map이 예외를 그대로 올려, 이름 목록 없이 traceback으로 끝난다(0이 아닌 코드로 끝나므로 통과는 아니다). 처분: 후속 불필요, 웹에 새 형식의 파일을 넣을 때 확장자 목록을 넓힌다."
+    },
+    {
+      "path": "deploy/knowslink/test_verify_webui.py",
+      "line_start": 78,
+      "line_end": 80,
+      "severity": "low",
+      "resolved": false,
+      "content": "[시험] test_empty_list_fails는 script가 없는 셸을 줘서 crawl_assets 앞의 `/ is not the app shell`에서 멈춘다. 그래서 고치기 전 코드에서도 통과하고, 새 단언 `app script missing from the asset list`는 어떤 시험도 거치지 않는다(이름 셋이 비면 이 단언에서 실패하는 것은 코드를 읽어 확인했다). 처분: 받아들이고, 다음에 이 시험을 고칠 때 실패 문구까지 확인하게 하면 된다."
+    }
+  ]
+}

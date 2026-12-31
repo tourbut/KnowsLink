@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "key": "WEB-VERIFY-ASSETS-001-OPS",
+  "base": "be037a6d255c4d4c52f5712f038816ae399b483e",
+  "head": "53cf3c1e25808e19631709373d6436770bb08090",
+  "result_sha256": "2480f8aad6e59d8f0b4d072e6b5a9cb8ddad77dde55a30ce4fda4fb61d8f518b",
+  "lint_sha256": "73217fc439699a4c1c56fa671a2a9c85fd6149e7dbacdea50ec1b569e3a2d3f3",
+  "reviewer_session": "07a07696-271f-46aa-8379-786a1886f9ed",
+  "implementer_session": "9f8b4414-1868-4f9e-bdd3-2c60343510f8",
+  "at": 1798702398
+}
