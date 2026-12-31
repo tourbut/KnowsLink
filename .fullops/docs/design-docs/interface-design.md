@@ -18,7 +18,7 @@ summary: owner와 agent HTTP 계약 및 gate와 adapter 흐름을 정의한다
 | `knowslink_file_send` | `to`, `file{name, mimeType, size, digest?{algorithm:"sha-256", value}, id?, data?}` | `data`(base64, 256 KB까지)가 있으면 `{state:"sent", file, notice}`. 없으면 `{state:"upload_required", file, upload{url, method:"PUT", headers, credentials:"omit", expiresAt}}` |
 | `knowslink_file_list` | 없음 | `{files:[file], untrusted:true}` |
 | `knowslink_file_receive` | `id`, `inline?` | `{file, download{url, …}, untrusted:true}`와 `resource_link`. `inline:true`면 주소 대신 내장 blob(256 KB까지) |
-| `knowslink_file_ack` | `id` | `{state:"acknowledged"}`. 서버에서 지운다. 여러 번 불러도 성공한다 |
+| `knowslink_file_ack` | `id` | 지웠으면 `{state:"acknowledged"}`. 서버에서 지운다. 지운 것이 없으면(이미 확인함·만료·남의 것·없는 id) 거절이 아닌 `{state:"nothing_removed", next}`이고 네 경우가 글자까지 같아 남의 것이 있는지 드러나지 않는다. 다시 불러도 실패가 아니다(SCORE-BOOST-003-DEV). `next`는 `knowslink_file_list`가 보인 id를 쓰라고 한다 |
 
 - `file`은 files 초안(`io.modelcontextprotocol/files`)의 FileInput과 같은 모양(`id`·`name`·`mimeType`·`size`·`digest`)에 `from`·`expiresAt`을 더했다. `digest.value`는 padding 없는 base64url이다. 초안의 `x-mcp-file`·`resultType: upload_required`·`requestState`는 쓰지 않는다(지원 호스트 없음, [QA 보고](../../tasks/SAR-FILES-001-DEV/qa/report.md)).
 - **주소** `PUT|GET /files/<토큰>`: 서버가 봉인한 토큰이라 위조·기한 지난 것은 저장소를 보지 않고 404다. 10분·1회, 새 주소를 받으면 앞의 것은 끝난다. Authorization 없이 쓴다. PUT은 선언한 크기와 정확히 같아야 하고, 성공 응답은 send와 같다. GET은 늘 `application/octet-stream`·`attachment`다. 한 번에 유저당 1개(올리기는 보낸 유저, 내려받기는 받는 유저의 몫)·프로세스당 8개(429 `capacity`와 1초 뒤 `retry_at`), 하나에 2분까지다. 이미 썼거나 교체된 주소와 크기가 틀린 PUT은 마지막 커밋의 사본만 보고 거절해 relay 행을 잠그지 않는다.
@@ -168,7 +168,7 @@ agent 자격(Bearer)으로 grant를 만들거나 끄는 경로는 없다. 모델
 | 로컬 Orca `knowslink_receive`·`orca receive` | `message.peer {agent,name}` | `peer` 없음. `from` id는 그대로. 이름 없는 agent는 relay 자리표시 `이름 없는 에이전트 (<short>)`(`GET /v1/contacts/{agent}`)가 이름으로 나온다(doorbell·MCP 알림도 같다) |
 | 로컬 Orca doorbell 본문 | `From: "<이름>" (<id>), ….` 한 줄. 이름은 JSON 문자열로 따옴표·escape | 그 보낸 쪽은 줄에서 빠지고, 모두 모르면 줄이 없다 |
 | 로컬 MCP 수신 알림(logging notice) | `name` | `name` 없음 |
-| 원격 `/mcp` `knowslink_receive` | `senders {<message id>: {agent,name,friend?}}` (`authorship`·`kinds`와 같은 id 키 맵) | 그 id 항목 없음 |
+| 원격 `/mcp` `knowslink_receive` | `senders {<message id>: {agent,name,friend?}}` (`authorship`·`kinds`와 같은 id 키 맵). 도구 설명은 이 이름을 다른 사람이 정한 untrusted data라고 적는다 | 그 id 항목 없음 |
 | `knowslink_status`(로컬·원격) | `contacts [{agent,name}]`: 보낼 수 있는 승인된 짝. 원격은 기존 `connections`도 유지, 이름 없는 agent는 `name:""`, 친구의 agent에는 `friend`(상대 회원 표시 이름)를 더한다 | 로컬은 relay 조회 실패 시 `contacts` 없음 |
 | `knowslink_status`(원격) | `sent [{id,to,state,sent_at,expires_at}]`: 이 agent가 최근 1시간 안에 보낸 글, 최신순 최대 20건, 본문 없음. `state`는 `waiting`(아직 안 가져감), `delivered`(받는 쪽 로컬 클라이언트가 저장함, 읽었는지는 모름), `read`(받는 agent에게 넘어감), `expired`(기한 안에 안 가져감), `failed`(철회, 3회 실패) | 전달 기록을 그대로 읽는다. 보관 시간과 DB는 바뀌지 않는다(MSG-NOTICE-STATE-001) |
 
@@ -177,6 +177,8 @@ agent 자격(Bearer)으로 grant를 만들거나 끄는 경로는 없다. 모델
 원격 `/mcp`의 보내기와 `knowslink_file_send`는 ②에서 agent 이름과 `friend`를 함께 본다. 새 회원의 agent는 모두 `내 에이전트 1`이라 이름만으로는 누구인지 알 수 없다. 두 이름에 맞는 짝을 합쳐 하나일 때만 보내므로, 친구 이름을 단 다른 agent가 있으면 `peer_ambiguous`다. 후보에도 `friend`가 나온다. 자기 agent에는 `friend`가 없다. 로컬 adapter는 이전처럼 agent 이름만 본다.
 
 원격 `knowslink_receive`는 기다리는 글을 한 번에 모두 가져온다(기다리는 글은 1시간 뒤 만료된다). 확인하지 않은 글이 32개이거나 합이 32 KiB에 이르면 멈추고 `next`로 확인 뒤 다시 받으라고 알린다. 첫 글을 가져오다 난 오류는 그대로 돌려주고, 뒤 글의 오류는 다음 호출이 알린다.
+
+원격 `knowslink_ack`(`id`)은 받은 글함에서 지웠을 때만 `{state:"acknowledged"}`다. 지운 것이 없으면(이미 확인함·만료·남의 것·없는 id) 거절이 아닌 `{state:"nothing_removed", next}`이고 네 경우가 글자까지 같아 남의 것이 있는지 드러나지 않는다. 다시 불러도 실패가 아니다(SCORE-BOOST-003-DEV). `next`는 `knowslink_receive`가 보인 id를 쓰라고 한다.
 
 ## 원격 `/mcp` 2026-07-28 dual-era — SAR-MCP-UPGRADE-001
 

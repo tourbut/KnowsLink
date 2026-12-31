@@ -149,6 +149,12 @@ func (st *State) rekey(agent, kid string, key *Key, now time.Time) {
 	a := st.Agents[agent]
 	a.Credential = ""
 	a.Keys[kid] = key
+	// A download address given to the old connection ends now, not up to fileLinkTTL later; the new one gets its own.
+	for _, f := range st.Files {
+		if f.To == agent && f.Ready {
+			f.Link = ""
+		}
+	}
 }
 
 // rotateLocal ends every local key of agent for the new kid (SAR-REMOTE-ROTATE-001): the key of each live remote

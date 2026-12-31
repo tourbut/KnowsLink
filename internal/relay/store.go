@@ -261,11 +261,13 @@ func (s *Service) transaction(ctx context.Context, operation func(*State, time.T
 	if err = tx.Commit(ctx); err != nil {
 		return nil, fault("unavailable")
 	}
+	// The snapshot moves to this commit before the replaced Redis copy goes, so no reader of it (keptEphemeral after a
+	// Redis restart) holds a state whose copy is already deleted. Orphans only name tokens this commit dropped from HTTP.
+	s.remember(state, now, row.Epoch+1)
 	retire(context.WithoutCancel(ctx), s.Redis, replaced)
 	for _, token := range orphans {
 		s.orphans.Delete(token)
 	}
-	s.remember(state, now, row.Epoch+1)
 	return value, opErr
 }
 

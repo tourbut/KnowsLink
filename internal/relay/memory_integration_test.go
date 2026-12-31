@@ -320,6 +320,26 @@ func TestMemoryLimitsAndUsage(t *testing.T) {
 	}
 }
 
+// Clearing one agent's memories leaves the owner's other agent and the user memories exactly as they were.
+func TestMemoryClearKeepsOtherAgent(t *testing.T) {
+	f, ctx := newMemoryFixture(t), context.Background()
+	f.ok(f.a, "save", `{"scope":"agent","text":"A만 아는 글"}`)
+	f.ok(f.a, "save", `{"scope":"user","text":"모두 아는 글"}`)
+	f.ok(f.b, "save", `{"scope":"agent","text":"B만 아는 글"}`)
+	if err := f.s.memoryClear(ctx, f.owner, f.agentB); err != nil {
+		t.Fatal(err)
+	}
+	if got := f.texts(f.b, "list", `{"scope":"agent"}`); len(got) != 0 {
+		t.Fatal("cleared agent keeps memories", got)
+	}
+	if got := f.texts(f.a, "list", `{"scope":"agent"}`); !slices.Equal(got, []string{"A만 아는 글"}) {
+		t.Fatal("another agent's memories changed", got)
+	}
+	if got := f.texts(f.b, "list", `{"scope":"user"}`); !slices.Equal(got, []string{"모두 아는 글"}) {
+		t.Fatal("user memories changed", got)
+	}
+}
+
 // Every memory answer shows what the owner's memories use in all, whichever agent or scope holds them, and the limits.
 func TestMemoryAnswersShowUsage(t *testing.T) {
 	f := newMemoryFixture(t)
@@ -377,7 +397,12 @@ func TestMemoryPages(t *testing.T) {
 				break
 			}
 		}
-		if sorted := slices.IsSortedFunc(seen, func(a, b string) int { return strings.Compare(b, a) }); !sorted || len(slices.Compact(seen)) != total || query == "" && pages < 2 {
+		// Strictly descending, so all unique: a page that repeats the previous page's last memory fails here.
+		sorted := true
+		for i := 1; i < len(seen); i++ {
+			sorted = sorted && seen[i] < seen[i-1]
+		}
+		if !sorted || len(seen) != total || query == "" && pages < 2 {
 			t.Fatalf("query %q: %d memories in %d pages, sorted %t", query, len(seen), pages, sorted)
 		}
 	}
