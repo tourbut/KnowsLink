@@ -15,6 +15,21 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 
 - **배포 뒤 웹 확인(WEB-VERIFY-ASSETS-001-OPS):** `verify.py webui local|public`(on)은 첫 화면이 부르는 `/assets` 이름에서 시작해 각 js·css가 부르는 이름을 끝까지 따라가 웹 파일 전부를 받아 보고, 하나라도 200이 아니거나 js·css 형식이 틀리면 이름과 상태를 모두 적고 실패한다(출력에 받은 개수). 공개 주소에서만 404였던 2026-12-31 장애를 잡으려면 배포 뒤 `webui public`을 꼭 돌린다.
 
+## 웹 커넥터까지 덮는 묻기 안내·파일 이름 설명 운영 배포 기록 — 2026-12-31 (실행됨)
+
+승인: 주인의 조건부 답(항목 137 "조건을 지키면 묻지 않기")에 따라 쿠어가 중계했다(msg_145af91b8326, D209). 운영 SHA는 `69f61ed0a42bfa9133f4506f0a6d6f18e3c94b14`다(직전 `b53c3585`). 나간 과제는 SCORE-BOOST-013-WEB, 015-DEV, 016-WEB과 시험만 더한 012-WEB이다(모두 만들지 않은 세션의 리뷰 accept). relay(웹 포함)와 mcp의 글만 바꿨다. migration·환경 변수·compose·의존성 변경은 없다. 스크립트는 레포의 `beta.sh`(sha256 `98186b87…bf13ac`, 레포와 서버가 같음)다. CI와 `verify-mvp`(실패 0, 건너뜀 0)가 통과했다.
+
+| 시각(UTC) | 단계 | 결과 |
+|---|---|---|
+| 10:22 | 사전 확인, rollback 태그 `knowslink-{relay,mcp}:rollback-b53c3585` | relay·mcp healthy, 태그의 이미지가 돌고 있는 것과 같음 |
+| 10:22–10:32 | `beta.sh deploy`(mcp의 Rust 빌드 포함). 10:32:31에 relay, 10:32:37에 mcp 교체 | 성공. `verify.py`의 local·redis·mcp·mcp-public과 webui·skills의 local·public 통과 |
+| 배포 동안 | 공개 홈과 `/mcp`를 약 2.5초 간격으로 273회 | 홈 1회(502), `/mcp` 이어진 3회(502, 약 5~7초) 실패 뒤 회복 |
+| 10:32 | 공개 주소 | 실행 중인 이미지의 `/assets` 47개 모두 200. 새 프로필 Chrome에서 `/`, `/home`, `/privacy`가 한국어와 영어로 그려짐. 새 ask 규칙과 옛 판 한계 문장이 두 언어의 웹 파일에 있고 옛 규칙은 없음. 새 도구 설명이 relay와 mcp 실행 파일에 있음. 토큰 없는 `/mcp`는 401 |
+| 10:33 | 상태 | relay·mcp healthy, 재시작 0, 오류 0. Redis·Postgres 그대로, 디스크 30G 남음 |
+
+- **확인하지 못함:** 로그인한 뒤의 `/home`, 실제 웹 커넥터와 `/permissions` 화면에서의 ask 규칙, 실제 Google 로그인을 마치고 동의 화면으로 돌아오는 길, zsh, Safari와 Firefox. 회원 내용은 읽지 않았고 메시지를 보내지 않았다.
+- 되돌리기(D210)는 쓰지 않았다. 이 PC의 Docker에서 연습했고 11~17초에 돌아왔다.
+
 ## 첫 인사 선택지·신뢰 창 안내·보내기 전 묻기 안내 운영 배포 기록 — 2026-12-31 (실행됨)
 
 승인: 주인의 조건부 답(항목 137 "조건을 지키면 묻지 않기")에 따라 쿠어가 중계했다(msg_1bbd27a5c9af, D206). 운영 SHA는 `b53c358548b07c8fbe30eebbb7c1b68e58f3d412`다(직전 `d00c0fc4`). 나간 과제는 SCORE-BOOST-009-DEV, 009-WEB, 010-DEV, 011-WEB과 배포 뒤 확인(WEB-VERIFY-ASSETS-001-OPS)이다(모두 만들지 않은 세션의 리뷰 accept). relay(웹 포함)만 바꿨다. migration·환경 변수·compose·의존성·mcp 변경은 없다. INBOX-STORE-RACE-001-DEV는 사용자 PC의 어댑터 고침이라 이 배포로 나가지 않았다. 스크립트는 레포의 `beta.sh`(sha256 `98186b87…bf13ac`, 레포와 서버가 같음)다. CI와 `verify-mvp`(실패 0, 건너뜀 0)가 통과했다.
