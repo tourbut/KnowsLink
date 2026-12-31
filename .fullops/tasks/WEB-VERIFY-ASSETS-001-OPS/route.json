@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "key": "WEB-VERIFY-ASSETS-001-OPS",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "파일과 완료 기준이 분명한 한 스크립트의 검사 추가. 쿠어가 dev 워크트리를 정했다",
+  "request_file": ".fullops/local/req-verify.md",
+  "request_sha256": "4383ac8412771cfa061fb71a4841c27d53fe174ebc084cf1e79917569b065244",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "why": ""
+    }
+  },
+  "created_at": 1798701832,
+  "asked_at": 1798701811,
+  "history": []
+}
