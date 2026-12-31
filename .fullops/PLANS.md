@@ -339,3 +339,6 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - 2026-12-31 09:45 SCORE-BOOST-003-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_c2fdac83a691 | 재배정 0 | -
 - 2026-12-31 10:03 SCORE-BOOST-003-DEV → dev | review | claude/claude-opus-5-5/high | fresh | run run_c2fdac83a691 | 재배정 0 | -
 - 2026-12-31 10:23 SCORE-BOOST-003-DEV → dev | review | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 1 | lost
+- 2026-12-31 09:45 SCORE-BOOST-003-WEB → web | build | claude/claude-opus-5-5/high | fresh | run run_c2fdac83a691 | 재배정 0 | -
+- 2026-12-31 10:23 SCORE-BOOST-003-WEB → web | build | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 1 | lost
+- 2026-12-31 10:49 SCORE-BOOST-003-WEB → web | review | claude/claude-opus-5-5/high | fresh | run run_a62f298df232 | 재배정 1 | -
