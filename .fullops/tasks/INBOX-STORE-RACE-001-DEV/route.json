@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "key": "INBOX-STORE-RACE-001-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "한 파일의 동시 저장 버그와 시험. 완료 기준이 분명하다",
+  "request_file": ".fullops/local/req-inbox.md",
+  "request_sha256": "7e993370bd15ad6d7ebb10c8da16d660a50c93ba8c2dfce5ba35bd3c88f70c02",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1798702523,
+  "asked_at": 1798701811,
+  "history": []
+}
