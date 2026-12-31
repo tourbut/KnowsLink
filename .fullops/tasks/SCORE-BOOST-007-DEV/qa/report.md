@@ -46,6 +46,8 @@ summary: "흔들리는 어댑터 연결 시험의 까닭을 고치고, 저장소
 - `node run-tests.mjs`(Node 22.22.2, 어댑터 30개 파일): PASS, connect-simple 48s.
 - `python3 scripts/make.py lint`: PASS.
 - `go test ./internal/relay/`, `go vet -tags=integration ./internal/relay/`: PASS.
+- 바꾼 통합 시험: 격리 컨테이너 `kl-score7dev-pg`(postgres:17-alpine, migrate 적용)·`kl-score7dev-redis`로 `TestStoppedStoreAnswersHTTP`, `TestGoogleStartConnectionRefusalsMatch` PASS. 검출력: `browser` 조건의 Accept 검사를 `false`로 바꾸면 `store_stopped_integration_test.go:32: missing "지금 서버가 응답하지 못해…" in {"error":"unavailable"}`로 실패함을 보고 되돌렸다.
+- 전체 통합 `go test -tags=integration -count=1 ./internal/relay/`: PASS(237.9s), 끝에 한 번. 컨테이너는 끝난 뒤 이름으로 지웠다.
 - `fullops lint --from 7f158fe`(head b16aad0b): product-lint PASS, product-test(`make test`) PASS 103.7s, ERROR 0, WARNING 2(SIZE-001: connect-simple.test.ts 447줄, capacity.go 324줄, 둘 다 전부터 상한 300 초과).
 
 ## 확인하지 못한 것
