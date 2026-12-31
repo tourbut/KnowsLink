@@ -1,0 +1,87 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-011-WEB",
+  "base": "18e9b6562fc67b7fe38b7d43bb21e962d91dd3b5",
+  "merge_base": "18e9b6562fc67b7fe38b7d43bb21e962d91dd3b5",
+  "head": "bb02f41dea93bcdd7b8318360e80afec9d249a5a",
+  "policy_sha256": "cdce7f68e775893271409647f184d2fdc2e6f2e7bdcbe51998428cfa188c65ad",
+  "files": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-011-WEB/qa/report.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-011-WEB/web.r0.md",
+      "status": "R",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "docs/hosts.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "docs/operations.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_connect.go",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/landing_pages.go",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "rule": "Check valid configuration and consistency with this repository: roles coor/designer/dev/ops/tester, fullops/<role> branches, origin/main, actual project phase status, and no secrets. Product planning belongs to designer; technical design and implementation belong to dev.",
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    }
+  ]
+}
