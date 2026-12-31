@@ -178,8 +178,10 @@ func TestFileRoundTrips(t *testing.T) {
 	}
 	f.fileRefused(f.b, "receive", `{"id":"`+id+`","inline":true}`, "unavailable")
 	_ = os.Rename(filepath.Join(f.s.Files.Dir, firstID), filepath.Join(f.s.Files.Dir, id))
-	for range 2 {
-		f.file(f.b, "ack", `{"id":"`+id+`"}`)
+	for _, want := range []string{"acknowledged", "nothing_removed"} {
+		if v, _ := f.file(f.b, "ack", `{"id":"`+id+`"}`); v["state"] != want {
+			t.Fatal("ack", v, "want", want)
+		}
 	}
 	if f.onDisk() != 0 || len(f.waiting(f.b)) != 0 || f.usage(f.owner) != `[]` {
 		t.Fatal("an acknowledged file stays")
@@ -249,7 +251,9 @@ func TestFileAccess(t *testing.T) {
 	// Not the owner's other agent, and not the sender either.
 	for _, token := range []string{f.a, f.b} {
 		f.fileRefused(token, "receive", `{"id":"`+id+`"}`, "file_not_found")
-		f.file(token, "ack", `{"id":"`+id+`"}`)
+		if v, _ := f.file(token, "ack", `{"id":"`+id+`"}`); v["state"] != "nothing_removed" {
+			t.Fatal("another agent's ack", v)
+		}
 		if len(f.waiting(token)) != 0 {
 			t.Fatal("listed for another agent")
 		}

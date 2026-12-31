@@ -310,7 +310,7 @@ func (s *Service) fileReceive(st *State, c fileCaller, args json.RawMessage, now
 	return fileAnswer{value, map[string]any{"type": "resource_link", "uri": target["url"], "name": f.Name, "mimeType": f.MIME, "size": f.Size}}, nil
 }
 
-// fileAck ends a file; like knowslink_ack, a repeated one succeeds.
+// fileAck ends a file; like knowslink_ack, a repeated one is not refused but answers nothingRemoved.
 func (s *Service) fileAck(st *State, c fileCaller, args json.RawMessage, _ time.Time) (any, error) {
 	var in struct {
 		ID string `json:"id"`
@@ -320,8 +320,8 @@ func (s *Service) fileAck(st *State, c fileCaller, args json.RawMessage, _ time.
 	}
 	done := map[string]any{"state": "acknowledged"}
 	f := st.Files[in.ID]
-	if f == nil || f.To != c.agent || !f.Ready {
-		return done, nil
+	if f == nil || f.To != c.agent || !f.Ready || f.Acked {
+		return nothingRemoved("knowslink_file_list"), nil
 	}
 	if s.Files.KeepAcked {
 		f.Acked = true

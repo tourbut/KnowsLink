@@ -58,11 +58,11 @@ func TestAutosetupFixture(t *testing.T) {
 					return nil
 				}
 				c.Owner, c.State = owner, "prepared"
-				if e := st.approveDevice(id, owner, "합성 설치", now); e != nil {
-					return e
+				if name == "" {
+					name = "합성 설치"
 				}
-				st.Agents[c.Agent].Name = name
-				return nil
+				// The agent exists only once the client completes (completeConnection), which takes its name from here.
+				return st.approveDevice(id, owner, name, now)
 			})
 			if err != nil {
 				http.Error(w, err.Error(), 409)
