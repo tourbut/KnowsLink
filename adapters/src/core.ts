@@ -125,16 +125,14 @@ export function relayHttpError(status: number, body: unknown): Error {
 // A relay time as a person reads it: 2026-10-27 01:02 UTC.
 export const utcTime = (t: string) => `${t.slice(0, 16).replace("T", " ")} UTC`;
 // "[code] cause and next step" when the relay explained its refusal, else "": shown with a failure, never instead of it.
-// The relay's "the time shown" names the retry_at relayHttpError already checked, so it follows the text; only these
-// codes' texts name a time (capacity says "a few minutes" beside a retry_at 1 s away).
-const TIMED = new Set(["rate_limited", "agent_rate"]);
+// Only rate_limited and agent_rate texts name "the time shown" (capacity's says "a few minutes"), so the checked retry_at follows just them.
 export function relayDetail(e: unknown): string {
   const d = (e as { description?: unknown } | null)?.description;
   const m = String((e as Error)?.message);
   const code = / ([a-z_]+)(?: |$)/.exec(m)?.[1];
   const retry = / retry_at=(\S+)$/.exec(m)?.[1];
   if (typeof d !== "string" || !code) return "";
-  return `[${code}] ${d}${retry && TIMED.has(code) ? ` (${utcTime(retry)})` : ""}`;
+  return `[${code}] ${d}${retry && /^(rate_limited|agent_rate)$/.test(code) ? ` (${utcTime(retry)})` : ""}`;
 }
 export class Adapter {
   constructor(

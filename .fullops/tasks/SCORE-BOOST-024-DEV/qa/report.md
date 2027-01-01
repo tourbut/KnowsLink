@@ -1,4 +1,13 @@
-# SCORE-BOOST-024-DEV QA 보고
+---
+title: SCORE-BOOST-024-DEV 검증 보고
+status: draft
+updated: 2027-01-01
+owner: dev
+tasks: [SCORE-BOOST-024-DEV]
+summary: 연결 거절의 호출 자리를 지키는 시험과 로컬 앱 시각 표시 바로잡기
+---
+
+# SCORE-BOOST-024-DEV 검증 보고
 
 리뷰 `SCORE-BOOST-023-DEV/reviews/5d96c2f004d1`의 발견 1~4를 메웠다. 서버 코드와 전부터 있던 기대 값은 그대로다.
 
