@@ -129,6 +129,11 @@ func (s *Service) deviceAPI(start bool) http.HandlerFunc {
 var connectNext = map[string]string{
 	"invalid_signature": "The signature from this app did not match its key, so nothing was saved. Update the app or plugin, then start the KnowsLink connection again from it. 이 앱의 서명이 키와 맞지 않아 아무것도 저장하지 않았습니다. 앱이나 플러그인을 업데이트한 뒤 그 앱에서 KnowsLink 연결을 다시 시작하세요.",
 	"key_exists":        "This key is already registered, so it was not added again. Start the KnowsLink connection again from the app; it makes a new key. 이 키는 이미 등록돼 있어 다시 추가하지 않았습니다. 앱에서 KnowsLink 연결을 다시 시작하세요. 앱이 새 키를 만듭니다.",
+	// One text per code names every cause it can have, so it never tells which one or whether an attempt exists.
+	// invalid_auth never says whether a key was saved: a completed attempt whose answer was lost gets it too.
+	"invalid_auth":       "This request was not done: the attempt may have expired, been used or cancelled, or its agent or account was turned off. Check My agents on the KnowsLink site, then start the KnowsLink connection again from the app with a new link. 이 연결 시도는 만료·사용·취소됐거나 에이전트나 계정이 꺼졌을 수 있어 이 요청을 처리하지 못했습니다. KnowsLink 사이트의 내 에이전트를 확인한 뒤 이 시도가 아닌 새 링크로 앱에서 KnowsLink 연결을 다시 시작하세요.",
+	"sender_not_allowed": "This request does not fit the connection attempt, so nothing was saved: it may come from a different app or be out of order. Start the KnowsLink connection again from the app that will use it. 이 요청이 연결 시도와 맞지 않아 아무것도 저장하지 않았습니다. 다른 앱에서 왔거나 순서가 맞지 않았을 수 있습니다. 이 연결을 쓸 앱에서 KnowsLink 연결을 다시 시작하세요.",
+	"capacity":           "A limit was reached, so nothing was saved: too many connections are waiting on the server, or this agent holds as many keys as it can. Try again in a few minutes; if it repeats, start the KnowsLink connection again as a new agent. 한도에 도달해 아무것도 저장하지 않았습니다. 서버에 기다리는 연결이 너무 많거나 이 에이전트가 가질 수 있는 키가 다 찼습니다. 몇 분 뒤 다시 시도하고, 계속되면 새 에이전트로 KnowsLink 연결을 다시 시작하세요.",
 }
 
 // errorBody is a JSON refusal; an agent_rate refusal also names when a new agent fits again.
