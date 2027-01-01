@@ -10,6 +10,12 @@
   "request_file": ".fullops/local/req-018.md",
   "request_sha256": "0df2b8833d7e2ab76f75e2be6b5eb5457a88a3f0d928a44744466414542f05fe",
   "tuples": {
+    "reviewer": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    },
     "web": {
       "agent": "claude",
       "model": "claude-opus-5-5",
