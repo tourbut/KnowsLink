@@ -3,6 +3,7 @@ title: SCORE-BOOST-018-WEB QA
 status: draft
 updated: 2027-01-01
 owner: web
+summary: SCORE-BOOST-018-WEB QA
 ---
 # SCORE-BOOST-018-WEB — React 화면 스크립트 시험과 철회 펼침
 
