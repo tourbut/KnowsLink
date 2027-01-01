@@ -339,6 +339,10 @@ func rateLimited(w http.ResponseWriter, retry time.Time) {
 }
 
 // storeStopped is why a person's screen did not open when admission could not reach the state store, and what to do next.
+// serverUnavailable is a person's 503 where the store failed mid-request: a save may or may not have happened, so it
+// names only the cause and the next step.
+const serverUnavailable = "지금 서버가 데이터를 읽거나 저장하지 못합니다. 잠시 뒤 다시 시도하세요."
+
 const storeStopped = "지금 서버가 응답하지 못해 요청을 처리하지 못했습니다. 바뀐 것은 없습니다. 잠시 뒤 다시 시도하세요."
 
 // admissionFailed answers a request whose admission transaction failed. A person's screen says why and what to do next

@@ -402,7 +402,7 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 			return "/home", nil
 		})
 		if err != nil {
-			problem := "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요."
+			problem := serverUnavailable
 			if path == "device-confirm" || path == "confirm" { // the person is approving a connection an app is waiting on
 				problem = connectUnavailable
 			}

@@ -7,12 +7,14 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -77,6 +79,7 @@ func TestTranslationCoversTemplates(t *testing.T) {
 func TestTranslationCoversGoText(t *testing.T) {
 	// Mail text is not a web screen; the short time words are formatted by humanClock per language; %d분 is the %v분 pattern.
 	exceptions := []string{"KnowsLink 확인 코드", "이 메일을 무시하세요", "1월 2일 ", "오늘 ", "오전 ", "오후 ", "%d분"}
+	exceptions = append(exceptions, slices.Collect(maps.Values(connectNext))...) // JSON with no page language: already English and Korean
 	skip := func(s string) bool {
 		for _, e := range exceptions {
 			if strings.Contains(s, e) {
@@ -241,7 +244,7 @@ func TestEnglishScreensHaveNoKorean(t *testing.T) {
 	}
 	human := func() map[string]any {
 		v := asciiData(humanPageFixture()).(map[string]any)
-		v["Problem"], v["Notice"], v["Lang"] = "이름은 1–40자로 입력하세요", "요청을 보냈습니다. 가능한 요청은 상대가 확인할 수 있습니다.", "en"
+		v["Problem"], v["Notice"], v["Lang"] = "이름이 비어 있거나 40자보다 깁니다. 1–40자로 다시 입력하세요.", "요청을 보냈습니다. 가능한 요청은 상대가 확인할 수 있습니다.", "en"
 		return v
 	}
 	for _, name := range []string{"human-home", "human-friends", "human-friend", "human-account", "human-name", "human-new", "human-conversation", "human-memory"} {
@@ -276,7 +279,7 @@ func TestEnglishScreensHaveNoKorean(t *testing.T) {
 		}
 	}
 	check("remote-return", renderEN(t, "remote-return", map[string]any{"Target": "https://app.invalid/cb?code=x"}))
-	check("remote-problem", renderEN(t, "remote", map[string]any{"Name": "client", "Redirect": "https://app.invalid/cb", "ID": "att", "CSRF": "c", "AgentName": "x", "Problem": "이름은 1–40자로 입력하세요"}))
+	check("remote-problem", renderEN(t, "remote", map[string]any{"Name": "client", "Redirect": "https://app.invalid/cb", "ID": "att", "CSRF": "c", "AgentName": "x", "Problem": "이름이 비어 있거나 40자보다 깁니다. 1–40자로 다시 입력하세요."}))
 	check("google-complete", renderEN(t, "google-complete", map[string]any{"Title": "Google 로그인 확인 완료", "Notice": "신원을 확인했습니다. 계속해서 연결을 확인하세요.", "Next": "/home"}))
 }
 
