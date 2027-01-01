@@ -703,7 +703,7 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 			myName = n
 		}
 		if friend != "" && r.PostForm.Get("friend_consent") != "yes" {
-			view["Problem"], view["Invalid"] = "연결 범위에 동의해야 친구 요청을 보낼 수 있습니다.", "friend-consent"
+			view["Problem"], view["Invalid"] = "연결 범위에 동의하지 않아 연결을 승인하지 않았고 친구 요청도 보내지 않았습니다. 범위를 읽고 동의하면 동의란을 고른 뒤 다시 승인하세요.", "friend-consent"
 			return view, nil
 		}
 		code, e := st.approveRemote(a, name, reattach, session.Verified, now)

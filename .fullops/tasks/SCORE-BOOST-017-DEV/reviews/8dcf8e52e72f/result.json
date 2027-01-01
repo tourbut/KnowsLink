@@ -1,0 +1,206 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-017-DEV",
+  "base": "f8f579c5dec9b23b905a3655378c09ebfd6dea70",
+  "head": "8dcf8e52e72f4923f3e9f834806cd6f3052178c8",
+  "reviewer_session": "26413df3-f0bc-4390-856a-50c12bfa8657",
+  "implementer_session": "744ac725-8817-430a-87e2-3ba0bf77261d",
+  "snapshot_path": "D:/workspace/.fullops-review-dc2e6b54",
+  "snapshot_head": "8dcf8e52e72f4923f3e9f834806cd6f3052178c8",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-017-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-017-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/device.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_http.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_names_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_pages_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/human_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_human.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member_agents.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/memory_web.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy/privacy.en.html",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy/privacy.ko.html",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy/terms.en.html",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy/terms.ko.html",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/policy_pages_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_friend_ask_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/view.js",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/test/view.test.js",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/capacity.go",
+      "line_start": 341,
+      "line_end": 346,
+      "severity": "low",
+      "resolved": false,
+      "content": "[doc 주석 자리] 새 상수를 storeStopped의 doc 주석과 그 선언 사이에 넣어, '// storeStopped is …' 줄이 serverUnavailable의 doc 첫 줄이 되고 storeStopped에는 doc이 없다. 동작은 같다. '// storeStopped …' 줄을 'const storeStopped' 바로 위로 옮기면 된다."
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "line_start": 641,
+      "line_end": 641,
+      "severity": "low",
+      "resolved": false,
+      "content": "[확인 못 한 위험, 보고서에 이미 적힘] 가린 주소(maskEmail, 'k***@gmail.com')가 서버 HTML로 운영에서 나간다. 원격 승인 화면 '승인하는 Google 계정'(여기), 확인 코드 화면(member.go:192·216, 이메일 로그인일 때), 기존 연결(member.go:325), 설정(human_http.go:116 → human_pages.go:51). Cloudflare 문서는 어떤 글을 주소로 읽는지 밝히지 않는다. '*'는 주소 local-part에 쓸 수 있는 글자라 주소로 읽히면 CSP가 해독 스크립트를 막아 '[email protected]'로 보인다. 배포 뒤 공개 주소에서 원격 승인 화면 하나를 보고, 바뀌면 같은 email_off로 감싼다. 이번 병합을 막을 일은 아니다."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-017-DEV",
+  "base": "f8f579c5dec9b23b905a3655378c09ebfd6dea70",
+  "head": "8dcf8e52e72f4923f3e9f834806cd6f3052178c8",
+  "result_sha256": "21283872237898493e1d2dda74d9e6d325e1fbba8479f221c4372a7627fe29f0",
+  "lint_sha256": "f7a99b147f5891655aa8aeee68932f38af436a9363523724944be1f139fc9109",
+  "reviewer_session": "26413df3-f0bc-4390-856a-50c12bfa8657",
+  "implementer_session": "744ac725-8817-430a-87e2-3ba0bf77261d",
+  "at": 1798765503
+}

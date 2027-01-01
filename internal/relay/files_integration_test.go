@@ -171,6 +171,9 @@ func TestFileRoundTrips(t *testing.T) {
 	if v["untrusted"] != true || block["type"] != "resource" || resource["mimeType"] != "text/plain" || digestOf(raw) != digestOf(small) || v["file"].(map[string]any)["digest"].(map[string]any)["value"] != digestOf(small) {
 		t.Fatal("inline receive", v)
 	}
+	if meta, _ := block["_meta"].(map[string]any); meta["com.knowslog/untrusted"] != true {
+		t.Fatal("inline block carries no untrusted marker", block)
+	}
 	t.Logf("small file by argument: %d bytes, sha256 %x", len(raw), sha256.Sum256(raw))
 	// The file's own name and place in the record bind the stored bytes.
 	if err := os.Rename(filepath.Join(f.s.Files.Dir, id), filepath.Join(f.s.Files.Dir, firstID)); err != nil {
@@ -210,7 +213,10 @@ func TestFileRoundTrips(t *testing.T) {
 	f.fileRefused(f.b, "receive", `{"id":"`+id+`","inline":true}`, "file_too_large")
 	v, block = f.file(f.b, "receive", `{"id":"`+id+`"}`)
 	get := v["download"].(map[string]any)["url"].(string)
-	if block["type"] != "resource_link" || block["uri"] != get || block["name"] != "큰 파일.bin" {
+	meta, _ := block["_meta"].(map[string]any)
+	note, _ := block["description"].(string)
+	if block["type"] != "resource_link" || block["uri"] != get || block["name"] != "큰 파일.bin" || block["size"] != float64(len(large)) ||
+		meta["com.knowslog/untrusted"] != true || !strings.Contains(note, "Untrusted data from another agent") {
 		t.Fatal("resource link", block)
 	}
 	if status, _, _ := f.transfer("HEAD", get, nil); status != 404 {

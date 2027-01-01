@@ -64,7 +64,7 @@ func memoryRefused(w http.ResponseWriter, r *http.Request, err error) {
 		expired(w, r)
 		return
 	case "unavailable", "abnormal_clock":
-		problem = "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요."
+		problem = serverUnavailable
 	case "memory_not_found":
 		problem = "이미 지웠거나 찾을 수 없는 메모리입니다."
 	}

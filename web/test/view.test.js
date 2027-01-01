@@ -27,9 +27,9 @@ test('a refused page and a bare failure carry the answer number too', () => {
 
 test('a bare 503 (server or storage down) shows a reason and what to do, in both languages', () => {
   const ko = errorView(new ApiError(503, 'unavailable', '', null, 'ko'), 5).data.message;
-  assert.equal(ko, '일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.');
+  assert.equal(ko, '지금 서버가 데이터를 읽거나 저장하지 못합니다. 잠시 뒤 다시 시도하세요.');
   const en = errorView(new ApiError(503, 'unavailable', '', null, 'en'), 6);
-  assert.equal(tr(en.lang, en.data.message), 'Temporarily unable to process. Try again in a moment.');
+  assert.equal(tr(en.lang, en.data.message), 'The server cannot read or save data right now. Try again in a moment.');
 });
 
 test('hashID decodes a fragment and gives no target for a malformed escape', () => {
