@@ -71,8 +71,8 @@ func TestHumanNamesAndIdentity(t *testing.T) {
 		"\u2066":                              {chars, ""},
 		strings.Repeat("가", 41):               {"이름이 비어 있거나 40자보다 깁니다. 1–40자로 다시 입력하세요.", strings.Repeat("가", 41)},
 		"\t" + strings.Repeat("가", 41) + "\n": {"이름이 비어 있거나 40자보다 깁니다. 1–40자로 다시 입력하세요.", "\t" + strings.Repeat("가", 41) + "\n"},
-		" \t ":                               {"이름이 비어 있거나 40자보다 깁니다. 1–40자로 다시 입력하세요.", " \t "},
-		"가\xff":                              {"이름에 읽을 수 없는 글자가 있습니다. 보이는 글자로 1–40자를 입력하세요.", "가\xff"},
+		" \t ":                                {"이름이 비어 있거나 40자보다 깁니다. 1–40자로 다시 입력하세요.", " \t "},
+		"가\xff":                               {"이름에 읽을 수 없는 글자가 있습니다. 보이는 글자로 1–40자를 입력하세요.", "가\xff"},
 	} {
 		if problem, kept := nameRefusal(raw); problem != want[0] || kept != want[1] {
 			t.Fatalf("name refusal %q = %q, %q", raw, problem, kept)
