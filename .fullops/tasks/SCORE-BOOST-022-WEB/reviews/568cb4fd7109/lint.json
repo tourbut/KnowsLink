@@ -1,0 +1,49 @@
+{
+  "v": 1,
+  "base": "0ea175b1d78279d47bf211518ecd6695af2fbe35",
+  "merge_base": "0ea175b1d78279d47bf211518ecd6695af2fbe35",
+  "head": "83ec632ac7c5843172fbc642f112651dd366145d",
+  "config_sha256": "2cf7a7a4dd8569053c1870640bfef84c486a2dd1d0df66a0ae0b3c924ba70206",
+  "test_level": "lite",
+  "started_at": 1798776756,
+  "seconds": 16.8,
+  "commands": [
+    {
+      "name": "product-lint",
+      "kind": "lint",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "lint"
+      ],
+      "cwd": ".",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 16.4,
+      "reason": "",
+      "output_tail": "npm exec --prefix adapters -- prettier --check compose.yaml sqlc.yaml\nChecking formatting...\nAll matched files use Prettier code style!\npython3 scripts/check_compose.py\nCompose: six services, one-shot migrate, private Postgres, volatile private Redis, loopback relay and mcp, internal-only MCP listener, optional Tunnel, synthetic signup closed, web UI off by default, OPS override merges\npython3 scripts/check_public_ingress.py\nPublic ingress: Google/member and policy paths only; owner, administrative APIs and trial remain outside this rule\nbash deploy/knowslink/test_public_config.sh\nrendered public candidate; D12 review and edge app removal required before activation\nPublic config: render-only, private, default deny, no overwrite, validation failures propagated\nbash deploy/knowslink/test_beta_up.sh\nbeta.sh up: mcp kept when defined, stopped only after a rollback is up, nothing touched when the list fails\nsh -n scripts/install_bot_mcp.sh\npython3 -m compileall -q -f scripts deploy\nmake[1]: Leaving directory 'D:/workspace/KnowsLink'\nmake[1]: Entering directory 'D:/workspace/KnowsLink'\nnpm run check --prefix adapters\n\n> @knowslink/adapters@0.0.0 check\n> npm run format:check && npm run lint && npm run typecheck\n\n\n> @knowslink/adapters@0.0.0 format:check\n> prettier --check src package.json tsconfig.json eslint.config.mjs mcp.json .cursor-plugin/plugin.json .mcp.json .grok-plugin/plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json config/local.mcp.json manifest.json hooks/hooks.json hooks/register.ts hooks/register.test.ts\n\nChecking formatting...\nAll matched files use Prettier code style!\n\n> @knowslink/adapters@0.0.0 lint\n> eslint src eslint.config.mjs\n\n\n> @knowslink/adapters@0.0.0 typecheck\n> tsc --noEmit\n\nmake[1]: Leaving directory 'D:/workspace/KnowsLink'\n--- stderr ---\n/src/deploy/knowslink/beta.sh: line 91: /tmp/tmp.HacmG6Q1rf/state/tunnel/config.public.yml: cannot overwrite existing file\nERROR: candidate exists or cannot be written; live config unchanged\nERROR: invalid tunnel UUID",
+      "log": "D:/workspace/KnowsLink/.git/fullops/lint/logs/product-lint.log"
+    },
+    {
+      "name": "product-test",
+      "kind": "test",
+      "run": [
+        "python3",
+        "scripts/make.py",
+        "test"
+      ],
+      "cwd": ".",
+      "status": "skipped",
+      "exit_code": null,
+      "seconds": 0.0,
+      "reason": "바뀐 파일이 명령의 paths와 맞지 않음",
+      "output_tail": "",
+      "log": ""
+    }
+  ],
+  "findings": [],
+  "errors": 0,
+  "warnings": 0,
+  "unrunnable": 0,
+  "passed": true
+}

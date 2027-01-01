@@ -47,9 +47,9 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 묶음 안의 내용과 크기, 뺄 수 있는 가장 큰 몫의 셈
-- [ ] 닿을 수 있으면 후보를 만들어 재기, 아니면 멈추기
-- [ ] "재기 끝" 알리기
+- [x] 묶음 안의 내용과 크기, 뺄 수 있는 가장 큰 몫의 셈
+- [x] 닿을 수 있으면 후보를 만들어 재기, 아니면 멈추기
+- [x] "재기 끝" 알리기
 - 이 과제가 맡는 것: `web/vite.config.js`, `web/index.html`, `web/src/main.jsx`, `mount.jsx`, `app.jsx`, `ui.jsx`, `mode-select.jsx`, `pages/`, `web/test`. 건드리지 않는 자리: `internal/`, `adapters/`, `web/src`의 글 파일(`app-text.js`, `view.js`, `i18n/`)은 SCORE-BOOST-021-DEV가 맡는다
 
 ## 완료 기준과 검증
