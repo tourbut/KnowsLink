@@ -1,0 +1,73 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-020-DEV",
+  "base": "3d77f03e9bbd942cd8f25dc10222435c7b0ba15d",
+  "merge_base": "3d77f03e9bbd942cd8f25dc10222435c7b0ba15d",
+  "head": "c07477189b10ae554d9b8d5babc99faa5d77189e",
+  "policy_sha256": "cdce7f68e775893271409647f184d2fdc2e6f2e7bdcbe51998428cfa188c65ad",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-020-DEV/dev.r0.md",
+      "status": "R",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-020-DEV/qa/report.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/failure-reasons.test.ts",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/reasons.ts",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_test.go",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/device.go",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/device_test.go",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files_integration_test.go",
+      "status": "M",
+      "rule": null,
+      "preset": null,
+      "reason": ""
+    }
+  ]
+}

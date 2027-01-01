@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-020-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "정해진 세 코드의 글과 시험 하나이고 파일과 완료 기준이 분명하다",
+  "request_file": ".fullops/local/req-020.md",
+  "request_sha256": "f11f171c6133e86c26edf9d3177a4f60c45d430af7edc07c09e7e9795cf267c5",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    },
+    "reviewer": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1798769334,
+  "asked_at": 1798769223,
+  "history": []
+}

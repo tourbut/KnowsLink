@@ -236,6 +236,36 @@ func TestFileRoundTrips(t *testing.T) {
 	}
 }
 
+// A notice that does not fit the sender owner's queue share (ownerQueueLimit) costs the file nothing: the upload still
+// answers sent, tells the sender why the notice was not, and the recipient lists and receives the same bytes.
+func TestFileNoticeNotSentKeepsFile(t *testing.T) {
+	f := newFileFixture(t)
+	for i := range ownerQueueLimit {
+		if v, _, reason := f.named(f.a, "knowslink_send", `{"to":"`+f.agentB+`","text":"fill","idempotency_key":"`+randomToken()+`"}`); reason != "" {
+			t.Fatal("fill", i, v, reason)
+		}
+	}
+	if _, _, reason := f.named(f.a, "knowslink_send", `{"to":"`+f.agentB+`","text":"one more","idempotency_key":"`+randomToken()+`"}`); reason != "capacity" {
+		t.Fatal("the queue share is not full", reason)
+	}
+	raw := []byte("notice-not-sent-0f3a")
+	v, _ := f.file(f.a, "send", sendArgs(f.agentB, "알림 없음.txt", raw, false))
+	id := v["file"].(map[string]any)["id"].(string)
+	status, _, body := f.transfer("PUT", v["upload"].(map[string]any)["url"].(string), raw)
+	var sent map[string]any
+	if _ = json.Unmarshal(body, &sent); status != 200 || sent["state"] != "sent" || sent["notice"] != "not_sent" || sent["notice_reason"] != "capacity" || sent["receipt"] != nil {
+		t.Fatal("upload", status, string(body))
+	}
+	if got := f.waiting(f.b); len(got) != 1 || got[0] != id {
+		t.Fatal("list without the notice", got)
+	}
+	v, block := f.file(f.b, "receive", `{"id":"`+id+`","inline":true}`)
+	got, _ := base64.StdEncoding.DecodeString(block["resource"].(map[string]any)["blob"].(string))
+	if !bytes.Equal(got, raw) || v["file"].(map[string]any)["id"] != id {
+		t.Fatal("receive", v)
+	}
+}
+
 // F1 and F2: a file goes only where a text may, and only its recipient reaches it, as long as that holds.
 func TestFileAccess(t *testing.T) {
 	f := newFileFixture(t)

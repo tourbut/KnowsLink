@@ -86,6 +86,27 @@ try {
       for (const hidden of ["\u001b", "\u202e", "\u200b"])
         assert.ok(!f.message.includes(hidden), label);
     }
+    // An approved attempt the relay refused to complete keeps its state, reason, agent and name and adds the relay's text.
+    for (const [status, code] of [
+      [401, "invalid_auth"],
+      [403, "sender_not_allowed"],
+      [409, "capacity"],
+    ] as const) {
+      const f = await failureOf(
+        relayHttpError(status, { error: code, error_description: said }),
+        lost,
+      );
+      const label = `${language} unconfirmed ${code}`;
+      assert.equal(f.state, "unconfirmed", label);
+      assert.equal(f.reason, "unconfirmed", label);
+      assert.equal(f.agent, "agent_1", label);
+      assert.equal(f.name, "", label);
+      assert.ok(
+        f.message.includes(language === "ko" ? "키 저장" : "key storage"),
+        label,
+      );
+      assert.ok(f.message.endsWith(` [${code}] ${said}`), label);
+    }
   }
 } finally {
   await rm(root, { recursive: true, force: true });
