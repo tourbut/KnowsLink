@@ -1,0 +1,88 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-018-WEB",
+  "base": "6c9787de8ff22cfc7d9979e353e21b5afd6ab37b",
+  "head": "a336899d450a45a085fdad2551623e352f6ab2a7",
+  "reviewer_session": "611790d1-3967-4450-b207-fa3b7a6c7c25",
+  "implementer_session": "20f76e09-12d2-44d1-bc16-9d6711bc689b",
+  "snapshot_path": "D:/workspace/.fullops-review-391556d1",
+  "snapshot_head": "a336899d450a45a085fdad2551623e352f6ab2a7",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-018-WEB/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-018-WEB/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "Makefile",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "docs/development.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/testdata/webui_browser.mjs",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/webui_browser_integration_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "scripts/verify_mvp.py",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/agents.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "scripts/verify_mvp.py",
+      "line_start": 34,
+      "line_end": 35,
+      "severity": "low",
+      "resolved": false,
+      "content": "[낡은 web/dist] verify_mvp.py와 시험은 web/dist/index.html이 있는지만 본다. 리뷰에서 talk.jsx 메시지를 dangerouslySetInnerHTML로 바꾸고 다시 빌드하지 않은 채 go test를 돌리자 통과했다(다시 빌드하면 실패). make verify-mvp는 먼저 npm run build를 하므로 그 길은 안전하지만, python3 scripts/verify_mvp.py나 go test를 직접 돌리면 낡은 빌드로 통과할 수 있다. 빌드를 verify_mvp.py 안으로 옮기면 한 곳에서 막힌다. 병합을 막을 일은 아니다."
+    },
+    {
+      "path": "internal/relay/webui_browser_integration_test.go",
+      "line_start": 127,
+      "line_end": 131,
+      "severity": "low",
+      "resolved": false,
+      "content": "[다른 에이전트의 안쪽 철회 칸] 안쪽 Details를 open={Boolean(location.hash)}로 바꿔 모든 에이전트의 안쪽 칸이 열리게 해도 시험은 통과했다. 다른 에이전트는 바깥 '이름·연결 관리'가 접혀 innerText에 안 보이기 때문이다. 사람이 보는 첫 화면은 맞지만, 그 에이전트의 바깥 칸을 펼치면 철회 칸이 이미 열려 있는 회귀는 못 잡는다. 지금 코드(returned는 그 에이전트의 해시만 본다)는 맞다."
+    },
+    {
+      "path": "scripts/verify_mvp.py",
+      "line_start": 30,
+      "line_end": 30,
+      "severity": "low",
+      "resolved": false,
+      "content": "[찾는 자리, nit] Windows는 Program Files의 Chrome과 Program Files (x86)의 Edge만 본다. 사용자 설치 Chrome(%LOCALAPPDATA%\\Google\\Chrome\\Application)은 빠진다. 없으면 TEST_BROWSER를 말하며 실패하므로 조용히 건너뛰지는 않는다. KNOWSLINK_MVP_PROJECT_PREFIX는 docs/development.md에 없다."
+    }
+  ]
+}
