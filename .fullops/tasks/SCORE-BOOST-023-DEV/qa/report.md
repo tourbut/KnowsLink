@@ -1,3 +1,11 @@
+---
+title: SCORE-BOOST-023-DEV QA 보고
+status: draft
+updated: 2027-01-01
+owner: dev
+summary: "읽지 못한 연결 본문에 글이 붙고, relayDetail이 안내된 시각을 보인다. 두 시험 모두 고치기 전 실패, 고친 뒤 통과"
+---
+
 # SCORE-BOOST-023-DEV QA 보고
 
 기준 4a3dd626. 테스트 레벨 lite, 도커 없음.
