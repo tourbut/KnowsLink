@@ -709,9 +709,9 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 			return view, nil
 		}
 		code, e := st.approveRemote(a, name, reattach, session.Verified, now)
-		if r, refused := e.(agentRefused); refused {
+		if ar, refused := e.(agentRefused); refused {
 			view["AgentName"], view["Problem"] = name, safeProblem(e)
-			if r.Code == "capacity" && reattach != "" { // waiting never frees a key record
+			if ar.Code == "capacity" && reattach != "" { // waiting never frees a key record
 				view["Problem"] = reattachFullRemote
 			}
 			return view, nil
