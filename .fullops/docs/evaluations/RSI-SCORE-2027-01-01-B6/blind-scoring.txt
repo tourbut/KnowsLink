@@ -1,0 +1,27 @@
+# 눈가림 채점 (앞 점수를 열기 전에 적음)
+
+대상 69f61ed0, 기준표 sha256 393cb1db14d8d0ae…
+
+- **1a 25%.** 안내 호스트 6곳(mcp-guide.jsx `clients`: claude, claude-app, chatgpt, grok, codex, other). 인정 2곳: Grok(SAR-GROK-WAKE-DEPLOY-001-OPS/qa/report.md:81, 원격 run이 받기까지 확인), Claude Code(kl-realaccount-evidence.md, 기존 OAuth로 보내기 1, 받기 1, ack). 2/6 = 0.333. 다른 읽기: other를 빼면 2/5, 증거 파일을 빼면 1/6(0%).
+- **1b 25%.** 넓게 19, 좁게 14(auto 모드, 코드 옮기기 1). 빠진 행동 없음. 차례: 1 명령 복사, 2 터미널로 옮김, 3 붙여넣기, 4 Enter, 5 Google 계정 고르기, 6 Google 계속, 7 메신저로 옮김, 8 친구 코드 복사, 9 브라우저로 돌아옴, 10 친구 코드 넣기, 11 내 이름 넣기, 12 동의란, 13 이 설치 연결 승인, 14 터미널로 돌아감, 15 신뢰 창 아래 화살표, 16 신뢰 창 Enter, 17 knowslink_status 허락, 18 선택지 2, 19 knowslink_send 허락. 15개를 넘고 20개 이하.
+- **1c 100%.** 20/20. invalid_signature, key_exists는 JSON이고 error_description에 까닭과 다음 행동이 있다. 한국어 글까지 요구하면 18/20(75%).
+- **2a 100%.** 20/20, 실제 Postgres·Redis 6개 이상.
+  1 TestPublicMessageHTTPBoundaries, TestPostgresSafety/auth_first_atomic_replay. 2 TestRemoteGoogleBindingAndSignedInbox(remote_test.go:147). 3 TestPostgresSafety/last_lease_ack(integration_test.go:166). 4 TestConcurrentPullsTakeEachMessageOnce. 5 TestPostgresSafety/unpair_generation_expiry, TestPublicTextTTLAndLeaseFailures. 6 TestReplyAtTheDeadline. 7 TestPublicMessageHTTPBoundaries, TestEndedRelationDropsWaitingText. 8 TestSharedMessageCapacityHTTP, TestFullQueueRefusalNamesUnreadMessages. 9 TestRedisRestartLosesNoTruth. 10 TestRedisRestartNeverRevivesAnOlderState. 11 TestFailedSaveIsNeverSent. 12 TestTwoRelaysKeepEachOthersTexts. 13 TestTakeoverKeepsUnacknowledgedTexts, TestTakeoverNobodyFinishes. 14 TestPostgresSafety/last_lease_ack(옛 lease 409), TestPublicMessageHTTPBoundaries(저장 전 409). 15 TestRotateInstallsEndsOldKeyOnly, TestEndedRelationDropsWaitingText(key revoked). 16 TestRemoteReceiveTakesAllWaiting, TestConcurrentReceivesLoseNothing. 17 TestUnverifiableTextBlocksNoOther. 18 TestPostgresSafety/unpair_generation_expiry_max_attempts. 19 TestRemoteFriendName, TestRemoteSenderNamesAndSendByName. 20 TestPostgresSafety(409), TestPublicTextRoundtripAndCurrentAuth.
+- **2b 0%.** 글만 세면 4건(50%), 도착 알림까지 세면 11건(0%). 글: d8bd9c98, 7086cf4c, bcb1dd66, 92551f21(커밋 뒤 사본 순서). 알림: 097a37df, 39357373, 0ffa67af, 8aa6ed80, 05554d04, df1a811b, fe795124. 경계에 걸쳐 있다: 알림 쪽에서 하나만 빼면 10건(25%).
+- **3a 100%.** 23/23(인자 없는 도구 3, 나머지 10×2).
+- **3b 100%.** 24/24. **3c 50%.** 14416바이트, 도구 13.
+- **4a 100%.** 10자리 20칸 모두. 다른 읽기: file_receive의 resource 블록 자체에는 표시가 없고 같은 답의 untrusted에만 있다(75%).
+- **4b 75%.** 19 또는 20. 16번(스크립트)은 서버가 그리는 화면만 시험한다(TestHumanPagesRenderAndEscape, TestMemoryWeb). 운영은 KNOWSLINK_WEB_UI=1이라 회원은 React 화면을 보고, internal/relay에 그 화면의 시험은 없다. 낮은 쪽 19.
+  1 TestPublicMessageHTTPBoundaries, TestFileAccess. 2 human_integration_test.go:167. 3 TestAuthzHTTPAckOfAnotherInbox. 4, 5 TestMemoryToolsAndScopes, TestMemoryWeb. 6 TestFileAccess. 7 TestPublicMessageHTTPBoundaries, TestOnlyTheOwnerRevokesAnAgent. 8 TestAuthzHTTPTokenForAnotherAudience. 9 TestRemoteOrcaFormsUseOwnerGrant. 10 TestAuthzHTTPReplayedRefreshToken. 11 TestPublicMessageHTTPBoundaries(403), TestRotateInstallsEndsOldKeyOnly(invalid_signature). 12 TestReattachRefusals. 13 TestRemoteGoogleBindingAndSignedInbox, TestDeviceGoogleConnection. 14 TestAuthzHTTPSpentCodeAndWrongPKCE. 15 TestAuthzHTTPCSRFApproval. 17 TestApprovalSummaryBoundaries. 18 TestAuthzHTTPAcceptForeignFriendRequest. 19 TestOnlyTheOwnerRevokesAnAgent. 20 TestRemoteWebhookSignatureAndSSRF, TestMCPBlackboxLegacy. 소켓을 지나는 시험은 10개를 넘는다.
+- **4c 100%.** npm audit 두 곳 0건, govulncheck 0건. mcp는 cargo audit이 없어 모름(기준표는 설치돼 있을 때만 더한다).
+- **5a 100%.** 20/20, 실제 Postgres. 1~8, 19 TestMemoryLimitsAndUsage. 9 TestMemoryFailedSaveKeepsNothing. 10 TestMemoryConcurrentChangesKeepOneWhole. 11 TestMemoryDeleteDuringChange. 12 TestMemoryRefusedChangeKeepsTheOldText. 13 TestMemoryClearKeepsOtherAgent. 14 TestMemorySealing. 15, 20 TestMemoryBytesSurviveARestart. 16 TestMemoryWebUnreadable. 17 TestMemoryPages. 18 TestMemoryToolsAndScopes.
+- **5b 100%.** 20/20, 실제 HTTP. 1, 7, 17, 20 TestFileRoundTrips. 2 TestFileUploadWithOtherBytes. 3 TestFileUploadCutOff. 4 TestFileRoundTrips, TestFileUploadCutOff. 5, 8 TestFileAccess. 6 TestFileExpiresBeforeReceipt. 9, 13 TestFileDownloadCutOff(13은 TestFileRoundTrips도). 10 TestFileRecordSaveFails. 11 TestFileDiskFull. 12 TestFileCleanupBesideTransfers. 14 TestFileSurvivesARelayRestart. 15 TestFileLimitsAndExpiry, TestFileCleanupBesideTransfers(Redis가 빈 것은 기록을 비워 흉내 냄). 16 TestFileAddressUsedTwiceAtOnce. 18 TestFileAccess, TestFileAddressRefusalsAreFree. 19 TestFileWaitingLimitKeepsEarlierFiles.
+- **6a 100%.** 26/26. **6b 100%.** README.en.md 14~45줄의 동작 문장 20개, 틀린 줄 없음.
+- **7a 100%.** 운영 SHA 69f61ed0(ops-guide.md:20, D209), 뒤에 제품 커밋 0. 공개 주소의 웹 파일 이름 47개가 69f61ed0 빌드와 같다.
+- **8a 100%.** 20/20. 누름 수 1~20: 2,3,2,2,2,3,4,2,1,3,2,3,3,2,4,6,4,5,5,5. 16번은 재확인 뒤 저절로 돌아와서 6이다(돌아오는 단추를 누른다고 치면 7, 75%).
+- **8b 100%.** 24/24, low44 0. **8c 100%.** 24/24. **8f 75%.** p75 2056ms, n 20.
+- **8d 75%.** 19 또는 20. 13번 "연결 범위에 동의해야 친구 요청을 보낼 수 있습니다."는 조건만 말하고 할 일을 따로 적지 않았다고 읽을 수 있다. 11번 "이름은 1–40자로 입력하세요"도 까닭이 없다고 읽을 수 있다. 낮은 쪽.
+- **8e 100%.** 20/20.
+
+공개 주소: 첫 화면, /home(로그인 전이라 첫 화면과 세션 안내), /privacy가 새 프로필 Chrome에서 열리고 웹 파일 47개 모두 200. 다만 /privacy의 문의 이메일을 Cloudflare가 가리고, 그것을 되돌리는 스크립트를 우리 CSP가 막는다. 어느 지표의 범위에도 들지 않는다.
+합계(손 계산): 77.0
