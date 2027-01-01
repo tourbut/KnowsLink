@@ -1,7 +1,7 @@
 //go:build integration
 
 // A stopped state store over the real routes: admission fails first, a person's screen says why and what to do next,
-// and every address a machine or the web app reads keeps the JSON it had.
+// a connecting app reads the cause and next step, and every other address a machine or the web app reads keeps the JSON it had.
 package relay
 
 import (
@@ -38,15 +38,25 @@ func TestStoppedStoreAnswersHTTP(t *testing.T) {
 
 	before := httptest.NewRecorder()
 	respond(before, nil, fault("unavailable"))
+	// A connecting app reads why and what to do next: both languages on /v1/connect/, ASCII on the OAuth sign-in endpoints.
+	connect := `{"error":"unavailable","error_description":"` + connectNext["unavailable"] + `"}` + "\n"
+	signIn := `{"error":"unavailable","error_description":"` + oauthNext["unavailable"] + `"}` + "\n"
 	for _, machine := range []struct{ method, path, body string }{
 		{"POST", "/v1/send", before.Body.String()},
-		{"POST", "/v1/connect/start", before.Body.String()},
+		{"POST", "/v1/pull", before.Body.String()},
+		{"POST", "/v1/connect/start", connect},
+		{"POST", "/v1/connect/poll", connect},
+		{"POST", "/v1/connect/info", connect},
+		{"POST", "/v1/connect/prepare", connect},
+		{"POST", "/v1/connect/complete", connect},
 		{"POST", "/mcp", before.Body.String()},
 		{"GET", "/owner", before.Body.String()},
 		{"GET", "/install/v1/x", before.Body.String()},
-		{"GET", "/.well-known/oauth-authorization-server", before.Body.String()},
-		{"POST", "/remote/oauth/register", before.Body.String()},
-		{"POST", "/remote/oauth/token", before.Body.String()},
+		{"GET", "/.well-known/oauth-authorization-server", signIn},
+		{"GET", "/.well-known/oauth-protected-resource", signIn},
+		{"POST", "/remote/oauth/register", signIn},
+		{"POST", "/remote/oauth/token", signIn},
+		{"POST", "/remote/oauth/revoke", before.Body.String()},
 		{"GET", "/web/api/home", `{"error":{"code":"unavailable","data":null,"message":""}}`},
 		{"GET", "/web/api/", `{"error":{"code":"unavailable","data":null,"message":""}}`},
 	} {

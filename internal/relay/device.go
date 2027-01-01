@@ -132,9 +132,19 @@ var connectNext = map[string]string{
 	// One text per code names every cause it can have, so it never tells which one or whether an attempt exists.
 	// invalid_auth never says whether a key was saved: a completed attempt whose answer was lost gets it too.
 	"invalid_auth":       "This request was not done: the attempt may have expired, been used or cancelled, or its agent or account was turned off. Check My agents on the KnowsLink site, then start the KnowsLink connection again from the app with a new link. 이 연결 시도는 만료·사용·취소됐거나 에이전트나 계정이 꺼졌을 수 있어 이 요청을 처리하지 못했습니다. KnowsLink 사이트의 내 에이전트를 확인한 뒤 이 시도가 아닌 새 링크로 앱에서 KnowsLink 연결을 다시 시작하세요.",
-	"sender_not_allowed": "This request does not fit the connection attempt, so nothing was saved: it may come from a different app or be out of order. Start the KnowsLink connection again from the app that will use it. 이 요청이 연결 시도와 맞지 않아 아무것도 저장하지 않았습니다. 다른 앱에서 왔거나 순서가 맞지 않았을 수 있습니다. 이 연결을 쓸 앱에서 KnowsLink 연결을 다시 시작하세요.",
-	"capacity":           "A limit was reached, so nothing was saved: too many connections are waiting on the server, or this agent holds as many keys as it can. Try again in a few minutes; if it repeats, start the KnowsLink connection again as a new agent. 한도에 도달해 아무것도 저장하지 않았습니다. 서버에 기다리는 연결이 너무 많거나 이 에이전트가 가질 수 있는 키가 다 찼습니다. 몇 분 뒤 다시 시도하고, 계속되면 새 에이전트로 KnowsLink 연결을 다시 시작하세요.",
+	"sender_not_allowed": "This request does not fit the connection attempt, so nothing was saved: it may come from a different app, be out of order or be malformed. If this repeats, update the app. Start the KnowsLink connection again from the app that will use it. 이 요청이 연결 시도와 맞지 않아 아무것도 저장하지 않았습니다. 다른 앱에서 왔거나 순서가 맞지 않거나 요청의 형식이 틀렸을 수 있습니다. 계속되면 앱을 업데이트하세요. 이 연결을 쓸 앱에서 KnowsLink 연결을 다시 시작하세요.",
+	// capacity is also the 429 of admission (capacityResponse): the server is busy, and the handler never ran.
+	"capacity":         "A limit was reached, so nothing was saved: the server is busy or has too many connections waiting, or this agent holds as many keys as it can. Try again in a few minutes; if it repeats, start the KnowsLink connection again as a new agent. 한도에 도달해 아무것도 저장하지 않았습니다. 서버가 바쁘거나 기다리는 연결이 너무 많거나, 이 에이전트가 가질 수 있는 키가 다 찼습니다. 몇 분 뒤 다시 시도하고, 계속되면 새 에이전트로 KnowsLink 연결을 다시 시작하세요.",
+	"agent_rate":       "This account has made as many new agents as it can in 24 hours, so no new agent was made. Existing agents keep working. After the time shown, start the KnowsLink connection again from the app. 24시간 안에 새 에이전트를 만들 수 있는 만큼 만들어 새 에이전트를 만들지 않았습니다. 기존 에이전트는 그대로 쓸 수 있습니다. 안내된 시각이 지난 뒤 앱에서 KnowsLink 연결을 다시 시작하세요.",
+	"service_capacity": "The service cannot make new agents right now, so no new agent was made. Existing agents keep working. Later, start the KnowsLink connection again from the app. 지금은 서비스 용량 때문에 새 에이전트를 만들지 않았습니다. 기존 에이전트는 그대로 쓸 수 있습니다. 나중에 앱에서 KnowsLink 연결을 다시 시작하세요.",
+	"invalid_schema":   connectUnreadable,
+	"invalid_json":     connectUnreadable, // also a body admission could not read
+	"rate_limited":     "Too many requests came in, so this one was not handled. Wait until the time shown, then try again from the app; if the link has expired by then, start the KnowsLink connection again. 요청이 너무 많아 이 요청을 처리하지 않았습니다. 안내된 시각이 지난 뒤 앱에서 다시 시도하고, 그때 링크가 만료됐으면 앱에서 KnowsLink 연결을 다시 시작하세요.",
+	// The store may have stopped after a save, so it never says nothing changed; a repeated complete then reads invalid_auth.
+	"unavailable": "The KnowsLink server cannot answer right now, so this step was not confirmed. Wait a moment and try again from the app; if it still fails, start the KnowsLink connection again from the app. 지금 KnowsLink 서버가 응답하지 못해 이 단계가 처리됐는지 확인하지 못했습니다. 잠시 뒤 앱에서 다시 시도하고, 그래도 안 되면 앱에서 KnowsLink 연결을 다시 시작하세요.",
 }
+
+const connectUnreadable = "This server cannot read the connection request this app sent, so nothing was saved. Update the app or plugin, then start the KnowsLink connection again from it. 이 앱이 보낸 연결 요청을 서버가 읽지 못해 아무것도 저장하지 않았습니다. 앱이나 플러그인을 업데이트한 뒤 그 앱에서 KnowsLink 연결을 다시 시작하세요."
 
 // errorBody is a JSON refusal; an agent_rate refusal also names when a new agent fits again.
 func errorBody(e error) map[string]string {
@@ -147,14 +157,23 @@ func errorBody(e error) map[string]string {
 
 func connectionResponse(w http.ResponseWriter, value any, err error) {
 	if v, ok := value.(map[string]string); ok && v["error"] != "" {
-		// Only the connect flow says "connect again"; the same codes elsewhere (/v1/send, /v1/agents) mean something else.
-		if next := connectNext[v["error"]]; next != "" {
-			v["error_description"] = next
-		}
-		writeJSON(w, statusFor(fault(v["error"])), v)
+		writeJSON(w, statusFor(fault(v["error"])), connectBody(v))
 		return
 	}
-	respond(w, value, err)
+	if err != nil {
+		writeJSON(w, statusFor(err), connectBody(errorBody(err))) // the store stopped mid-request
+		return
+	}
+	respond(w, value, nil)
+}
+
+// connectBody adds the cause and next step to a /v1/connect/ refusal. Only the connect flow says "connect again"; the
+// same codes elsewhere (/v1/send, /v1/agents) mean something else.
+func connectBody(v map[string]string) map[string]string {
+	if next := connectNext[v["error"]]; next != "" {
+		v["error_description"] = next
+	}
+	return v
 }
 
 // deviceOutcome is what the member who started an attempt sees on a revisit once it is approved or ended (W-01).

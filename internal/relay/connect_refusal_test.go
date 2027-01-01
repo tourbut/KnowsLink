@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 	"unicode"
 	"unicode/utf16"
 )
@@ -139,12 +140,22 @@ func TestOAuthRefusalSaysCauseAndNextStep(t *testing.T) {
 // An app connecting a person shows these JSON refusals as they are, so each names the cause and the next step; the
 // code stays as it was for clients that read only error.
 func TestConnectJSONRefusalSaysCauseAndNextStep(t *testing.T) {
-	for code, status := range map[string]int{"invalid_signature": 422, "key_exists": 409, "invalid_auth": 401, "sender_not_allowed": 403, "capacity": 409} {
+	codes := map[string]int{"invalid_signature": 422, "key_exists": 409, "invalid_auth": 401, "sender_not_allowed": 403, "capacity": 409,
+		"agent_rate": 429, "service_capacity": 409, "invalid_schema": 422, "invalid_json": 422, "rate_limited": 429, "unavailable": 503}
+	if len(codes) != len(connectNext) {
+		t.Fatal("a connect text is not checked", len(connectNext))
+	}
+	for code, status := range codes {
 		w := httptest.NewRecorder()
 		connectionResponse(w, errorBody(fault(code)), nil)
 		var v map[string]string
 		if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil || w.Code != status || len(v) != 2 || v["error"] != code || v["error_description"] != connectNext[code] {
 			t.Fatal(code, w.Code, w.Body)
+		}
+		// A store that stops inside the transaction reaches the app the same way.
+		stopped := httptest.NewRecorder()
+		if connectionResponse(stopped, nil, fault(code)); !strings.Contains(stopped.Body.String(), `"error_description":"`+connectNext[code]+`"`) || stopped.Code != status {
+			t.Fatal(code, "transaction error", stopped.Code, stopped.Body)
 		}
 		// Both languages, each with a cause and a next step, within the 400 UTF-16 units the adapters show (core.ts).
 		text := v["error_description"]
@@ -159,9 +170,66 @@ func TestConnectJSONRefusalSaysCauseAndNextStep(t *testing.T) {
 		}
 	}
 	w := httptest.NewRecorder()
-	connectionResponse(w, errorBody(fault("invalid_schema")), nil)
-	if v := errorBody(fault("invalid_auth")); len(v) != 1 || strings.TrimSpace(w.Body.String()) != `{"error":"invalid_schema"}` {
+	connectionResponse(w, errorBody(fault("abnormal_clock")), nil)
+	if v := errorBody(fault("invalid_auth")); len(v) != 1 || strings.TrimSpace(w.Body.String()) != `{"error":"abnormal_clock"}` {
 		t.Fatal("other refusals gained a description", v, w.Body)
+	}
+	// agent_rate keeps the retry instant its text points to.
+	w = httptest.NewRecorder()
+	connectionResponse(w, errorBody(agentRefused{"agent_rate", time.Date(2027, 1, 2, 3, 4, 5, 0, time.UTC)}), nil)
+	if !strings.Contains(w.Body.String(), `"retry_at":"2027-01-02T03:04:05Z"`) || !strings.Contains(w.Body.String(), "After the time shown") {
+		t.Fatal("agent_rate", w.Body)
+	}
+}
+
+// Admission answers before any handler: a connecting app reads the cause and next step there too, and every address
+// that is not the connect flow or an OAuth sign-in endpoint keeps the JSON it had (authorize too, D204).
+func TestAdmissionRefusalsSayNextStepOnlyWhileConnecting(t *testing.T) {
+	answer := func(path string, write func(w http.ResponseWriter, r *http.Request)) map[string]string {
+		w := httptest.NewRecorder()
+		write(w, httptest.NewRequest("POST", path, nil))
+		var v map[string]string
+		if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil {
+			t.Fatal(path, w.Code, w.Body)
+		}
+		return v
+	}
+	s := &Service{}
+	stopped := func(w http.ResponseWriter, r *http.Request) { s.admissionFailed(w, r, false, fault("unavailable")) }
+	busy := func(w http.ResponseWriter, r *http.Request) { capacityResponse(w, r) }
+	limited := func(w http.ResponseWriter, r *http.Request) { rateLimited(w, r, time.Now().Add(time.Minute)) }
+	for _, path := range []string{"/v1/connect/start", "/v1/connect/poll", "/v1/connect/info", "/v1/connect/prepare", "/v1/connect/complete"} {
+		for _, write := range []func(http.ResponseWriter, *http.Request){stopped, busy, limited} {
+			if v := answer(path, write); v["error_description"] != connectNext[v["error"]] || v["error_description"] == "" {
+				t.Fatal(path, v)
+			}
+		}
+	}
+	for _, path := range []string{"/remote/oauth/register", "/remote/oauth/token", "/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"} {
+		if v := answer(path, stopped); len(v) != 2 || v["error"] != "unavailable" || v["error_description"] != oauthNext["unavailable"] {
+			t.Fatal(path, v)
+		}
+	}
+	for _, path := range []string{"/v1/send", "/v1/pull", "/v1/agents", "/mcp", "/files/x", "/owner", "/install/v1/x", "/remote/oauth/authorize", "/remote/oauth/revoke"} {
+		if v := answer(path, stopped); len(v) != 1 || v["error"] != "unavailable" {
+			t.Fatal(path, "gained a description", v)
+		}
+		if !strings.HasPrefix(path, "/v1/") && path != "/files/x" {
+			continue // capacity and rate limits answer these with a page, as before
+		}
+		for _, write := range []func(http.ResponseWriter, *http.Request){busy, limited} {
+			if v := answer(path, write); len(v) != 2 || v["retry_at"] == "" {
+				t.Fatal(path, "gained a description", v)
+			}
+		}
+	}
+	// The same codes from a handler outside the connect flow keep their bare JSON.
+	for code := range connectNext {
+		w := httptest.NewRecorder()
+		respond(w, nil, fault(code))
+		if strings.Contains(w.Body.String(), "error_description") {
+			t.Fatal(code, w.Body)
+		}
 	}
 }
 
@@ -183,5 +251,27 @@ func TestConnectStopsSayWhyAndWayOn(t *testing.T) {
 	}
 	if !strings.Contains(connectUnavailable, "잠시 뒤 다시 시도하세요.") || !strings.Contains(connectUnavailable, "링크를 다시 여세요.") || !strings.Contains(connectUnavailable, "만료") {
 		t.Fatal("unavailable lost the retry, the reopen or the expired step", connectUnavailable)
+	}
+}
+
+// The connect screens' own stops: each says the cause and a next step that fits where the person is, in both languages.
+func TestConnectScreenStopsFitTheirPlace(t *testing.T) {
+	if safeProblem(fault("unavailable")) != serverUnavailable {
+		t.Fatal("a store that stopped mid-request reads as a refused action", safeProblem(fault("unavailable")))
+	}
+	for text, want := range map[string][2]string{
+		googleOnlyConnect:     {"Google 계정으로 로그인해야", "signed in with a Google account"},
+		reattachFullDevice:    {"기다려도 풀리지 않습니다", "Open the connection link the app showed you again"},
+		reattachFullRemote:    {"이 화면에서 새 에이전트를", "Choose a new agent on this screen"},
+		webConnectUnavailable: {"내 에이전트에서 이 연결을 다시 여세요", "open this connection again from My agents"},
+		connectionNotFound:    {"내 에이전트에서 연결을 새로 시작하세요", "Start a new connection from My agents"},
+	} {
+		ko, en := refusalPages(t, func(w *httptest.ResponseRecorder) { refused(w, "연결 확인", refusal{409, text, false, false}) })
+		if !strings.Contains(ko.Body.String(), want[0]) || !strings.Contains(en.Body.String(), want[1]) || strings.Count(text, "세요.") == 0 {
+			t.Fatal(want, ko.Body, en.Body)
+		}
+	}
+	if strings.Contains(webConnectUnavailable, "앱이 보여 준") {
+		t.Fatal("a connection started on the web has no link from the app")
 	}
 }

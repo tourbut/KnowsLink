@@ -139,6 +139,8 @@ func safeProblem(err error) string {
 		return "이 서버에는 암호화 키가 설정되지 않아 지금은 도착 알림을 등록할 수 없습니다. 서버 운영자에게 알리세요. 그동안은 에이전트에게 새 메시지를 확인해 달라고 하세요."
 	case "service_capacity":
 		return "지금은 서비스 용량 때문에 새 에이전트를 만들 수 없습니다. 기존 에이전트는 그대로 쓸 수 있습니다. 나중에 다시 연결하세요."
+	case "unavailable":
+		return serverUnavailable // the store stopped mid-request: a save may or may not have happened
 	case "invalid_schema":
 		return "빠졌거나 맞지 않는 내용이 있습니다. 동의란과 입력을 확인하고 다시 시도하세요. 새 권한은 생성되지 않았습니다."
 	case "sender_not_allowed":
@@ -147,6 +149,16 @@ func safeProblem(err error) string {
 		return "처리할 수 없습니다. 대상과 현재 권한·상태를 확인하세요. 새 권한은 생성되지 않았습니다."
 	}
 }
+
+// Shown on the connect screens: a non-Google sign-in, a chosen agent whose key records are full, a connection started
+// on the web that the server could not reach, and one that is not the member's (the same text whichever it is).
+const (
+	googleOnlyConnect     = "앱 연결은 Google 계정으로 로그인해야 승인할 수 있습니다. 아직 승인하지 않았습니다. Google 계정으로 다시 로그인한 뒤 앱이 보여 준 연결 링크를 다시 여세요."
+	reattachFullDevice    = "고른 에이전트에는 새 키를 더 연결할 수 없습니다(키 기록 보호 상한). 기다려도 풀리지 않습니다. 앱이 보여 준 연결 링크를 다시 열고 새 에이전트를 골라 승인하세요. 고른 에이전트와 그 키는 그대로입니다."
+	reattachFullRemote    = "고른 에이전트에는 새 키를 더 연결할 수 없습니다(키 기록 보호 상한). 기다려도 풀리지 않습니다. 이 화면에서 새 에이전트를 골라 다시 승인하세요. 고른 에이전트와 그 키는 그대로입니다."
+	webConnectUnavailable = "지금 서버가 응답하지 못해 연결을 이어 가지 못했습니다. 잠시 뒤 내 에이전트에서 이 연결을 다시 여세요. 10분이 지나 만료됐으면 내 에이전트에서 연결을 새로 시작하세요."
+	connectionNotFound    = "이 연결을 찾을 수 없습니다. 없거나 끝났거나 내 연결이 아닙니다. 내 에이전트에서 연결을 새로 시작하세요."
+)
 
 const keyRecordsFull = "이 agent에는 새 키를 더 연결할 수 없습니다(키 기록 보호 상한). 키를 철회하거나 기다려도 이 agent에 새 키 공간은 생기지 않습니다. 새 agent를 만들어 따로 연결하세요. 활성 친구에는 새 agent도 연결됩니다. 기존 개별 연결만 있다면 사람 친구 요청을 새로 수락하세요. 기존 키와 관계는 철회하기 전까지 그대로입니다."
 
@@ -280,7 +292,7 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 			switch path {
 			case "device-confirm":
 				if st.Members[id].Issuer != googleIssuer {
-					return fail(fault("invalid_auth"))
+					return refusal{401, googleOnlyConnect, false, false}, nil
 				}
 				reattach := r.FormValue("reattach")
 				name, valid := validName(r.FormValue("name"))
@@ -300,6 +312,9 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 					}
 				}
 				if e := approve(); e != nil {
+					if reattach != "" && e.Error() == "capacity" {
+						return refusal{409, reattachFullDevice, false, false}, nil // waiting never frees a key record
+					}
 					return fail(e)
 				}
 				return "/connect/" + r.FormValue("connection"), nil
@@ -403,8 +418,11 @@ func (s *Service) memberAction(path string) http.HandlerFunc {
 		})
 		if err != nil {
 			problem := serverUnavailable
-			if path == "device-confirm" || path == "confirm" { // the person is approving a connection an app is waiting on
+			switch path {
+			case "device-confirm": // the person is approving a connection an app is waiting on
 				problem = connectUnavailable
+			case "confirm": // started on the web: no link from the app to reopen
+				problem = webConnectUnavailable
 			}
 			refusedTo(w, "내 에이전트", refusal{503, problem, false, false}, memberBack(path))
 			return
@@ -459,7 +477,7 @@ func (s *Service) connectionPage(w http.ResponseWriter, r *http.Request) {
 		}
 		c := st.Connections[r.PathValue("id")]
 		if c == nil || c.Owner != st.Members[id].Owner {
-			return refusal{403, "연결을 조회할 수 없습니다.", false, false}, nil
+			return refusal{403, connectionNotFound, false, false}, nil
 		}
 		public, _ := base64.RawURLEncoding.DecodeString(c.Public)
 		return map[string]any{"Title": "에이전트 연결", "ConnectionID": r.PathValue("id"), "Agent": c.Agent, "Name": agentName(st.Agents[c.Agent]), "Short": shortID(c.Agent), "Client": c.Client, "Mode": c.Mode, "State": c.State, "Fingerprint": fingerprint(public), "Exp": clock(c.Exp)}, nil
@@ -468,7 +486,7 @@ func (s *Service) connectionPage(w http.ResponseWriter, r *http.Request) {
 		if err.Error() == "invalid_auth" {
 			expired(w, r)
 		} else {
-			refused(w, "연결 확인", refusal{503, connectUnavailable, false, false})
+			refused(w, "연결 확인", refusal{503, webConnectUnavailable, false, false})
 		}
 		return
 	}

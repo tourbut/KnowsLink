@@ -222,7 +222,7 @@ func TestConnectionResponseErrorPriority(t *testing.T) {
 		body   string
 	}{
 		{"command error", map[string]string{"error": "invalid_auth"}, fault("unavailable"), 401, `{"error":"invalid_auth","error_description":"` + connectNext["invalid_auth"] + `"}`},
-		{"transaction error", map[string]string{"state": "approved"}, fault("unavailable"), 503, `{"error":"unavailable"}`},
+		{"transaction error", map[string]string{"state": "approved"}, fault("unavailable"), 503, `{"error":"unavailable","error_description":"` + connectNext["unavailable"] + `"}`},
 		{"success", map[string]string{"state": "approved"}, nil, 200, `{"state":"approved"}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

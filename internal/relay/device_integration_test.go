@@ -197,6 +197,29 @@ func TestGoogleDeviceHTTP(t *testing.T) {
 	if body := do("GET", "/home/agents", "", true, false).Body.String(); strings.Contains(body, "진행 중인 연결") {
 		t.Fatal("removed attempt still listed")
 	}
+	// A chosen agent whose key records are full says waiting will not help and keeps the attempt for a new agent; a
+	// sign-in that is not Google's says so instead of calling the attempt expired.
+	id, _, _ = begin("claude")
+	s.mutateState(t, func(st *State) {
+		for i := len(st.Agents[firstAgent].Keys); i < agentKeyRecords; i++ {
+			st.Agents[firstAgent].Keys[fmt.Sprintf("full-%02d", i)] = &Key{Revoked: true, Changed: time.Now()}
+		}
+	})
+	expect(t, do("POST", "/home/device-confirm", "connection="+id+"&reattach="+firstAgent, true, false), 409, reattachFullDevice)
+	var issuer string
+	s.mutateState(t, func(st *State) {
+		for _, m := range st.Members {
+			issuer, m.Issuer = m.Issuer, "email"
+		}
+	})
+	expect(t, do("POST", "/home/device-confirm", "connection="+id+"&name=New+one", true, false), 401, googleOnlyConnect)
+	s.mutateState(t, func(st *State) {
+		for _, m := range st.Members {
+			m.Issuer = issuer
+		}
+	})
+	expect(t, do("POST", "/home/device-confirm", "connection="+id+"&name=New+one", true, false), 303)
+	expect(t, do("POST", "/home/attempt-remove", "connection="+id, true, false), 303)
 	// Signed out, a finished link names nothing (W-01).
 	session := cookies[sessionCookie]
 	delete(cookies, sessionCookie)

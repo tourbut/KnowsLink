@@ -143,17 +143,22 @@ func TestFileRoundTrips(t *testing.T) {
 	if v["state"] != "sent" || v["notice"] != "sent" || info["from"] != f.agentA || info["mimeType"] != "text/plain" {
 		t.Fatal("send", v)
 	}
-	// The notice is an ordinary untrusted text; the file is still listed once that text is gone.
-	notices, _, _ := f.named(f.b, "knowslink_receive", `{}`)
-	if text := string(mustJSON(notices)); !strings.Contains(text, id) || !strings.Contains(text, "작은 글.txt") {
-		t.Fatal("notice", text)
+	// The notice is an ordinary untrusted text; the file is still listed once the recipient acknowledged that text.
+	notices := received(t, f.post(f.b, receiveCall))
+	if len(notices) != 1 {
+		t.Fatal("notices", notices)
 	}
-	f.s.mutateState(t, func(st *State) {
-		clear(st.Messages)
-		for _, i := range st.Remote.Installs {
-			clear(i.Inbox)
+	for notice, text := range notices {
+		if !strings.Contains(text, id) || !strings.Contains(text, "작은 글.txt") {
+			t.Fatal("notice", text)
 		}
-	})
+		if v, _, reason := f.named(f.b, "knowslink_ack", `{"id":"`+notice+`"}`); reason != "" || v["state"] != "acknowledged" {
+			t.Fatal("notice ack", v, reason)
+		}
+	}
+	if got := received(t, f.post(f.b, receiveCall)); len(got) != 0 {
+		t.Fatal("the notice came back", got)
+	}
 	if got := f.waiting(f.b); len(got) != 1 || got[0] != id {
 		t.Fatal("list after the notice", got)
 	}
@@ -181,6 +186,23 @@ func TestFileRoundTrips(t *testing.T) {
 	}
 	f.fileRefused(f.b, "receive", `{"id":"`+id+`","inline":true}`, "unavailable")
 	_ = os.Rename(filepath.Join(f.s.Files.Dir, firstID), filepath.Join(f.s.Files.Dir, id))
+	// Bytes changed on disk are refused, never handed out as the file; put back, the file reads whole again.
+	changed := bytes.Clone(stored)
+	changed[len(changed)-1] ^= 1
+	if err := os.WriteFile(filepath.Join(f.s.Files.Dir, id), changed, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if v, block, reason := f.named(f.b, "knowslink_file_receive", `{"id":"`+id+`","inline":true}`); reason == "" || block != nil {
+		t.Fatal("changed bytes were received", v)
+	}
+	if err := os.WriteFile(filepath.Join(f.s.Files.Dir, id), stored, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, block := f.file(f.b, "receive", `{"id":"`+id+`","inline":true}`); block == nil {
+		t.Fatal("restored bytes")
+	} else if got, _ := base64.StdEncoding.DecodeString(block["resource"].(map[string]any)["blob"].(string)); !bytes.Equal(got, small) {
+		t.Fatal("restored bytes differ")
+	}
 	for _, want := range []string{"acknowledged", "nothing_removed"} {
 		if v, _ := f.file(f.b, "ack", `{"id":"`+id+`"}`); v["state"] != want {
 			t.Fatal("ack", v, "want", want)
@@ -202,13 +224,19 @@ func TestFileRoundTrips(t *testing.T) {
 	if status, _, body := f.transfer("PUT", put, large[1:]); status != 422 || !strings.Contains(string(body), "file_size_mismatch") {
 		t.Fatal("short upload", status, string(body))
 	}
+	if f.onDisk() != 0 || len(f.waiting(f.b)) != 0 || f.usage(f.owner) != `[]` {
+		t.Fatal("a short upload left something", f.onDisk(), f.waiting(f.b))
+	}
 	status, _, body := f.transfer("PUT", put, large)
 	var sent map[string]any
 	if _ = json.Unmarshal(body, &sent); status != 200 || sent["state"] != "sent" || sent["notice"] != "sent" {
 		t.Fatal("upload", status, string(body))
 	}
-	if status, _, _ := f.transfer("PUT", put, large); status != 404 {
-		t.Fatal("second upload", status)
+	// A used address takes nothing more, not even other bytes of the same size: the GET below still reads the first.
+	other := bytes.Clone(large)
+	other[0] ^= 1
+	if status, _, body := f.transfer("PUT", put, other); status != 404 || !strings.Contains(string(body), "file_link_invalid") {
+		t.Fatal("second upload", status, string(body))
 	}
 	f.fileRefused(f.b, "receive", `{"id":"`+id+`","inline":true}`, "file_too_large")
 	v, block = f.file(f.b, "receive", `{"id":"`+id+`"}`)
@@ -230,6 +258,10 @@ func TestFileRoundTrips(t *testing.T) {
 	if status, _, _ := f.transfer("GET", get, nil); status != 404 {
 		t.Fatal("second download", status)
 	}
+	if got := f.waiting(f.b); len(got) != 1 || got[0] != id {
+		t.Fatal("list after a used address", got)
+	}
+	f.downloads(id, large, "after a used address")
 	f.file(f.b, "ack", `{"id":"`+id+`"}`)
 	if f.onDisk() != 0 || f.usage(f.owner) != `[]` {
 		t.Fatal("an acknowledged file stays")
@@ -311,8 +343,15 @@ func TestFileAccess(t *testing.T) {
 	f.s.mutateState(t, func(st *State) {
 		old = f.s.fileLink(st.Files[id], "get", time.Now().Add(-fileLinkTTL-time.Second), true)["url"].(string)
 	})
-	if status, _, _ := f.transfer("GET", old, nil); status != 404 {
-		t.Fatal("expired address", status)
+	if status, _, body := f.transfer("GET", old, nil); status != 404 || !strings.Contains(string(body), "file_link_invalid") {
+		t.Fatal("expired address", status, string(body))
+	}
+	if got := f.waiting(f.other); len(got) != 1 || got[0] != id {
+		t.Fatal("list after an expired address", got)
+	}
+	v, _ = f.file(f.other, "receive", `{"id":"`+id+`"}`)
+	if status, _, got := f.transfer("GET", v["download"].(map[string]any)["url"].(string), nil); status != 200 || !bytes.Equal(got, raw) {
+		t.Fatal("a new address after an expired one", status, got)
 	}
 	v, _ = f.file(f.other, "receive", `{"id":"`+id+`"}`)
 	last := v["download"].(map[string]any)["url"].(string)
@@ -323,6 +362,7 @@ func TestFileAccess(t *testing.T) {
 	if len(f.waiting(f.other)) != 0 {
 		t.Fatal("a file outlives its relationship")
 	}
+	f.fileRefused(f.other, "receive", `{"id":"`+id+`"}`, "file_not_found")
 	for method, url := range map[string]string{"GET": last, "PUT": put} {
 		if status, _, _ := f.transfer(method, url, raw); status != 404 {
 			t.Fatal(method, "after the relationship", status)
