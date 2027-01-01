@@ -348,8 +348,8 @@ function Agent({a, data}) {
               <a href="/home/legacy#agents">{t('연결·키 관리')}</a>
             </P>
           </Details>
-          {returned && <Muted>{t('로그인을 다시 확인했습니다. 철회하려면 에이전트 철회를 펼치세요.')}</Muted>}
-          <Details summary={t('에이전트 철회')} label={t('에이전트 철회: {{name .Name}} / {{.Short}}', v)}>
+          {returned && <Muted>{appText(lang, '로그인을 다시 확인했습니다. 철회하려면 에이전트 철회를 펼치세요.')}</Muted>}
+          <Details summary={t('에이전트 철회')} label={`${t('에이전트 철회')}: ${name} / ${a.Short}`}>
             <P>{t('이 에이전트의 모든 키와 새 전달 권한이 끝납니다')}</P>
             <Muted>{t('철회는 되돌릴 수 없습니다. 철회 기록은 최소 24시간 보존합니다.')}</Muted>
             {data.Recent ? (

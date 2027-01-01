@@ -115,7 +115,7 @@ try {
         seen: ${cards}.filter((id) => { const r = document.getElementById(id)?.getBoundingClientRect(); return r && r.top >= 0 && r.top < innerHeight; }),
       })`);
     if (v.open) {
-      await evaluate(`[...(document.getElementById(${JSON.stringify(v.open[0])})?.querySelectorAll('button[aria-expanded="false"]') ?? [])].find((b) => b.innerText.includes(${JSON.stringify(v.open[1])}))?.click()`);
+      await evaluate(`Array.from(document.getElementById(${JSON.stringify(v.open[0])})?.querySelectorAll('button[aria-expanded="false"]') ?? []).find((b) => b.innerText.includes(${JSON.stringify(v.open[1])}))?.click()`);
       await sleep(300);
       page.opened = await evaluate(shown);
     }

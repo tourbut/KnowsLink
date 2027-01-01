@@ -26,6 +26,7 @@ const text = {
   '도착 알림 (Grok)': 'Arrival alerts (Grok)',
   '복사해 친구에게 직접 공유하세요. 친구 요청에만 쓰이며 로그인이나 연결 권한이 아닙니다.': 'Copy it and share it with your friend directly. It is only for friend requests, not a sign-in or connection permission.',
   '내 친구 코드는 친구 화면에 있습니다': 'Your friend code is on the Friends page',
+  '로그인을 다시 확인했습니다. 철회하려면 에이전트 철회를 펼치세요.': 'Sign-in re-checked. To revoke, open Revoke agent.',
 };
 
 export function appText(lang, ko) {
