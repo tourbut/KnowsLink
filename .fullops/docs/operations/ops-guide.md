@@ -2,7 +2,7 @@
 id: D12
 title: 운영자설명서
 status: draft
-updated: 2026-12-31
+updated: 2027-01-01
 owner: dev
 tasks: [SCORE-BOOST-009, WEB-VERIFY-ASSETS-001-OPS, SCORE-BOOST-002, SCORE-BOOST-002-WEB, SCORE-BOOST-001, CONSENT-SCOPE-TEXT-001, RSI-106, SAR-MSG-TTL-1H-LOW-001-DEV, INGRESS-CLAUDE-ROUTINE-001, CLAUDE-ROUTINE-WAKE-001, CLAUDE-ROUTINE-GUARD-001, MSG-NOTICE-STATE-001, FIRST-MESSAGE-UX-001, RSI-103, SAR-MCP-SKILLS-DEPLOY-001-OPS, SAR-WEB-ASTRYX-DEPLOY-001-OPS, SAR-MCP-RUST-DEPLOY-001-OPS, SAR-PUBLISH-001-OPS, SAR-DEPLOY-001-OPS, SAR-BETA-001-OPS, SAR-MVP-002-BOT-CATALOG-DEV, SAR-MVP-002-BOT-CATALOG-DEV-FIX, SAR-MVP-003-BIDIRECTIONAL, SAR-MVP-003-BIDIRECTIONAL-OPS, SAR-MVP-003-BIDIRECTIONAL-OPS-RENEW, SAR-PUBLIC-SERVICE-OPS-READINESS, SAR-PUBLIC-SERVICE-OPEN-PREP, SAR-GOOGLE-CONNECT-001-DEV, SAR-GOOGLE-CONNECT-002-DEV, SAR-AUTO-RECEIVE-001-DEV, SAR-SSE-INSTALL-001-DEV, SAR-SSE-INSTALL-001-TESTER, SAR-SSE-INSTALL-001-OPS, SAR-SSE-INSTALL-001-OAUTH-RETURN-DEV, SAR-SSE-INSTALL-001-OAUTH-RETURN-OPS, SAR-GROK-WEBHOOK-001-DEV, SAR-SERVICE-UI-001-OPS, SAR-HUMAN-PEER-001-DEV, SAR-HUMAN-PEER-001-OPS, SAR-REFACTOR-001-OPS, SAR-REFACTOR-002-OPS, SAR-RELEASE-001-OPS, SAR-RELEASE-002-OPS, SAR-RELEASE-003-OPS, SAR-PUBLISH-001-DEV, SAR-PUBLISH-001-RETENTION, SAR-PUBLISH-001-P03-DEPLOY, SAR-CONNECT-SIMPLE-001-DEV, SAR-CONNECT-SIMPLE-001-FIX-DEV, SAR-CONNECT-SIMPLE-001-OPS, SAR-CONNECT-SIMPLE-001-FOLLOWUP-DEV, SAR-AUTOSETUP-001-O04-DEV, SAR-AUTOSETUP-001-OPS, SAR-DB-WAIT-001, SAR-MSG-EPHEMERAL-001, SAR-VULTR-MIGRATE-001, SAR-RELEASE-004-OPS, SAR-ORCA-BOT-001-OPS, SAR-ORCA-HOST-001-OPS, SAR-MCP-DEPLOY-001-OPS, SAR-REDIS-CAP-001-DEV, SAR-EVENTS-SECRET-001-DEV, SAR-EVENTS-DEPLOY-001-OPS, SAR-GROK-WAKE-002-DEV, SAR-GROK-WAKE-DEPLOY-001-OPS, SAR-ORCA-BOT-002-DEPLOY-OPS, SAR-GRANT-UX-DEPLOY-001-OPS, SAR-MCP-RUST-SVC-001-DEV, SAR-WEB-ASTRYX-WIRE-001-DEV, RSI-18, SAR-MEMORY-001-DEV, SAR-FILES-001-DEV, SAR-FILES-001-FIX-DEV, SAR-REMOTE-KEY-SEAL-001-DEV, SAR-REMOTE-KEY-ROTATE-001-DEV]
 upstream: [D02, D03]
@@ -14,6 +14,22 @@ summary: 서버 관찰 이력과 본인 전용 합성 베타 배포 구성·검�
 - **2026-12-30 빌드 캐시 비움:** 주인의 답(쿠어 항목 137, e3549 "비우기")에 따라 운영 서버에서 `docker builder prune -af`만 돌렸다. 캐시 322개 18.94GB(모두 KnowsLink 빌드)를 지워 디스크 여유가 18G에서 35G가 됐다. 컨테이너 ID·시작 시각, 이미지 태그, 볼륨은 앞과 같고 relay·mcp healthy, 서버 안 `/healthz` 200이다. 다음 배포의 빌드는 캐시 없이 처음부터 돌아 더 오래 걸린다.
 
 - **배포 뒤 웹 확인(WEB-VERIFY-ASSETS-001-OPS):** `verify.py webui local|public`(on)은 첫 화면이 부르는 `/assets` 이름에서 시작해 각 js·css가 부르는 이름을 끝까지 따라가 웹 파일 전부를 받아 보고, 하나라도 200이 아니거나 js·css 형식이 틀리면 이름과 상태를 모두 적고 실패한다(출력에 받은 개수). 공개 주소에서만 404였던 2026-12-31 장애를 잡으려면 배포 뒤 `webui public`을 꼭 돌린다.
+
+## 정책 화면의 문의 이메일·철회 칸·까닭과 할 일 글 운영 배포 기록 — 2027-01-01 (실행됨)
+
+승인: 주인의 조건부 답(항목 137 "조건을 지키면 묻지 않기")에 따라 쿠어가 중계했다(msg_d9e48900e94d, D211). 운영 SHA는 `195b9583345460ecb5c5c27114da6880d6dfa4a2`다(직전 `69f61ed0`). 나간 과제는 SCORE-BOOST-017-DEV, 018-WEB이다(모두 만들지 않은 세션의 리뷰 accept). relay(웹 포함)만 새로 떴고 mcp는 이미지가 같아 그대로 돌았다. migration·환경 변수·compose·의존성 변경은 없다. 스크립트는 레포의 `beta.sh`(sha256 `98186b87…bf13ac`, 레포와 서버가 같음)다. CI와 `verify-mvp`(통과 475, 실패 0, 건너뜀 0)가 통과했다.
+
+| 시각(UTC) | 단계 | 결과 |
+|---|---|---|
+| 01:15 | rollback 태그 `knowslink-{relay,mcp}:rollback-69f61ed0` | 태그의 이미지가 돌고 있는 것과 같음(배포 직전 다시 확인) |
+| 01:28–01:31 | `beta.sh deploy`. 01:31:25에 relay 교체 | 성공. `verify.py`의 local·redis·mcp·mcp-public과 webui·skills의 local·public 통과 |
+| 배포 동안 | 공개 홈과 `/mcp`를 약 2초 간격으로 104회 | 홈 1회(502), `/mcp` 1회(503) 실패 뒤 회복. 같은 때 mcp 기록에 relay 연결 실패 1건 |
+| 01:31 | 공개 주소 | `/privacy`와 `/terms`의 문의 이메일이 한국어와 영어 모두 그대로 온다(배포 전에는 네 화면 모두 Cloudflare가 가림). 새 프로필 Chrome의 `/privacy`에도 보인다. 실행 중인 이미지의 `/assets` 47개 모두 200. `/`, `/home`, `/privacy`가 두 언어로 그려짐. 새 글이 웹 파일과 relay 실행 파일에 있고 옛 503 글은 웹에 없음. 토큰 없는 `/mcp`는 401 |
+| 01:31 | 상태 | relay·mcp healthy, 재시작 0, relay 오류 0. Redis·Postgres 그대로, 디스크 30G 남음 |
+
+- **정책 화면을 바꾸면** 공개 주소에서 이메일을 다시 본다. Cloudflare는 HTML의 이메일을 `/cdn-cgi/l/email-protection`으로 바꾸고, 되돌리는 스크립트는 우리 CSP가 막는다. `<!--email_off-->`로 감싼 줄은 바꾸지 않는다. 확인: `curl -s https://link.knowslog.com/privacy`에 `mailto:`가 있고 `email-protection`이 없어야 한다.
+- **확인하지 못함:** 로그인한 화면(철회 칸 펼침, 가린 주소 `k***@…`를 Cloudflare가 바꾸는지), 실제 Claude·ChatGPT가 파일 블록의 새 표시를 다루는 모습, Safari와 Firefox. 회원 내용은 읽지 않았고 메시지를 보내지 않았다.
+- 되돌리기(D212)는 쓰지 않았다. 이 PC의 Docker에서 연습했고 10~16초에 돌아왔다.
 
 ## 웹 커넥터까지 덮는 묻기 안내·파일 이름 설명 운영 배포 기록 — 2026-12-31 (실행됨)
 
