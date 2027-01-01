@@ -85,7 +85,9 @@ verify-runtime: build
 generate:
 	go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.30.0 generate
 
+# The browser tests open web/dist, so it is built from the current source first.
 verify-mvp: build
+	cd web && npm run build
 	python3 scripts/verify_mvp.py
 
 schema:

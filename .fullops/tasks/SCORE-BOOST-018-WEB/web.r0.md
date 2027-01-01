@@ -44,9 +44,9 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] React 화면의 스크립트 시험과 평소 돌게 하는 연결
-- [ ] 철회 칸을 펼친 채로 두기와 시험
-- [ ] 망가뜨려 보기 결과
+- [x] React 화면의 스크립트 시험과 평소 돌게 하는 연결
+- [x] 철회 칸을 펼친 채로 두기와 시험
+- [x] 망가뜨려 보기 결과
 - 이 과제가 맡는 것: `web/src/pages/agents.jsx`, `internal/relay/*browser*`, `internal/relay/testdata/*browser*`, `scripts/verify_mvp.py`, 필요하면 `Makefile`, `docs/development.md`. 건드리지 않는 자리: `internal/relay`의 제품 코드, `web/src/view.js`, `web/src/i18n/`, 정책 파일(SCORE-BOOST-017-DEV가 맡는다). 시험이 실제로 뚫린 곳을 찾으면 고치기 전에 `ask`로 바로 알린다.
 
 ## 완료 기준과 검증
@@ -67,4 +67,5 @@ parallel: on
 ## 완료 보고
 
 - 증거: `tasks/SCORE-BOOST-018-WEB/qa/report.md`
-- 남은 일:
+- 디자인 스킬: 없음(화면 모양은 그대로, 펼침 초기값 한 줄만 바꿈)
+- 남은 일: 이번 verify-mvp에서 기존 `TestValidCredentialCleanupFlood`가 부하로 한 번 실패(혼자는 통과), 그 뒤 synthetic 단계는 돌지 않음. Astryx `Code`의 inline style이 CSP에 막히는 기존 현상

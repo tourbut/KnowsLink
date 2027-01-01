@@ -286,6 +286,7 @@ function Agent({a, data}) {
   const v = {'name .Name': name, '.Short': a.Short};
   const editing = data.EditID === a.ID;
   const back = `revoke-${a.ID}`; // the re-check before revoking leads back here, opened again
+  const returned = globalThis.location?.hash === `#${back}`;
   return (
     <Card id={`agent-${a.ID}`}>
       <VStack gap={2}>
@@ -307,7 +308,7 @@ function Agent({a, data}) {
             </>
           )}
         </Muted>
-        <Details summary={t('이름·연결 관리')} label={t('이름·연결 관리: {{name .Name}} / {{.Short}}', v)} open={editing || globalThis.location?.hash === `#${back}`}>
+        <Details summary={t('이름·연결 관리')} label={t('이름·연결 관리: {{name .Name}} / {{.Short}}', v)} open={editing || returned}>
           <P>
             <AgentLabel agent={a} />
           </P>
@@ -344,7 +345,7 @@ function Agent({a, data}) {
             <a href="/home/legacy#agents">{t('연결·키 관리')}</a>
           </P>
           <div id={back}>
-            <Details summary={t('에이전트 철회')}>
+            <Details summary={t('에이전트 철회')} open={returned}>
               <P>{t('이 에이전트의 모든 키와 새 전달 권한이 끝납니다')}</P>
               <Muted>{t('철회는 되돌릴 수 없습니다. 철회 기록은 최소 24시간 보존합니다.')}</Muted>
               {data.Recent ? (
