@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-022-WEB",
+  "class": "direct",
+  "role": "web",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "웹 빌드와 불러오는 순서만 재고 고친다",
+  "request_file": ".fullops/local/req-022.md",
+  "request_sha256": "64c763f2d9ce30a9d97fb0f4206b15c9edb427ee827902207f626614843546c1",
+  "tuples": {
+    "web": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1798776961,
+  "asked_at": 1798776850,
+  "history": []
+}
