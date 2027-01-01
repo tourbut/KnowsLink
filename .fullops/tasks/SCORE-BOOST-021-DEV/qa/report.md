@@ -48,7 +48,7 @@ summary: "연결 거절 20개 코드(1c)와 파일 끊김 20개 상황(5b)을 �
 | device-confirm을 Google 아닌 로그인으로 누름 | invalid_auth | "연결 수단이 만료·취소·사용되었거나…" (까닭 틀림) | `googleOnlyConnect` (401 그대로) |
 | 웹에서 시작한 연결의 승인·연결 화면에서 저장소 멈춤 | unavailable | `connectUnavailable` "앱이 보여 준 연결 링크를 다시 여세요" (웹 흐름엔 그런 링크가 없음) | `webConnectUnavailable` |
 | `/home/connections/{id}` 403 | (코드 없음) | "연결을 조회할 수 없습니다."만 | `connectionNotFound` (없음·끝남·남의 것 모두 같은 글) |
-| 웹 연결 안내 "연결이 막혔을 때" (`web/src/mcp-guide.jsx`) | unavailable | 줄 없음 (`TestOAuthRefusalSaysCauseAndNextStep`은 `temporarily_unavailable` 안의 글자로 통과) | 그대로 둠: SCORE-BOOST-022-WEB 소유 파일. 후속으로 `unavailable` 줄과 `invalid_request`의 "10분 뒤 다시"를 더하길 권함 |
+| 웹 연결 안내 "연결이 막혔을 때" (`web/src/mcp-guide.jsx`) | unavailable | 줄 없음 (`TestOAuthRefusalSaysCauseAndNextStep`은 `temporarily_unavailable` 안의 글자로 통과) | 1차: `temporarily_unavailable`과 한 줄로 합쳐 보임 (아래 "1차 재작업") |
 | 웹 흐름 confirm·cancel의 만료 | invalid_auth | 401이라 링크가 로그인 화면, 글은 "웹에서 하던 일이면 다시 로그인" | 그대로 둠: 맞게 하려면 상태 코드를 바꿔야 함 |
 | 8 KB를 넘는 폼 POST의 입장 본문 읽기 실패 | invalid_json | 브라우저에 JSON | 그대로 둠: 화면으로 바꾸면 본문 형식 변경. 정상 폼은 닿지 않는 크기 |
 | 입장 429·503 화면의 언어 | — | 회원 언어가 아닌 브라우저 언어(U3 설계) | 그대로 둠 |
@@ -131,7 +131,7 @@ OAuth (`remote_auth.go` `oauthNext`, ASCII만, RFC 6749 5.2): `unavailable`: Kno
 - `TestAdmissionRefusalsSayNextStepOnlyWhileConnecting`(단위): `/v1/connect/*` 다섯의 입장 503·429 capacity·429 rate_limited에 글, OAuth 등록·토큰·메타데이터 셋의 503에 ASCII 글, `/v1/send`·`/v1/pull`·`/v1/agents`·`/mcp`·`/files/`·`/owner`·`/install/`·authorize·revoke에는 글이 붙지 않음, `respond`로 나가는 같은 코드에도 붙지 않음(앞 리뷰의 low 셋째).
 - `TestConnectScreenStopsFitTheirPlace`(단위): 화면 글 다섯의 한국어·영어(영어 화면에 한국어 없음), `safeProblem(unavailable)`.
 - `TestGoogleDeviceHTTP`(통합)에 키 기록이 찬 에이전트 고르기(409와 글, 그 뒤 새 에이전트로 303)와 Google 아닌 로그인(401과 글)을 더함.
-- 망가뜨림(모두 되돌림): 입장 글을 뺌 → FAIL connect_refusal_test.go:204와 store_stopped:65(`/v1/connect/start`·`poll`); transaction 길을 `respond`로 되돌림 → FAIL :158과 device_test.go:233; 모든 주소에 글 → FAIL :210과 store_stopped:65(`/v1/send`, `/v1/pull`); unavailable 글 없앰 → FAIL :153, :204; reattach 글을 되돌림 → FAIL device_integration_test.go:208; Google 아닌 로그인을 되돌림 → FAIL :215. 5b에 더한 단언(1, 4, 5, 8, 13, 17)은 제품이 이미 맞아 고치기 전 코드에서도 통과한다. 제품을 망가뜨려 따로 확인하지는 않았다.
+- 망가뜨림(모두 되돌림): 입장 글을 뺌 → FAIL connect_refusal_test.go:204와 store_stopped:65(`/v1/connect/start`·`poll`); transaction 길을 `respond`로 되돌림 → FAIL :158과 device_test.go:233; 모든 주소에 글 → FAIL :210과 store_stopped:65(`/v1/send`, `/v1/pull`); unavailable 글 없앰 → FAIL :153, :204; reattach 글을 되돌림 → FAIL device_integration_test.go:208; Google 아닌 로그인을 되돌림 → FAIL :215. 5b에 더한 단언(1, 4, 5, 8, 13, 17)은 제품이 이미 맞아 고치기 전 코드에서도 통과한다. 제품을 망가뜨린 확인은 아래 "1차 재작업"에 있다.
 
 ## 실행
 
@@ -149,3 +149,33 @@ OAuth (`remote_auth.go` `oauthNext`, ASCII만, RFC 6749 5.2): `unavailable`: Kno
 
 - 산출물: D05(interface-design.md) `/v1/connect/*`와 OAuth 입장 거절의 `error_description`을 적음.
 - 산출물: SAR-CONNECT-SIMPLE-001.md 고칠 필요 없음 — 그 표는 앱(adapters/src/reasons.ts)이 보이는 글이고, 이번에는 서버 답에 칸만 더해 앱의 글과 동작이 그대로다.
+
+## 1차 재작업 (round 1)
+
+### 웹 안내의 unavailable 줄
+
+- `web/src/mcp-guide.jsx` `stuck`: 한 줄이 코드 여럿을 가질 수 있게 하고(`<dt>`에 코드를 쉼표로 나란히), `temporarily_unavailable`과 `unavailable`을 한 줄로 합쳤다. 두 코드는 사람에게 같은 뜻이고 할 일도 같아서, 비슷한 두 줄을 따로 두지 않았다.
+- 글(둘 다 `oauthNext`의 뜻과 같고 내부 이름 없음): 서버가 지금 답할 수 없습니다. 몇 분 뒤 앱에서 다시 시도하고, 그래도 이 코드가 보이면 앱에서 KnowsLink를 다시 연결하세요. / The server can't answer right now. Try again from the app in a few minutes; if this code still shows, connect KnowsLink again from the app.
+  - 앞 글("몇 분 뒤 앱에서 다시 연결하세요")을 바꿨다. `unavailable`의 "다시 시도하고, 그래도 안 되면 다시 연결"을 담으려고, 그리고 `temporarily_unavailable`에도 참이라서다.
+  - 영어는 `i18n_en_member.go`에 넣고 `KL_WEB_DICT=write`로 `web/src/i18n/dict.json`을 다시 만들었다.
+- 시험: `TestOAuthRefusalSaysCauseAndNextStep`이 `oauthNext`의 각 코드를 따옴표로 감싼 `'code'`로 안내에서 찾는다. 안내에서 `'unavailable'`을 빼면 FAIL `the web guide does not explain unavailable`이다(되돌림).
+- 권한 `invalid_request`의 "10분 뒤 다시"는 하지 않았다(D204).
+- `web` `npm test` 38 pass, `npm run build` 통과. 이 안내를 그리는 브라우저 시험은 없다. 그래서 화면에서 보는 것은 확인하지 않았다.
+
+### 5b에 더한 단언의 망가뜨림
+
+제품 코드를 한 번에 한 곳씩 망가뜨려 해당 통합 시험을 돌리고 되돌렸다. 모두 더한 단언의 줄에서 실패했다.
+
+| # | 망가뜨린 제품 코드 | 실패 |
+|---|---|---|
+| 1 | 주소 PUT의 크기 검사(`fileAt`)를 빼고 `storeFile`이 실패한 바이트를 지우지 않게 함. 크기 검사만 빼면 `storeFile`이 흔적을 지우므로, 둘을 함께 망가뜨려야 남는 바이트가 생긴다 | `files_integration_test.go:228` a short upload left something 1 |
+| 4 | 쓴 올리기 주소를 다시 받아 줌(`fileAt`이 `f == nil`만 봄) | `:239` second upload 503 (404 `file_link_invalid`가 아님) |
+| 4 | 내려받기가 끝나면 기록을 지움 | `:262` list after a used address [] |
+| 5 | 기한 지난 주소에 다른 까닭(`file_not_found`)으로 답함 | `:347` expired address 404 file_not_found |
+| 5 | 기한 지난 주소로 온 요청이 그 파일의 기록을 지움 | `:350` list after an expired address [] |
+| 8 | 관계가 끝나도 `sweepFiles`가 기록을 남김 | `:362` file receive가 주소를 줌 (받기 단언을 목록 단언보다 앞으로 옮겨, 받기가 먼저 걸리게 했다) |
+| 13 | `readFile`이 열리지 않는 조각을 건너뛰고 크기 검사를 뺌 | `:196` changed bytes were received |
+| 17 | 알림 `knowslink_ack`가 그 에이전트의 파일 기록을 지움 | `:163` list after the notice [] |
+
+- 되돌린 뒤 `go test -tags integration -run 'TestFile|TestOAuth|TestWebDictionary'`와 `go test ./internal/relay` 통과. 컨테이너(`kl-score-boost-021-pg`, `-redis`)는 이름으로 지웠다.
+- 뺀 단언은 없다. 바꾼 기존 시험의 기대 값은 안내 코드를 찾는 방식(`'code'`)뿐이다.

@@ -359,10 +359,10 @@ func TestFileAccess(t *testing.T) {
 	put := v["upload"].(map[string]any)["url"].(string)
 	f.s.mutateState(t, func(st *State) { st.Friends[pairID(friend.A, friend.B)].BlockB = true })
 	same(f.otherAgentX, "human_invite_required")
+	f.fileRefused(f.other, "receive", `{"id":"`+id+`"}`, "file_not_found")
 	if len(f.waiting(f.other)) != 0 {
 		t.Fatal("a file outlives its relationship")
 	}
-	f.fileRefused(f.other, "receive", `{"id":"`+id+`"}`, "file_not_found")
 	for method, url := range map[string]string{"GET": last, "PUT": put} {
 		if status, _, _ := f.transfer(method, url, raw); status != 404 {
 			t.Fatal(method, "after the relationship", status)

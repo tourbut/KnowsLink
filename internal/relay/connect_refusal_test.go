@@ -131,7 +131,7 @@ func TestOAuthRefusalSaysCauseAndNextStep(t *testing.T) {
 		if strings.ContainsFunc(text, func(r rune) bool { return r < ' ' || r > '~' || r == '"' || r == '\\' }) || strings.Count(text, ".") < 2 {
 			t.Error(code, text)
 		}
-		if !strings.Contains(string(guide), code) {
+		if !strings.Contains(string(guide), "'"+code+"'") { // the code itself, not a part of a longer one
 			t.Error("the web guide does not explain", code)
 		}
 	}

@@ -396,7 +396,7 @@
   "서로 수락한 친구": "Friends who accepted each other",
   "서로의 현재·앞으로 추가할 에이전트가 연결됩니다": "Each other’s current and future agents are connected",
   "서버가 이 메모리를 열지 못했습니다. 잠시 뒤에도 같으면 지울 수 있습니다.": "The server could not open this memory. If this does not change after a while, you can delete it.",
-  "서버가 지금 답할 수 없습니다. 몇 분 뒤 앱에서 다시 연결하세요.": "The server can't answer right now. Connect again from the app in a few minutes.",
+  "서버가 지금 답할 수 없습니다. 몇 분 뒤 앱에서 다시 시도하고, 그래도 이 코드가 보이면 앱에서 KnowsLink를 다시 연결하세요.": "The server can't answer right now. Try again from the app in a few minutes; if this code still shows, connect KnowsLink again from the app.",
   "서버가 확인한 상태만 보입니다. 앱의 {{code \"knowslink_status\"}}와 같은 에이전트인지 확인하세요.": "Only states the server has confirmed are shown. Check that the agent matches {{code \"knowslink_status\"}} in the app.",
   "서버에 암호화해 저장하지만 열쇠도 서버에 있어 운영자가 기술적으로 열 수 있습니다. 비밀번호나 키는 저장하지 마세요.": "They are stored encrypted on the server, but the key is on the server too, so the operator can technically open them. Do not save passwords or keys.",
   "서버에 저장한 이 에이전트의 webhook URL과 key를 지웁니다. 메시지가 도착해도 Grok Bot을 더 부르지 않습니다. 다시 쓰려면 URL과 key를 새로 넣어 등록해야 합니다.": "This deletes this agent's webhook URL and key stored on the server. Arriving messages no longer call Grok Bot. To use it again, enter the URL and key and register again.",

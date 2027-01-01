@@ -474,7 +474,7 @@ var enMember = map[string]string{
 	"앱이 보낸 등록 정보를 이 서버가 받을 수 없습니다. 앱을 최신 버전으로 올리고, KnowsLink를 지운 뒤 위 순서대로 다시 추가하세요.":                                                                                                   "This server can't accept the registration the app sent. Update the app, remove KnowsLink, then add it again with the steps above.",
 	"앱이 알려 준 주소로는 로그인 결과를 돌려줄 수 없습니다. 앱을 최신 버전으로 올려 다시 연결하고, 그래도 안 되면 이 안내에 있는 다른 클라이언트를 쓰세요.":                                                                                         "This server can't send the sign-in back to the address the app gave. Update the app and connect again. If it still fails, use another client in this guide.",
 	"앱이 보낸 로그인 요청을 이 서버가 읽을 수 없습니다. 앱을 최신 버전으로 올린 뒤 KnowsLink를 다시 연결하세요.":                                                                                                              "This server can't read the sign-in request the app sent. Update the app, then connect KnowsLink again.",
-	"서버가 지금 답할 수 없습니다. 몇 분 뒤 앱에서 다시 연결하세요.":                                                                                                                                            "The server can't answer right now. Connect again from the app in a few minutes.",
+	"서버가 지금 답할 수 없습니다. 몇 분 뒤 앱에서 다시 시도하고, 그래도 이 코드가 보이면 앱에서 KnowsLink를 다시 연결하세요.":                                                                                                      "The server can't answer right now. Try again from the app in a few minutes; if this code still shows, connect KnowsLink again from the app.",
 	"내 친구":           "My friend",
 	"내 AI 에이전트":      "My AI agent",
 	"친구의 AI 에이전트":    "Friend's AI agent",
