@@ -475,6 +475,8 @@ var oauthNext = map[string]string{
 	"invalid_request":         "This server cannot read the sign-in request this app sent. Update the app, then connect KnowsLink again.",
 	"invalid_grant":           "This sign-in is no longer valid: it expired, was already used, or the connection was ended or replaced. Sign in to KnowsLink again from the app.",
 	"temporarily_unavailable": "KnowsLink cannot answer right now. Wait a few minutes, then connect again from the app.",
+	// Admission could not reach the store (admissionFailed), so the endpoint never ran and a sign-in code stays unused.
+	"unavailable": "KnowsLink cannot answer right now, so this request was not handled. Wait a few minutes, then try again; if the app still shows this, connect KnowsLink again from the app.",
 }
 
 func oauthRefused(w http.ResponseWriter, status int, code string) {
@@ -707,8 +709,11 @@ func (s *Service) remoteConsent(w http.ResponseWriter, r *http.Request) {
 			return view, nil
 		}
 		code, e := st.approveRemote(a, name, reattach, session.Verified, now)
-		if _, refused := e.(agentRefused); refused {
+		if r, refused := e.(agentRefused); refused {
 			view["AgentName"], view["Problem"] = name, safeProblem(e)
+			if r.Code == "capacity" && reattach != "" { // waiting never frees a key record
+				view["Problem"] = reattachFullRemote
+			}
 			return view, nil
 		}
 		if e != nil {

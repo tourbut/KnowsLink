@@ -290,7 +290,7 @@ func (s *Service) boundedHTTP(next http.Handler) http.Handler {
 				return
 			}
 			if strings.HasPrefix(r.URL.Path, "/v1/") {
-				rateLimited(w, retry)
+				rateLimited(w, r, retry)
 			} else {
 				refused(w, "요청 제한", refusal{status: 429, problem: limited(retry)})
 			}
@@ -332,10 +332,24 @@ func (s *Service) boundedHTTP(next http.Handler) http.Handler {
 
 // rateLimited gives every JSON API the same actual retry instant, rounded up to the whole second both formats carry
 // so a client retrying at it is not refused (and counted) again.
-func rateLimited(w http.ResponseWriter, retry time.Time) {
+func rateLimited(w http.ResponseWriter, r *http.Request, retry time.Time) {
 	retry = retry.Add(time.Second - 1).Truncate(time.Second)
 	w.Header().Set("Retry-After", retry.Format(http.TimeFormat))
-	writeJSON(w, 429, map[string]string{"error": "rate_limited", "retry_at": retry.Format(time.RFC3339)})
+	writeJSON(w, 429, admissionBody(r, map[string]string{"error": "rate_limited", "retry_at": retry.Format(time.RFC3339)}))
+}
+
+// admissionBody adds the cause and next step to a refusal admission gives a connecting app before any handler runs:
+// /v1/connect/ in both languages, and the OAuth sign-in endpoints in ASCII (oauthNext). Authorize keeps its JSON (D204)
+// and every other address keeps its own.
+func admissionBody(r *http.Request, v map[string]string) map[string]string {
+	p := r.URL.Path
+	if strings.HasPrefix(p, "/v1/connect/") {
+		return connectBody(v)
+	}
+	if next := oauthNext[v["error"]]; next != "" && (p == "/remote/oauth/register" || p == "/remote/oauth/token" || strings.HasPrefix(p, "/.well-known/oauth-")) {
+		v["error_description"] = next
+	}
+	return v
 }
 
 // storeStopped is why a person's screen did not open when admission could not reach the state store, and what to do next.
@@ -353,8 +367,10 @@ func (s *Service) admissionFailed(w http.ResponseWriter, r *http.Request, api bo
 	p := r.URL.Path
 	browser := p == "/remote/oauth/authorize" && strings.Contains(r.Header.Get("Accept"), "text/html")
 	switch {
-	case api || !(webAPIPath(p) || browser || p == "/auth/google/callback" || p == "/privacy" || p == "/terms"):
+	case api:
 		respond(w, nil, err)
+	case !(webAPIPath(p) || browser || p == "/auth/google/callback" || p == "/privacy" || p == "/terms"):
+		writeJSON(w, statusFor(err), admissionBody(r, errorBody(err)))
 	case r.Method == "POST" && p == "/auth/google":
 		s.googleStartFailed(w, r, false, err) // a device or remote connection keeps the next step its login page names
 	default:
@@ -368,7 +384,7 @@ func capacityResponse(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, "/v1/") || strings.HasPrefix(r.URL.Path, "/files/") {
-		writeJSON(w, 429, map[string]string{"error": "capacity", "retry_at": time.Now().Add(time.Second).UTC().Format(time.RFC3339)})
+		writeJSON(w, 429, admissionBody(r, map[string]string{"error": "capacity", "retry_at": time.Now().Add(time.Second).UTC().Format(time.RFC3339)}))
 		return
 	}
 	refused(w, "요청 대기", refusal{status: 429, problem: "동시 처리 한도에 도달했습니다. 1초 뒤 수동으로 다시 시도하세요. 성공 처리되지 않았습니다."})

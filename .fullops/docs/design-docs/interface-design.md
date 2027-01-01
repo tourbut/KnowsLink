@@ -250,7 +250,7 @@ Rust `/mcp`만 [Skills extension](https://modelcontextprotocol.io/extensions/ski
 | POST `/v1/connect/start` | 선택 필드 `host`(`claude`·`codex`·`grok`)를 받는다. 기본 이름 계산에만 쓴다. 다른 값은 무시한다 | 이전 relay는 모르는 필드를 422 `invalid_schema`로 거절하므로 클라이언트는 호스트를 알 때만 보낸다 |
 | POST `/v1/connect/poll` | `approved`의 `agent`는 예약 ID다. Agent는 complete 때 생긴다. 동의가 L-03·L-04로 거절된 시도는 아래 오류를 돌려준다 | 기존 `requested`·`prepared`·`approved` 형식 유지 |
 | POST `/v1/connect/complete` | 동의를 받은 device 시도는 기한 + 24시간까지 완료할 수 있다(F-07 복구). 완료 때 Agent를 만든다 | 같은 PoP·client 검사 |
-| 새 오류 | `agent_rate`: HTTP 429, `{"error":"agent_rate","retry_at":"<RFC3339>"}`. `service_capacity`: HTTP 409, `{"error":"service_capacity"}` | `/v1/agents`, poll, complete, 웹 생성·동의, Dots 동의에 같은 판정 |
+| 새 오류 | `agent_rate`: HTTP 429, `{"error":"agent_rate","retry_at":"<RFC3339>"}`. `service_capacity`: HTTP 409, `{"error":"service_capacity"}`. poll·complete(`/v1/connect/*`)의 답에는 까닭과 다음 할 일을 담은 `error_description`(영어 다음 한국어)이 더 붙는다(SCORE-BOOST-021) | `/v1/agents`, poll, complete, 웹 생성·동의, Dots 동의에 같은 판정 |
 | GET `/v1/contacts/{agent}` | 자기 agent도 조회한다. 응답에 `short`(구분값)를 더했다. 이름 없는 agent의 `name`은 `이름 없는 에이전트 (<short>)`다 | 남의 agent는 친구 권한이 있어야 한다. 이메일·키·credential 없음 |
 | GET `/connect/{id}` | 시작한 회원이 로그인해 있으면 완료·동의 완료·만료·취소 화면을 보인다(W-01). 거절된 시도는 거절 문구 | 다른 회원·로그아웃은 기존 401·403 문구 |
 | POST `/home/attempt-remove` | `connection`: 키 없는 자기 device 시도를 지운다 | 정리 budget, 동일 Origin·세션. 남의 시도·소비된 시도는 403 |
@@ -522,7 +522,7 @@ MCP `knowslink_test_send` 입력은 `{text,idempotency_key}`다. recipient·URL�
 
 ### SAR-PUBLIC-AGENTS-001-DEV-FIX 보존 상한과 rate 응답
 
-- `/v1/connect/*`의 429는 `/v1/*` rate와 같은 응답이다. body는 `{"error":"rate_limited","retry_at":"<RFC3339 UTC>"}`이다. `Retry-After`는 같은 시각의 HTTP-date다. 두 값은 실제 재시도 가능 시각을 초 단위로 올림한 값이다. 이전의 고정 60초 header와 retry_at 없는 body는 제거했다.
+- `/v1/connect/*`의 429는 `/v1/*` rate와 같은 응답이다. body는 `{"error":"rate_limited","retry_at":"<RFC3339 UTC>"}`이다. `Retry-After`는 같은 시각의 HTTP-date다. 두 값은 실제 재시도 가능 시각을 초 단위로 올림한 값이다. 이전의 고정 60초 header와 retry_at 없는 body는 제거했다. `/v1/connect/*`에서만 이 429와 입장 429 `capacity`, 입장 503 `unavailable`에 `error_description`(영어 다음 한국어)이 더 붙는다. OAuth 등록·토큰·`/.well-known/oauth-*`의 입장 503 `unavailable`에는 ASCII `error_description`이 붙는다(SCORE-BOOST-021).
 - 회원 세션 경로는 무효 세션 요청도 source IP 익명 budget 30/60s에 집계한다. 대상은 `GET /home`, `GET /home/connections/{id}`, `POST /auth/reauth`, `POST /auth/logout`, `POST /auth/logout-all`과 기존 회원 POST다. 무효 세션 GET은 기존처럼 `/?n=expired`로 303 이동한다. budget을 넘으면 429와 재시도 시각을 표시한다.
 - agent 생성과 키 연결은 기술 보존 상한도 검사한다. owner당 agent 기록(활성+철회) 10개, agent당 키 기록(활성+철회) 20개다. 상한이면 `POST /home/agents`·`/home/connect`·`/v1/connect/complete`·합성 `/v1/agents`·`/v1/keys`가 409 `capacity`다. 철회 요청은 기록을 늘리지 않으므로 상한에서도 허용한다.
 - 철회 agent는 철회 시각부터 24h 뒤 키·관계와 함께 삭제된다. 그 뒤 홈 목록과 관계 목록에서 사라진다. 삭제된 agent·pair를 가리키는 옛 화면 요청은 403이다.
