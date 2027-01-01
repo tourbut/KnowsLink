@@ -142,7 +142,7 @@ make build
 | `make verify-mvp` | 고유 Compose DB·실제 HTTP·서명·claim 경합·TS/Go 왕복·integration |
 | `make verify-grok-plugin` | 임시 HOME의 Grok CLI 설치·doctor. 실제 Bot 앱 등록 증거가 아님 |
 | integration build tag | 실제 격리 Postgres·`TEST_SYNTHETIC_DATABASE=1`·`TEST_DATABASE_URL` 필요. 누락하면 실패 |
-| `integration browser` tags | 해당 consent 브라우저 검사에 `TEST_BROWSER` 필요 |
+| `integration browser` tags | 실제 Chromium으로 원격 consent와 빌드한 React 앱(`web/dist`)의 글 이스케이프·철회 펼침을 본다. `TEST_BROWSER`와 `web/dist`가 없으면 실패. `make verify-mvp`가 `web/dist`를 빌드하고 Chromium을 찾아(`TEST_BROWSER`, PATH의 `chromium`·`google-chrome`, Windows의 Chrome·Edge) 함께 돌린다 |
 
 격리 통과·실제 Grok/Dots 대화·독립 QA·사람의 직접 화면 수락은 서로 다른 근거다.
 본문·키·쿠키·callback secret을 테스트 로그로 복사하지 않는다.
