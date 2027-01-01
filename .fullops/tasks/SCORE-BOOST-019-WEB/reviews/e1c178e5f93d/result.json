@@ -1,0 +1,82 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-019-WEB",
+  "base": "97c9146dad9ab5fd88c9dcabc93bf0c3b3a362e0",
+  "head": "e1c178e5f93dbd9d7dfd8602a421e93f40d61881",
+  "reviewer_session": null,
+  "implementer_session": "df346f26-4b99-41a1-873a-c6bae7110939",
+  "snapshot_path": "D:/workspace/.fullops-review-23490ca4",
+  "snapshot_head": "e1c178e5f93dbd9d7dfd8602a421e93f40d61881",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-019-WEB/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-019-WEB/web.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/testdata/webui_browser.mjs",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/webui_browser_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/app-text.js",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/app.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/pages/agents.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "web/src/app.jsx",
+      "line_start": 155,
+      "line_end": 155,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] 첫 화면 해시 초점이 입력 칸을 가리키는 해시에도 걸린다. 새로 연 /home/friends#friend-code는 INPUT#friend-code, /home/receipts#receipt-id는 INPUT#receipt-id에 초점이 간다(실제 Chromium으로 잼). 서버가 이 두 해시로 보내는 곳은 없고(리디렉트는 #receipt-form·#my-code·#security 등으로 폼·div·Section이라 초점 없음 또는 의도된 자리), 앱 안 이동은 전부터 같게 초점을 옮겼으므로 새로 고침·붙여 넣은 주소에서만 달라진다. 스크롤은 preventScroll이라 20개 주소 모두 그대로였고 없는 해시·깨진 해시(#%E0)는 main으로 간다. 병합을 막지 않는다. 좁히려면 입력 요소일 때 첫 화면에서는 건너뛴다(후속 후보)."
+    },
+    {
+      "path": "internal/relay/webui_browser_integration_test.go",
+      "line_start": 111,
+      "line_end": 115,
+      "severity": "low",
+      "resolved": false,
+      "content": "[시험] 글을 글자로 보이는지(injected·ran·csp) 보는 검사는 철회 칸을 펼치기 전 기록에만 걸린다. 018 판은 돌아온 화면(page 4)에서 철회 칸이 펼쳐진 채로 이 검사를 받았는데, 이제 닫힌 칸의 내용은 DOM에 없고(form 없음을 잼) 펼친 뒤(page.opened)는 innerText만 모아 injected·ran을 다시 보지 않는다. 펼친 칸에 새로 나오는 이름은 aria 속성뿐이라 위험은 작다. 드라이버가 open 뒤에도 injected·ran을 한 번 더 모으면 된다(후속 후보). 기다림 글을 nameB로 바꾼 것은 오히려 돌아온 두 화면에서도 스크립트 이름이 글자로 보이는지를 보게 되어 느슨해지지 않았다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-019-WEB/qa/report.md",
+      "line_start": 13,
+      "line_end": 13,
+      "severity": "low",
+      "resolved": false,
+      "content": "[nit] 누름 셈에 자동 리디렉트인 \"돌아옴\"을 한 번으로 넣어 앞뒤 6번으로 적었다. 사람의 누름만 세면 195b9583(이름·연결 관리, 철회 칸, 로그인 다시 확인, Google, 철회)과 이 판(철회 칸, 로그인 다시 확인, Google, 철회 칸, 철회) 모두 5번이다. 늘지 않았고 6번 이하라는 결론은 같다. 이미 5분 안에 로그인한 세션은 3번에서 2번으로 준다."
+    }
+  ]
+}
