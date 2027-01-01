@@ -1,0 +1,168 @@
+{
+ "version": "84cf6059",
+ "window": "2026-10-03 ~ 2027-01-01",
+ "metrics": {
+  "1a": {
+   "value": 0.4,
+   "n": 5,
+   "text": "안내한 5곳(Claude Code, Claude 웹·데스크톱, ChatGPT, Grok, Codex) 가운데 2곳. '그 밖의 클라이언트'까지 세어 2/6이어도 같은 단계",
+   "evidence": "web/src/mcp-guide.jsx clients; kl-realaccount-evidence.md(Claude Code 1건 보내고 1건 받음); .fullops/tasks/SAR-ORCA-BOT-002-DEV/dev.r0.md:33(Grok 원격 커넥터 운영 왕복 세 번)",
+   "low": 0,
+   "high": 50,
+   "wait": "사람: Claude 웹·데스크톱, ChatGPT, Codex 실계정 로그인과 첫 메시지"
+  },
+  "1b": {
+   "step": 50,
+   "text": "14번: 1 복사 단추, 2 터미널로 옮기기, 3 붙여넣기, 4 Enter, 5 Google 계정 고르기, 6 Google 계속, 7 내 이름, 8 친구 코드, 9 동의란, 10 이 설치 연결 승인, 11 터미널로 옮기기, 12 신뢰 창 ↓, 13 신뢰 창 Enter, 14 선택지 2번 키. 안내에 빠진 행동 0. 기본이 아닌 default 모드라면 도구 허락 2번을 더해 16번(25%)이지만 정해진 길은 하나이고 안내가 기본은 auto라 적어 넣지 않았다",
+   "evidence": "web/src/mcp-guide.jsx clients·after·firstMessage; web/src/pages/connect.jsx Remote·FriendAsk·useGoogleOnce",
+   "low": 25,
+   "high": 50
+  },
+  "1c": {
+   "step": 100,
+   "n": 20,
+   "text": "20개 중 20개",
+   "evidence": "internal/relay/remote_auth.go oauthNext·authorizeNext·consentRefused; device.go connectNext; member_agents.go safeProblem; adapters/src/reasons.ts TEXT(agent_rate, service_capacity)",
+   "low": 75,
+   "high": 100
+  },
+  "2a": {
+   "step": 100,
+   "n": 20,
+   "text": "20개 중 20개, 실제 Postgres·Redis로 6개 이상",
+   "evidence": "internal/relay: TestReadTextComesOnceAcrossRedisRestart, TestPostgresSafety, TestConcurrentPullsTakeEachMessageOnce, TestReplyAtTheDeadline, TestEndedRelationDropsWaitingText, TestSharedMessageCapacityHTTP, TestRedisRestartRevivesOnlyWhatLives, TestFailedSaveIsNeverSent, TestTwoRelaysKeepEachOthersTexts, TestTakeoverKeepsUnacknowledgedTexts, TestPublicMessageHTTPBoundaries, TestRemoteReceiveTakesAllWaiting, TestUnverifiableTextBlocksNoOther, TestRemoteSenderNamesAndSendByName, TestPublicTextRoundtripAndCurrentAuth",
+   "low": 75,
+   "high": 100
+  },
+  "2b": {
+   "step": 50,
+   "n": 71,
+   "text": "4건: 7086cf4c, d8bd9c98(Redis 재시작·이어 쓰기·검증 실패에서 글 유실과 중복), 92551f21(Redis 재시작 때 지운 사본을 볼 틈), bcb1dd66(받은 글 유실). 도착 알림만 고친 097a37df, 0ffa67af, 39357373, df1a811b까지 세면 8건(25%)이지만 지표 이름이 메시지의 유실·중복·만료라 세지 않았다",
+   "evidence": "git log --since='90 days ago' 84cf6059 -- 다섯 파일, 커밋마다 diff",
+   "low": 25,
+   "high": 50
+  },
+  "3a": {
+   "step": 100,
+   "n": 23,
+   "text": "23개 중 23개(도구 10개 × 2 + 인자 없는 도구 3개 × 1)",
+   "evidence": "internal/relay/remote_refusal.go remoteNext; remote_tools.go remotePeer·nothingRemoved; TestRemoteRefusalSaysWhatToDoNext, TestRefusalNamesTheConfiguredLimit",
+   "low": 75,
+   "high": 100
+  },
+  "3b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24",
+   "evidence": "how의 명령 출력 24 24 1.0"
+  },
+  "3c": {
+   "value": 14416,
+   "n": 13,
+   "text": "14416바이트, 도구 13개",
+   "evidence": "wc -c < mcp/testdata/catalog.json"
+  },
+  "4a": {
+   "step": 100,
+   "n": 20,
+   "text": "20칸 중 20칸, 새 자리 없음",
+   "evidence": "internal/relay/remote_tools.go, files.go, memory.go; TestNamesOfOthersAreMarkedUntrusted",
+   "low": 75,
+   "high": 100
+  },
+  "4b": {
+   "step": 100,
+   "n": 20,
+   "text": "20개 중 20개, 실제 HTTP 13개",
+   "evidence": "internal/relay/authz_http_integration_test.go, public_messages_integration_test.go, files_integration_test.go, foreign_revoke_integration_test.go, TestWebUIBrowserKeepsTextAsText, TestReattachRefusals, TestApprovalSummaryBoundaries",
+   "low": 75,
+   "high": 100
+  },
+  "4c": {
+   "step": 100,
+   "n": 47,
+   "text": "npm audit web 0건(13개), adapters 0건(15개), govulncheck 0건(모듈 19개). mcp는 cargo audit이 없어 모름",
+   "evidence": "npm audit --omit=dev --json; go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./... (Go 1.27.5)",
+   "low": 50,
+   "high": 100
+  },
+  "5a": {
+   "step": 100,
+   "n": 20,
+   "text": "20개 중 20개, 실제 Postgres",
+   "evidence": "internal/relay/memory_integration_test.go, memory_loss_integration_test.go",
+   "low": 75,
+   "high": 100
+  },
+  "5b": {
+   "step": 75,
+   "n": 20,
+   "text": "20개 중 19개. 15(Redis가 비워진 뒤 남은 바이트)는 시험이 Redis를 비우지 않고 파일 기록만 지워 두 가지로 읽히므로 낮은 쪽으로 뺐다(넣으면 20개, 100%)",
+   "evidence": "internal/relay/files_integration_test.go:382-390; file_loss_integration_test.go",
+   "low": 75,
+   "high": 100
+  },
+  "6a": {
+   "value": 1.0,
+   "n": 26,
+   "text": "26/26",
+   "evidence": "how의 명령 출력 26 26 1.0"
+  },
+  "6b": {
+   "step": 100,
+   "n": 20,
+   "text": "20개 중 0개 틀림(README.en.md:14-46)",
+   "evidence": "화면 이름은 web/src/i18n/dict.json, 동작은 internal/relay와 대조",
+   "low": 75,
+   "high": 100
+  },
+  "7a": {
+   "value": 0,
+   "n": 20,
+   "text": "운영 SHA 84cf6059 뒤 제품 커밋 0줄",
+   "evidence": ".fullops/docs/operations/ops-guide.md:20; git log 84cf6059..main -- internal cmd db mcp web; 공개 주소의 웹 파일 47개 이름이 이 빌드와 같고 모두 200"
+  },
+  "8a": {
+   "step": 100,
+   "n": 20,
+   "text": "20가지 중 20가지. 1:2 2:3 3:2 4:2 5:2 6:3 7:4 8:2 9:1 10:3 11:2 12:3 13:3 14:2 15:4 16:5 17:4 18:5 19:5 20:5",
+   "evidence": "web/src/pages/home.jsx, talk.jsx, agents.jsx, memory.jsx; internal/relay/google.go googleCallback(저절로 돌아옴)",
+   "low": 75,
+   "high": 100
+  },
+  "8b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24, low44 0, 단추 160개",
+   "evidence": "scripts/rsi_score_ux.mjs 한 번"
+  },
+  "8c": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24",
+   "evidence": "scripts/rsi_score_ux.mjs 한 번"
+  },
+  "8d": {
+   "step": 100,
+   "n": 20,
+   "text": "20가지 중 20가지(한국어·영어)",
+   "evidence": "web/src/pages/home.jsx, talk.jsx, memory.jsx, app.jsx; internal/relay/human.go nameRefusal, human_messages.go sendProblem, http.go gateError, member.go notices; web/src/i18n/dict.json",
+   "low": 75,
+   "high": 100
+  },
+  "8e": {
+   "step": 100,
+   "n": 20,
+   "text": "20칸 중 20칸",
+   "evidence": "web/src/pages/agents.jsx, talk.jsx, memory.jsx, connect.jsx Reattach",
+   "low": 75,
+   "high": 100
+  },
+  "8f": {
+   "value": 2148,
+   "n": 20,
+   "text": "p75 2148ms(홈 1936-1984, 첫 화면 2108-2192). 문턱 2500의 5% 밖이라 한 번",
+   "evidence": "scripts/rsi_score_ux.mjs 한 번"
+  }
+ }
+}
