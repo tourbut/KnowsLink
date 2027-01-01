@@ -82,8 +82,12 @@ func TestDeviceGoogleConnection(t *testing.T) {
 		if agent, err := st.principal(credential, "agent"); err != nil || agent != c.Agent {
 			t.Fatal("wrong credential scope")
 		}
-		if _, err := st.completeConnection(token, supportedClient, proof, now); err == nil {
-			t.Fatal("completion replay")
+		// A completion whose answer was lost and is sent again is refused, the saved key stays, and the text does not deny it.
+		kid := st.Connections[hashToken(token)].Kid
+		if _, err := st.completeConnection(token, supportedClient, proof, now); err == nil || err.Error() != "invalid_auth" || st.Agents[c.Agent].Keys[kid] == nil {
+			t.Fatal("completion replay", err)
+		} else if text := connectNext["invalid_auth"]; strings.Contains(text, "not saved") || strings.Contains(text, "no key") || strings.Contains(text, "저장하지") || !strings.Contains(text, "new link") || !strings.Contains(text, "새 링크") {
+			t.Fatal("replay text", text)
 		}
 		if st.finishGoogleLogin(attempt, "same-subject", "same@example.test", now).Problem == "" {
 			t.Fatal("login replay reopened consumed request")

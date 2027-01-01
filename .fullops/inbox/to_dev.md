@@ -45,10 +45,10 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 드러나는 것 표와 세 코드의 글, 시험
-- [ ] 로컬 앱이 그 글을 보이기와 시험(`adapters/src/reasons.ts`, `failure-reasons.test.ts`)
-- [ ] 알림이 못 간 파일의 시험
-- [ ] 새 시험마다 고치기 전 코드에서 실패하는지(파일 시험은 망가뜨려서) 확인해 보고서에 적는다
+- [x] 드러나는 것 표와 세 코드의 글, 시험
+- [x] 로컬 앱이 그 글을 보이기와 시험(`adapters/src/reasons.ts`, `failure-reasons.test.ts`)
+- [x] 알림이 못 간 파일의 시험
+- [x] 새 시험마다 고치기 전 코드에서 실패하는지(파일 시험은 망가뜨려서) 확인해 보고서에 적는다
 - 이 과제가 맡는 것: `internal/relay`의 제품 코드와 시험, `adapters/src/`, 걸리는 문서. 건드리지 않는 자리: `web/`, `internal/relay/*browser*`, `internal/relay/testdata/*browser*`(SCORE-BOOST-019-WEB이 맡는다)
 
 ## 완료 기준과 검증
