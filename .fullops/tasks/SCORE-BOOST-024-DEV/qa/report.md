@@ -20,9 +20,11 @@ summary: 연결 거절의 호출 자리를 지키는 시험과 로컬 앱 시각
 
 ## 검증
 
-- `failure-reasons.test`에 소수 초(보임), `1`·`-05:00`(안 보임), `capacity`(안 보임) 경우를 더했다. 고치기 전 `core.ts`로 빌드하면 실패, 고친 뒤 통과.
-- 326행을 `respond(w, nil, readErr)`로 바꾸면 통합 시험이 `422 {"error":"invalid_json"}`로 실패하고, 되돌리면 통과(`integration-reverted.txt`, `integration.txt`).
-- `go test ./internal/relay` ok, `npm test --prefix adapters` 30개 통과(`relay-unit.txt`, `adapters-test.txt`).
+- `node dist/failure-reasons.test.js`(고치기 전 core.ts) → AssertionError로 실패. 소수 초(보임), `1`·`-05:00`·`capacity`(안 보임) 경우를 더했다.
+- `node dist/failure-reasons.test.js`(고친 뒤) → PASS
+- `go test -tags integration -run 'TestConnectRefusalRecoveryHTTP$' ./internal/relay`(326행을 `respond`로) → FAIL `422 {"error":"invalid_json"}`; 되돌린 뒤 → ok
+- `go test ./internal/relay` → ok; `npm test --prefix adapters` → all 30 test files passed
+- `fullops lint --from e07065e7` → 통과(ERROR 0, WARNING 1: core.ts 412줄, 전부터 300 초과)
 - 증거 폴더: `D:/workspace/KnowsLink/.devtools/score-boost-024-dev/`. 컨테이너 `kl-score-boost-024-dev-pg`·`-redis`는 `docker rm -f -v`로, 받은 `redis:7-alpine`은 지웠다.
 
 ## 남은 일
