@@ -1,0 +1,179 @@
+{
+ "version": "195b9583",
+ "window": "2026-10-03~2027-01-01",
+ "metrics": {
+  "1a": {
+   "value": 0.3333,
+   "n": 6,
+   "low": 0,
+   "high": 50,
+   "text": "안내한 원격 호스트 6곳(claude, claude-app, chatgpt, grok, codex, other) 가운데 Claude Code와 Grok 2곳. other를 빼면 2/5=0.4로 단계는 같다",
+   "evidence": "web/src/mcp-guide.jsx:30-60; kl-realaccount-evidence.md(Claude Code 1건 보내고 1건 받아 ack); SAR-ORCA-BOT-001-OPS/qa/report.md:14,24,152,158,187(원격 Grok Bot이 decision을 받고 답함)"
+  },
+  "1b": {
+   "step": 25,
+   "low": 25,
+   "high": 50,
+   "text": "14개 또는 17개. 14: 복사, 터미널로, 붙여넣기, Enter, Google 계정, Google 계속, 내 이름, 친구 코드, 동의란, 승인, 터미널로, 아래 화살표, Enter, 2. 친구 코드를 다른 앱에서 가져오는 앱 옮기기, 복사, 돌아오기 3개를 세면 17. 기준표가 어느 쪽인지 정하지 않아 낮은 쪽",
+   "evidence": "web/src/mcp-guide.jsx:22,29,52-67; internal/relay/member_pages.go:32, google.go:298(저절로 넘어감); Claude Code 문서 permission-modes(2.1.283부터 auto가 기본)"
+  },
+  "1c": {
+   "step": 75,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "17/20. capacity, invalid_auth, sender_not_allowed가 연결 도중 /v1/connect/prepare·complete에서 error_description 없이 JSON으로만 나간다. 화면 글만 보면 20/20이지만 한 코드의 모든 자리가 그래야 1이라 낮은 쪽",
+   "evidence": "internal/relay/device.go:129-153(connectNext에 invalid_signature, key_exists만), connections.go:217,231,238,248,272,291; 화면 글 remote_refusal.go, member_agents.go"
+  },
+  "2a": {
+   "step": 100,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "20/20. 실제 Postgres·Redis로 도는 것 15개",
+   "evidence": "internal/relay/1 TestPostgresSafety/auth_first, TestRedisRestartLosesNoTruth; 2 TestRemoteGoogleBindingAndSignedInbox; 3·14 TestPostgresSafety/last_lease; 4 TestConcurrentPullsTakeEachMessageOnce; 5 TestPublicTextTTLAndLeaseFailures, TestPostgresSafety/unpair; 6 TestReplyAtTheDeadline; 7 TestEndedRelationDropsWaitingText; 8 TestFullQueueRefusalNamesUnreadMessages, TestOwnerQueueLimit; 9 TestRedisRestartLosesNoTruth, TestReadTextComesOnceAcrossRedisRestart; 10 TestMessagesLiveOnlyInRedis; 11 TestFailedSaveIsNeverSent; 12 TestTwoRelaysKeepEachOthersTexts; 13 TestTakeoverKeepsUnacknowledgedTexts; 15 TestRotateInstallsEndsOldKeyOnly, TestInstallKeysReplacedInStore; 16 TestRemoteReceiveTakesAllWaiting, TestConcurrentReceivesLoseNothing; 17 TestUnverifiableTextBlocksNoOther; 18 TestPostgresSafety/unpair(max_attempts); 19 TestRemoteSenderNamesAndSendByName; 20 TestPostgresSafety/auth_first(409)"
+  },
+  "2b": {
+   "step": 50,
+   "low": 25,
+   "high": 75,
+   "text": "3건. 커밋으로 세면 3, 결함으로 세면 5로 단계가 같다. 도착 신호만 고친 6건(df1a811b, 05554d04, 39357373, 0ffa67af, 8aa6ed80, 097a37df)은 글이 남아 있어 세지 않았고 세면 9건",
+   "evidence": "bcb1dd66(정리가 실패하면 받은 글 본문을 잃음), d8bd9c98(이어 쓰기 유실, Redis 재시작 뒤 중복, 검증 실패 글이 뒤를 막음), 7086cf4c(Redis 재시작 때 기다리던 글 유실)"
+  },
+  "3a": {
+   "value": 1.0,
+   "n": 23,
+   "low": 75,
+   "high": 100,
+   "text": "인자 있는 도구 10개의 틀린 부름 2가지씩과 인자 없는 도구 3개, 23/23",
+   "evidence": "internal/relay/remote_refusal.go remoteNext, remote_tools.go, files.go fileNameProblem, mcp/testdata/catalog.json"
+  },
+  "3b": {
+   "value": 1.0,
+   "n": 24,
+   "low": 75,
+   "high": 100,
+   "text": "24 24 1.0",
+   "evidence": "how의 명령 출력(mcp/testdata/catalog.json)"
+  },
+  "3c": {
+   "value": 14416,
+   "n": 13,
+   "low": 50,
+   "high": 50,
+   "text": "14416바이트, 도구 13개",
+   "evidence": "wc -c mcp/testdata/catalog.json"
+  },
+  "4a": {
+   "value": 1.0,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "자리 10곳 x 표시 2가지, 20/20",
+   "evidence": "internal/relay/remote_tools.go, memory.go, files.go(untrusted, _meta com.knowslog/untrusted), mcp/testdata/catalog.json"
+  },
+  "4b": {
+   "step": 100,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "20/20. 실제 소켓 HTTP로 도는 것 12개 이상",
+   "evidence": "internal/relay/1·6 TestFileAccess; 2 TestHumanPostgres(제삼자 대화 403); 3 TestAuthzHTTPAckOfAnotherInbox; 4·5·7 TestMemoryToolsAndScopes; 8 TestAuthzHTTPTokenForAnotherAudience; 9 TestRemoteOrcaFormsUseOwnerGrant; 10 TestAuthzHTTPReplayedRefreshToken; 11 TestPublicTextRoundtripAndCurrentAuth, TestRotateInstallsEndsOldKeyOnly; 12 TestReattachRefusals; 13 TestRemoteGoogleBindingAndSignedInbox; 14 TestAuthzHTTPSpentCodeAndWrongPKCE; 15 TestAuthzHTTPCSRFApproval; 16 TestWebUIBrowserKeepsTextAsText; 17 TestApprovalSummaryBoundaries; 18 TestAuthzHTTPAcceptForeignFriendRequest; 19 TestOnlyTheOwnerRevokesAnAgent; 20 TestRemoteWebhookSignatureAndSSRF"
+  },
+  "4c": {
+   "step": 100,
+   "low": 50,
+   "high": 100,
+   "text": "adapters 0건, web 0건, Go 0건. mcp는 cargo audit이 없어 그 자리만 모름(how가 설치돼 있을 때만 더한다고 정함)",
+   "evidence": "npm audit --omit=dev --json(adapters, web), govulncheck 1.10.0 ./...(Go 1.27.5를 PATH 앞에)"
+  },
+  "5a": {
+   "step": 100,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "20/20, 모두 실제 Postgres",
+   "evidence": "internal/relay/1·2·3·4·5·6·7·8·19 TestMemoryLimitsAndUsage; 9 TestMemoryFailedSaveKeepsNothing; 10 TestMemoryConcurrentChangesKeepOneWhole; 11 TestMemoryDeleteDuringChange; 12 TestMemoryRefusedChangeKeepsTheOldText; 13 TestMemoryClearKeepsOtherAgent; 14 TestMemorySealing; 15·20 TestMemoryBytesSurviveARestart; 16 TestMemoryWebUnreadable; 17 TestMemoryPages; 18 TestMemoryToolsAndScopes"
+  },
+  "5b": {
+   "step": 100,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "20/20, 실제 HTTP",
+   "evidence": "internal/relay/1·7·20 TestFileRoundTrips; 2 TestFileUploadWithOtherBytes; 3 TestFileUploadCutOff; 4·18 TestFileAddressRefusalsAreFree; 5·8 TestFileAccess(8은 TestRedisRestartRevivesOnlyWhatLives도); 6 TestFileExpiresBeforeReceipt; 9·13 TestFileDownloadCutOff; 10 TestFileRecordSaveFails; 11 TestFileDiskFull; 12 TestFileCleanupBesideTransfers; 14 TestFileSurvivesARelayRestart; 15 TestFileLimitsAndExpiry; 16 TestFileAddressUsedTwiceAtOnce; 17 TestFileRoundTrips; 19 TestFileWaitingLimitKeepsEarlierFiles"
+  },
+  "6a": {
+   "value": 1.0,
+   "n": 26,
+   "low": 75,
+   "high": 100,
+   "text": "26 26 1.0",
+   "evidence": "how의 명령 출력"
+  },
+  "6b": {
+   "step": 100,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "20문장 가운데 틀린 것 0개",
+   "evidence": "README.en.md:14-44; identity.go:251, human.go:116, human_http.go:649(내 에이전트 연결 동의는 옛 회원만), i18n_en_*.go(화면 이름)"
+  },
+  "7a": {
+   "value": 0,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "운영 195b9583, 그 뒤 제품 커밋 0건",
+   "evidence": ".fullops/docs/operations/ops-guide.md:20; git log 195b9583..origin/main -- internal cmd db mcp web"
+  },
+  "8a": {
+   "step": 100,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "20/20. 누름 수 1:2 2:3 3:2 4:2 5:2 6:3 7:4 8:2 9:0 10:3 11:2 12:3 13:3 14:2 15:4 16:5 17:4 18:5 19:5 20:5",
+   "evidence": "web/src/pages/{home,talk,agents,memory}.jsx, internal/relay/member_pages.go:32; home-ko.png(390폭에 메뉴가 모두 보임)"
+  },
+  "8b": {
+   "value": 1.0,
+   "n": 24,
+   "low": 75,
+   "high": 100,
+   "text": "24/24, low44 0, 본문 단추 154개. 공개 주소도 첫 화면, /home, /privacy가 열리고 웹 파일 47개가 모두 200",
+   "evidence": "scripts/rsi_score_ux.mjs 마지막 줄; 새 프로필 Chrome으로 연 https://link.knowslog.com"
+  },
+  "8c": {
+   "value": 1.0,
+   "n": 24,
+   "low": 75,
+   "high": 100,
+   "text": "24/24, 막힌 화면 없음",
+   "evidence": "scripts/rsi_score_ux.mjs 마지막 줄"
+  },
+  "8d": {
+   "step": 100,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "20/20",
+   "evidence": "web/src/pages/{home,talk,agents,memory}.jsx, internal/relay/{member.go:20,71, memory_web.go:69, human_messages.go:76}, 영어 글 i18n_en_*.go·dict.json"
+  },
+  "8e": {
+   "step": 100,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "20/20칸",
+   "evidence": "web/src/pages/talk.jsx:303,373-386,1017-1046, agents.jsx:348,473,611, memory.jsx:92,154, connect.jsx(이어 쓰기 경고와 고르기)"
+  },
+  "8f": {
+   "value": 2064,
+   "n": 20,
+   "low": 75,
+   "high": 75,
+   "text": "p75 2064ms. 문턱 1800·2500의 5% 안이 아니라 한 번만 잼",
+   "evidence": "scripts/rsi_score_ux.mjs 마지막 줄"
+  }
+ }
+}
