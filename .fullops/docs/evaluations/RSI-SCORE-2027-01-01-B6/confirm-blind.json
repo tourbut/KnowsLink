@@ -1,0 +1,147 @@
+{
+ "version": "69f61ed0",
+ "window": "2026-10-03..2027-01-01",
+ "metrics": {
+  "1a": {
+   "value": 0.4,
+   "n": 5,
+   "text": "5곳 가운데 2곳(Claude Code, Grok)",
+   "evidence": "분모 web/src/mcp-guide.jsx clients 5곳. Claude Code: 실계정 증거 파일(2026-12-30 14:19 KST, 보냄 1, 받고 ack 1). Grok: .fullops/tasks/SAR-GROK-WAKE-DEPLOY-001-OPS/qa/report.md, SAR-ORCA-BOT-001-OPS/qa/report.md, SAR-ORCA-BOT-002-DEV/dev.r0.md:33. claude.ai 커넥터는 Claude Code 안에서만 불러 세지 않음",
+   "wait": "사람: 실계정으로 Claude 웹·데스크톱, ChatGPT, Codex 연결"
+  },
+  "1b": {
+   "step": 25,
+   "low": 25,
+   "high": 50,
+   "text": "자동 모드 14, 친구 코드를 가져오는 셋과 기본 모드의 도구 허용 둘까지 세면 16~19. 낮은 쪽",
+   "evidence": "web/src/mcp-guide.jsx, pages/connect.jsx: 1 복사 2 터미널로 3 붙여넣기 4 Enter 5 Google 계정 6 계속 7 내 이름 8 친구 코드 9 동의란 10 승인 11 터미널로 12 신뢰 창 ↓ 13 Enter 14 '2' + 메신저로, 코드 복사, 브라우저로 + knowslink_status 허용, knowslink_send 허용. 안내에 빠진 행동 없음"
+  },
+  "1c": {
+   "step": 75,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "20개 가운데 19개. unavailable이 동의 화면에서 까닭 없이 '일시적으로 처리할 수 없습니다'로만 보이는 자리가 있다",
+   "evidence": "web/src/view.js unavailable, internal/relay/http.go admissionFailed(503). 나머지 19개는 remote_refusal.go, remote_auth.go, human_http.go, connections.go, i18n_en_*.go"
+  },
+  "2a": {
+   "step": 100,
+   "n": 20,
+   "text": "20개 모두, 6개 넘게 실제 Postgres·Redis",
+   "evidence": "1 RemoteGoogleBindingAndSignedInbox 2 같음 3 PostgresSafety/last_lease_ack 4 ConcurrentPullsTakeEachMessageOnce 5 PublicTextTTLAndLeaseFailures 6 ReplyAtTheDeadline 7 EndedRelationDropsWaitingText 8 FullQueueRefusalNamesUnreadMessages 9 RedisRestartLosesNoTruth 10 MessagesLiveOnlyInRedis 11 FailedSaveIsNeverSent 12 TwoRelaysKeepEachOthersTexts 13 TakeoverKeepsUnacknowledgedTexts 14 PublicTextRoundtripAndCurrentAuth 15 RotateInstallsEndsOldKeyOnly 16 RemoteReceiveTakesAllWaiting 17 UnverifiableTextBlocksNoOther 18 PostgresSafety/max_attempts 19 RemoteSenderNamesAndSendByName 20 PublicTextRoundtripAndCurrentAuth"
+  },
+  "2b": {
+   "step": 25,
+   "n": 71,
+   "low": 25,
+   "high": 50,
+   "text": "글을 잃거나 되풀이한 것만 3건(50%), 도착 알림을 놓치거나 되풀이한 것까지 세면 9건(25%). 기준표가 알림만 다루는 routine_wake.go와 text_events.go도 보라고 해 낮은 쪽",
+   "evidence": "d8bd9c98 7086cf4c bcb1dd66 / 097a37df 8aa6ed80 0ffa67af 39357373 05554d04 df1a811b. 전달 기한을 늘린 eb031fe3 e48c4206 0bd377c1은 기능이라 세지 않음",
+   "wait": "시간: bcb1dd66은 2027-01-12, 나머지는 2027-03-30까지 창에서 빠진다"
+  },
+  "3a": {
+   "step": 100,
+   "n": 23,
+   "text": "23개 모두(인자 없는 도구 3개는 하나씩)",
+   "evidence": "internal/relay/remote_refusal.go remoteNext, remote_tools.go peer_not_found 후보와 nothing_removed, files.go fileNameProblem"
+  },
+  "3b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24",
+   "evidence": "기준표 명령, 69f61ed0 mcp/testdata/catalog.json"
+  },
+  "3c": {
+   "value": 14416,
+   "n": 13,
+   "text": "14416바이트, 도구 13개",
+   "evidence": "wc -c mcp/testdata/catalog.json"
+  },
+  "4a": {
+   "step": 100,
+   "n": 20,
+   "text": "10곳 20칸 모두. 새 자리 없음",
+   "evidence": "가: remote_tools.go:115-126. 나: remote_tools.go:88,92,287,378, memory.go:146, files.go:274,291. routine_wake.go와 text_events.go는 수만 준다"
+  },
+  "4b": {
+   "step": 100,
+   "n": 20,
+   "text": "20개 모두, 소켓 HTTP 11개 이상",
+   "evidence": "1 FileAccess(HTTP) 2 HumanConversationLifetimeReplayAndRevocation, ReceiptRecoveryHTTP 3 AuthzHTTPAckOfAnotherInbox(HTTP) 4·5 MemoryToolsAndScopes(HTTP) 6 FileAccess(HTTP) 7 MCPBlackboxAuthAndBoundary, MemoryToolsAndScopes(HTTP) 8 AuthzHTTPTokenForAnotherAudience(HTTP) 9 RemoteOrcaFormsUseOwnerGrant 10 AuthzHTTPReplayedRefreshToken(HTTP) 11 PublicTextRoundtripAndCurrentAuth, PublicMessageHTTPBoundaries 12 ReattachRefusals 13 RemoteGoogleBindingAndSignedInbox, GoogleRefusalDuringRemoteConnectHTTP 14 AuthzHTTPSpentCodeAndWrongPKCE(HTTP) 15 AuthzHTTPCSRFApproval(HTTP) 16 HumanPagesRenderAndEscape(대화 화면에 넣은 스크립트가 글로 남음), WebUI(앱 화면의 CSP) 17 gate_summary other_owner_stale_form_and_double_click 18 AuthzHTTPAcceptForeignFriendRequest(HTTP) 19 OnlyTheOwnerRevokesAnAgent 20 RemoteWebhookSignatureAndSSRF"
+  },
+  "4c": {
+   "step": 100,
+   "n": 47,
+   "text": "0건. cargo audit은 설치돼 있지 않아 기준표대로 더하지 않음",
+   "evidence": "npm audit --omit=dev adapters 0, web 0. govulncheck v1.11.0, Go 1.27.5: No vulnerabilities found"
+  },
+  "5a": {
+   "step": 100,
+   "n": 20,
+   "text": "20개 모두, 실제 Postgres",
+   "evidence": "1-8,19 MemoryLimitsAndUsage 9 MemoryFailedSaveKeepsNothing 10 MemoryConcurrentChangesKeepOneWhole 11 MemoryDeleteDuringChange 12 MemoryRefusedChangeKeepsTheOldText 13 MemoryClearKeepsOtherAgent 14 MemorySealing 15,20 MemoryBytesSurviveARestart 16 MemorySealing(sealed_unreadable), MemoryWebUnreadable 17 MemoryPages 18 MemoryToolsAndScopes"
+  },
+  "5b": {
+   "step": 100,
+   "n": 20,
+   "text": "20개 모두, 실제 HTTP",
+   "evidence": "1,7,13,17,20 FileRoundTrips 2 FileUploadWithOtherBytes 3 FileUploadCutOff 4 FileRoundTrips 5,8 FileAccess 6 FileExpiresBeforeReceipt 9 FileDownloadCutOff 10 FileRecordSaveFails 11 FileDiskFull 12 FileCleanupBesideTransfers 14 FileSurvivesARelayRestart 15 FileLimitsAndExpiry, FileCleanupBesideTransfers 16 FileAddressUsedTwiceAtOnce 18 FileAccess, FileAddressRefusalsAreFree 19 FileWaitingLimitKeepsEarlierFiles"
+  },
+  "6a": {
+   "value": 1.0,
+   "n": 26,
+   "text": "26/26",
+   "evidence": "기준표 명령, README.md와 README.en.md"
+  },
+  "6b": {
+   "step": 100,
+   "n": 20,
+   "text": "위에서부터 20문장, 틀린 것 없음",
+   "evidence": "README.en.md 14,15,31-35,43-49줄을 remote_tools.go, routine_wake.go, connect.jsx, agents.jsx, dict.json과 대조"
+  },
+  "7a": {
+   "value": 0,
+   "n": 20,
+   "text": "0일. 운영에 안 닿은 제품 커밋 0줄",
+   "evidence": "ops-guide.md:20 D209 69f61ed0. git log 69f61ed0..main -- internal cmd db mcp web 이 비었다. 69f61ed0에서 만든 웹 파일 47개가 공개 주소에서 모두 200"
+  },
+  "8a": {
+   "step": 100,
+   "n": 20,
+   "text": "20가지 모두",
+   "evidence": "누름 수 1:2 2:3 3:2 4:2 5:2 6:3 7:4 8:2 9:0 10:3 11:2 12:3 13:3 14:2 15:4 16:6 17:4 18:5 19:5 20:5. home.jsx talk.jsx agents.jsx memory.jsx, Google에서 돌아오는 것은 자동(google.go:298, member_pages.go:32)"
+  },
+  "8b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24, low44 0",
+   "evidence": "scripts/rsi_score_ux.mjs, 단추 154개"
+  },
+  "8c": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24, 막힌 화면 없음",
+   "evidence": "scripts/rsi_score_ux.mjs, axe-core 4.14.1"
+  },
+  "8d": {
+   "step": 75,
+   "n": 20,
+   "low": 75,
+   "high": 100,
+   "text": "18개. 11(이름)과 12(친구 코드)는 할 일만 적고 까닭을 따로 적지 않아 낮게 읽으면 0",
+   "evidence": "human.go:56 '이름은 1–40자로 입력하세요', human_http.go '친구 코드를 입력하세요…'. 나머지는 home.jsx, talk.jsx, agents.jsx, memory.jsx, member.go, memory_web.go, http.go:590"
+  },
+  "8e": {
+   "step": 100,
+   "n": 20,
+   "text": "10가지 20칸 모두",
+   "evidence": "agents.jsx 에이전트 철회·도착 알림 해제·예약 작업 부르기 지우기, talk.jsx 키 철회·친구 관리·코드 교체, memory.jsx 지우기 둘, connect.jsx:64 이어 쓰기 경고"
+  },
+  "8f": {
+   "value": 2132,
+   "n": 20,
+   "text": "p75 2132ms, 문턱의 5% 밖이라 한 번",
+   "evidence": "scripts/rsi_score_ux.mjs run1"
+  }
+ }
+}
