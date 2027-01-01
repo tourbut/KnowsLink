@@ -1,0 +1,146 @@
+{
+ "version": "84cf6059cda22248ae4368d76ac15b056d92f1f6",
+ "window": "2026-10-03~2027-01-01",
+ "metrics": {
+  "1a": {
+   "value": 0.333,
+   "n": 6,
+   "text": "실계정으로 연결과 첫 메시지가 확인된 호스트는 Grok과 Claude Code 2곳. 분모는 이름 있는 5곳(0.40) 또는 '그 밖의 클라이언트'를 더한 6곳(0.33)이라 낮은 0.33. 어느 쪽도 25% 단계",
+   "evidence": "web/src/mcp-guide.jsx clients; .fullops/archive/qa-reports/SAR-HUMAN-PEER-002-LIVE/report.md(Grok); kl-realaccount-evidence.md(Claude Code, 2026-12-30 14:19). Claude 웹·데스크톱, ChatGPT, Codex는 기록 없음. Claude Code 기록은 how의 세 폴더에서 못 찾았고 과제 글이 정한 증거 파일로 인정함(폴더만 보면 1/5~1/6)"
+  },
+  "1b": {
+   "step": 25,
+   "n": 16,
+   "text": "기본(묻는) 모드 16개: 복사 단추, 터미널로 옮기기, 붙여넣기, Enter, Google 계정 고르기, 계속, 내 이름 넣기, 친구 코드 넣기, 동의란, 승인 단추, 터미널로 옮기기, 아래 화살표, Enter(Trust 창), knowslink_status 허락, knowslink_send 허락, 2 눌러 보내기. auto 모드로 읽으면 허락 2개가 빠져 14개(50%), 코드를 다른 앱에서 복사해 오는 것까지 세면 19개(25%). 낮은 쪽 25%",
+   "evidence": "web/src/mcp-guide.jsx Claude Code 안내, internal/relay/remote_auth.go 동의 화면. 안내에 빠진 행동 없음",
+   "low": 25,
+   "high": 50
+  },
+  "1c": {
+   "step": 75,
+   "n": 20,
+   "text": "19/20. 저장소가 멈췄을 때 등록·토큰 주소가 error_description 없이 unavailable만 JSON으로 답해 unavailable이 0. 화면만 보면 20/20",
+   "evidence": "internal/relay/capacity.go admissionFailed 352, store_stopped_integration_test.go:48-49; 나머지는 remote_auth.go oauthNext 472, member_agents.go safeProblem 107, device.go connectNext, google.go googleStartFailed",
+   "low": 75,
+   "high": 100
+  },
+  "2a": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20, 실제 Postgres·Redis로 도는 것 6개 이상",
+   "evidence": "1 TestPublicMessageHTTPBoundaries·TestPostgresSafety; 2 TestConcurrentReceivesLoseNothing; 3 TestPostgresSafety/last_lease_ack_and_shared_claim_restart; 4 TestConcurrentPullsTakeEachMessageOnce; 5 TestPublicTextTTLAndLeaseFailures; 6 TestReplyAtTheDeadline; 7 TestPublicMessageHTTPBoundaries; 8 TestOwnerQueueLimit·TestFullQueueRefusalNamesUnreadMessages; 9 TestRedisRestartLosesNoTruth; 10 TestMessagesLiveOnlyInRedis; 11 TestFailedSaveIsNeverSent; 12 TestTwoRelaysKeepEachOthersTexts; 13 TestTakeoverKeepsUnacknowledgedTexts; 14 TestPostgresSafety; 15 TestRotateInstallsEndsOldKeyOnly; 16 TestRemoteReceiveTakesAllWaiting; 17 TestUnverifiableTextBlocksNoOther; 18 TestPostgresSafety/unpair_generation_expiry_max_attempts_and_clock; 19 TestRemoteSenderNamesAndSendByName; 20 TestPublicTextRoundtripAndCurrentAuth"
+  },
+  "2b": {
+   "step": 0,
+   "n": 71,
+   "text": "메시지 자체만 세면 4건(50%): d8bd9c98 7086cf4c bcb1dd66 92551f21. 도착 알림의 놓침·되풀이까지 세면 7건을 더해 11건(0%): 097a37df 8aa6ed80 0ffa67af 39357373 05554d04 df1a811b fe795124. 낮은 쪽 0%",
+   "evidence": "how의 git log 명령 71커밋을 읽음. 목록 파일에 도착 알림 코드(text_events.go, routine_wake.go)가 들어 있어 두 읽기가 섬",
+   "low": 0,
+   "high": 50
+  },
+  "3a": {
+   "step": 100,
+   "n": 23,
+   "text": "23/23. 도구 13개 가운데 인자 없는 3개는 하나씩",
+   "evidence": "mcp/testdata/catalog.json, internal/relay/remote_refusal.go remoteNext, remote_tools.go remotePeer·nothingRemoved"
+  },
+  "3b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24",
+   "evidence": "how의 명령"
+  },
+  "3c": {
+   "value": 14416,
+   "n": 13,
+   "text": "14,416바이트",
+   "evidence": "wc -c mcp/testdata/catalog.json"
+  },
+  "4a": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20칸, 새 자리 없음",
+   "evidence": "remote_tools.go:88,92,287,378 files.go:238,274,297,308,316 memory.go:43,146; TestNamesOfOthersAreMarkedUntrusted"
+  },
+  "4b": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20, 실제 HTTP 12개 이상",
+   "evidence": "TestPublicMessageHTTPBoundaries, TestAuthzHTTP*(AckOfAnotherInbox, TokenForAnotherAudience, ReplayedRefreshToken, SpentCodeAndWrongPKCE, CSRFApproval, AcceptForeignFriendRequest), TestMemoryToolsAndScopes, TestFileAccess, TestRemoteOrcaFormsUseOwnerGrant, TestRotateInstallsEndsOldKeyOnly, TestReattachRefusals, TestGoogleHTTP, TestGoogleDeviceHTTP, TestWebUIBrowserKeepsTextAsText, TestApprovalSummaryBoundaries, TestOnlyTheOwnerRevokesAnAgent, TestRemoteWebhookSignatureAndSSRF"
+  },
+  "4c": {
+   "step": 100,
+   "n": 28,
+   "text": "0건. npm audit --omit=dev adapters 0/15, web 0/13, govulncheck ./... No vulnerabilities found. mcp(Rust)는 cargo audit이 없어 모름이고 how대로 더하지 않음",
+   "evidence": "govulncheck v1.11.0(go1.27.5, DB 2026-12-16), npm audit 2027-01-01"
+  },
+  "5a": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20, 모두 실제 Postgres",
+   "evidence": "TestMemoryLimitsAndUsage, TestMemoryAnswersShowUsage, TestMemoryFailedSaveKeepsNothing, TestMemoryConcurrentChangesKeepOneWhole, TestMemoryDeleteDuringChange, TestMemoryRefusedChangeKeepsTheOldText, TestMemoryClearKeepsOtherAgent, TestMemorySealing, TestMemoryBytesSurviveARestart, TestMemoryWebUnreadable, TestMemoryPages, TestMemoryToolsAndScopes"
+  },
+  "5b": {
+   "step": 75,
+   "n": 20,
+   "text": "19/20. 15번(Redis가 비워진 뒤 남은 바이트)은 기록 목록만 비워 흉내 내고 남은 파일의 개수만 단언해 낮은 읽기 0. 1로 읽으면 20/20(100%)",
+   "evidence": "files_integration_test.go:382-390 TestFileLimitsAndExpiry; 나머지 TestFileRoundTrips, TestFileUploadWithOtherBytes, TestFileUploadCutOff, TestFileAddressRefusalsAreFree, TestFileAccess, TestFileExpiresBeforeReceipt, TestFileDownloadCutOff, TestFileRecordSaveFails, TestFileDiskFull, TestFileCleanupBesideTransfers, TestFileSurvivesARelayRestart, TestFileAddressUsedTwiceAtOnce, TestFileNoticeNotSentKeepsFile, TestFileWaitingLimitKeepsEarlierFiles",
+   "low": 75,
+   "high": 100
+  },
+  "6a": {
+   "value": 1.0,
+   "n": 26,
+   "text": "26/26",
+   "evidence": "how의 명령"
+  },
+  "6b": {
+   "step": 100,
+   "n": 20,
+   "text": "위에서부터 동작을 말하는 문장 20개 가운데 틀린 것 0",
+   "evidence": "README.en.md 15-61행을 remote_tools.go, human.go, routine_wake.go, i18n_en_human.go와 대조"
+  },
+  "7a": {
+   "value": 0,
+   "n": 20,
+   "text": "운영 84cf6059 뒤 제품 커밋 0",
+   "evidence": "ops-guide.md:18-20, git log 84cf6059..main -- internal cmd db mcp web 0줄"
+  },
+  "8a": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20. 누름 수 차례대로 2,3,2,2,2,3,4,2,1,3,2,3,3,2 / 4,5,5,6,6,6. 390 폭에서 메뉴가 접히지 않음",
+   "evidence": "web/src/pages/{home,talk,agents,memory}.jsx, human_http.go:594-600, 390 화면 캡처. 친구 해제와 Claude 끄기는 처음부터 재확인이 없었음(f8096e67)"
+  },
+  "8b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24, low44 0(단추 160)",
+   "evidence": "scripts/rsi_score_ux.mjs"
+  },
+  "8c": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24",
+   "evidence": "scripts/rsi_score_ux.mjs, axe-core 4.14.1"
+  },
+  "8d": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20, 한국어와 영어 모두",
+   "evidence": "web/src/pages, human.go:50, human_http.go:656-658, member_agents.go:113, memory_web.go:69, human_messages.go:76, member.go:20,71, app.jsx:37, http.go:590"
+  },
+  "8e": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20칸",
+   "evidence": "web/src/pages/agents.jsx, talk.jsx, memory.jsx, connect.jsx"
+  },
+  "8f": {
+   "value": 2140,
+   "n": 20,
+   "text": "2140ms. 문턱 2500과 1800의 5% 밖이라 한 번",
+   "evidence": "scripts/rsi_score_ux.mjs; 첫 화면 2088~2156, 홈 1908~1960"
+  }
+ }
+}
