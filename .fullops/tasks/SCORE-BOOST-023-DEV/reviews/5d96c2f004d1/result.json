@@ -1,0 +1,102 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-023-DEV",
+  "base": "e9dec3a44853a30c9660b1ce7ec8c19da51809c4",
+  "head": "5d96c2f004d10017eb996fcc146adfd2c09b2eab",
+  "reviewer_session": null,
+  "implementer_session": "62e92aa8-6245-4398-ab2b-9664d8b34676",
+  "snapshot_path": "D:/workspace/.fullops-review-3e31b751",
+  "snapshot_head": "5d96c2f004d10017eb996fcc146adfd2c09b2eab",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-023-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-023-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/core.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/failure-reasons.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/reasons.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/capacity.go",
+      "line_start": 326,
+      "line_end": 326,
+      "severity": "medium",
+      "resolved": false,
+      "content": "[사실] 새 시험은 `bodyUnread`를 직접 부를 뿐 `boundedHTTP`가 그것을 부르는지는 보지 않는다. 리뷰 사본(.devtools/review-score-boost-023-dev/src)에서 326행만 `respond(w, nil, readErr)`로 되돌리면 `go test ./internal/relay`의 시험이 모두 통과한다(남은 실패 넷은 사본에 web/·mcp/ 파일이 없어서다). `bodyUnread` 본문을 `respond`로 바꾸면 `connect_refusal_test.go:205`가 `/v1/connect/start map[error:invalid_json]`로 실패한다. 그러니 이 시험은 도우미의 동작만 고정하고 이 과제가 고친 연결 자리는 고정하지 않는다. 처분: 8 KB를 넘는 본문을 `s.Handler()`로 `/v1/connect/start`에 보내 `error_description`을 확인하는 줄 하나를 더한다(`mcp_blackbox_integration_test.go:212`는 `/mcp`의 같은 길을 이미 본다)."
+    },
+    {
+      "path": "adapters/src/core.ts",
+      "line_start": 125,
+      "line_end": 134,
+      "severity": "low",
+      "resolved": false,
+      "content": "[사실] `utcTime`은 분 아래를 버린다. 그래서 보이는 시각은 실제 `retry_at`보다 최대 59초 이르다. 서버 글(`rate_limited`)은 \"Wait until the time shown\"이라 말하고, `capacity.go:339`의 `rateLimited` 주석은 그 시각 전에 다시 하면 또 거절되고 세어진다고 한다. 예를 들어 `retry_at=2026-10-27T01:02:03Z`는 `(2026-10-27 01:02 UTC)`로 보인다. 입장 429 `capacity`(retry_at은 1초 뒤)의 글은 \"Try again in a few minutes\"인데 1초 뒤 시각이 붙는다. 뜻이 어긋나지는 않지만 두 시간 표현이 나란히 보인다. 꼴은 lead가 지정한 `reasons.ts:77`의 꼴을 다시 쓴 것이다. 처분(후속): 분을 올림하거나 초까지 보이고, 시각이 글과 상관없는 코드에는 붙이지 않을지 정한다."
+    },
+    {
+      "path": "adapters/src/core.ts",
+      "line_start": 132,
+      "line_end": 134,
+      "severity": "low",
+      "resolved": false,
+      "content": "[사실] 시각 검사는 문자 종류(`/^[0-9TZ:.-]+$/`)만 본다. 그래서 `retry_at=1` 같은 값도 지나가 `(1 UTC)`로 보인다(node로 옛/새 `relayDetail`을 비교해 확인). 보일 수 있는 문자가 숫자와 `TZ:.-`뿐이라 주입 위험은 없다. 과제가 지시한 검사를 그대로 쓴 것이고 시험의 \"not a time\"은 문자 종류에서 걸리는 값만 본다. 처분(선택): `Date.parse`가 실패하면 시각을 붙이지 않는다."
+    },
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "line_start": 153,
+      "line_end": 153,
+      "severity": "low",
+      "resolved": false,
+      "content": "[사실] \"unexpected와 unconfirmed 실패 글 뒤에 붙인다 `retry_at`(형식 검사를 지난 값)이 있으면\"에서 두 문장 사이 마침표가 빠졌다. 처분: \"붙인다. `retry_at`\"으로 고친다."
+    }
+  ]
+}
