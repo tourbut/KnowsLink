@@ -58,8 +58,8 @@ func TestHumanNamesAndFriendCodePostgres(t *testing.T) {
 	}
 
 	// Local format errors keep the typed code, never search for a target, and the agentless member can still request.
-	expect(t, a.do("POST", "/home/friends/request", url.Values{"code": {" \t "}, "consent": {"yes"}}), 422, "친구 코드를 입력하세요", `aria-invalid="true" autofocus`)
-	expect(t, a.do("POST", "/home/friends/request", url.Values{"code": {codes["b"]}}), 422, "연결 범위에 동의해야", `value="`+codes["b"]+`"`)
+	expect(t, a.do("POST", "/home/friends/request", url.Values{"code": {" \t "}, "consent": {"yes"}}), 422, "친구 코드가 비어 있습니다. 친구에게 받은 코드를 붙여 넣으세요.", `aria-invalid="true" autofocus`)
+	expect(t, a.do("POST", "/home/friends/request", url.Values{"code": {codes["b"]}}), 422, "연결 범위에 동의하지 않아 친구 요청을 보내지 않았습니다. 범위를 읽고 동의하면 동의란을 고른 뒤 다시 보내세요.", `value="`+codes["b"]+`"`)
 	if friends() != 0 {
 		t.Fatal("invalid request created a relationship")
 	}

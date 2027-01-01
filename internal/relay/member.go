@@ -154,7 +154,7 @@ func (s *Service) authStart(w http.ResponseWriter, r *http.Request) {
 		return started{pending, code, email, retry, false, !ok}, nil
 	})
 	if err != nil {
-		render(w, 503, "start", s.startView("일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요."))
+		render(w, 503, "start", s.startView(serverUnavailable))
 		return
 	}
 	result := value.(started)
@@ -181,7 +181,7 @@ func (s *Service) verifyPage(w http.ResponseWriter, r *http.Request) {
 		return nil, nil
 	})
 	if err != nil {
-		render(w, 503, "start", s.startView("일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요."))
+		render(w, 503, "start", s.startView(serverUnavailable))
 		return
 	}
 	c, _ := value.(*Challenge)
@@ -209,7 +209,7 @@ func (s *Service) authVerify(w http.ResponseWriter, r *http.Request) {
 		return v, nil
 	})
 	if err != nil {
-		render(w, 503, "start", s.startView("일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요."))
+		render(w, 503, "start", s.startView(serverUnavailable))
 		return
 	}
 	result := value.(verified)
@@ -331,7 +331,7 @@ func (s *Service) legacyHomePage(w http.ResponseWriter, r *http.Request) {
 			expired(w, r)
 			return
 		}
-		render(w, 503, "start", s.startView("일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요."))
+		render(w, 503, "start", s.startView(serverUnavailable))
 		return
 	}
 	if v, ok := value.(refusal); ok {
@@ -350,7 +350,7 @@ func (s *Service) authReauth(w http.ResponseWriter, r *http.Request) {
 		return st.Members[id].Issuer == googleIssuer, nil
 	})
 	if err != nil && err.Error() != "invalid_auth" {
-		refused(w, "내 에이전트", refusal{503, "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.", false, false})
+		refused(w, "내 에이전트", refusal{503, serverUnavailable, false, false})
 		return
 	}
 	if err == nil && value.(bool) {
@@ -372,7 +372,7 @@ func (s *Service) authReauth(w http.ResponseWriter, r *http.Request) {
 			expired(w, r)
 			return
 		}
-		refused(w, "내 에이전트", refusal{503, "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.", false, false})
+		refused(w, "내 에이전트", refusal{503, serverUnavailable, false, false})
 		return
 	}
 	result := value.(started)
@@ -435,7 +435,7 @@ func (s *Service) logout(all bool) http.HandlerFunc {
 				expired(w, r)
 				return
 			}
-			refused(w, "내 에이전트", refusal{503, "일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.", false, false})
+			refused(w, "내 에이전트", refusal{503, serverUnavailable, false, false})
 			return
 		}
 		if v := value.(refusal); v.status != 0 {

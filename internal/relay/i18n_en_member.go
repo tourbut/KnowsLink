@@ -305,7 +305,7 @@ var enMember = map[string]string{
 	"로그아웃했습니다. 연결한 에이전트의 키와 자격은 그대로입니다.":            "You are signed out. Keys and credentials of connected agents are unchanged.",
 	"모든 브라우저에서 로그아웃했습니다. 연결한 에이전트의 키와 자격은 그대로입니다.":  "You are signed out of all browsers. Keys and credentials of connected agents are unchanged.",
 	"모든 브라우저에서 로그아웃하려면 5분 안에 로그인 신원을 다시 확인해야 합니다.":  "To sign out of all browsers, you must confirm your sign-in identity again within 5 minutes.",
-	"일시적으로 처리할 수 없습니다. 잠시 뒤 다시 시도하세요.":              "Temporarily unable to process. Try again in a moment.",
+	"지금 서버가 데이터를 읽거나 저장하지 못합니다. 잠시 뒤 다시 시도하세요.":         "The server cannot read or save data right now. Try again in a moment.",
 	"잠시 뒤 다시 시도하세요.": "Try again in a moment.",
 
 	// member_agents.go

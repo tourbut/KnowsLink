@@ -653,9 +653,9 @@ func (s *Service) humanAction(path string) http.HandlerFunc {
 				code := strings.TrimSpace(r.FormValue("code"))
 				problem, field := "", ""
 				if code == "" {
-					problem, field = "친구 코드를 입력하세요. 친구가 직접 공유한 코드를 붙여 넣으세요.", "friend-code"
+					problem, field = "친구 코드가 비어 있습니다. 친구에게 받은 코드를 붙여 넣으세요.", "friend-code"
 				} else if r.FormValue("consent") != "yes" {
-					problem, field = "연결 범위에 동의해야 친구 요청을 보낼 수 있습니다.", "friend-consent"
+					problem, field = "연결 범위에 동의하지 않아 친구 요청을 보내지 않았습니다. 범위를 읽고 동의하면 동의란을 고른 뒤 다시 보내세요.", "friend-consent"
 				}
 				if problem != "" {
 					view, e := st.humanView(id, session, "friends", r, now)

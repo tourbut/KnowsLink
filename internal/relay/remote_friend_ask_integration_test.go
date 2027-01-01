@@ -123,7 +123,7 @@ func TestRemoteConsentFriendAskHTTP(t *testing.T) {
 		open(remoteScope)
 		before := look()
 		w := post(path, ask(url.Values{"friend_consent": nil}))
-		expect(t, w, 422, "연결 범위에 동의해야 친구 요청을 보낼 수 있습니다.", `value="`+peerCode+`"`, `value="합성 나"`, `value="합성 원격 도우미"`, `aria-invalid="true"`)
+		expect(t, w, 422, "연결 범위에 동의하지 않아 연결을 승인하지 않았고 친구 요청도 보내지 않았습니다. 범위를 읽고 동의하면 동의란을 고른 뒤 다시 승인하세요.", `value="`+peerCode+`"`, `value="합성 나"`, `value="합성 원격 도우미"`, `aria-invalid="true"`)
 		if after := look(); after != before || !after.attempt {
 			t.Fatalf("a refused consent changed state: %+v", after)
 		}
@@ -132,7 +132,7 @@ func TestRemoteConsentFriendAskHTTP(t *testing.T) {
 		open(remoteScope)
 		before := look()
 		w := post(path, ask(url.Values{"member_name": {"  "}}))
-		expect(t, w, 422, "이름은 1–40자로 입력하세요", `value="`+peerCode+`"`, `id="member-name"`)
+		expect(t, w, 422, "이름이 비어 있거나 40자보다 깁니다. 1–40자로 다시 입력하세요.", `value="`+peerCode+`"`, `id="member-name"`)
 		if after := look(); after != before || !after.attempt {
 			t.Fatalf("a refused name changed state: %+v", after)
 		}

@@ -48,7 +48,7 @@ func TestHumanPagesRenderAndEscape(t *testing.T) {
 	for _, name := range []string{"human-home", "human-friends", "human-friend", "human-agents", "human-account", "human-name", "human-new", "human-conversation"} {
 		t.Run(name, func(t *testing.T) {
 			v := humanPageFixture()
-			v["Problem"] = "이름은 1–40자로 입력하세요"
+			v["Problem"] = "이름이 비어 있거나 40자보다 깁니다. 1–40자로 다시 입력하세요."
 			v["Notice"] = "합성 안내"
 			body := renderHumanPage(t, name, v)
 			for _, required := range []string{`<html lang="ko">`, `<title>합성 대화 · KnowsLink</title>`, `href="#main"`, `id="main"`, `role="alert"`, `role="status"`, `min-height:44px`, `outline:3px solid var(--accent)`} {

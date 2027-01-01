@@ -124,10 +124,11 @@ func (s *Service) deviceAPI(start bool) http.HandlerFunc {
 }
 
 // connectNext is the error_description of a JSON refusal an app shows while a person connects it: the cause and what to
-// do next. Like oauthNext it is English, since a /v1 answer carries no page language; error itself is unchanged.
+// do next. A /v1 answer carries no page language, so it says both, English then Korean, in at most the 400 characters
+// the adapters show (core.ts); error itself is unchanged.
 var connectNext = map[string]string{
-	"invalid_signature": "The signature from this app did not match its key, so nothing was saved. Update the app or plugin, then start the KnowsLink connection again from it.",
-	"key_exists":        "This key is already registered, so it was not added again. Start the KnowsLink connection again from the app; it makes a new key.",
+	"invalid_signature": "The signature from this app did not match its key, so nothing was saved. Update the app or plugin, then start the KnowsLink connection again from it. 이 앱의 서명이 키와 맞지 않아 아무것도 저장하지 않았습니다. 앱이나 플러그인을 업데이트한 뒤 그 앱에서 KnowsLink 연결을 다시 시작하세요.",
+	"key_exists":        "This key is already registered, so it was not added again. Start the KnowsLink connection again from the app; it makes a new key. 이 키는 이미 등록돼 있어 다시 추가하지 않았습니다. 앱에서 KnowsLink 연결을 다시 시작하세요. 앱이 새 키를 만듭니다.",
 }
 
 // errorBody is a JSON refusal; an agent_rate refusal also names when a new agent fits again.

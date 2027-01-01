@@ -93,6 +93,23 @@ func TestPolicyPages(t *testing.T) {
 	}
 }
 
+// Cloudflare Email Obfuscation rewrites bare addresses into a decoder script our CSP blocks, so every served address sits inside <!--email_off-->.
+func TestPolicyPagesEmailOff(t *testing.T) {
+	off := regexp.MustCompile(`(?s)<!--email_off-->.*?<!--/email_off-->`)
+	addr := regexp.MustCompile(`[\w.+-]+@[\w-]+\.[\w.-]+`)
+	for _, page := range []string{"privacy", "terms"} {
+		for _, lang := range []string{"ko", "en"} {
+			body := policyRender(t, page, lang)
+			if !strings.Contains(body, `<!--email_off--><a href="mailto:knowslog01@gmail.com">knowslog01@gmail.com</a><!--/email_off-->`) {
+				t.Fatalf("%s %s: contact link not wrapped in email_off", page, lang)
+			}
+			if left := addr.FindAllString(off.ReplaceAllString(body, ""), -1); len(left) != 0 {
+				t.Fatalf("%s %s: address outside email_off: %v", page, lang, left)
+			}
+		}
+	}
+}
+
 // The first page footer and sign-in section, and member settings, link to both pages (PC-03).
 func TestPolicyLinks(t *testing.T) {
 	s := &Service{Google: &GoogleLogin{}}

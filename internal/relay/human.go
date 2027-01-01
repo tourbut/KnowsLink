@@ -53,7 +53,10 @@ func nameRefusal(raw string) (problem, kept string) {
 		if generatedAgentID.MatchString(shownName(strings.TrimSpace(raw))) {
 			return "에이전트 ID 형식(agent_와 16진수 22자)은 이름으로 쓸 수 없습니다. 다른 이름을 입력하세요.", raw
 		}
-		return "이름은 1–40자로 입력하세요", raw // validName trims first, so edge newlines/tabs are not the fault.
+		if !utf8.ValidString(raw) {
+			return "이름에 읽을 수 없는 글자가 있습니다. 보이는 글자로 1–40자를 입력하세요.", raw
+		}
+		return "이름이 비어 있거나 40자보다 깁니다. 1–40자로 다시 입력하세요.", raw // validName trims first, so edge newlines/tabs are not the fault.
 	}
 	kept = strings.Map(func(r rune) rune {
 		if forbiddenNameRune(r) {

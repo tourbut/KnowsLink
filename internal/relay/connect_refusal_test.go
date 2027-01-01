@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode"
+	"unicode/utf16"
 )
 
 func refusalPages(t *testing.T, draw func(*httptest.ResponseRecorder)) (ko, en *httptest.ResponseRecorder) {
@@ -144,7 +146,15 @@ func TestConnectJSONRefusalSaysCauseAndNextStep(t *testing.T) {
 		if err := json.Unmarshal(w.Body.Bytes(), &v); err != nil || w.Code != status || len(v) != 2 || v["error"] != code || v["error_description"] != connectNext[code] {
 			t.Fatal(code, w.Code, w.Body)
 		}
-		if text := v["error_description"]; strings.ContainsFunc(text, func(r rune) bool { return r < ' ' || r > '~' || r == '"' || r == '\\' }) || !strings.Contains(text, "again") || strings.Count(text, ".") < 2 {
+		// Both languages, each with a cause and a next step, within the 400 UTF-16 units the adapters show (core.ts).
+		text := v["error_description"]
+		i := strings.IndexFunc(text, func(r rune) bool { return r > '~' })
+		if i < 0 {
+			t.Fatal(code, "no Korean", text)
+		}
+		en, ko := text[:i], text[i:]
+		if len(utf16.Encode([]rune(text))) > 400 || strings.ContainsFunc(text, func(r rune) bool { return unicode.IsControl(r) || unicode.Is(unicode.Cf, r) || r == '"' || r == '\\' }) ||
+			!strings.Contains(en, "again") || strings.Count(en, ".") < 2 || !strings.Contains(ko, "니다.") || !strings.Contains(ko, "다시 시작하세요.") {
 			t.Fatal(code, text)
 		}
 	}
