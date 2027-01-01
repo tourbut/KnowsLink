@@ -81,3 +81,5 @@ parallel: on
 
 - 증거: `tasks/SCORE-BOOST-021-DEV/qa/report.md`
 - 남은 일:
+- 산출물: D02(SAR-CONNECT-SIMPLE-001.md) 고칠 필요 없음 — 그 표는 앱(adapters/src/reasons.ts)이 보이는 글이고, 서버 답에 error_description 칸만 더해 앱의 글과 동작이 그대로다
+- 산출물: D05(interface-design.md) `/v1/connect/*`와 OAuth 입장 거절의 error_description을 적음
