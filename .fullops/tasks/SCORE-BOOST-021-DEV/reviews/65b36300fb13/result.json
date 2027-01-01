@@ -1,0 +1,142 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-021-DEV",
+  "base": "9427691af6650f9687daf34e637d20f878d28875",
+  "head": "65b36300fb131bac98ec1d42ee1ccc1b0031703c",
+  "reviewer_session": null,
+  "implementer_session": "5d32c485-9543-4bb3-9507-bcaadb225cfe",
+  "snapshot_path": "D:/workspace/.fullops-review-b344aa93",
+  "snapshot_head": "65b36300fb131bac98ec1d42ee1ccc1b0031703c",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/interface-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-021-DEV/dev.r1.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-021-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/device.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/device_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/device_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/file_redis_flush_integration_test.go",
+      "status": "A",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/member_agents.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/store_stopped_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/capacity.go",
+      "line_start": 325,
+      "line_end": 326,
+      "severity": "low",
+      "resolved": false,
+      "content": "[사실] `/v1/connect/*`에 8 KB를 넘는 본문이 오면 입장이 `readErr`(invalid_json)를 `respond`로 답해 `{\"error\":\"invalid_json\"}`만 나간다. `admissionBody`를 거치지 않으므로 `connectUnreadable` 글이 붙지 않는다. 그런데 qa/report.md:26의 1c 표는 \"입장 본문 읽기 실패 → connectUnreadable\"이라 적고, device.go:141 주석도 \"also a body admission could not read\"라 한다. `TestAdmissionRefusalsSayNextStepOnlyWhileConnecting`은 stopped·busy·limited 셋만 보고 이 길은 보지 않는다. 정상 앱은 닿지 않는 크기라 사용자 영향은 작다. 처분: `writeJSON(w, statusFor(readErr), admissionBody(r, errorBody(readErr)))`로 바꾸고 시험에 한 줄 더하거나, 표와 주석을 사실대로 고친다."
+    },
+    {
+      "path": "adapters/src/reasons.ts",
+      "line_start": 103,
+      "line_end": 110,
+      "severity": "low",
+      "resolved": false,
+      "content": "[글] `rate_limited`와 `agent_rate`의 새 글은 \"안내된 시각이 지난 뒤 / After the time shown\"이라고 한다. 서버 JSON에는 `retry_at`이 늘 있다(rateLimited, agentLimit). 하지만 어댑터가 이 글을 시각 없이 보이는 길이 둘 있다. (1) 동의를 마친 시도의 complete가 입장 429를 받으면 `failureOf`가 `unconfirmed`로 가서 `[rate_limited] …`를 붙이는데, unconfirmed 글에는 시각이 없다. (2) `connect.ts:172` CLI는 `서버 안내: [code] 글`만 찍고 retry_at은 찍지 않는다. `rate_limited`·`agent_rate` 실패 자체는 `<time>`을 보이므로 겹치거나 어긋나지는 않는다. 처분: 후속으로 unconfirmed에 retry를 넘기거나, 글을 \"안내된 시각(retry_at)\"처럼 어디를 볼지 말하게 바꾼다. 이 과제 범위(서버 글)에서는 막지 않는다."
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "line_start": 712,
+      "line_end": 716,
+      "severity": "nit",
+      "resolved": false,
+      "content": "[읽기] `if r, refused := e.(agentRefused); refused` 안에서 `r`이 바깥 `r *http.Request`를 가린다. if 블록 안에서만 쓰여 동작은 맞지만, 뒤에 그 블록에서 요청을 읽는 줄이 붙으면 헷갈린다. 처분: `ar` 같은 이름이면 충분하다."
+    }
+  ]
+}
