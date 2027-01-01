@@ -107,7 +107,8 @@ export function relayHttpError(status: number, body: unknown): Error {
       ? ` ${e.error}`
       : "";
   const retry =
-    typeof e.retry_at === "string" && /^[0-9TZ:.-]+$/.test(e.retry_at)
+    typeof e.retry_at === "string" &&
+    /^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?Z$/.test(e.retry_at)
       ? ` retry_at=${e.retry_at}`
       : "";
   // The relay's cause and next step for a known code rides beside the message, which other readers parse; no control or invisible format characters (bidi overrides and the like).
@@ -124,14 +125,16 @@ export function relayHttpError(status: number, body: unknown): Error {
 // A relay time as a person reads it: 2026-10-27 01:02 UTC.
 export const utcTime = (t: string) => `${t.slice(0, 16).replace("T", " ")} UTC`;
 // "[code] cause and next step" when the relay explained its refusal, else "": shown with a failure, never instead of it.
-// The relay's "the time shown" names the retry_at relayHttpError already checked, so it follows the text.
+// The relay's "the time shown" names the retry_at relayHttpError already checked, so it follows the text; only these
+// codes' texts name a time (capacity says "a few minutes" beside a retry_at 1 s away).
+const TIMED = new Set(["rate_limited", "agent_rate"]);
 export function relayDetail(e: unknown): string {
   const d = (e as { description?: unknown } | null)?.description;
   const m = String((e as Error)?.message);
   const code = / ([a-z_]+)(?: |$)/.exec(m)?.[1];
   const retry = / retry_at=(\S+)$/.exec(m)?.[1];
   if (typeof d !== "string" || !code) return "";
-  return `[${code}] ${d}${retry ? ` (${utcTime(retry)})` : ""}`;
+  return `[${code}] ${d}${retry && TIMED.has(code) ? ` (${utcTime(retry)})` : ""}`;
 }
 export class Adapter {
   constructor(
