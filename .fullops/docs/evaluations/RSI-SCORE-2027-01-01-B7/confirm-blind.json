@@ -1,0 +1,146 @@
+{
+ "version": "195b9583",
+ "window": "2026-10-03~2027-01-01",
+ "metrics": {
+  "1a": {
+   "value": 0.33,
+   "n": 6,
+   "text": "실계정 연결과 수신이 함께 적힌 호스트 2(Claude Code, Grok). 분모 5면 0.40, '그 밖의 클라이언트' 탭까지 6이면 0.33. 낮은 쪽 0.33",
+   "evidence": "web/src/mcp-guide.jsx:25-49; kl-realaccount-evidence.md; .fullops/archive/qa-reports/SAR-GOOGLE-CONNECT-002-LIVE.md:32; SAR-HUMAN-PEER-002-LIVE/report.md",
+   "wait": "사람: Claude 웹·데스크톱, ChatGPT, Codex 실계정 로그인"
+  },
+  "1b": {
+   "step": 25,
+   "text": "기본 권한 모드 16개, 코드를 메신저에서 옮겨 오면 19개. auto 모드로 읽으면 14개(50%). 빠진 행동 없음. 낮은 쪽 16",
+   "evidence": "web/src/mcp-guide.jsx의 Claude Code 안내; web/src/pages/connect.jsx:149-218",
+   "low": 25,
+   "high": 50
+  },
+  "1c": {
+   "step": 75,
+   "n": 20,
+   "text": "로컬 앱의 글까지 보면 17/20(capacity, invalid_auth, sender_not_allowed가 빠짐). 웹 화면과 error_description만 보면 20/20. 낮은 쪽 17",
+   "evidence": "internal/relay/human_http.go, remote_auth.go, connections.go; adapters/src/connect.ts:171-176",
+   "low": 75,
+   "high": 100
+  },
+  "2a": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20, 실제 Postgres·Redis 6개 이상",
+   "evidence": "internal/relay의 시험 이름은 보고의 표"
+  },
+  "2b": {
+   "step": 25,
+   "text": "메시지가 오는 신호를 놓치거나 되풀이한 것까지 세면 커밋 10, 메시지 자체만 세면 4(50%). 낮은 쪽 10",
+   "evidence": "d8bd9c98 7086cf4c 92551f21 bcb1dd66 / 신호: 097a37df 8aa6ed80 0ffa67af 39357373 05554d04 df1a811b",
+   "low": 25,
+   "high": 50
+  },
+  "3a": {
+   "step": 100,
+   "n": 23,
+   "text": "23/23. 도구 13개, 인자 없는 3개는 하나씩",
+   "evidence": "internal/relay/remote_refusal.go:20-64; remote_tools.go의 peer_not_found와 nothing_removed"
+  },
+  "3b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24",
+   "evidence": "mcp/testdata/catalog.json"
+  },
+  "3c": {
+   "value": 14416,
+   "n": 13,
+   "text": "14416바이트, 도구 13개",
+   "evidence": "mcp/testdata/catalog.json"
+  },
+  "4a": {
+   "step": 100,
+   "n": 20,
+   "text": "10곳 20칸 모두. 새 자리 없음(friend 이름은 같은 자리의 이름)",
+   "evidence": "internal/relay/remote_tools.go:138-151,328,392; files.go:262,284,301; memory.go:43; TestNamesOfOthersAreMarkedUntrusted"
+  },
+  "4b": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20, 실제 소켓 HTTP 10개(3,4,5,6,8,10,14,15,18,19)",
+   "evidence": "internal/relay/authz_http_integration_test.go 외; 이름은 보고의 표"
+  },
+  "4c": {
+   "step": 100,
+   "text": "adapters 0, web 0, Go 호출 경로 0. mcp(Rust)는 cargo audit이 없어 모름",
+   "evidence": "npm audit --omit=dev --json; govulncheck ./... (Go 1.27.5)"
+  },
+  "5a": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20, 실제 Postgres",
+   "evidence": "internal/relay/memory_integration_test.go, memory_loss_integration_test.go, memory_web_integration_test.go"
+  },
+  "5b": {
+   "step": 75,
+   "n": 20,
+   "text": "17번에서 알림 글이 '못 감'(notice not_sent)을 단언하는 시험이 없다. '없어짐'만으로 충분하다고 읽으면 20/20. 낮은 쪽 19",
+   "evidence": "internal/relay/files.go:587-588; files_integration_test.go:146-159",
+   "low": 75,
+   "high": 100
+  },
+  "6a": {
+   "value": 1.0,
+   "n": 26,
+   "text": "26/26",
+   "evidence": "README.md, README.en.md"
+  },
+  "6b": {
+   "step": 100,
+   "n": 20,
+   "text": "위에서부터 20문장(14~45줄), 틀린 문장 0",
+   "evidence": "README.en.md:14-45"
+  },
+  "7a": {
+   "value": 0,
+   "n": 20,
+   "text": "운영 SHA 195b9583 뒤로 제품 커밋 0줄. 공개 자산 47개가 195b9583 빌드와 바이트까지 같음",
+   "evidence": ".fullops/docs/operations/ops-guide.md:20; https://link.knowslog.com/assets"
+  },
+  "8a": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20. 1:2 2:3 3:2 4:2 5:2 6:3 7:4 8:2 9:0~1 10:3 11:2 12:3 13:3 14:2 15:4 16:6 17:5 18:6 19:6 20:6",
+   "evidence": "web/src/pages/home.jsx, talk.jsx, agents.jsx, memory.jsx, start.jsx:328"
+  },
+  "8b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24, low44 0, 단추 154",
+   "evidence": "scripts/rsi_score_ux.mjs"
+  },
+  "8c": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24",
+   "evidence": "scripts/rsi_score_ux.mjs"
+  },
+  "8d": {
+   "step": 100,
+   "n": 20,
+   "text": "20/20",
+   "evidence": "web/src/pages/*.jsx, internal/relay/human.go:51, human_messages.go:74, member.go:20,70, http.go:590"
+  },
+  "8e": {
+   "step": 75,
+   "n": 20,
+   "text": "재확인하고 돌아온 화면은 '에이전트 철회'가 펼쳐진 채 열려 한 번 눌러 철회된다. 그 화면도 세면 19칸, 그냥 연 화면만 보면 20칸. 낮은 쪽 19",
+   "evidence": "web/src/pages/agents.jsx:272,344-345",
+   "low": 75,
+   "high": 100
+  },
+  "8f": {
+   "value": 2212,
+   "n": 20,
+   "text": "p75 2212ms, 문턱 2500과 1800에서 5% 밖이라 한 번",
+   "evidence": "scripts/rsi_score_ux.mjs"
+  }
+ }
+}
