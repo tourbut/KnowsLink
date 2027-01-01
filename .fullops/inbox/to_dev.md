@@ -41,9 +41,9 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 1번과 시험, 2번과 시험, nit
-- [ ] 새 시험이 고치기 전 코드에서 실패하는지 확인
-- [ ] 021의 보고서가 아니라 이 과제의 보고서에 1c 표의 그 줄이 이제 맞다고 적는다
+- [x] 1번과 시험, 2번과 시험, nit
+- [x] 새 시험이 고치기 전 코드에서 실패하는지 확인
+- [x] 021의 보고서가 아니라 이 과제의 보고서에 1c 표의 그 줄이 이제 맞다고 적는다
 - 이 과제가 맡는 것: `internal/relay/capacity.go`, `remote_auth.go`(이름만), `adapters/src/`, 해당 시험
 
 ## 완료 기준과 검증
@@ -63,4 +63,5 @@ parallel: on
 ## 완료 보고
 
 - 증거: `tasks/SCORE-BOOST-023-DEV/qa/report.md`
-- 남은 일:
+- 산출물: D03(architecture.md) 고칠 필요 없음 — `retry_at` backoff 동작은 그대로이고 글에 시각을 보일 뿐이다. D10은 module-design.md 153행에 반영했다.
+- 남은 일: 병합 전 독립 리뷰(lead)
