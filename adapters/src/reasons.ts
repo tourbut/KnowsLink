@@ -1,7 +1,7 @@
 // Connection failure reasons (D02 E): one code and its member-language text; never a key, token or credential.
 import { PrivateFolderError } from "./private-files.js";
 import { approvedAttempt } from "./login.js";
-import { relayDetail } from "./core.js";
+import { relayDetail, utcTime } from "./core.js";
 
 export type Reason =
   | "expired"
@@ -74,11 +74,7 @@ function failure(
   status?: string,
 ): Failure {
   const en = lang() === "en";
-  const time = retryAt
-    ? `${retryAt.slice(0, 16).replace("T", " ")} UTC`
-    : en
-      ? "a moment"
-      : "잠시";
+  const time = retryAt ? utcTime(retryAt) : en ? "a moment" : "잠시";
   return {
     state: reason === "unconfirmed" ? "unconfirmed" : "failed",
     reason,

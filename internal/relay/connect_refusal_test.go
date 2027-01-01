@@ -198,8 +198,9 @@ func TestAdmissionRefusalsSayNextStepOnlyWhileConnecting(t *testing.T) {
 	stopped := func(w http.ResponseWriter, r *http.Request) { s.admissionFailed(w, r, false, fault("unavailable")) }
 	busy := func(w http.ResponseWriter, r *http.Request) { capacityResponse(w, r) }
 	limited := func(w http.ResponseWriter, r *http.Request) { rateLimited(w, r, time.Now().Add(time.Minute)) }
+	unread := func(w http.ResponseWriter, r *http.Request) { bodyUnread(w, r, fault("invalid_json")) } // a body over 8 KB
 	for _, path := range []string{"/v1/connect/start", "/v1/connect/poll", "/v1/connect/info", "/v1/connect/prepare", "/v1/connect/complete"} {
-		for _, write := range []func(http.ResponseWriter, *http.Request){stopped, busy, limited} {
+		for _, write := range []func(http.ResponseWriter, *http.Request){stopped, busy, limited, unread} {
 			if v := answer(path, write); v["error_description"] != connectNext[v["error"]] || v["error_description"] == "" {
 				t.Fatal(path, v)
 			}
@@ -221,6 +222,15 @@ func TestAdmissionRefusalsSayNextStepOnlyWhileConnecting(t *testing.T) {
 			if v := answer(path, write); len(v) != 2 || v["retry_at"] == "" {
 				t.Fatal(path, "gained a description", v)
 			}
+		}
+	}
+	bare := httptest.NewRecorder()
+	respond(bare, nil, fault("invalid_json"))
+	for _, path := range []string{"/v1/send", "/v1/pull", "/mcp", "/files/x", "/owner", "/install/v1/x", "/remote/oauth/register", "/remote/oauth/token", "/remote/oauth/authorize", "/.well-known/oauth-authorization-server"} {
+		w := httptest.NewRecorder()
+		unread(w, httptest.NewRequest("POST", path, nil))
+		if w.Code != bare.Code || w.Body.String() != bare.Body.String() {
+			t.Fatal(path, "an unread body changed its answer", w.Code, w.Body)
 		}
 	}
 	// The same codes from a handler outside the connect flow keep their bare JSON.

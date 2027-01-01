@@ -107,6 +107,30 @@ try {
       );
       assert.ok(f.message.endsWith(` [${code}] ${said}`), label);
     }
+    // The relay's "time shown" appears once, after its text; a time that fails the check never does.
+    for (const [retry, tail] of [
+      [
+        "2026-10-27T01:02:03Z",
+        ` [rate_limited] ${said} (2026-10-27 01:02 UTC)`,
+      ],
+      ["not a time", ` [rate_limited] ${said}`],
+    ] as const) {
+      const f = await failureOf(
+        relayHttpError(429, {
+          error: "rate_limited",
+          error_description: said,
+          retry_at: retry,
+        }),
+        lost,
+      );
+      assert.equal(f.reason, "unconfirmed", retry);
+      assert.ok(f.message.endsWith(tail), `${language} ${f.message}`);
+      assert.equal(
+        f.message.split("01:02 UTC").length - 1,
+        retry === "not a time" ? 0 : 1,
+        retry,
+      );
+    }
   }
 } finally {
   await rm(root, { recursive: true, force: true });

@@ -323,11 +323,17 @@ func (s *Service) boundedHTTP(next http.Handler) http.Handler {
 			}
 		}
 		if readErr != nil {
-			respond(w, nil, readErr)
+			bodyUnread(w, r, readErr)
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// bodyUnread answers a body admission could not read (over its limit or malformed web JSON). /v1/connect/ gains the
+// cause and next step; every other address keeps the bytes respond gives it.
+func bodyUnread(w http.ResponseWriter, r *http.Request, err error) {
+	writeJSON(w, statusFor(err), admissionBody(r, errorBody(err)))
 }
 
 // rateLimited gives every JSON API the same actual retry instant, rounded up to the whole second both formats carry

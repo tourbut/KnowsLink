@@ -121,11 +121,17 @@ export function relayHttpError(status: number, body: unknown): Error {
     description,
   });
 }
+// A relay time as a person reads it: 2026-10-27 01:02 UTC.
+export const utcTime = (t: string) => `${t.slice(0, 16).replace("T", " ")} UTC`;
 // "[code] cause and next step" when the relay explained its refusal, else "": shown with a failure, never instead of it.
+// The relay's "the time shown" names the retry_at relayHttpError already checked, so it follows the text.
 export function relayDetail(e: unknown): string {
   const d = (e as { description?: unknown } | null)?.description;
-  const code = / ([a-z_]+)(?: |$)/.exec(String((e as Error)?.message))?.[1];
-  return typeof d === "string" && code ? `[${code}] ${d}` : "";
+  const m = String((e as Error)?.message);
+  const code = / ([a-z_]+)(?: |$)/.exec(m)?.[1];
+  const retry = / retry_at=(\S+)$/.exec(m)?.[1];
+  if (typeof d !== "string" || !code) return "";
+  return `[${code}] ${d}${retry ? ` (${utcTime(retry)})` : ""}`;
 }
 export class Adapter {
   constructor(
