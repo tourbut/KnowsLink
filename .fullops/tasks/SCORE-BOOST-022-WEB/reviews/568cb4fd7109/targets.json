@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-022-WEB",
+  "base": "eca1e9d723d1150bd9bb72e91470d7e97e15c1da",
+  "merge_base": "eca1e9d723d1150bd9bb72e91470d7e97e15c1da",
+  "head": "568cb4fd7109561dda407b81c0d1e947fed594b1",
+  "policy_sha256": "cdce7f68e775893271409647f184d2fdc2e6f2e7bdcbe51998428cfa188c65ad",
+  "files": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-022-WEB/qa/report.md",
+      "status": "M",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-022-WEB/web.r0.md",
+      "status": "R",
+      "rule": "Check changed instructions and documents against actual behavior, requirements and linked sources. Identify contradictions, missing required artifacts and broken references. Preserve the project's document templates and tone; report only concrete defects.",
+      "preset": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    }
+  ]
+}

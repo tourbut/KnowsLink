@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-022-WEB",
+  "base": "eca1e9d723d1150bd9bb72e91470d7e97e15c1da",
+  "head": "568cb4fd7109561dda407b81c0d1e947fed594b1",
+  "reviewer_session": null,
+  "implementer_session": "93f39d7c-2838-4bda-8700-1253881597e4",
+  "snapshot_path": "D:/workspace/.fullops-review-5d749fc7",
+  "snapshot_head": "568cb4fd7109561dda407b81c0d1e947fed594b1",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-022-WEB/qa/report.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-022-WEB/web.r0.md",
+      "status": "R",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-022-WEB/qa/report.md",
+      "line_start": 21,
+      "line_end": 21,
+      "severity": "low",
+      "resolved": false,
+      "content": "[기록] 표의 \"Layer 약 17\"이 Layer 계열을 작게 적었다. ui 묶음에서 Layer·Tooltip·keyboard·MobileNav·gestures 계열은 모듈마다 압축한 합 60.0KB, 묶음 압축비(0.53)로 줄이면 약 32KB다. 모두 Astryx 안에서 정적으로 불리므로(MobileNav 토글이 첫 그림에 보임) 라이브러리를 바꾸지 않고는 미룰 수 없고, 상한 후보에 더해 다 빼도 첫 화면은 약 1,767ms(5.6ms/KB)라 1,700ms에 못 닿는다. 홈만은 약 1,590ms로 닿을 수 있으나 기준은 두 화면 모두다. 결론은 바뀌지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-022-WEB/qa/report.md",
+      "line_start": 30,
+      "line_end": 33,
+      "severity": "low",
+      "resolved": false,
+      "content": "[nit] \"가운데\" 값은 10개 중 5번째(아래쪽 가운데)다. 참 중앙값은 기준 첫 화면 2,106·홈 1,926, 상한 첫 화면 1,946·홈 1,768이다. \"28.5KB\"도 화면별로는 28.3(첫 화면)·28.6(홈)이다. 2ms·0.2KB 차이라 결론에 영향이 없다."
+    }
+  ]
+}
