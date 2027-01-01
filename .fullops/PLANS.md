@@ -154,7 +154,6 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SAR-PUBLISH-VERIFY-429-001-OPS | 대기(다음 게시 전) | ops |
 | SAR-SEND-REJECT-REASON-001-DEV | 닫힘(RSI-103 8067ee99와 겹침, 2026-12-25 운영 반영) | dev |
 | RSI-1 | 닫힘(RSI 레저 dropped, msg_9a9af9f7a345: fullops 레포 과제로 넘김) | ops |
-| RSI-99 | 완료(57e7191d, 배정받은 세션이 직접 구현, GitHub Linux 시험이 main 제품 코드 push마다 돈다, orca-host.ts 수정은 다음 플러그인 게시 때 나감) | ops |
 | RSI-98 | 완료(8b4c5b34, 주인 2026-12-25 재개, 배정받은 세션이 직접 구현, 배포할 것 없음) | ops |
 | RSI-102 | 닫힘(필요 없음: 도착 스트림 오류를 받는 inbox.ts·mcp-events.ts가 오류를 버려 안내가 달라지지 않음) | web |
 | SAR-REMOTE-KEY-ROTATE-LOW-001-DEV | 닫힘(필요 없음: 12-11 운영 교체 끝, 살아 있는 옛 키 0이라 교체 코드가 다시 돌지 않음) | dev |
@@ -174,15 +173,6 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 | SCORE-BOOST-001 | 완료(d4349ae7, 배정받은 세션이 직접 구현, 독립 리뷰 accept·low 5건은 다음 묶음, 2026-12-30 운영 배포 ddd6e59b) | dev |
 | SCORE-BOOST-002 | 완료(b3eb911e, 배정받은 세션이 직접 구현, 묶음 독립 리뷰 accept·low 4건은 다음 묶음, 2026-12-30 운영 배포 bcf50d2c) | dev |
 | SCORE-BOOST-002-WEB | 완료(b3eb911e, 배정받은 세션이 직접 구현, 묶음 독립 리뷰 accept·low 4건은 다음 묶음, 2026-12-30 운영 배포 bcf50d2c) | web |
-| SCORE-BOOST-004-DEV | 완료(9c9aa46) | dev |
-| SCORE-BOOST-005-DEV | 완료(04e7b1c) | dev |
-| SCORE-BOOST-007-DEV | 완료(7deda0d) | dev |
-| WEB-VERIFY-ASSETS-001-OPS | 완료(53cf3c1) | ops |
-| INBOX-STORE-RACE-001-DEV | 완료(7da6d54) | dev |
-| SCORE-BOOST-010-DEV | 완료(859a915) | dev |
-| SCORE-BOOST-012-WEB | 완료(dfaaefc) | web |
-| SCORE-BOOST-013-WEB | 완료(a8621bd) | web |
-| SCORE-BOOST-015-DEV | 완료(8bfb999) | dev |
 
 과거 완료 메시지 세 건을 기존 PLANS의 실제 메시지 ID와 SHA로 공용 integration 기록에 회수했다. 사유·담당·재개 조건을 갖춘 hold를 적용했다. pending이 비어도 hold의 제품 작업이 통합 완료됐다는 의미는 아니다. 다른 오래된 역할 SHA의 main 미포함 이력도 보존한다. 상설·임시 워크트리와 기존 Run run_8ca8bc058ab7을 유지한다. 새 제품 worker는 시작하지 않는다. 전체 제품 수락·실제 배포·새 기능은 이번 업데이트 범위 밖이다.
 
@@ -216,128 +206,6 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 
 ## 배정 기록
 
-- 2026-12-02 01:03 SAR-MCP-RUST-SVC-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 2 | Fable은 사용 크레딧이 필요해 worker가 시작 화면에서 멈춤(크레딧 없음). 큰 기능 구현 후보 중 다음 모델
-- 2026-12-02 01:13 SAR-WEB-NO-DOTS-002-DEV → dev | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-02 01:12 SAR-MCP-RUST-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-02 01:12 SAR-WEB-ASTRYX-UI-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -
-- 2026-12-02 01:19 SAR-WEB-ASTRYX-UI-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 2 | -
-- 2026-12-02 01:36 SAR-WEB-ASTRYX-UI-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 3 | -
-- 2026-12-02 01:48 SAR-WEB-ASTRYX-UI-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 4 | -
-- 2026-12-02 02:00 SAR-WEB-ASTRYX-WIRE-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-02 02:27 SAR-WEB-ASTRYX-WIRE-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 1 | -
-- 2026-12-02 02:28 SAR-WEB-ASTRYX-ART-001 → designer | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-02 02:56 SAR-WEB-ASTRYX-FIX-001-DEV → web | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-02 06:03 SAR-WEB-ASTRYX-ART-002 → designer | claude/claude-opus-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | -
-- 2026-12-02 06:19 SAR-WEB-ASTRYX-LOW-001-DEV → web | claude/claude-sonnet-5-5/high | fresh | run run_53015eacc2a0 | 재배정 0 | 작은 UI 정리
-- 2026-12-02 08:35 SAR-WEB-ASTRYX-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_849582268615 | 재배정 0 | -
-- 2026-12-02 08:35 SAR-WEB-ASTRYX-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_849582268615 | 재배정 1 | -
-- 2026-12-02 22:58 SAR-MCP-SKILLS-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_91079aa37c85 | 재배정 0 | -
-- 2026-12-02 23:23 SAR-MCP-SKILLS-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_91079aa37c85 | 재배정 1 | -
-- 2026-12-02 23:36 SAR-MCP-SKILLS-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_dfdec899220c | 재배정 0 | -
-- 2026-12-03 08:21 SAR-MCP-SKILLS-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_9311968ada9b | 재배정 1 | limit
-- 2026-12-02 23:34 SAR-MCP-STDIO-SDK2-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_dfdec899220c | 재배정 0 | -
-- 2026-12-03 08:21 SAR-MCP-STDIO-SDK2-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_9311968ada9b | 재배정 1 | limit
-- 2026-12-03 08:45 SAR-MCP-STDIO-SDK2-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_9311968ada9b | 재배정 2 | -
-- 2026-12-03 11:11 SAR-MCP-SKILLS-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 0 | -
-- 2026-12-03 11:30 SAR-MCP-SKILLS-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 0 | -
-- 2026-12-03 11:15 SAR-RECV-SENDER-NAME-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 0 | -
-- 2026-12-03 11:42 SAR-RECV-SENDER-NAME-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 1 | -
-- 2026-12-03 11:45 SAR-RECV-SENDER-NAME-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 2 | -
-- 2026-12-03 11:59 SAR-RECV-SENDER-NAME-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 3 | -
-- 2026-12-03 12:08 SAR-RECV-SENDER-NAME-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 0 | -
-- 2026-12-03 12:08 SAR-MCP-EVENT-RECV-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_0d77f41b1b53 | 재배정 0 | -
-- 2026-12-03 12:52 SAR-MCP-EVENT-RECV-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_adf06c160801 | 재배정 1 | -
-- 2026-12-03 12:44 SAR-RECV-SENDER-NAME-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_adf06c160801 | 재배정 0 | -
-- 2026-12-03 13:06 SAR-MCP-EVENT-RECV-002-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_adf06c160801 | 재배정 0 | -
-- 2026-12-03 13:18 SAR-MCP-EVENT-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_adf06c160801 | 재배정 0 | -
-- 2026-12-03 13:27 SAR-PLUGIN-RELEASE-012-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_adf06c160801 | 재배정 0 | -
-- 2026-12-03 15:44 SAR-ORCA-INSTALL-ERR-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_6f7258c84a31 | 재배정 0 | -
-- 2026-12-03 17:14 SAR-MCP-EVENT-LIVE-001-TESTER → tester | claude/claude-sonnet-5-5/high | fresh | run run_f1b77e76bb5b | 재배정 0 | -
-- 2026-12-03 20:43 SAR-PEER-NAME-EVENTS-FIX-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_8f9ea2a102d6 | 재배정 0 | -
-- 2026-12-03 21:11 SAR-PEER-NAME-EVENTS-FIX-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_8f9ea2a102d6 | 재배정 1 | -
-- 2026-12-03 21:20 SAR-PEER-NAME-EVENTS-FIX-002-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_8f9ea2a102d6 | 재배정 0 | -
-- 2026-12-03 21:35 SAR-PEER-NAME-DEPLOY-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_8f9ea2a102d6 | 재배정 0 | -
-- 2026-12-03 21:56 SAR-KURO-401-DIAG-001-TESTER → tester | claude/claude-sonnet-5-5/high | fresh | run run_2728f1591d46 | 재배정 0 | -
-- 2026-12-04 09:28 SAR-PEER-NAME-LIVE-001-TESTER → tester | claude/claude-sonnet-5-5/high | fresh | run run_13ef21ed2613 | 재배정 0 | -
-- 2026-12-04 09:58 SAR-ORCA-DOORBELL-FIX-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 0 | -
-- 2026-12-04 10:15 SAR-ORCA-DOORBELL-FIX-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 1 | -
-- 2026-12-04 10:24 SAR-ORCA-DOORBELL-FIX-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 2 | -
-- 2026-12-04 11:05 SAR-ORCA-DOORBELL-FIX-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 3 | limit
-- 2026-12-04 11:22 SAR-ORCA-LINUX-BUNDLE-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 0 | -
-- 2026-12-04 11:48 SAR-ORCA-LINUX-BUNDLE-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 1 | -
-- 2026-12-04 11:57 SAR-ORCA-LINUX-SVC-ENV-001-DEV → dev | claude/claude-opus-5-5/high | fresh | run run_50f6572a8327 | 재배정 0 | -
-- 2026-12-04 12:20 SAR-RELEASE-014-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_50f6572a8327 | 재배정 0 | -
-- 2026-12-10 00:49 RSI-18 → ops | claude/claude-sonnet-5-5/high | fresh | run run_62f48d53adc5 | 재배정 0 | -
-- 2026-12-10 01:03 RSI-24 → ops | claude/claude-sonnet-5-5/high | fresh | run run_cc38bb29d322 | 재배정 0 | -
-- 2026-12-10 02:46 RSI-35 → ops | claude/claude-sonnet-5-5/high | fresh | run run_018b4353cf5c | 재배정 0 | -
-- 2026-12-10 03:03 RSI-35 → ops | claude/claude-sonnet-5-5/high | fresh | run run_018b4353cf5c | 재배정 1 | -
-- 2026-12-10 07:33 SAR-SHELL-GUARD-HOTFIX-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_79f56205e217 | 재배정 0 | -
-- 2026-12-10 07:40 SAR-PLUGIN-RELEASE-DOC-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_79f56205e217 | 재배정 0 | -
-- 2026-12-10 08:56 SAR-PLUGIN-GH-RELEASE-001-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_3073d004fcf0 | 재배정 0 | -
-- 2026-12-10 12:13 RSI-45 → ops | claude/claude-sonnet-5-5/high | fresh | run run_d2237f18546e | 재배정 0 | -
-- 2026-12-10 12:13 RSI-47 → web | claude/claude-opus-5-5/high | fresh | run run_d2237f18546e | 재배정 0 | -
-- 2026-12-10 12:28 RSI-47 → web | claude/claude-opus-5-5/high | fresh | run run_d2237f18546e | 재배정 1 | -
-- 2026-12-10 12:22 RSI-48 → ops | claude/claude-sonnet-5-5/high | fresh | run run_d2237f18546e | 재배정 0 | -
-- 2026-12-10 13:19 SAR-PLUGIN-RELEASE-015-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_2776398d7278 | 재배정 0 | -
-- 2026-12-10 13:52 RSI-53 → ops | claude/claude-sonnet-5-5/high | fresh | run run_080fa2a0666a | 재배정 0 | -
-- 2026-12-10 13:51 RSI-56 → web | claude/claude-opus-5-5/high | fresh | run run_080fa2a0666a | 재배정 0 | -
-- 2026-12-10 14:00 RSI-55 → ops | claude/claude-sonnet-5-5/high | fresh | run run_080fa2a0666a | 재배정 0 | -
-- 2026-12-10 14:10 SAR-PLUGIN-RELEASE-016-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_080fa2a0666a | 재배정 0 | -
-- 2026-12-10 14:41 RSI-57 → ops | claude/claude-sonnet-5-5/high | fresh | run run_909506c3db4f | 재배정 0 | -
-- 2026-12-10 14:42 RSI-58 → web | claude/claude-opus-5-5/high | fresh | run run_909506c3db4f | 재배정 0 | -
-- 2026-12-10 14:57 SAR-PLUGIN-RELEASE-017-OPS → ops | claude/claude-sonnet-5-5/high | fresh | run run_909506c3db4f | 재배정 0 | -
-- 2026-12-10 15:06 RSI-60 → ops | claude/claude-sonnet-5-5/high | fresh | run run_0e6bfe93078f | 재배정 0 | -
-- 2026-12-10 15:44 RSI-64 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_ba9a3119ac9e | 재배정 0 | -
-- 2026-12-10 15:41 RSI-63 → web | build | claude/claude-opus-5-5/high | fresh | run run_ba9a3119ac9e | 재배정 0 | -
-- 2026-12-10 15:58 SAR-PLUGIN-RELEASE-018-OPS → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_ba9a3119ac9e | 재배정 0 | -
-- 2026-12-10 16:42 RSI-68 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 16:41 RSI-66 → web | build | claude/claude-opus-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 16:50 RSI-72 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 17:05 RSI-74 → web | build | claude/claude-opus-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 17:06 SAR-PLUGIN-RELEASE-019-OPS → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 17:23 SAR-PLUGIN-RELEASE-019-OPS → ops | fix | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 17:22 RSI-75 → web | build | claude/claude-opus-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 18:09 RSI-73 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 18:15 RSI-69 → web | build | claude/claude-opus-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 18:38 RSI-70 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 18:54 RSI-70 → ops | review | claude/claude-opus-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 18:49 RSI-71 → web | build | claude/claude-opus-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 19:36 SAR-PLUGIN-RELEASE-0110-OPS → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 19:41 RSI-78 → web | build | claude/claude-opus-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 20:12 RSI-79 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_f57b9c34f286 | 재배정 0 | -
-- 2026-12-10 21:05 RSI-81 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_c4126e7763b0 | 재배정 0 | -
-- 2026-12-10 21:27 RSI-83 → web | build | claude/claude-opus-5-5/high | fresh | run run_1cb80e3d04aa | 재배정 0 | -
-- 2026-12-10 21:30 RSI-84 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_1cb80e3d04aa | 재배정 0 | -
-- 2026-12-10 21:34 RSI-85 → web | build | claude/claude-opus-5-5/high | fresh | run run_1cb80e3d04aa | 재배정 0 | -
-- 2026-12-10 21:54 RSI-88 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 21:54 RSI-86 → web | build | claude/claude-opus-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 22:01 SAR-FASTSHIP-001-OPS → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 22:27 SAR-PLUGIN-RELEASE-0111-OPS → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 22:06 RSI-89 → web | build | claude/claude-opus-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 22:21 RSI-90 → tester | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 22:44 RSI-90 → tester | fix | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 22:50 RSI-91 → tester | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 23:13 RSI-92 → tester | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 23:25 RSI-94 → tester | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 23:40 RSI-97 → tester | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 23:15 SAR-MCP-TEST-FLAKE-001 → web | build | claude/claude-opus-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 23:06 RSI-95 → ops | build | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-10 23:17 RSI-95 → ops | fix | claude/claude-sonnet-5-5/high | fresh | run run_fac856e75848 | 재배정 0 | -
-- 2026-12-11 07:37 RSI-95 → ops | fix | claude/claude-sonnet-5-5/high | fresh | run run_081e63c24509 | 재배정 0 | -
-- 2026-12-11 10:14 SAR-MEMORY-001-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_1098a496c3d6 | 재배정 0 | -
-- 2026-12-11 10:33 SAR-MEMORY-001-DEV → dev | review | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
-- 2026-12-11 10:41 SAR-MEMORY-001-WEB → web | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
-- 2026-12-11 10:57 SAR-MEMORY-001-WEB → web | fix | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
-- 2026-12-11 11:02 SAR-MEMORY-001-WEB → web | review | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
-- 2026-12-11 11:10 SAR-MEMORY-001-WEB-LOW → web | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
-- 2026-12-11 10:41 SAR-FILES-001-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
-- 2026-12-11 11:14 SAR-FILES-001-DEV → dev | review | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
-- 2026-12-11 11:24 SAR-FILES-001-WEB → web | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
-- 2026-12-11 11:24 SAR-FILES-001-FIX-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
-- 2026-12-11 11:36 SAR-REMOTE-KEY-SEAL-001-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_2a33303a65c2 | 재배정 0 | -
-- 2026-12-11 12:04 SAR-REMOTE-KEY-ROTATE-001-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_80a542433d97 | 재배정 0 | -
-- 2026-12-11 12:31 SAR-DEPLOY-BETA-MCP-FIX-001-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_a3aba0bd6ec1 | 재배정 0 | -
-- 2026-12-11 12:44 SAR-MEMFILES-UX-001-DEV → dev | build | claude/claude-opus-5-5/high | fresh | run run_a3aba0bd6ec1 | 재배정 0 | -
 - 2026-12-27 22:05 CLAUDE-ROUTINE-WAKE-001 → dev | build | claude/claude-opus-5-5/high | fresh | run run_6d5dc9086093 | 재배정 0 | -
 - 2026-12-27 22:24 CLAUDE-ROUTINE-WAKE-001 → dev | fix | claude/claude-opus-5-5/high | retain | run run_6d5dc9086093 | 재배정 0 | -
 - 2026-12-27 22:30 CLAUDE-ROUTINE-WAKE-001 → dev | review | claude/claude-opus-5-5/high | fresh | run run_6d5dc9086093 | 재배정 0 | -
