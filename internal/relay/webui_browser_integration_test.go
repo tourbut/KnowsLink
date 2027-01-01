@@ -26,6 +26,9 @@ type webUIPage struct {
 	Ran      bool
 	CSP      []string
 	Cards    map[string]*string
+	Focus    string
+	Seen     []string
+	Opened   map[string]*string
 }
 
 // Every payload marks the elements it would make with data-xss and, if it ran, sets window.__x.
@@ -81,15 +84,16 @@ func TestWebUIBrowserKeepsTextAsText(t *testing.T) {
 		Cookie string   `json:"cookie"`
 		Wait   string   `json:"wait"`
 		Cards  []string `json:"cards,omitempty"`
+		Open   []string `json:"open,omitempty"`
 	}
 	cards := []string{cardA, cardB}
 	visits := []visit{
-		{blackboxOrigin + conversation, fresh, long, nil},
-		{blackboxOrigin + "/home/memory", fresh, long, nil},
-		{blackboxOrigin + "/home/friends", fresh, friendName, nil},
-		{blackboxOrigin + "/home/agents", fresh, nameB, cards},
-		{blackboxOrigin + "/home/agents#revoke-" + f.agentA, fresh, "이 에이전트 철회", cards},
-		{blackboxOrigin + "/home/agents#revoke-" + f.agentA, stale, "로그인 다시 확인", cards},
+		{blackboxOrigin + conversation, fresh, long, nil, nil},
+		{blackboxOrigin + "/home/memory", fresh, long, nil, nil},
+		{blackboxOrigin + "/home/friends", fresh, friendName, nil, nil},
+		{blackboxOrigin + "/home/agents", fresh, nameB, cards, nil},
+		{blackboxOrigin + "/home/agents#revoke-" + f.agentA, fresh, nameB, cards, []string{"revoke-" + f.agentA, "에이전트 철회"}},
+		{blackboxOrigin + "/home/agents#revoke-" + f.agentA, stale, nameB, cards, []string{"revoke-" + f.agentA, "에이전트 철회"}},
 	}
 	plan, _ := json.Marshal(visits)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
@@ -122,15 +126,31 @@ func TestWebUIBrowserKeepsTextAsText(t *testing.T) {
 		t.Fatalf("page %d has no %s", page, id)
 		return ""
 	}
-	// The revoke section opens only for the agent the re-check returns to, and only a person's click revokes.
+	// SCORE-BOOST-019: the revoke section stays closed even on the re-check's return, so one stray click revokes nothing;
+	// the return lands on that agent's card, and one click on its revoke section shows the button (or the re-check).
 	if strings.Contains(card(3, cardA), "이 에이전트 철회") || strings.Contains(card(3, cardB), "이 에이전트 철회") {
 		t.Error("revoke section open without the return hash")
 	}
-	if !strings.Contains(card(4, cardA), "이 에이전트 철회") || strings.Contains(card(4, cardB), "이 에이전트 철회") {
-		t.Error("re-checked return must open only that agent's revoke section")
+	if strings.Contains(card(4, cardA), "이 에이전트 철회") || strings.Contains(card(4, cardB), "이 에이전트 철회") {
+		t.Error("re-checked return must keep every revoke section closed")
 	}
-	if !strings.Contains(card(5, cardA), "로그인 다시 확인") || strings.Contains(card(5, cardA), "이 에이전트 철회") || strings.Contains(card(5, cardB), "로그인 다시 확인") {
-		t.Error("a stale session's return must open the re-check, not the revoke button")
+	if strings.Contains(card(5, cardA), "로그인 다시 확인") || strings.Contains(card(5, cardA), "이 에이전트 철회") || strings.Contains(card(5, cardB), "로그인 다시 확인") {
+		t.Error("a stale session's return must keep the revoke section closed")
+	}
+	for _, i := range []int{4, 5} {
+		p := got.Pages[i]
+		if p.Focus != "revoke-"+f.agentA || !slices.Contains(p.Seen, cardA) {
+			t.Errorf("page %d: return must focus and show agent A's card, focus %q, seen %v", i, p.Focus, p.Seen)
+		}
+	}
+	opened := func(page int) string {
+		if c := got.Pages[page].Opened[cardA]; c != nil {
+			return *c
+		}
+		return ""
+	}
+	if !strings.Contains(opened(4), "이 에이전트 철회") || !strings.Contains(opened(5), "로그인 다시 확인") || strings.Contains(opened(5), "이 에이전트 철회") {
+		t.Error("one click on the revoke section must show the revoke button, or the re-check for a stale session")
 	}
 	f.s.mutateState(t, func(st *State) {
 		if st.Agents[f.agentA].Revoked || st.Agents[f.agentB].Revoked {

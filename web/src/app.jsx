@@ -151,7 +151,8 @@ export function App() {
     document.title = title ? `${title} · KnowsLink` : 'KnowsLink';
     const target = (location.hash && document.getElementById(hashID(location.hash))) || document.getElementById('main');
     if (location.hash && target) target.scrollIntoView();
-    if (shown.current) target?.focus({preventScroll: !!location.hash});
+    // A hash also moves focus on the first screen: a re-check comes back as a fresh load to the place it left.
+    if (shown.current || location.hash) target?.focus({preventScroll: !!location.hash});
     shown.current = true;
   }, [view]);
 
