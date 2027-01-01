@@ -4,7 +4,7 @@ status: draft
 updated: 2027-01-01
 owner: dev
 tasks: [SCORE-BOOST-021-DEV]
-summary: 연결 거절 20개 코드(1c)와 파일 끊김 20개 상황(5b)을 고치기 전에 훑어 표로 만들고, 모자란 JSON 글 6곳·화면 글 5곳·파일 단언 7곳을 채웠다. Redis를 정말 비우는 파일 시험을 더했다
+summary: "연결 거절 20개 코드(1c)와 파일 끊김 20개 상황(5b)을 고치기 전에 훑어 표로 만들고, 모자란 JSON 글 6곳·화면 글 5곳·파일 단언 7곳을 채웠다. Redis를 정말 비우는 파일 시험을 더했다"
 ---
 
 # SCORE-BOOST-021-DEV 검증 보고
@@ -144,3 +144,8 @@ OAuth (`remote_auth.go` `oauthNext`, ASCII만, RFC 6749 5.2): `unavailable`: Kno
 - `-race`, `browser` 태그 시험, Rust 셸(`KNOWSLINK_MCP_URL`) 경로, 진짜 앱·OAuth 클라이언트로 연결하는 수동 확인.
 - 원격 동의의 `reattachFullRemote`는 단위 시험(글과 번역)으로만 봤고 그 화면을 통합 시험으로 그리지 않았다.
 - 8번의 해제는 실제 차단 경로가 아니라 `BlockB`를 직접 켠다. 12번은 Windows에서 돌려 앞부분이 의미가 없다.
+
+## 완료 보고
+
+- 산출물: D05(interface-design.md) `/v1/connect/*`와 OAuth 입장 거절의 `error_description`을 적음.
+- 산출물: SAR-CONNECT-SIMPLE-001.md 고칠 필요 없음 — 그 표는 앱(adapters/src/reasons.ts)이 보이는 글이고, 이번에는 서버 답에 칸만 더해 앱의 글과 동작이 그대로다.
