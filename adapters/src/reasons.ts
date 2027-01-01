@@ -91,7 +91,7 @@ function failure(
 }
 
 // Maps a connection error to its reason. An approved attempt whose completion failed stays unconfirmed with its agent and
-// name (F-07) unless the relay refused the new agent itself. What is not recognisably a server answer reads as unreachable.
+// name (F-07) unless the relay refused the new agent itself; only unconfirmed and unexpected carry the relay's text. What is not recognisably a server answer reads as unreachable.
 export async function failureOf(e: unknown, folder: string): Promise<Failure> {
   const m = String((e as Error)?.message ?? e);
   const retry = / retry_at=(\S+)$/.exec(m)?.[1];
@@ -99,10 +99,14 @@ export async function failureOf(e: unknown, folder: string): Promise<Failure> {
     return failure("agent_rate", "", retry);
   if (/^relay HTTP 409 service_capacity/.test(m))
     return failure("service_capacity");
+  // The relay's own cause and next step, already in both languages, follows our text; it never replaces it.
+  const detail = relayDetail(e);
+  const told = (f: Failure): Failure =>
+    detail ? { ...f, message: `${f.message} ${detail}` } : f;
   const lost = await approvedAttempt(folder);
   if (lost)
     return {
-      ...failure("unconfirmed"),
+      ...told(failure("unconfirmed")),
       agent: lost.agent ?? "",
       name: typeof lost.name === "string" ? lost.name.slice(0, 80) : "",
     };
@@ -122,10 +126,7 @@ export async function failureOf(e: unknown, folder: string): Promise<Failure> {
     /^(empty relay response|relay response too large|invalid (login response|approval|credential response))$/.test(
       m,
     )
-  ) {
-    const f = failure("unexpected", "", undefined, status);
-    const detail = relayDetail(e);
-    return detail ? { ...f, message: `${f.message} ${detail}` } : f;
-  }
+  )
+    return told(failure("unexpected", "", undefined, status));
   return failure("unreachable");
 }

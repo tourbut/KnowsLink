@@ -139,7 +139,7 @@ func TestOAuthRefusalSaysCauseAndNextStep(t *testing.T) {
 // An app connecting a person shows these JSON refusals as they are, so each names the cause and the next step; the
 // code stays as it was for clients that read only error.
 func TestConnectJSONRefusalSaysCauseAndNextStep(t *testing.T) {
-	for code, status := range map[string]int{"invalid_signature": 422, "key_exists": 409} {
+	for code, status := range map[string]int{"invalid_signature": 422, "key_exists": 409, "invalid_auth": 401, "sender_not_allowed": 403, "capacity": 409} {
 		w := httptest.NewRecorder()
 		connectionResponse(w, errorBody(fault(code)), nil)
 		var v map[string]string
@@ -158,8 +158,10 @@ func TestConnectJSONRefusalSaysCauseAndNextStep(t *testing.T) {
 			t.Fatal(code, text)
 		}
 	}
-	if v := errorBody(fault("invalid_auth")); len(v) != 1 {
-		t.Fatal("other refusals gained a description", v)
+	w := httptest.NewRecorder()
+	connectionResponse(w, errorBody(fault("invalid_schema")), nil)
+	if v := errorBody(fault("invalid_auth")); len(v) != 1 || strings.TrimSpace(w.Body.String()) != `{"error":"invalid_schema"}` {
+		t.Fatal("other refusals gained a description", v, w.Body)
 	}
 }
 
