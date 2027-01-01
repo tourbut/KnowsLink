@@ -1,0 +1,94 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-020-DEV",
+  "base": "3d77f03e9bbd942cd8f25dc10222435c7b0ba15d",
+  "head": "c07477189b10ae554d9b8d5babc99faa5d77189e",
+  "reviewer_session": "45e472cf-a213-4923-abd5-810108ddc570",
+  "implementer_session": "847b1931-2a0e-42ae-9a40-3cd6687e5531",
+  "snapshot_path": "D:/workspace/.fullops-review-9f867890",
+  "snapshot_head": "c07477189b10ae554d9b8d5babc99faa5d77189e",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-020-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-020-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "adapters/src/failure-reasons.test.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "adapters/src/reasons.ts",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/device.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/device_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/files_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/device.go",
+      "line_start": 136,
+      "line_end": 136,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] capacity 글이 start의 한도(device.go:46, 기기 연결 2000개)에 잘 맞지 않는다. 세는 연결에는 소비·만료된 것도 들고 Exp+24h에 지워지므로(connections.go:315) '기다리는 연결'이 아니고 '몇 분 뒤'에 풀린다는 보장이 없다. start는 늘 새 에이전트라 '새 에이전트로 다시 시작'도 이 한도를 비키지 못한다. 틀린 말은 아니고 두 한도를 합친 할 일이라 병합을 막지 않는다. 후속에서 '서버의 연결 한도'처럼 낱말을 넓히는 것을 검토한다."
+    },
+    {
+      "path": "internal/relay/connect_refusal_integration_test.go",
+      "line_start": 86,
+      "line_end": 99,
+      "severity": "low",
+      "resolved": false,
+      "content": "[버그] 연결이 아닌 자리(/v1/send, /v1/agents 등)에 글이 붙지 않음을 보는 TestNonConnectRefusalHasNoConnectAdvice는 invalid_signature·key_exists만 본다. 새 세 코드(invalid_auth·sender_not_allowed·capacity)는 connectionResponse만 글을 붙이는 구조로 지켜지지만 시험은 없다. 같은 표에 세 코드를 하나씩 더하면 된다(후속)."
+    },
+    {
+      "path": "internal/relay/device.go",
+      "line_start": 135,
+      "line_end": 135,
+      "severity": "low",
+      "resolved": false,
+      "content": "[nit] prepare의 sender_not_allowed는 kid 꼴이 틀린 경우(connections.go:247)에도 나오는데 글의 까닭(다른 앱, 순서)에는 그 경우가 없다. 앱 결함일 때뿐이라 사람에게 닿을 일은 드물다."
+    }
+  ]
+}
