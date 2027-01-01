@@ -66,3 +66,5 @@ parallel: on
 
 - 증거: `tasks/SCORE-BOOST-021-DEV/qa/report.md`
 - 남은 일:
+- 산출물: D02(SAR-CONNECT-SIMPLE-001.md) 고칠 필요 없음 — 그 표는 앱(adapters/src/reasons.ts)이 보이는 글이고, 이 과제는 서버 답에 error_description 칸과 웹 안내 줄만 더해 앱의 글과 동작이 그대로다
+- 디자인 스킬: 없음(기존 안내 표의 한 줄에 코드 하나를 더한 글 변경이고 새 화면·배치가 아님)
