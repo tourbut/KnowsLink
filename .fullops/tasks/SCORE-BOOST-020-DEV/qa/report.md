@@ -4,7 +4,7 @@ status: draft
 updated: 2027-01-01
 owner: dev
 tasks: [SCORE-BOOST-020-DEV]
-summary: "연결 길의 invalid_auth·sender_not_allowed·409 capacity에 두 언어 글을 붙이고 앱의 unconfirmed에도 보인다. 알림이 못 간 파일 시험을 더했다"
+summary: 연결 길의 invalid_auth·sender_not_allowed·409 capacity에 두 언어 글을 붙이고 앱의 unconfirmed에도 보인다. 알림이 못 간 파일 시험을 더했다
 ---
 # SCORE-BOOST-020-DEV 검증 보고
 
@@ -28,12 +28,10 @@ summary: "연결 길의 invalid_auth·sender_not_allowed·409 capacity에 두 �
 - 옛 설치본: 게시된 마지막 판 0.1.11(2026-12-10)에는 `relayDetail`이 없다(2026-12-31 9bfbafc8에 생김). 0.1.11 이하는 코드만 보이고, 0.1.11 다음 게시판부터 unexpected와 unconfirmed에 글이 보인다. 게시하지 않았다.
 
 ## 맞춘 기존 시험
-- `device_test.go:220` `TestConnectionResponseErrorPriority` command error: 본문 전체 비교에 invalid_auth 글을 더함.
-- `connect_refusal_test.go` `TestConnectJSONRefusalSaysCauseAndNextStep`: 코드 목록에 셋을 더하고, 끝의 "다른 거절엔 글이 없다" 검사를 invalid_auth에서 invalid_schema(연결 길의 글 없는 코드)로 옮김. 그 밖의 기대 값은 그대로다.
+- `device_test.go:220` `TestConnectionResponseErrorPriority` command error: 본문 전체 비교에 invalid_auth 글을 더함. `connect_refusal_test.go` `TestConnectJSONRefusalSaysCauseAndNextStep`: 코드 목록에 셋을 더하고, 끝의 "다른 거절엔 글이 없다" 검사를 invalid_auth에서 invalid_schema(연결 길의 글 없는 코드)로 옮김. 그 밖의 기대 값은 그대로다.
 
 ## 파일 시험 `TestFileNoticeNotSentKeepsFile` (files_integration_test.go)
-- 한도는 받는 쪽이 아니라 보내는 소유자의 대기 몫 `ownerQueueLimit=20`(capacity.go:93)이다. 실제 `knowslink_send` 20번으로 채우고 21번째가 capacity인지 먼저 본다. 실제 소켓 PUT 업로드 답이 200, `state:sent`, `notice:not_sent`, `notice_reason:capacity`, receipt 없음. 받는 쪽 file_list에 그 파일 하나, file_receive 바이트가 같음.
-- 보낸 쪽이 아는 곳은 업로드 답뿐이고 시험이 그것을 본다.
+- 한도는 받는 쪽이 아니라 보내는 소유자의 대기 몫 `ownerQueueLimit=20`(capacity.go:93)이다. 실제 `knowslink_send` 20번으로 채우고 21번째가 capacity인지 먼저 본다. 실제 소켓 PUT 업로드 답이 200, `state:sent`, `notice:not_sent`, `notice_reason:capacity`, receipt 없음. 받는 쪽 file_list에 그 파일 하나, file_receive 바이트가 같음. 보낸 쪽이 아는 곳은 업로드 답뿐이고 시험이 그것을 본다.
 - 망가뜨림: 알림 실패에 `return nil, err` → FAIL `upload 409 {"error":"capacity"}`; `delete(st.Files, id)` 추가 → FAIL `list without the notice []`. files.go는 되돌렸다.
 
 ## 고치기 전 실패 확인과 실행
