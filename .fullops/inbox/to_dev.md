@@ -45,10 +45,10 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 이메일(정책 네 파일과 그 밖의 서버 화면)과 시험
-- [ ] 파일 블록의 표시와 시험(`files.go`, `files_integration_test.go`), `interface-design.md`의 같은 설명
-- [ ] 503의 글, 두 JSON 거절, 세 입력 오류와 영어, `web/src/view.js`, `web/src/i18n/dict.json`(`KL_WEB_DICT=write`로 생성), 걸리는 시험(`web/test/view.test.js` 포함)
-- [ ] 새 시험마다 고치기 전 코드에서 실패하는지 확인해 보고서에 적는다
+- [x] 이메일(정책 네 파일과 그 밖의 서버 화면)과 시험
+- [x] 파일 블록의 표시와 시험(`files.go`, `files_integration_test.go`), `interface-design.md`의 같은 설명
+- [x] 503의 글, 두 JSON 거절, 세 입력 오류와 영어, `web/src/view.js`, `web/src/i18n/dict.json`(`KL_WEB_DICT=write`로 생성), 걸리는 시험(`web/test/view.test.js` 포함)
+- [x] 새 시험마다 고치기 전 코드에서 실패하는지 확인해 보고서에 적는다
 - 이 과제가 맡는 것: `internal/relay`의 제품 코드, 위에 적은 시험, `web/src/view.js`, `web/src/i18n/`, `web/test/view.test.js`. 건드리지 않는 자리: `web/src/pages/`, `web/src/ui.jsx`, `scripts/verify_mvp.py`, `internal/relay/*browser*`, `internal/relay/testdata/*browser*`(SCORE-BOOST-018-WEB이 맡는다)
 
 ## 완료 기준과 검증
