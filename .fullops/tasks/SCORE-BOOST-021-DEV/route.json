@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-021-DEV",
+  "class": "direct",
+  "role": "dev",
+  "deliverables": [],
+  "origin": "user",
+  "decided_by": "manual",
+  "reason": "relay의 거절 글과 시험이라 한 역할에서 끝난다",
+  "request_file": ".fullops/local/req-021.md",
+  "request_sha256": "9b6eadd4025e70b6459be94a3686e94a8d239d24ef5d2f2b520f008eb7683f00",
+  "tuples": {
+    "dev": {
+      "agent": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "why": ""
+    }
+  },
+  "created_at": 1798776961,
+  "asked_at": 1798776850,
+  "history": []
+}
