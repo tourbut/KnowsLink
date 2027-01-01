@@ -55,11 +55,11 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 1c 표와 5b 표(고치기 전)
-- [ ] 저장소가 멈췄을 때 등록·토큰의 글, 표에서 나온 다른 자리의 글, 시험
-- [ ] Redis를 비운 뒤의 시험, 표에서 나온 다른 상황의 시험
-- [ ] 앞 리뷰의 low 셋: `connectNext`의 `capacity` 글이 서버 전체 한도에도 맞게, `sender_not_allowed` 글에 요청의 꼴이 틀린 경우, 연결이 아닌 자리에는 새 글이 붙지 않는다는 시험
-- [ ] 새 시험마다 고치기 전 코드나 망가뜨린 코드에서 실패하는지 확인해 보고서에 적는다
+- [x] 1c 표와 5b 표(고치기 전)
+- [x] 저장소가 멈췄을 때 등록·토큰의 글, 표에서 나온 다른 자리의 글, 시험
+- [x] Redis를 비운 뒤의 시험, 표에서 나온 다른 상황의 시험
+- [x] 앞 리뷰의 low 셋: `connectNext`의 `capacity` 글이 서버 전체 한도에도 맞게, `sender_not_allowed` 글에 요청의 꼴이 틀린 경우, 연결이 아닌 자리에는 새 글이 붙지 않는다는 시험
+- [x] 새 시험마다 고치기 전 코드나 망가뜨린 코드에서 실패하는지 확인해 보고서에 적는다 (일부 못 함: 5b 기존 시험에 더한 단언 1·4·5·8·13·17은 제품을 망가뜨려 확인하지 않음, 보고서에 적음)
 - 이 과제가 맡는 것: `internal/relay`, `adapters/src/`, `web/src`의 글 파일(`app-text.js`, `view.js`, `i18n/`), 걸리는 문서. 건드리지 않는 자리: `web/`의 나머지(SCORE-BOOST-022-WEB이 맡는다)
 
 ## 완료 기준과 검증
@@ -81,3 +81,5 @@ parallel: on
 
 - 증거: `tasks/SCORE-BOOST-021-DEV/qa/report.md`
 - 남은 일:
+- 산출물: D02(SAR-CONNECT-SIMPLE-001.md) 고칠 필요 없음 — 그 표는 앱(adapters/src/reasons.ts)이 보이는 글이고, 서버 답에 error_description 칸만 더해 앱의 글과 동작이 그대로다
+- 산출물: D05(interface-design.md) `/v1/connect/*`와 OAuth 입장 거절의 error_description을 적음
