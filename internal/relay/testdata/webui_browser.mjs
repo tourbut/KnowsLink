@@ -1,5 +1,6 @@
 // Opens React app pages in a real Chromium and reports what each shows; the Go test decides. Prints no cookie.
-// argv: chrome, host rules, profile dir, JSON visits [{url, cookie, wait, cards: [element ids]}].
+// argv: chrome, host rules, profile dir, JSON visits [{url, cookie, wait, cards: [element ids], open: [element id, text]}].
+// open clicks once the collapsed trigger showing that text inside that element, after the page is recorded, and records the cards again.
 import { spawn } from "node:child_process";
 
 const [chrome, rules, dir, plan] = process.argv.slice(2);
@@ -101,16 +102,24 @@ try {
       await sleep(100);
     await sleep(300); // let effects settle after the awaited text appears
     const cards = JSON.stringify(v.cards ?? []);
-    result.pages.push(
-      await evaluate(`({
+    const shown = `Object.fromEntries(${cards}.map((id) => [id, document.getElementById(id)?.innerText ?? null]))`;
+    // focus is the nearest id at or around the focused element; seen lists the cards whose top is inside the window.
+    const page = await evaluate(`({
         path: location.pathname + location.hash,
         text: document.body.innerText,
         injected: document.querySelectorAll('[data-xss]').length,
         ran: window.__x !== undefined,
         csp: window.__csp,
-        cards: Object.fromEntries(${cards}.map((id) => [id, document.getElementById(id)?.innerText ?? null])),
-      })`),
-    );
+        cards: ${shown},
+        focus: document.activeElement?.closest('[id]')?.id ?? '',
+        seen: ${cards}.filter((id) => { const r = document.getElementById(id)?.getBoundingClientRect(); return r && r.top >= 0 && r.top < innerHeight; }),
+      })`);
+    if (v.open) {
+      await evaluate(`[...(document.getElementById(${JSON.stringify(v.open[0])})?.querySelectorAll('button[aria-expanded="false"]') ?? [])].find((b) => b.innerText.includes(${JSON.stringify(v.open[1])}))?.click()`);
+      await sleep(300);
+      page.opened = await evaluate(shown);
+    }
+    result.pages.push(page);
   }
   ws.close();
 } catch (e) {

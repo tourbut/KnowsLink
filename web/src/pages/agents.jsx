@@ -285,84 +285,87 @@ function Agent({a, data}) {
   const name = agentName(lang, a.Name);
   const v = {'name .Name': name, '.Short': a.Short};
   const editing = data.EditID === a.ID;
-  const back = `revoke-${a.ID}`; // the re-check before revoking leads back here, opened again
-  const returned = globalThis.location?.hash === `#${back}`;
+  // The re-check before revoking leads back to this card (focused by the app), with revoke still closed: a stray
+  // click must not revoke, and opening it again is no extra click, since nothing else opens on the way.
+  const back = `revoke-${a.ID}`;
+  const returned = globalThis.location?.hash === `#${back}` && data.Recent;
   return (
-    <Card id={`agent-${a.ID}`}>
-      <VStack gap={2}>
-        <Heading level={3}>{a.Name ? name : t('이름 없는 에이전트')}</Heading>
-        <HStack gap={2} vAlign="center" wrap="wrap">
-          <Text type="supporting">
-            {tr(lang, a.Client)} / {a.Short} /
-          </Text>
-          <StateBadge state={a.Status} />
-        </HStack>
-        {any(data.Usage) && <Muted>{t('연결 방식: {{tr $u.Via}} / 마지막 사용: {{$u.When}}', {'tr $u.Via': tr(lang, u?.Via), '$u.When': u?.When})}</Muted>}
-        <P>{t('연결 상태: {{tr $r.State}}', {'tr $r.State': tr(lang, r.State)})}</P>
-        <Muted>
-          {tr(lang, r.Next)}
-          {r.Link && (
-            <>
-              {' '}
-              <a href={r.Link} aria-label={`${tr(lang, r.LinkText)}: ${name} / ${a.Short}`}>{tr(lang, r.LinkText)}</a>
-            </>
-          )}
-        </Muted>
-        <Details summary={t('이름·연결 관리')} label={t('이름·연결 관리: {{name .Name}} / {{.Short}}', v)} open={editing || returned}>
-          <P>
-            <AgentLabel agent={a} />
-          </P>
-          <P>
-            {t('식별자:')} <Code>{a.ID}</Code>
-          </P>
-          <ActionForm action="/home/agent-name" hidden={{agent: a.ID}}>
-            <VStack gap={3}>
-              <Field
-                label={t('에이전트 이름')}
-                htmlName="name"
-                maxLength={NAME_MAX}
-                isRequired
-                initial={editing ? data.EditName : name}
-                status={editing ? {type: 'error'} : undefined}
-                description={t('친구에게도 이 이름이 보입니다. 이름은 1–40자로 입력하세요. 이름 저장은 키 연결을 바꾸지 않습니다.')}
-              />
-              <HStack>
-                <Submit label={t('이름 저장')} aria={t('이름 저장: {{name .Name}} / {{.Short}}', v)} />
-              </HStack>
-            </VStack>
-          </ActionForm>
-          <P>
-            <a href={`/home/receipts?agent=${encodeURIComponent(a.ID)}#receipt-form`} aria-label={t('요청 상태 조회: {{name .Name}} / {{.Short}}', v)}>
-              {t('요청 상태 조회')}
-            </a>
-          </P>
-          <P>
-            <a href={`/home/memory?agent=${encodeURIComponent(a.ID)}`} aria-label={t('메모리 보기: {{name .Name}} / {{.Short}}', v)}>
-              {t('메모리 보기')}
-            </a>
-          </P>
-          <P>
-            <a href="/home/legacy#agents">{t('연결·키 관리')}</a>
-          </P>
-          <div id={back}>
-            <Details summary={t('에이전트 철회')} open={returned}>
-              <P>{t('이 에이전트의 모든 키와 새 전달 권한이 끝납니다')}</P>
-              <Muted>{t('철회는 되돌릴 수 없습니다. 철회 기록은 최소 24시간 보존합니다.')}</Muted>
-              {data.Recent ? (
-                <ActionForm action="/home/agent-revoke" hidden={{agent: a.ID}}>
-                  <Submit variant="destructive" label={t('이 에이전트 철회')} aria={t('이 에이전트 철회: {{name .Name}} / {{.Short}}', v)} />
-                </ActionForm>
-              ) : (
-                <>
-                  <P>{t('에이전트를 철회하려면 5분 안에 로그인을 다시 확인하세요.')}</P>
-                  <ReauthForm aria={t('로그인 다시 확인 (에이전트 철회 전)')} next={`/home/agents#${back}`} />
-                </>
-              )}
-            </Details>
-          </div>
-        </Details>
-      </VStack>
-    </Card>
+    <div id={back} tabIndex={-1}>
+      <Card id={`agent-${a.ID}`}>
+        <VStack gap={2}>
+          <Heading level={3}>{a.Name ? name : t('이름 없는 에이전트')}</Heading>
+          <HStack gap={2} vAlign="center" wrap="wrap">
+            <Text type="supporting">
+              {tr(lang, a.Client)} / {a.Short} /
+            </Text>
+            <StateBadge state={a.Status} />
+          </HStack>
+          {any(data.Usage) && <Muted>{t('연결 방식: {{tr $u.Via}} / 마지막 사용: {{$u.When}}', {'tr $u.Via': tr(lang, u?.Via), '$u.When': u?.When})}</Muted>}
+          <P>{t('연결 상태: {{tr $r.State}}', {'tr $r.State': tr(lang, r.State)})}</P>
+          <Muted>
+            {tr(lang, r.Next)}
+            {r.Link && (
+              <>
+                {' '}
+                <a href={r.Link} aria-label={`${tr(lang, r.LinkText)}: ${name} / ${a.Short}`}>{tr(lang, r.LinkText)}</a>
+              </>
+            )}
+          </Muted>
+          <Details summary={t('이름·연결 관리')} label={t('이름·연결 관리: {{name .Name}} / {{.Short}}', v)} open={editing}>
+            <P>
+              <AgentLabel agent={a} />
+            </P>
+            <P>
+              {t('식별자:')} <Code>{a.ID}</Code>
+            </P>
+            <ActionForm action="/home/agent-name" hidden={{agent: a.ID}}>
+              <VStack gap={3}>
+                <Field
+                  label={t('에이전트 이름')}
+                  htmlName="name"
+                  maxLength={NAME_MAX}
+                  isRequired
+                  initial={editing ? data.EditName : name}
+                  status={editing ? {type: 'error'} : undefined}
+                  description={t('친구에게도 이 이름이 보입니다. 이름은 1–40자로 입력하세요. 이름 저장은 키 연결을 바꾸지 않습니다.')}
+                />
+                <HStack>
+                  <Submit label={t('이름 저장')} aria={t('이름 저장: {{name .Name}} / {{.Short}}', v)} />
+                </HStack>
+              </VStack>
+            </ActionForm>
+            <P>
+              <a href={`/home/receipts?agent=${encodeURIComponent(a.ID)}#receipt-form`} aria-label={t('요청 상태 조회: {{name .Name}} / {{.Short}}', v)}>
+                {t('요청 상태 조회')}
+              </a>
+            </P>
+            <P>
+              <a href={`/home/memory?agent=${encodeURIComponent(a.ID)}`} aria-label={t('메모리 보기: {{name .Name}} / {{.Short}}', v)}>
+                {t('메모리 보기')}
+              </a>
+            </P>
+            <P>
+              <a href="/home/legacy#agents">{t('연결·키 관리')}</a>
+            </P>
+          </Details>
+          {returned && <Muted>{t('로그인을 다시 확인했습니다. 철회하려면 에이전트 철회를 펼치세요.')}</Muted>}
+          <Details summary={t('에이전트 철회')} label={t('에이전트 철회: {{name .Name}} / {{.Short}}', v)}>
+            <P>{t('이 에이전트의 모든 키와 새 전달 권한이 끝납니다')}</P>
+            <Muted>{t('철회는 되돌릴 수 없습니다. 철회 기록은 최소 24시간 보존합니다.')}</Muted>
+            {data.Recent ? (
+              <ActionForm action="/home/agent-revoke" hidden={{agent: a.ID}}>
+                <Submit variant="destructive" label={t('이 에이전트 철회')} aria={t('이 에이전트 철회: {{name .Name}} / {{.Short}}', v)} />
+              </ActionForm>
+            ) : (
+              <>
+                <P>{t('에이전트를 철회하려면 5분 안에 로그인을 다시 확인하세요.')}</P>
+                <ReauthForm aria={t('로그인 다시 확인 (에이전트 철회 전)')} next={`/home/agents#${back}`} />
+              </>
+            )}
+          </Details>
+        </VStack>
+      </Card>
+    </div>
   );
 }
 
