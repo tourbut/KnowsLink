@@ -1,0 +1,106 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-026-DEV",
+  "base": "20139e15c27dcd2b033d71aa20214f1b593d10a7",
+  "head": "c87494216ee433dd05c2f95cb3f2d26556c35e1c",
+  "reviewer_session": null,
+  "implementer_session": "6f1d2e9d-117a-47b2-a30f-7477672f7c4e",
+  "snapshot_path": "D:/workspace/.fullops-review-17328ed2",
+  "snapshot_head": "c87494216ee433dd05c2f95cb3f2d26556c35e1c",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-026-DEV/dev.r1.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-026-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "README.en.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "README.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/google.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/google_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/identity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/memory_loss_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "README.en.md",
+      "line_start": 96,
+      "line_end": 96,
+      "severity": "low",
+      "resolved": false,
+      "content": "[문서 정확성] 'over a connection made earlier (2026-12-30)'는 괄호 날짜가 '연결을 만든 날'로 읽힌다. ops-guide.md 50–59행의 기록은 2026-12-30에 메시지를 주고받았고 연결은 그 전에 이미 해 둔 것이라고만 적는다(연결 날짜는 기록에 없다). README.md 100행의 '2026-12-30에 이미 해 둔 연결로'도 같은 두 뜻으로 읽힌다. 처분: 'On 2026-12-30 Claude Code only sent and received messages over a connection made before; ...' / '2026-12-30에는 전에 해 둔 연결로 메시지를 주고받았을 뿐이고'처럼 날짜를 주고받은 일에 붙이면 된다. 막을 일은 아니다."
+    },
+    {
+      "path": "internal/relay/google.go",
+      "line_start": 247,
+      "line_end": 256,
+      "severity": "low",
+      "resolved": false,
+      "content": "[채점 1c 남은 글] 같은 callback 갈래의 401/503 글은 이번 범위(403 거절) 밖이라 그대로다. 247행 'Google 신원을 확인하지 못했습니다. 다시 시작하세요.'는 verify의 invalid_auth 전부(이메일 미인증 Google 계정 포함)에 나오므로, 미인증 계정이면 같은 계정으로 다시 시작해도 또 실패하는데 글은 다른 계정을 말하지 않는다. 254행 '로그인을 완료하지 못했습니다. 다시 시작하세요.'(503, 웹·재확인)는 까닭(서버가 답하지 못함)을 말하지 않는다. 처분: 다음 채점 과제 후보로 PLANS에 둔다."
+    },
+    {
+      "path": "internal/relay/google.go",
+      "line_start": 339,
+      "line_end": 339,
+      "severity": "low",
+      "resolved": false,
+      "content": "[화면 일치] 'remote ended' 글은 앱에서 다시 시작하라고 맞게 말하지만, googleStopped의 원격 거절 화면은 주 단추로 '연결 화면 다시 열기'(/remote/consent/<id>)를 그대로 보인다. 주인이 묶인 원격 요청에서 세션이 끝났으면 그 화면의 로그인은 googleStart에서 remote_account로 다시 거절되므로 단추가 헛걸음이다. 글이 그 단추를 시키지는 않아 거짓은 아니다. 처분: 나중에 ended일 때 Consent를 빼거나 그대로 둔다. 막을 일은 아니다."
+    }
+  ]
+}
