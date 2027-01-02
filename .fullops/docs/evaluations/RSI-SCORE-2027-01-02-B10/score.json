@@ -1,0 +1,172 @@
+{
+  "version": "0ef3eea608da12129b70291e90083f7a74f65757",
+  "window": "2026-10-04~2027-01-02",
+  "metrics": {
+    "1a": {
+      "value": 0.333,
+      "n": 6,
+      "text": "6곳 중 2곳(Claude Code, Grok). 이름 있는 곳 5곳으로 나눠도 0.40이라 같은 단계",
+      "evidence": "mcp-guide.jsx clients; kl-realaccount-evidence.md; ops-guide.md:45-61; ops-history의 SAR-ORCA-BOT-001-OPS, SAR-GROK-WAKE-DEPLOY-001-OPS(2026-11-29)",
+      "wait": "사람: ChatGPT, Codex, Claude 웹·데스크톱의 실계정 로그인"
+    },
+    "1b": {
+      "step": 50,
+      "n": 14,
+      "text": "14개. 도구 허락 창 둘을 더하면 16개(25%). 안내에 빠진 행동 없음",
+      "evidence": "1 복사 단추, 2 터미널로 옮기기, 3 붙여넣기, 4 Enter, 5 Google 계정 고르기, 6 Google 계속, 7 내 이름 넣기, 8 친구 코드 넣기, 9 동의란, 10 이 설치 연결 승인, 11 터미널로 돌아가기, 12 폴더 신뢰 창 ↓, 13 Enter, 14 선택지 2. 새 설치의 기본이 auto 모드(공식 문서 permission-modes)라 허락 창을 세지 않음",
+      "low": 25,
+      "high": 50,
+      "cause": "method",
+      "why": "앞은 도구 허락 창 둘을 더해 16개, 이번은 새 설치의 기본인 auto 모드로 14개. 제품의 첫 연결 길은 바뀌지 않았다"
+    },
+    "1c": {
+      "step": 75,
+      "n": 20,
+      "text": "18/20. 엄하지 않게 읽으면 20/20",
+      "evidence": "원격 동의 중 Google에서 돌아온 403 글(google.go googleCallback 끝, finishGoogleLogin, identity.go:246)이 invalid_auth와 capacity의 까닭을 가르지 않음. 나머지 18개는 authorizeNext, oauthNext, connectNext, consentRefused, safeProblem에 까닭과 할 일이 있음",
+      "low": 75,
+      "high": 100
+    },
+    "2a": {
+      "step": 100,
+      "n": 20,
+      "text": "20/20",
+      "evidence": "TestPostgresSafety, TestReadTextComesOnceAcrossRedisRestart, TestConcurrentPullsTakeEachMessageOnce, TestPublicTextTTLAndLeaseFailures, TestReplyAtTheDeadline, TestEndedRelationDropsWaitingText, TestFullQueueRefusalNamesUnreadMessages, TestRedisRestartLosesNoTruth, TestFailedSaveIsNeverSent, TestTwoRelaysKeepEachOthersTexts, TestTakeoverKeepsUnacknowledgedTexts, TestRotateInstallsEndsOldKeyOnly, TestRemoteReceiveTakesAllWaiting, TestUnverifiableTextBlocksNoOther, TestRemoteSenderNamesAndSendByName",
+      "low": 75,
+      "high": 100
+    },
+    "2b": {
+      "step": 0,
+      "n": 14,
+      "text": "결함 14개(좁혀도 11개). 커밋 수로는 9건(25%)",
+      "evidence": "7086cf4c 1, d8bd9c98 3, 097a37df 1, 0ffa67af 1, 39357373 2, 05554d04 2, df1a811b 1, bcb1dd66 2, 10168a45 1. 제목이 결함 수라 결함으로 셈",
+      "low": 0,
+      "high": 25,
+      "cause": "method",
+      "why": "주인 결정 D218로 도착 알림 결함도 센다. 새 결함 수정은 없다",
+      "wait": "시간: 새 결함 수정이 없으면 결함으로 세어 2027-02-10 무렵 10건, 2027-03-10 무렵 5건, 2027-03-30 무렵 0건"
+    },
+    "3a": {
+      "step": 100,
+      "n": 23,
+      "text": "23/23",
+      "evidence": "remote_refusal.go, remote_tools.go, files.go, memory.go; TestRemoteRefusalSaysWhatToDoNext, TestArgumentRulesAreTheServersOwn, TestRefusalNamesTheConfiguredLimit",
+      "low": 75,
+      "high": 100
+    },
+    "3b": {
+      "value": 1.0,
+      "n": 24,
+      "text": "24/24",
+      "evidence": "how의 명령 출력 24 24 1.0"
+    },
+    "3c": {
+      "value": 14416,
+      "n": 13,
+      "text": "14,416바이트, 도구 13개",
+      "evidence": "mcp/testdata/catalog.json"
+    },
+    "4a": {
+      "step": 100,
+      "n": 20,
+      "text": "20/20칸",
+      "evidence": "catalog.json 설명과 답의 untrusted 표시(remote_tools.go, files.go, memory.go); TestNamesOfOthersAreMarkedUntrusted",
+      "low": 75,
+      "high": 100
+    },
+    "4b": {
+      "step": 100,
+      "n": 20,
+      "text": "20/20",
+      "evidence": "TestFileAccess, TestHumanPostgres, TestReceiptRecoveryHTTP, TestAuthzHTTP 여섯, TestMemoryToolsAndScopes, TestMemoryWeb, TestPublicMessageHTTPBoundaries, TestMCPBlackboxAuthAndBoundary, TestOnlyTheOwnerRevokesAnAgent, TestReattachRefusals, TestWebUIBrowserKeepsTextAsText, TestRemoteWebhookSignatureAndSSRF",
+      "low": 75,
+      "high": 100
+    },
+    "4c": {
+      "step": 100,
+      "n": 28,
+      "text": "0건. mcp(Rust)는 cargo audit이 없어 더하지 않음",
+      "evidence": "npm audit --omit=dev: web 13개 0건, adapters 15개 0건; govulncheck v1.11.0 ./...: No vulnerabilities found",
+      "low": 100,
+      "high": 100
+    },
+    "5a": {
+      "step": 100,
+      "n": 20,
+      "text": "20/20",
+      "evidence": "TestMemoryLimitsAndUsage, TestMemoryAnswersShowUsage, TestMemoryFailedSaveKeepsNothing, TestMemoryConcurrentChangesKeepOneWhole, TestMemoryDeleteDuringChange, TestMemoryRefusedChangeKeepsTheOldText, TestMemoryClearKeepsOtherAgent, TestMemorySealing, TestMemoryBytesSurviveARestart, TestMemoryWebUnreadable, TestMemoryPages, TestMemoryToolsAndScopes",
+      "low": 75,
+      "high": 100
+    },
+    "5b": {
+      "step": 100,
+      "n": 20,
+      "text": "20/20",
+      "evidence": "TestFileRoundTrips, TestFileUploadWithOtherBytes, TestFileUploadCutOff, TestFileAccess, TestFileExpiresBeforeReceipt, TestFileDownloadCutOff, TestFileRecordSaveFails, TestFileDiskFull, TestFileCleanupBesideTransfers, TestFileSurvivesARelayRestart, TestFileBytesLeftByAnEmptiedRedis, TestFileAddressUsedTwiceAtOnce, TestFileNoticeNotSentKeepsFile, TestFileWaitingLimitKeepsEarlierFiles",
+      "low": 75,
+      "high": 100
+    },
+    "6a": {
+      "value": 1.0,
+      "n": 26,
+      "text": "26/26",
+      "evidence": "how의 명령 출력 26 26 1.0"
+    },
+    "6b": {
+      "step": 100,
+      "n": 20,
+      "text": "20문장 중 틀린 것 0개",
+      "evidence": "README.en.md 14~45행의 동작 문장 20개를 코드와 대조",
+      "low": 75,
+      "high": 100
+    },
+    "7a": {
+      "value": 0,
+      "n": 20,
+      "text": "배포되지 않은 제품 커밋 0건",
+      "evidence": "ops-guide.md의 운영 SHA 0ef3eea6; git log 0ef3eea6..origin/main -- internal cmd db mcp web 은 0줄"
+    },
+    "8a": {
+      "step": 100,
+      "n": 20,
+      "text": "20/20",
+      "evidence": "누름 수 1→2, 2→3, 3→2, 4→2, 5→2, 6→3, 7→4, 8→2, 9→0, 10→3, 11→2, 12→3, 13→3, 14→2, 15→4, 16→5, 17→4, 18→5, 19→5, 20→5",
+      "low": 75,
+      "high": 100
+    },
+    "8b": {
+      "value": 1.0,
+      "n": 24,
+      "text": "24/24, 44px보다 낮은 단추 0",
+      "evidence": "rsi_score_ux.mjs 한 번(새 프로필 Chrome)"
+    },
+    "8c": {
+      "value": 1.0,
+      "n": 24,
+      "text": "24/24",
+      "evidence": "같은 실행"
+    },
+    "8d": {
+      "step": 100,
+      "n": 20,
+      "text": "20/20",
+      "evidence": "home.jsx, talk.jsx, agents.jsx, memory.jsx, connect.jsx, human.go, human_http.go",
+      "low": 75,
+      "high": 100
+    },
+    "8e": {
+      "step": 100,
+      "n": 20,
+      "text": "20/20칸",
+      "evidence": "agents.jsx, talk.jsx, memory.jsx, connect.jsx의 철회·해제·차단·교체·지우기·다시 연결",
+      "low": 75,
+      "high": 100
+    },
+    "8f": {
+      "value": 2104,
+      "n": 20,
+      "text": "p75 2,104ms. 문턱의 5% 밖이라 한 번만 잼",
+      "evidence": "같은 실행의 마지막 줄 8f"
+    }
+  }
+}
