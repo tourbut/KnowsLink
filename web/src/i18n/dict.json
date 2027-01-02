@@ -477,6 +477,7 @@
   "앱으로 돌아가는 중": "Returning to the app",
   "앱을 최신 버전으로 올린 뒤 KnowsLink를 지우고 웹의 설치 안내에 있는 주소로 다시 추가하세요.": "Update the app, then remove KnowsLink and add it again with the address in the setup guide on the web.",
   "앱이 보낸 등록 정보를 이 서버가 받을 수 없습니다. 앱을 최신 버전으로 올리고, KnowsLink를 지운 뒤 위 순서대로 다시 추가하세요.": "This server can't accept the registration the app sent. Update the app, remove KnowsLink, then add it again with the steps above.",
+  "앱이 보낸 요청이 너무 크거나 다 오지 않아 이 서버가 읽지 못했고, 처리하지 않았습니다. 앱을 최신 버전으로 올린 뒤 KnowsLink를 다시 연결하세요.": "The request the app sent was too large or didn't fully arrive, so this server couldn't read it and didn't handle it. Update the app, then connect KnowsLink again.",
   "앱이 알려 준 주소로는 로그인 결과를 돌려줄 수 없습니다. 앱을 최신 버전으로 올려 다시 연결하고, 그래도 안 되면 이 안내에 있는 다른 클라이언트를 쓰세요.": "This server can't send the sign-in back to the address the app gave. Update the app and connect again. If it still fails, use another client in this guide.",
   "어디에서 사용할까요?": "Where will you use it?",
   "언어": "Language",

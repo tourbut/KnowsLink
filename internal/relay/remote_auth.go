@@ -478,6 +478,8 @@ var oauthNext = map[string]string{
 	// Admission refused before the endpoint ran (capacityResponse, rateRefused): nothing was handled, so trying again is safe.
 	"capacity":     "KnowsLink is handling as many requests as it can right now, so this one was not handled. Wait a moment, then try again from the app.",
 	"rate_limited": "Too many requests came in, so this one was not handled. Wait until the retry time this answer gives, then try again from the app.",
+	// Admission could not read the body (bodyUnread): over its limit or cut off, so nothing was handled.
+	"invalid_json": "This server could not read the request this app sent: it was too large or arrived incomplete, so it was not handled. Update the app, then connect KnowsLink again.",
 	// Admission could not reach the store (admissionFailed), so the endpoint never ran and a sign-in code stays unused.
 	"unavailable": "KnowsLink cannot answer right now, so this request was not handled. Wait a few minutes, then try again; if the app still shows this, connect KnowsLink again from the app.",
 }

@@ -365,8 +365,7 @@ func admissionBody(r *http.Request, v map[string]string) map[string]string {
 	if strings.HasPrefix(p, "/v1/connect/") {
 		return connectBody(v)
 	}
-	// shortcut: authorize's stopped-store JSON keeps its bare answer until the owner answers D217; drop this clause then.
-	if next := oauthNext[v["error"]]; next != "" && oauthApp(r) && !(p == "/remote/oauth/authorize" && v["error"] == "unavailable") {
+	if next := oauthNext[v["error"]]; next != "" && oauthApp(r) {
 		v["error_description"] = next
 	}
 	return v
