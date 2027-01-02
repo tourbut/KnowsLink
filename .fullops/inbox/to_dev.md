@@ -48,11 +48,11 @@ D217의 답: 주인의 답은 아직 없다. 쿠어가 준 선은 이렇다.
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 20개 코드 표(authorize, 등록, 토큰, 기기 연결 × 사람 화면, 앱 JSON)
-- [ ] 1번과 시험
-- [ ] 2번과 시험
-- [ ] 표에서 나온, 같은 까닭으로 빠진 자리와 시험
-- [ ] `module-design.md`와 코드 주석에서 "authorize는 JSON을 그대로 둔다"는 낡은 말 고치기
+- [x] 20개 코드 표(authorize, 등록, 토큰, 기기 연결 × 사람 화면, 앱 JSON)
+- [x] 1번과 시험
+- [x] 2번과 시험
+- [x] 표에서 나온, 같은 까닭으로 빠진 자리와 시험
+- [x] `module-design.md`와 코드 주석에서 "authorize는 JSON을 그대로 둔다"는 낡은 말 고치기
 - 이 과제가 맡는 것: `internal/relay/remote_auth.go`, `capacity.go`, 그 시험, 필요하면 `web/src/mcp-guide.jsx`와 번역, `module-design.md`
 
 ## 완료 기준과 검증
@@ -73,4 +73,6 @@ D217의 답: 주인의 답은 아직 없다. 쿠어가 준 선은 이렇다.
 ## 완료 보고
 
 - 증거: `tasks/SCORE-BOOST-025-DEV/qa/report.md`
-- 남은 일:
+- 남은 일: 없음. 독립 리뷰는 lead가 맡긴다.
+- 산출물: D02(SAR-CONNECT-SIMPLE-001.md) 고칠 필요 없음 — 그 표의 `rate_limited`는 기기 연결 클라이언트의 실패 사유 코드이고, 이번 변경은 OAuth 로그인 주소 JSON의 `error_description`이라 그 문구와 동작이 바뀌지 않았다.
+- 디자인 스킬: 없음(웹 연결 안내 `stuck` 목록에 글 줄만 더하고 고쳤다. 화면 구조·스타일은 바꾸지 않았다)
