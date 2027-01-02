@@ -43,4 +43,4 @@ summary: "Google에서 돌아온 뒤의 거절을 까닭마다 나누고, 없는
 - `go test ./internal/relay` 통과. `go vet -tags=integration ./internal/relay` 통과.
 - 통합(새 Postgres 17·Redis 컨테이너 `kl-score-boost-026-dev-*`, 끝나고 볼륨과 함께 지움): `TestGoogleHTTP`, `TestMemoryMissingIDTouchesNothingElse`, 기존 `TestMemory*` 통과.
 - `module-design.md`에 W-05(SCORE-BOOST-026) 줄을 더했다.
-- `i18n_en_member.go`는 이 과제 전부터 `gofmt -l`에 걸려 `fullops lint`를 막았다. 공백 정렬만 `gofmt -w`로 고쳤다(글 바뀜 없음).
+- `fullops lint` 통과(ERROR 0). SIZE-001 경고 3건(`google.go` 372줄, `google_test.go` 329줄, `i18n_en_member.go` 495줄)은 이미 상한을 넘던 파일이라 이 과제에서 나누지 않았다. 옛 글을 지워 이웃 줄의 공백 정렬이 바뀌었다(글 바뀜 없음).
