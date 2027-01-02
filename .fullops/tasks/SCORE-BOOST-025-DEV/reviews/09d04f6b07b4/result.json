@@ -1,0 +1,98 @@
+{
+  "v": 1,
+  "key": "SCORE-BOOST-025-DEV",
+  "base": "7f646d61919681785b0503c1cf49cb94055303ca",
+  "head": "09d04f6b07b4ccabe97bce7fe4c28726fb3434df",
+  "reviewer_session": "0cc799cb-bbfb-4f80-9861-d82ca5454c92",
+  "implementer_session": "ea58d279-18eb-4001-8d16-d98678ae4b57",
+  "snapshot_path": "D:/workspace/.fullops-review-5cdad612",
+  "snapshot_head": "09d04f6b07b4ccabe97bce7fe4c28726fb3434df",
+  "read_only": true,
+  "conclusion": "accept",
+  "files": [
+    {
+      "path": ".fullops/docs/design-docs/module-design.md",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-025-DEV/dev.r0.md",
+      "status": "R",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-025-DEV/qa/report.md",
+      "status": "M",
+      "review_status": "skipped",
+      "reason": "검증 증거·하네스 기록이다. 파일마다 열람하지 않는다."
+    },
+    {
+      "path": "internal/relay/capacity.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/connect_refusal_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/i18n_en_member.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/remote_auth.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "internal/relay/store_stopped_integration_test.go",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/i18n/dict.json",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    },
+    {
+      "path": "web/src/mcp-guide.jsx",
+      "status": "M",
+      "review_status": "reviewed",
+      "reason": ""
+    }
+  ],
+  "findings": [
+    {
+      "path": "internal/relay/capacity.go",
+      "line_start": 329,
+      "line_end": 330,
+      "severity": "low",
+      "resolved": false,
+      "content": "[준수] bodyUnread 주석이 아직 '/v1/connect/만 까닭과 할 일을 얻고 다른 주소는 respond의 바이트 그대로'라고 한다. 이번 변경(D217 나)으로 등록·토큰·authorize·/.well-known/oauth-*도 oauthNext[\"invalid_json\"]을 얻는다. 지시서의 '낡은 말 고치기' 항목에 해당하는 한 자리가 남았다. 동작에는 영향이 없다."
+    },
+    {
+      "path": ".fullops/tasks/SCORE-BOOST-025-DEV/qa/report.md",
+      "line_start": 12,
+      "line_end": 12,
+      "severity": "low",
+      "resolved": false,
+      "content": "[nit] '커밋은 둘이다'라고 하지만 제품·시험 커밋은 c8e0b58b, 22ae6569, 9aa07efd(gofmt), 55816940(D217 시험 맞춤) 넷이다. 뒤 문장이 시험 맞춤을 따로 말하지만 gofmt 커밋은 빠졌다."
+    }
+  ]
+}
