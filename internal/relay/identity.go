@@ -204,6 +204,7 @@ func (st *State) startChallenge(email, ip string, now time.Time) (pending, code 
 type verifyResult struct {
 	Session, Problem string
 	Remaining        int
+	Ended            bool // identity_mismatch: the re-check's own session is gone, whichever account came back
 }
 
 func (st *State) verifyChallenge(pending, code, current string, now time.Time) verifyResult {
@@ -230,9 +231,10 @@ func (st *State) signIn(issuer, subject, email, currentHash, requiredMember stri
 	member := st.Identities[key]
 	if requiredMember != "" {
 		previous := st.Sessions[currentHash]
-		if member != requiredMember || previous == nil || previous.Member != member ||
-			!now.Before(previous.Created.Add(sessionAbsolute)) || !now.Before(previous.Seen.Add(sessionIdle)) {
-			return verifyResult{Problem: "identity_mismatch"}
+		ended := previous == nil || previous.Member != requiredMember ||
+			!now.Before(previous.Created.Add(sessionAbsolute)) || !now.Before(previous.Seen.Add(sessionIdle))
+		if member != requiredMember || ended {
+			return verifyResult{Problem: "identity_mismatch", Ended: ended}
 		}
 	}
 	if member == "" {
