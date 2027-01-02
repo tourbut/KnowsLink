@@ -43,9 +43,9 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] `google.go`의 글(한국어, 영어, `dict.json`)
-- [ ] `TestGoogleSignInRefusalSaysCauseAndNext`에 `Back`이 빈 재확인(다른 계정의 회원과 비회원, 세션 끝, 사용 중지, 시간 지남)을 더하고, 고치기 전 코드에서 실패하는지 확인
-- [ ] `qa/report.md`의 표에 그 길 한 줄
+- [x] `google.go`의 글(한국어, 영어, `dict.json`)
+- [x] `TestGoogleSignInRefusalSaysCauseAndNext`에 `Back`이 빈 재확인(다른 계정의 회원과 비회원, 세션 끝, 사용 중지, 시간 지남)을 더하고, 고치기 전 코드에서 실패하는지 확인
+- [x] `qa/report.md`의 표에 그 길 한 줄
 
 ## 완료 기준과 검증
 
