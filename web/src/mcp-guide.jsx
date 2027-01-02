@@ -72,7 +72,8 @@ const stuck = [
   ['invalid_grant', '로그인이 만료됐거나 이미 쓰였거나, 연결이 끊겼거나 바뀌었습니다. 앱에서 KnowsLink에 다시 로그인하세요. Claude Code는 터미널에서 {{code "claude mcp login knowslink"}}, Codex는 {{code "codex mcp login knowslink"}}를 실행합니다.'],
   ['invalid_client_metadata', '앱이 보낸 등록 정보를 이 서버가 받을 수 없습니다. 앱을 최신 버전으로 올리고, KnowsLink를 지운 뒤 위 순서대로 다시 추가하세요.'],
   ['invalid_redirect_uri', '앱이 알려 준 주소로는 로그인 결과를 돌려줄 수 없습니다. 앱을 최신 버전으로 올려 다시 연결하고, 그래도 안 되면 이 안내에 있는 다른 클라이언트를 쓰세요.'],
-  ['invalid_request', '앱이 보낸 로그인 요청을 이 서버가 읽을 수 없습니다. 앱을 최신 버전으로 올린 뒤 KnowsLink를 다시 연결하세요.'],
+  ['invalid_request', '이 서버가 앱의 로그인 요청을 처리하지 못했습니다. 요청을 읽을 수 없었거나, 앱의 등록이 없거나 만료됐거나, 서버가 바쁘거나 답하지 못했을 수 있습니다. 10분 뒤 앱에서 KnowsLink를 다시 연결하고, 그래도 안 되면 앱을 최신 버전으로 올려 KnowsLink를 지운 뒤 위 순서대로 다시 추가하세요.'],
+  [['rate_limited', 'capacity'], '요청이 몰려 이 요청을 처리하지 않았습니다. 앱에 다시 시도할 시각이 나오면 그 뒤에, 없으면 잠시 뒤에 앱에서 다시 시도하세요.'],
   [['temporarily_unavailable', 'unavailable'], '서버가 지금 답할 수 없습니다. 몇 분 뒤 앱에서 다시 시도하고, 그래도 이 코드가 보이면 앱에서 KnowsLink를 다시 연결하세요.'],
 ];
 

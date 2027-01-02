@@ -289,11 +289,7 @@ func (s *Service) boundedHTTP(next http.Handler) http.Handler {
 			if receiptFailure(w, r, 429, limited(retry), receiptView, receiptInput, receiptAt) {
 				return
 			}
-			if strings.HasPrefix(r.URL.Path, "/v1/") {
-				rateLimited(w, r, retry)
-			} else {
-				refused(w, "요청 제한", refusal{status: 429, problem: limited(retry)})
-			}
+			rateRefused(w, r, retry)
 			return
 		}
 		if !v.(bool) {
@@ -344,15 +340,33 @@ func rateLimited(w http.ResponseWriter, r *http.Request, retry time.Time) {
 	writeJSON(w, 429, admissionBody(r, map[string]string{"error": "rate_limited", "retry_at": retry.Format(time.RFC3339)}))
 }
 
+// rateRefused answers a spent request budget: a JSON API or an app signing in gets the retry instant (rateLimited), a
+// person's browser a page.
+func rateRefused(w http.ResponseWriter, r *http.Request, retry time.Time) {
+	if strings.HasPrefix(r.URL.Path, "/v1/") || oauthApp(r) {
+		rateLimited(w, r, retry)
+		return
+	}
+	refused(w, "요청 제한", refusal{status: 429, problem: limited(retry)})
+}
+
+// oauthApp is a request an app signing in reads as JSON: registration, token and metadata, and authorize unless Accept
+// names text/html, as authorizeRefused decides. Revoke is not part of signing in and keeps its own answers.
+func oauthApp(r *http.Request) bool {
+	p := r.URL.Path
+	return p == "/remote/oauth/register" || p == "/remote/oauth/token" || strings.HasPrefix(p, "/.well-known/oauth-") ||
+		(p == "/remote/oauth/authorize" && !strings.Contains(r.Header.Get("Accept"), "text/html"))
+}
+
 // admissionBody adds the cause and next step to a refusal admission gives a connecting app before any handler runs:
-// /v1/connect/ in both languages, and the OAuth sign-in endpoints in ASCII (oauthNext). Authorize keeps its JSON (D204)
-// and every other address keeps its own.
+// /v1/connect/ in both languages, and an app signing in (oauthApp) in ASCII (oauthNext). Every other address keeps its own.
 func admissionBody(r *http.Request, v map[string]string) map[string]string {
 	p := r.URL.Path
 	if strings.HasPrefix(p, "/v1/connect/") {
 		return connectBody(v)
 	}
-	if next := oauthNext[v["error"]]; next != "" && (p == "/remote/oauth/register" || p == "/remote/oauth/token" || strings.HasPrefix(p, "/.well-known/oauth-")) {
+	// shortcut: authorize's stopped-store JSON keeps its bare answer until the owner answers D217; drop this clause then.
+	if next := oauthNext[v["error"]]; next != "" && oauthApp(r) && !(p == "/remote/oauth/authorize" && v["error"] == "unavailable") {
 		v["error_description"] = next
 	}
 	return v
@@ -367,8 +381,8 @@ const storeStopped = "지금 서버가 응답하지 못해 요청을 처리하�
 
 // admissionFailed answers a request whose admission transaction failed. A person's screen says why and what to do next
 // with the same status; every address a machine or the web app reads (JSON API, /v1/, /files/, /mcp, OAuth, owner,
-// install) keeps its JSON error unchanged. OAuth authorize is opened in a person's browser by the app, so like its own
-// refusals (authorizeRefused) it is a page only when Accept names text/html.
+// install) gets JSON, with the cause and next step only where admissionBody adds them. OAuth authorize is opened in a
+// person's browser by the app, so like its own refusals (authorizeRefused) it is a page only when Accept names text/html.
 func (s *Service) admissionFailed(w http.ResponseWriter, r *http.Request, api bool, err error) {
 	p := r.URL.Path
 	browser := p == "/remote/oauth/authorize" && strings.Contains(r.Header.Get("Accept"), "text/html")
@@ -389,7 +403,7 @@ func capacityResponse(w http.ResponseWriter, r *http.Request) {
 	if receiptFailure(w, r, 429, "동시 처리 한도에 도달했습니다. 1초 뒤 수동으로 다시 조회하세요.", nil, receiptDraft{}, time.Time{}) {
 		return
 	}
-	if strings.HasPrefix(r.URL.Path, "/v1/") || strings.HasPrefix(r.URL.Path, "/files/") {
+	if strings.HasPrefix(r.URL.Path, "/v1/") || strings.HasPrefix(r.URL.Path, "/files/") || oauthApp(r) {
 		writeJSON(w, 429, admissionBody(r, map[string]string{"error": "capacity", "retry_at": time.Now().Add(time.Second).UTC().Format(time.RFC3339)}))
 		return
 	}

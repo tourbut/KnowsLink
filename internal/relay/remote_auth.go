@@ -475,6 +475,9 @@ var oauthNext = map[string]string{
 	"invalid_request":         "This server cannot read the sign-in request this app sent. Update the app, then connect KnowsLink again.",
 	"invalid_grant":           "This sign-in is no longer valid: it expired, was already used, or the connection was ended or replaced. Sign in to KnowsLink again from the app.",
 	"temporarily_unavailable": "KnowsLink cannot answer right now. Wait a few minutes, then connect again from the app.",
+	// Admission refused before the endpoint ran (capacityResponse, rateRefused): nothing was handled, so trying again is safe.
+	"capacity":     "KnowsLink is handling as many requests as it can right now, so this one was not handled. Wait a moment, then try again from the app.",
+	"rate_limited": "Too many requests came in, so this one was not handled. Wait until the retry time this answer gives, then try again from the app.",
 	// Admission could not reach the store (admissionFailed), so the endpoint never ran and a sign-in code stays unused.
 	"unavailable": "KnowsLink cannot answer right now, so this request was not handled. Wait a few minutes, then try again; if the app still shows this, connect KnowsLink again from the app.",
 }
@@ -579,9 +582,9 @@ func (s *Service) remoteAuthorize(w http.ResponseWriter, r *http.Request) {
 }
 
 // authorizeNext is the one error_description of every JSON authorize refusal: an app learns no more than invalid_request
-// about which cause it was, so the next step holds for all of them, a bad request, an unknown or expired registration,
-// too many attempts and a server that cannot answer.
-const authorizeNext = "KnowsLink cannot start this sign-in now. Wait 10 minutes, then connect KnowsLink again from the app. If it still fails, update the app, remove KnowsLink from it and add it again as the KnowsLink web page shows."
+// about which cause it was (D204), so the text names all four side by side, a bad request, an unknown or expired
+// registration, too many attempts and a server that cannot answer, and gives the next step that holds for each.
+const authorizeNext = "KnowsLink cannot start this sign-in now: the app may have sent a request this server cannot accept, its registration may be missing or expired, or the server may be busy or unable to answer. Wait 10 minutes, then connect KnowsLink again from the app. If it still fails, update the app, remove KnowsLink from it and add it again as the KnowsLink web page shows."
 
 // authorizeRefused answers a refused authorize request: a person's browser gets the cause and the next step as a page,
 // any other client the same status and text as JSON. It never redirects, as the redirect address is not proven here.
