@@ -43,4 +43,4 @@ summary: "Google에서 돌아온 뒤의 거절을 까닭마다 나누고, 없는
 - `go test ./internal/relay` 통과. `go vet -tags=integration ./internal/relay` 통과.
 - 통합(새 Postgres 17·Redis 컨테이너 `kl-score-boost-026-dev-*`, 끝나고 볼륨과 함께 지움): `TestGoogleHTTP`, `TestMemoryMissingIDTouchesNothingElse`, 기존 `TestMemory*` 통과.
 - `module-design.md`에 W-05(SCORE-BOOST-026) 줄을 더했다.
-- `gofmt -l`이 `i18n_en_member.go`를 찍는 것은 이 과제 전부터다(새로 넣은 묶음은 정렬됨).
+- `i18n_en_member.go`는 이 과제 전부터 `gofmt -l`에 걸려 `fullops lint`를 막았다. 공백 정렬만 `gofmt -w`로 고쳤다(글 바뀜 없음).
