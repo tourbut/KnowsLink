@@ -248,6 +248,7 @@ func TestGoogleSignInRefusalSaysCauseAndNext(t *testing.T) {
 		}
 	}
 	reauth := func(w *world) { w.attempt.Member, w.attempt.Back = w.a, "/home/agents" }
+	recheck := func(w *world) { w.attempt.Member = w.a } // /home/legacy and the web app send no next
 	remote := func(owned bool) func(*world) {
 		return func(w *world) {
 			p := &remoteAttempt{Exp: now.Add(time.Minute)}
@@ -288,6 +289,11 @@ func TestGoogleSignInRefusalSaysCauseAndNext(t *testing.T) {
 		{"reauth ended", "a", []func(*world){reauth, ended}, `href="/home/agents"`},
 		{"reauth ended", "b", []func(*world){reauth, ended}, `href="/home/agents"`},
 		{"reauth inactive", "a", []func(*world){reauth, stop(ownerA)}, `href="/home/agents"`},
+		{"recheck expired", "a", []func(*world){recheck, late}, `action="/auth/google"`},
+		{"recheck other", "b", []func(*world){recheck}, `action="/auth/google"`},
+		{"recheck other", "x", []func(*world){recheck, full}, `action="/auth/google"`},
+		{"recheck ended", "a", []func(*world){recheck, ended}, `action="/auth/google"`},
+		{"recheck inactive", "a", []func(*world){recheck, stop(ownerA)}, `action="/auth/google"`},
 		{"remote invalid_auth", "b", []func(*world){remote(true)}, `href="/remote/consent/att"`},
 		{"remote invalid_auth", "x", []func(*world){remote(true), full}, `href="/remote/consent/att"`},
 		{"remote capacity", "x", []func(*world){remote(false), full}, `href="/remote/consent/att"`},
@@ -327,6 +333,12 @@ func TestGoogleSignInRefusalSaysCauseAndNext(t *testing.T) {
 		}
 		if tr("en", text) == text {
 			t.Fatal(c.row, "untranslated")
+		}
+		// A next step names only what the page offers: the re-check and way-back buttons, the consent link.
+		for step, offer := range map[string]string{"하던 화면": `action="/auth/reauth"`, "다시 확인하세요": `action="/auth/reauth"`, "다시 확인하면서": `action="/auth/reauth"`, "연결 화면을 다시 열고": `href="/remote/consent/`} {
+			if strings.Contains(text, step) && !strings.Contains(ko.Body.String(), offer) {
+				t.Fatal(c.row, c.subject, "asks for", step, "on a page without", offer)
+			}
 		}
 	}
 	seen := map[string]string{}

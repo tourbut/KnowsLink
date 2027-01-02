@@ -315,8 +315,9 @@ func connectFailure(a *googleAttempt, problem string) (string, bool) {
 	return "", false
 }
 
-// signInRefusals says, for each way a login can come back (web sign-in, re-check, remote or device connection) and each
-// refusal it can meet there, that cause alone and a next step the page googleStopped draws for it can take. Each text
+// signInRefusals says, for each way a login can come back (web sign-in, re-check with or without a screen to return to,
+// remote or device connection) and each refusal it can meet there, that cause alone and a next step the page
+// googleStopped draws for it can take. Each text
 // speaks of the person's own account and session only: the other-account text reads the same for a member and a
 // stranger, and none names another member, an e-mail, the seats left or an internal name. Values connectFailure or
 // consentRefused answer first are not here.
@@ -328,6 +329,10 @@ var signInRefusals = map[string]string{
 	"reauth other":          "고른 Google 계정이 지금 로그인한 계정과 달라 로그인을 다시 확인하지 못했습니다. 바뀐 것은 없습니다. 다시 확인하면서 지금 로그인한 Google 계정을 고르세요.",
 	"reauth ended":          "Google이 답하는 사이에 이 브라우저의 로그인이 끝나 다시 확인하지 못했습니다. 바뀐 것은 없습니다. 하던 화면으로 돌아가 다시 로그인하세요.",
 	"reauth inactive":       "이 계정은 KnowsLink 사용이 중지되어 로그인을 다시 확인하지 못했습니다. 하던 화면으로 돌아가 다른 Google 계정으로 로그인하세요.",
+	"recheck expired":       "Google이 답하는 사이에 확인 시간이 지나 로그인을 다시 확인하지 못했습니다. 바뀐 것은 없습니다. Google로 다시 로그인하세요.",
+	"recheck other":         "고른 Google 계정이 지금 로그인한 계정과 달라 로그인을 다시 확인하지 못했습니다. 지금 로그인은 그대로입니다. 다시 확인하려면 Google로 다시 로그인하면서 지금 로그인한 Google 계정을 고르세요.",
+	"recheck ended":         "Google이 답하는 사이에 이 브라우저의 로그인이 끝나 다시 확인하지 못했습니다. 바뀐 것은 없습니다. Google로 다시 로그인하세요.",
+	"recheck inactive":      "이 계정은 KnowsLink 사용이 중지되어 로그인을 다시 확인하지 못했습니다. 다른 Google 계정으로 로그인하세요.",
 	"remote invalid_auth":   "이 연결은 다른 Google 계정으로 시작되어 이어 가지 못했습니다. 연결 화면을 다시 열고 처음 고른 Google 계정을 고르세요.",
 	"remote capacity":       "이 Google 계정은 아직 KnowsLink 회원이 아니며 지금은 새 가입을 받지 않아 연결을 이어 가지 못했습니다. 연결 화면을 다시 열고 이미 쓰고 있는 Google 계정을 고르세요.",
 	"remote inactive":       "이 Google 계정은 KnowsLink 사용이 중지되어 연결을 이어 가지 못했습니다. 연결 화면을 다시 열고 다른 Google 계정을 고르세요.",
@@ -353,8 +358,10 @@ func signInRefusal(a *googleAttempt, r verifyResult) string {
 		way = "remote"
 	case a.Connection != "":
 		way = "device"
-	case a.Member != "":
+	case a.Member != "" && a.Back != "":
 		way = "reauth"
+	case a.Member != "": // a re-check sent without next lands on the start page, which offers only a new sign-in
+		way = "recheck"
 	}
 	problem := r.Problem
 	switch {
@@ -362,7 +369,7 @@ func signInRefusal(a *googleAttempt, r verifyResult) string {
 		problem = "ended"
 	case problem == "identity_mismatch":
 		problem = "other"
-	case problem == "inactive" && a.Member != "" && way != "reauth":
+	case problem == "inactive" && a.Member != "" && (a.Remote != "" || a.Connection != ""):
 		problem = "inactive_bound"
 	}
 	if text, ok := signInRefusals[way+" "+problem]; ok {
