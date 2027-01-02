@@ -27,7 +27,7 @@ func TestStoppedStoreAnswersHTTP(t *testing.T) {
 		expect(t, b.do(page.method, page.path, nil), 503, storeStopped)
 		expect(t, b.do(page.method, page.path, nil, en...), 503, "so the request was not processed. Nothing changed. Try again in a moment.")
 	}
-	// The app opens OAuth authorize in a person's browser: a page only when Accept names text/html, else the same JSON.
+	// The app opens OAuth authorize in a person's browser: a page only when Accept names text/html, else the sign-in JSON (D217).
 	html := []string{"Accept", "text/html,application/xhtml+xml"}
 	expect(t, b.do("GET", "/remote/oauth/authorize", nil, html...), 503, storeStopped)
 	expect(t, b.do("GET", "/remote/oauth/authorize", nil, append(html, en...)...), 503, "so the request was not processed. Nothing changed. Try again in a moment.")
@@ -66,7 +66,7 @@ func TestStoppedStoreAnswersHTTP(t *testing.T) {
 		}
 	}
 	for _, accept := range [][]string{nil, {"Accept", "application/json"}} {
-		if w := b.do("GET", "/remote/oauth/authorize", nil, accept...); w.Code != 503 || w.Body.String() != before.Body.String() {
+		if w := b.do("GET", "/remote/oauth/authorize", nil, accept...); w.Code != 503 || w.Body.String() != `{"error":"unavailable","error_description":"KnowsLink cannot answer right now, so this request was not handled. Wait a few minutes, then try again; if the app still shows this, connect KnowsLink again from the app."}`+"\n" {
 			t.Errorf("authorize without text/html changed: %d %s", w.Code, w.Body)
 		}
 	}

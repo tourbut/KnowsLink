@@ -58,7 +58,7 @@ func TestAuthorizeRefusalByClient(t *testing.T) {
 		r := httptest.NewRequest("GET", "/remote/oauth/authorize", nil)
 		w := httptest.NewRecorder()
 		authorizeRefused(w, r, fault(code))
-		if w.Code != 400 || strings.TrimSpace(w.Body.String()) != `{"error":"invalid_request","error_description":"KnowsLink cannot start this sign-in now. Wait 10 minutes, then connect KnowsLink again from the app. If it still fails, update the app, remove KnowsLink from it and add it again as the KnowsLink web page shows."}` {
+		if w.Code != 400 || strings.TrimSpace(w.Body.String()) != `{"error":"invalid_request","error_description":"KnowsLink cannot start this sign-in now: the app may have sent a request this server cannot accept, its registration may be missing or expired, or the server may be busy or unable to answer. Wait 10 minutes, then connect KnowsLink again from the app. If it still fails, update the app, remove KnowsLink from it and add it again as the KnowsLink web page shows."}` {
 			t.Fatal("client answer changed", w.Code, w.Body)
 		}
 		// The app reads the same answer whatever the cause: nothing in it says which one it was.
@@ -183,7 +183,8 @@ func TestConnectJSONRefusalSaysCauseAndNextStep(t *testing.T) {
 }
 
 // Admission answers before any handler: a connecting app reads the cause and next step there too, and every address
-// that is not the connect flow or an OAuth sign-in endpoint keeps the JSON it had (authorize too, D204).
+// that is not the connect flow or an OAuth sign-in endpoint (authorize included when Accept lacks text/html, D217)
+// keeps the JSON it had.
 func TestAdmissionRefusalsSayNextStepOnlyWhileConnecting(t *testing.T) {
 	answer := func(path string, write func(w http.ResponseWriter, r *http.Request)) map[string]string {
 		w := httptest.NewRecorder()
@@ -211,7 +212,12 @@ func TestAdmissionRefusalsSayNextStepOnlyWhileConnecting(t *testing.T) {
 			t.Fatal(path, v)
 		}
 	}
-	for _, path := range []string{"/v1/send", "/v1/pull", "/v1/agents", "/mcp", "/files/x", "/owner", "/install/v1/x", "/remote/oauth/authorize", "/remote/oauth/revoke"} {
+	authorize := httptest.NewRecorder()
+	stopped(authorize, httptest.NewRequest("POST", "/remote/oauth/authorize", nil))
+	if authorize.Code != 503 || authorize.Body.String() != `{"error":"unavailable","error_description":"KnowsLink cannot answer right now, so this request was not handled. Wait a few minutes, then try again; if the app still shows this, connect KnowsLink again from the app."}`+"\n" {
+		t.Fatal("authorize stopped", authorize.Code, authorize.Body)
+	}
+	for _, path := range []string{"/v1/send", "/v1/pull", "/v1/agents", "/mcp", "/files/x", "/owner", "/install/v1/x", "/remote/oauth/revoke"} {
 		if v := answer(path, stopped); len(v) != 1 || v["error"] != "unavailable" {
 			t.Fatal(path, "gained a description", v)
 		}
@@ -227,9 +233,13 @@ func TestAdmissionRefusalsSayNextStepOnlyWhileConnecting(t *testing.T) {
 	bare := httptest.NewRecorder()
 	respond(bare, nil, fault("invalid_json"))
 	for _, path := range []string{"/v1/send", "/v1/pull", "/mcp", "/files/x", "/owner", "/install/v1/x", "/remote/oauth/register", "/remote/oauth/token", "/remote/oauth/authorize", "/.well-known/oauth-authorization-server"} {
+		want := bare.Body.String()
+		if strings.HasPrefix(path, "/remote/oauth/") || strings.HasPrefix(path, "/.well-known/") {
+			want = `{"error":"invalid_json","error_description":"This server could not read the request this app sent: it was too large or arrived incomplete, so it was not handled. Update the app, then connect KnowsLink again."}` + "\n"
+		}
 		w := httptest.NewRecorder()
 		unread(w, httptest.NewRequest("POST", path, nil))
-		if w.Code != bare.Code || w.Body.String() != bare.Body.String() {
+		if w.Code != bare.Code || w.Body.String() != want {
 			t.Fatal(path, "an unread body changed its answer", w.Code, w.Body)
 		}
 	}
@@ -283,5 +293,102 @@ func TestConnectScreenStopsFitTheirPlace(t *testing.T) {
 	}
 	if strings.Contains(webConnectUnavailable, "앱이 보여 준") {
 		t.Fatal("a connection started on the web has no link from the app")
+	}
+}
+
+// A busy server or a spent request budget reaches an app signing in as JSON with the retry instant, the cause and the
+// next step; a person's browser on authorize keeps its page. Status 429 and Retry-After stay.
+func TestSignInAppReadsBusyAsJSON(t *testing.T) {
+	retry := time.Date(2027, 1, 2, 3, 4, 5, 0, time.UTC)
+	page := func(problem string) string {
+		w := httptest.NewRecorder()
+		refused(w, "요청 대기", refusal{status: 429, problem: problem})
+		return w.Body.String()
+	}
+	for _, c := range []struct {
+		path   string
+		accept string
+	}{
+		{"/remote/oauth/register", ""}, {"/remote/oauth/token", "text/html"}, {"/remote/oauth/authorize", ""}, {"/remote/oauth/authorize", "application/json"},
+		{"/.well-known/oauth-authorization-server", ""}, {"/.well-known/oauth-protected-resource/mcp", ""},
+	} {
+		r := httptest.NewRequest("POST", c.path, nil)
+		if c.accept != "" {
+			r.Header.Set("Accept", c.accept)
+		}
+		before := time.Now().UTC()
+		busy := httptest.NewRecorder()
+		capacityResponse(busy, r)
+		var v map[string]string
+		_ = json.Unmarshal(busy.Body.Bytes(), &v)
+		at, err := time.Parse(time.RFC3339, v["retry_at"])
+		if err != nil || at.Before(before.Truncate(time.Second)) || at.After(time.Now().Add(2*time.Second)) {
+			t.Fatal(c, "retry_at", busy.Body)
+		}
+		want := `{"error":"capacity","error_description":"KnowsLink is handling as many requests as it can right now, so this one was not handled. Wait a moment, then try again from the app.","retry_at":"` + v["retry_at"] + `"}` + "\n"
+		if busy.Code != 429 || busy.Header().Get("Retry-After") != "1" || busy.Header().Get("Content-Type") != "application/json" || busy.Body.String() != want {
+			t.Fatal(c, "capacity", busy.Code, busy.Header(), busy.Body)
+		}
+		rate := httptest.NewRecorder()
+		rateRefused(rate, r, retry)
+		want = `{"error":"rate_limited","error_description":"Too many requests came in, so this one was not handled. Wait until the retry time this answer gives, then try again from the app.","retry_at":"2027-01-02T03:04:05Z"}` + "\n"
+		if rate.Code != 429 || rate.Header().Get("Retry-After") != "Sat, 02 Jan 2027 03:04:05 GMT" || rate.Body.String() != want {
+			t.Fatal(c, "rate_limited", rate.Code, rate.Header(), rate.Body)
+		}
+	}
+	// A person's browser: authorize with text/html and every other non-API address keep the page they had.
+	for _, path := range []string{"/remote/oauth/authorize", "/remote/oauth/revoke", "/home"} {
+		r := httptest.NewRequest("GET", path, nil)
+		r.Header.Set("Accept", "text/html,application/xhtml+xml")
+		busy, rate := httptest.NewRecorder(), httptest.NewRecorder()
+		capacityResponse(busy, r)
+		rateRefused(rate, r, retry)
+		if busy.Code != 429 || busy.Header().Get("Retry-After") != "1" || busy.Body.String() != page("동시 처리 한도에 도달했습니다. 1초 뒤 수동으로 다시 시도하세요. 성공 처리되지 않았습니다.") {
+			t.Fatal(path, "capacity page changed", busy.Code, busy.Body)
+		}
+		want := httptest.NewRecorder()
+		refused(want, "요청 제한", refusal{status: 429, problem: limited(retry)})
+		if rate.Code != 429 || rate.Header().Get("Retry-After") != "" || rate.Body.String() != want.Body.String() {
+			t.Fatal(path, "rate page changed", rate.Code, rate.Body)
+		}
+	}
+}
+
+// D217 (가, 나): an app signing in reads the cause and next step when admission could not reach the store or could not
+// read the body, authorize too; a person's browser on authorize keeps its page, and revoke keeps its bare JSON.
+func TestSignInAppReadsStoppedAndUnreadAsJSON(t *testing.T) {
+	s := &Service{}
+	stopped := `{"error":"unavailable","error_description":"KnowsLink cannot answer right now, so this request was not handled. Wait a few minutes, then try again; if the app still shows this, connect KnowsLink again from the app."}` + "\n"
+	unread := `{"error":"invalid_json","error_description":"This server could not read the request this app sent: it was too large or arrived incomplete, so it was not handled. Update the app, then connect KnowsLink again."}` + "\n"
+	for _, accept := range []string{"", "application/json"} {
+		r := httptest.NewRequest("GET", "/remote/oauth/authorize", nil)
+		if accept != "" {
+			r.Header.Set("Accept", accept)
+		}
+		w := httptest.NewRecorder()
+		s.admissionFailed(w, r, false, fault("unavailable"))
+		if w.Code != 503 || w.Header().Get("Content-Type") != "application/json" || w.Body.String() != stopped {
+			t.Fatal(accept, "authorize stopped", w.Code, w.Body)
+		}
+	}
+	for _, path := range []string{"/remote/oauth/register", "/remote/oauth/token", "/remote/oauth/authorize", "/.well-known/oauth-authorization-server", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"} {
+		w := httptest.NewRecorder()
+		bodyUnread(w, httptest.NewRequest("POST", path, nil), fault("invalid_json"))
+		if w.Code != 422 || w.Header().Get("Content-Type") != "application/json" || w.Body.String() != unread {
+			t.Fatal(path, "unread body", w.Code, w.Body)
+		}
+	}
+	r := httptest.NewRequest("GET", "/remote/oauth/authorize", nil)
+	r.Header.Set("Accept", "text/html,application/xhtml+xml")
+	got, want := httptest.NewRecorder(), httptest.NewRecorder()
+	s.admissionFailed(got, r, false, fault("unavailable"))
+	refused(want, "요청 대기", refusal{status: 503, problem: storeStopped})
+	if got.Code != 503 || got.Body.String() != want.Body.String() {
+		t.Fatal("authorize page changed", got.Code, got.Body)
+	}
+	w := httptest.NewRecorder()
+	bodyUnread(w, httptest.NewRequest("POST", "/remote/oauth/revoke", nil), fault("invalid_json"))
+	if w.Code != 422 || w.Body.String() != `{"error":"invalid_json"}`+"\n" {
+		t.Fatal("revoke gained a description", w.Code, w.Body)
 	}
 }

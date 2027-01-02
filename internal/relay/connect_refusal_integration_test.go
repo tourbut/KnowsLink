@@ -33,7 +33,7 @@ func TestConnectRefusalRecoveryHTTP(t *testing.T) {
 	expect(t, b.do("GET", "/remote/oauth/authorize?client_id=gone", nil, html...), 400, "받을 수 없습니다")
 	q := url.Values{"response_type": {"code"}, "client_id": {"gone"}, "redirect_uri": {"https://app.invalid/cb"}, "resource": {"https://example.com/mcp"}, "code_challenge": {oauth2.S256ChallengeFromVerifier(oauth2.GenerateVerifier())}, "code_challenge_method": {"S256"}}
 	expect(t, b.do("GET", "/remote/oauth/authorize?"+q.Encode(), nil, html...), 400, "등록이 없거나 만료")
-	expect(t, b.do("GET", "/remote/oauth/authorize?"+q.Encode(), nil), 400, `{"error":"invalid_request","error_description":"KnowsLink cannot start this sign-in now. Wait 10 minutes, then connect KnowsLink again from the app. If it still fails, update the app, remove KnowsLink from it and add it again as the KnowsLink web page shows."}`)
+	expect(t, b.do("GET", "/remote/oauth/authorize?"+q.Encode(), nil), 400, `{"error":"invalid_request","error_description":"KnowsLink cannot start this sign-in now: the app may have sent a request this server cannot accept, its registration may be missing or expired, or the server may be busy or unable to answer. Wait 10 minutes, then connect KnowsLink again from the app. If it still fails, update the app, remove KnowsLink from it and add it again as the KnowsLink web page shows."}`)
 
 	path := "/remote/consent/refusal-attempt"
 	var owner string
