@@ -204,6 +204,7 @@ Codex 실제 설치는 업데이트 전후 0.9.12다. 시작 시 coor 레포 적
 - [ ] SAR-RELEASE-004-OPS → tester: tester 실계정 QA (완료 보고 자동 등재 2026-11-14) — 보류: 사용자 지시 대기
 - [ ] SAR-RELEASE-004-OPS → dev: dev 리뷰 medium 2 축소 경로 설계 (완료 보고 자동 등재 2026-11-14) — 보류: 사용자 지시 대기, Redis used_memory 64 MiB 접근 시 앞당김
 - [ ] SAR-FILES-001-DEV → ops: 운영 호스트에서 작은 파일과 큰 파일을 보내고 받고 ack한 뒤 볼륨이 비었는지 확인한다(ops-guide.md 179행의 확인하지 못한 일, 절차는 307행) (2026-12-16 plan compact가 열린 채 보관한 줄, 2026-12-30 다시 엶)
+- [ ] SCORE-BOOST-025-DEV → dev: `capacity.go`의 `bodyUnread` 주석에 OAuth 로그인 주소도 설명을 얻는다고 적는다(리뷰 low, 동작 영향 없음) — 보류: 다음 relay 변경과 함께
 
 ## 배정 기록
 
