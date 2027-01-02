@@ -24,6 +24,11 @@ func TestConnectRefusalRecoveryHTTP(t *testing.T) {
 	s.Google, s.Sealer = &GoogleLogin{config: oauth2.Config{RedirectURL: "https://example.com/auth/google/callback"}}, testSealer(t, 9)
 	b := &browser{t, s.Handler(), "192.0.2.77", map[string]string{}}
 	member := login(t, b, mail, "refusal@connect.invalid")
+	// A connect body over 8 KB is refused by admission itself, with the cause and next step (capacity.go's bodyUnread).
+	var unread map[string]string
+	if w := b.do("POST", "/v1/connect/start", url.Values{"pad": {strings.Repeat("a", 8192)}}); json.Unmarshal(w.Body.Bytes(), &unread) != nil || unread["error"] != "invalid_json" || unread["error_description"] != connectNext["invalid_json"] {
+		t.Fatal("an oversized connect body", w.Code, w.Body)
+	}
 	html := []string{"Accept", "text/html"}
 	expect(t, b.do("GET", "/remote/oauth/authorize?client_id=gone", nil, html...), 400, "받을 수 없습니다")
 	q := url.Values{"response_type": {"code"}, "client_id": {"gone"}, "redirect_uri": {"https://app.invalid/cb"}, "resource": {"https://example.com/mcp"}, "code_challenge": {oauth2.S256ChallengeFromVerifier(oauth2.GenerateVerifier())}, "code_challenge_method": {"S256"}}

@@ -107,17 +107,27 @@ try {
       );
       assert.ok(f.message.endsWith(` [${code}] ${said}`), label);
     }
-    // The relay's "time shown" appears once, after its text; a time that fails the check never does.
-    for (const [retry, tail] of [
+    // The relay's "time shown" appears once, after its text; a time that fails the check, or beside a text that names
+    // no time (capacity's "a few minutes"), never does.
+    for (const [code, retry, tail] of [
       [
+        "rate_limited",
         "2026-10-27T01:02:03Z",
         ` [rate_limited] ${said} (2026-10-27 01:02 UTC)`,
       ],
-      ["not a time", ` [rate_limited] ${said}`],
+      [
+        "rate_limited",
+        "2026-10-27T01:02:03.123Z",
+        ` [rate_limited] ${said} (2026-10-27 01:02 UTC)`,
+      ],
+      ["rate_limited", "not a time", ` [rate_limited] ${said}`],
+      ["rate_limited", "1", ` [rate_limited] ${said}`],
+      ["rate_limited", "2026-10-27T01:02:03-05:00", ` [rate_limited] ${said}`],
+      ["capacity", "2026-10-27T01:02:03Z", ` [capacity] ${said}`],
     ] as const) {
       const f = await failureOf(
         relayHttpError(429, {
-          error: "rate_limited",
+          error: code,
           error_description: said,
           retry_at: retry,
         }),
@@ -126,8 +136,8 @@ try {
       assert.equal(f.reason, "unconfirmed", retry);
       assert.ok(f.message.endsWith(tail), `${language} ${f.message}`);
       assert.equal(
-        f.message.split("01:02 UTC").length - 1,
-        retry === "not a time" ? 0 : 1,
+        f.message.split(" UTC").length - 1,
+        tail.includes(" UTC") ? 1 : 0,
         retry,
       );
     }
