@@ -183,7 +183,8 @@ func TestConnectJSONRefusalSaysCauseAndNextStep(t *testing.T) {
 }
 
 // Admission answers before any handler: a connecting app reads the cause and next step there too, and every address
-// that is not the connect flow or an OAuth sign-in endpoint keeps the JSON it had.
+// that is not the connect flow or an OAuth sign-in endpoint (authorize included when Accept lacks text/html, D217)
+// keeps the JSON it had.
 func TestAdmissionRefusalsSayNextStepOnlyWhileConnecting(t *testing.T) {
 	answer := func(path string, write func(w http.ResponseWriter, r *http.Request)) map[string]string {
 		w := httptest.NewRecorder()
@@ -211,7 +212,12 @@ func TestAdmissionRefusalsSayNextStepOnlyWhileConnecting(t *testing.T) {
 			t.Fatal(path, v)
 		}
 	}
-	for _, path := range []string{"/v1/send", "/v1/pull", "/v1/agents", "/mcp", "/files/x", "/owner", "/install/v1/x", "/remote/oauth/authorize", "/remote/oauth/revoke"} {
+	authorize := httptest.NewRecorder()
+	stopped(authorize, httptest.NewRequest("POST", "/remote/oauth/authorize", nil))
+	if authorize.Code != 503 || authorize.Body.String() != `{"error":"unavailable","error_description":"KnowsLink cannot answer right now, so this request was not handled. Wait a few minutes, then try again; if the app still shows this, connect KnowsLink again from the app."}`+"\n" {
+		t.Fatal("authorize stopped", authorize.Code, authorize.Body)
+	}
+	for _, path := range []string{"/v1/send", "/v1/pull", "/v1/agents", "/mcp", "/files/x", "/owner", "/install/v1/x", "/remote/oauth/revoke"} {
 		if v := answer(path, stopped); len(v) != 1 || v["error"] != "unavailable" {
 			t.Fatal(path, "gained a description", v)
 		}
@@ -227,9 +233,13 @@ func TestAdmissionRefusalsSayNextStepOnlyWhileConnecting(t *testing.T) {
 	bare := httptest.NewRecorder()
 	respond(bare, nil, fault("invalid_json"))
 	for _, path := range []string{"/v1/send", "/v1/pull", "/mcp", "/files/x", "/owner", "/install/v1/x", "/remote/oauth/register", "/remote/oauth/token", "/remote/oauth/authorize", "/.well-known/oauth-authorization-server"} {
+		want := bare.Body.String()
+		if strings.HasPrefix(path, "/remote/oauth/") || strings.HasPrefix(path, "/.well-known/") {
+			want = `{"error":"invalid_json","error_description":"This server could not read the request this app sent: it was too large or arrived incomplete, so it was not handled. Update the app, then connect KnowsLink again."}` + "\n"
+		}
 		w := httptest.NewRecorder()
 		unread(w, httptest.NewRequest("POST", path, nil))
-		if w.Code != bare.Code || w.Body.String() != bare.Body.String() {
+		if w.Code != bare.Code || w.Body.String() != want {
 			t.Fatal(path, "an unread body changed its answer", w.Code, w.Body)
 		}
 	}

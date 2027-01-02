@@ -4,12 +4,12 @@ status: draft
 updated: 2027-01-02
 owner: dev
 tasks: [SCORE-BOOST-025-DEV]
-summary: "authorize JSON 거절 글에 까닭 넷을 나란히 넣고, 로그인하는 앱의 입장 429를 JSON으로, D217 가·나(503·422)는 따로 커밋했다. 1c 표 30칸 중 남긴 2칸은 사람에게 생기지 않는 자리다"
+summary: "authorize JSON 거절 글에 까닭 넷을 나란히 넣고, 로그인하는 앱의 입장 429를 JSON으로, D217 가·나(503·422)는 주인의 허락(D217)으로 넣고 기존 시험 세 자리를 글자 그대로 맞췄다. 1c 표 30칸 중 남긴 2칸은 사람에게 생기지 않는 자리다"
 ---
 
 # SCORE-BOOST-025-DEV 검증 보고
 
-상태 값과 `error` 값은 바꾸지 않았다. 커밋은 둘이다: `c8e0b58b`(1번·다·안내·문서), `22ae6569`(D217 가·나, 빼기 쉽게 따로).
+상태 값과 `error` 값은 바꾸지 않았다. 커밋은 둘이다: `c8e0b58b`(1번·다·안내·문서), `22ae6569`(D217 가·나, 빼기 쉽게 따로). D217 허락 뒤 기존 시험 세 자리를 따로 맞췄다.
 
 ## 1c 표 (고치기 전 → 뒤)
 
@@ -37,10 +37,10 @@ summary: "authorize JSON 거절 글에 까닭 넷을 나란히 넣고, 로그인
 ## 검증
 
 - 고치기 전 실패: 새 시험 둘 모두 고치기 전 코드에서 실패했다(다는 등록의 429가 화면, 가·나는 authorize 503에 설명 없음).
-- `go test ./internal/relay`: `c8e0b58b`에서 통과. `22ae6569`에서는 D217이 말한 기존 시험만 깨진다: `TestAdmissionRefusalsSayNextStepOnlyWhileConnecting`(214행 목록의 authorize, 229행 목록의 등록·토큰·authorize·well-known).
-- 통합(실제 Postgres 17·Redis 8, 컨테이너 `kl-score-boost-025-dev-*`): `TestConnectRefusalRecoveryHTTP`는 두 커밋에서 통과. `TestStoppedStoreAnswersHTTP`는 `c8e0b58b`에서 통과, `22ae6569`에서는 끝의 authorize 두 번만 깨진다(D217).
+- D217 허락 뒤 맞춘 기존 시험(상태·`error`는 그대로, 답 전체를 글자 그대로): `TestAdmissionRefusalsSayNextStepOnlyWhileConnecting`의 214행 목록(authorize를 빼고 503 답을 따로 견줌)과 229행 목록(등록·토큰·authorize·well-known은 `invalid_json` 설명이 붙은 답), `TestStoppedStoreAnswersHTTP` 끝의 authorize 두 번.
+- `go test ./internal/relay`: 통과. 통합(실제 Postgres 17·Redis 8, 컨테이너 `kl-score-boost-025-dev-*`): `TestStoppedStoreAnswersHTTP`, `TestConnectRefusalRecoveryHTTP` 통과.
 - 웹 `node --test test/*.test.js`: 38개 통과. `TestWebDictionary` 통과.
 
 ## 남은 일
 
-- D217의 주인 답: 허락이면 깨진 기존 시험 세 자리를 답 전체를 글자 그대로 견주게 맞춘다. 아니면 `22ae6569`만 되돌린다.
+- 없음. rate_limited에 새로 붙는 `Retry-After`는 쿠어가 확인해 그대로 둔다. 독립 리뷰는 lead가 맡긴다.
