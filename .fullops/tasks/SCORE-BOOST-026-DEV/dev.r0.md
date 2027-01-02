@@ -56,11 +56,11 @@ parallel: on
 
 ## 해야 할 일과 파일 소유권
 
-- [ ] 길 × Problem 값 표
-- [ ] 1번 글 나누기(한국어, 영어)와 시험
-- [ ] 2번 시험
-- [ ] 3번 README 두 줄
-- [ ] `module-design.md`에 이 거절을 적은 자리가 있으면 맞추기
+- [x] 길 × Problem 값 표
+- [x] 1번 글 나누기(한국어, 영어)와 시험
+- [x] 2번 시험
+- [x] 3번 README 두 줄
+- [x] `module-design.md`에 이 거절을 적은 자리가 있으면 맞추기
 - 이 과제가 맡는 것: `internal/relay/google.go`, `identity.go`(안쪽 값이 필요할 때만), `i18n_en_member.go`, `web/src/i18n/dict.json`, 그 시험, 메모리 통합 시험, README 두 개
 
 ## 완료 기준과 검증
