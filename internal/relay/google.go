@@ -272,7 +272,7 @@ func (s *Service) googleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if result.Problem != "" {
-		s.googleStopped(w, a, 403, "이 계정으로 로그인하거나 재확인할 수 없습니다. 기존 회원의 같은 Google 계정으로 다시 시도하세요. 신규 가입 한도도 적용됩니다.")
+		s.googleStopped(w, a, 403, signInRefusal(a, result))
 		return
 	}
 	setCookie(w, sessionCookie, result.Session, int(sessionAbsolute/time.Second))
@@ -313,6 +313,69 @@ func connectFailure(a *googleAttempt, problem string) (string, bool) {
 		return "로그인 시간이 지났습니다. 시작한 앱에서 연결 링크를 다시 여세요.", false
 	}
 	return "", false
+}
+
+// signInRefusals says, for each way a login can come back (web sign-in, re-check with or without a screen to return to,
+// remote or device connection) and each refusal it can meet there, that cause alone and a next step the page
+// googleStopped draws for it can take. Each text
+// speaks of the person's own account and session only: the other-account text reads the same for a member and a
+// stranger, and none names another member, an e-mail, the seats left or an internal name. Values connectFailure or
+// consentRefused answer first are not here.
+var signInRefusals = map[string]string{
+	"web expired":           "Google이 답하는 사이에 로그인 시간이 지나 로그인되지 않았습니다. 다시 시작하세요.",
+	"web capacity":          "이 Google 계정은 아직 KnowsLink 회원이 아니며 지금은 새 가입을 받지 않아 로그인되지 않았습니다. 이미 쓰고 있는 Google 계정으로 다시 로그인하세요.",
+	"web inactive":          "이 Google 계정은 KnowsLink 사용이 중지되어 로그인되지 않았습니다. 다른 Google 계정으로 다시 로그인하세요.",
+	"reauth expired":        "Google이 답하는 사이에 확인 시간이 지나 로그인을 다시 확인하지 못했습니다. 바뀐 것은 없습니다. 다시 확인하세요.",
+	"reauth other":          "고른 Google 계정이 지금 로그인한 계정과 달라 로그인을 다시 확인하지 못했습니다. 바뀐 것은 없습니다. 다시 확인하면서 지금 로그인한 Google 계정을 고르세요.",
+	"reauth ended":          "Google이 답하는 사이에 이 브라우저의 로그인이 끝나 다시 확인하지 못했습니다. 바뀐 것은 없습니다. 하던 화면으로 돌아가 다시 로그인하세요.",
+	"reauth inactive":       "이 계정은 KnowsLink 사용이 중지되어 로그인을 다시 확인하지 못했습니다. 하던 화면으로 돌아가 다른 Google 계정으로 로그인하세요.",
+	"recheck expired":       "Google이 답하는 사이에 확인 시간이 지나 로그인을 다시 확인하지 못했습니다. 바뀐 것은 없습니다. Google로 다시 로그인하세요.",
+	"recheck other":         "고른 Google 계정이 지금 로그인한 계정과 달라 로그인을 다시 확인하지 못했습니다. 지금 로그인은 그대로입니다. 다시 확인하려면 Google로 다시 로그인하면서 지금 로그인한 Google 계정을 고르세요.",
+	"recheck ended":         "Google이 답하는 사이에 이 브라우저의 로그인이 끝나 다시 확인하지 못했습니다. 바뀐 것은 없습니다. Google로 다시 로그인하세요.",
+	"recheck inactive":      "이 계정은 KnowsLink 사용이 중지되어 로그인을 다시 확인하지 못했습니다. 다른 Google 계정으로 로그인하세요.",
+	"remote invalid_auth":   "이 연결은 다른 Google 계정으로 시작되어 이어 가지 못했습니다. 연결 화면을 다시 열고 처음 고른 Google 계정을 고르세요.",
+	"remote capacity":       "이 Google 계정은 아직 KnowsLink 회원이 아니며 지금은 새 가입을 받지 않아 연결을 이어 가지 못했습니다. 연결 화면을 다시 열고 이미 쓰고 있는 Google 계정을 고르세요.",
+	"remote inactive":       "이 Google 계정은 KnowsLink 사용이 중지되어 연결을 이어 가지 못했습니다. 연결 화면을 다시 열고 다른 Google 계정을 고르세요.",
+	"remote ended":          "Google이 답하는 사이에 이 브라우저의 로그인이 끝나 연결을 이어 가지 못했습니다. 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요.",
+	"remote inactive_bound": signInStoppedBound,
+	"device inactive":       "이 Google 계정은 KnowsLink 사용이 중지되어 연결을 이어 가지 못했습니다. 앱이 보여 준 연결 링크를 다시 열고 다른 Google 계정을 고르세요.",
+	"device ended":          "Google이 답하는 사이에 이 브라우저의 로그인이 끝나 연결을 이어 가지 못했습니다. 같은 Google 계정으로 다시 로그인한 뒤 앱이 보여 준 연결 링크를 다시 여세요.",
+	"device inactive_bound": signInStoppedBound,
+}
+
+const (
+	// signInStoppedBound: the account this connection is bound to was stopped while Google answered; only a new one helps.
+	signInStoppedBound = "이 계정은 KnowsLink 사용이 중지되어 연결을 이어 가지 못했습니다. 다른 Google 계정으로 쓰려면 연결을 시작한 앱에서 KnowsLink 연결을 다시 시작하세요."
+	// signInRefused answers a refusal no row names, without guessing its cause.
+	signInRefused = "Google 로그인을 마치지 못했습니다. 바뀐 것은 없습니다. 처음부터 다시 시작하세요."
+)
+
+// signInRefusal picks the signInRefusals row for the attempt's way and the refusal finishGoogleLogin returned.
+func signInRefusal(a *googleAttempt, r verifyResult) string {
+	way := "web"
+	switch {
+	case a.Remote != "":
+		way = "remote"
+	case a.Connection != "":
+		way = "device"
+	case a.Member != "" && a.Back != "":
+		way = "reauth"
+	case a.Member != "": // a re-check sent without next lands on the start page, which offers only a new sign-in
+		way = "recheck"
+	}
+	problem := r.Problem
+	switch {
+	case problem == "identity_mismatch" && r.Ended:
+		problem = "ended"
+	case problem == "identity_mismatch":
+		problem = "other"
+	case problem == "inactive" && a.Member != "" && (a.Remote != "" || a.Connection != ""):
+		problem = "inactive_bound"
+	}
+	if text, ok := signInRefusals[way+" "+problem]; ok {
+		return text
+	}
+	return signInRefused
 }
 
 // finishGoogleLogin binds a verified identity before browser consent; a different account cannot replace that binding.

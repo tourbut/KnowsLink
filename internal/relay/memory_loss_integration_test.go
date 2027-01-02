@@ -159,3 +159,41 @@ func TestMemoryBytesSurviveARestart(t *testing.T) {
 		t.Fatal("deleted through the restarted relay", got)
 	}
 }
+
+// A missing id's update or delete leaves every other memory as it was.
+func TestMemoryMissingIDTouchesNothingElse(t *testing.T) {
+	f := newMemoryFixture(t)
+	gone := f.ok(f.a, "save", `{"scope":"agent","text":"곧 지울 글"}`)["id"].(string)
+	f.ok(f.a, "delete", `{"scope":"agent","id":"`+gone+`"}`)
+	f.ok(f.a, "save", `{"scope":"user","text":"모두 아는 첫 글"}`)
+	f.ok(f.a, "save", `{"scope":"agent","text":"A만 아는 글"}`)
+	f.ok(f.b, "save", `{"scope":"user","text":"모두 아는 둘째 글"}`)
+	f.ok(f.b, "save", `{"scope":"agent","text":"B만 아는 글"}`)
+	f.ok(f.other, "save", `{"scope":"user","text":"다른 주인의 글"}`)
+	all := func() [][]string {
+		return [][]string{f.texts(f.a, "list", `{"scope":"user"}`), f.texts(f.a, "list", `{"scope":"agent"}`), f.texts(f.b, "list", `{"scope":"agent"}`), f.texts(f.other, "list", `{"scope":"user"}`)}
+	}
+	before, usage, otherUsage := all(), f.usage(f.owner), f.usage(f.otherOwner)
+	if want := [][]string{{"모두 아는 둘째 글", "모두 아는 첫 글"}, {"A만 아는 글"}, {"B만 아는 글"}, {"다른 주인의 글"}}; !slices.EqualFunc(before, want, slices.Equal) {
+		t.Fatal("fixture", before)
+	}
+	const refusal = `{"error":{"code":-32602,"data":{"reason":"memory_not_found"},"message":"Request refused: no memory in this scope has that id. Call knowslink_memory_list for the ids; it may have been deleted or be in the other scope."},"id":1,"jsonrpc":"2.0"}`
+	// A deleted memory's id, and one no memory ever had.
+	for _, id := range []string{gone, firstID} {
+		for _, token := range []string{f.a, f.b} {
+			for _, scope := range []string{"user", "agent"} {
+				for op, rest := range map[string]string{"update": `,"text":"덮어쓰면 안 되는 글"}`, "delete": `}`} {
+					args := `{"scope":"` + scope + `","id":"` + id + `"` + rest
+					r := f.post(token, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"knowslink_memory_`+op+`","arguments":`+args+`}}`)
+					if r.status != 200 || string(mustJSON(r.body)) != refusal {
+						r.fail(t, op+" "+args)
+					}
+				}
+			}
+		}
+	}
+	// Checked once at the end: a list after every call would pass the 40/minute limit of one agent.
+	if got := all(); !slices.EqualFunc(got, before, slices.Equal) || f.usage(f.owner) != usage || f.usage(f.otherOwner) != otherUsage {
+		t.Fatal("changed", got, f.usage(f.owner), f.usage(f.otherOwner), "want", before, usage, otherUsage)
+	}
+}

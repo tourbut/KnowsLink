@@ -218,3 +218,139 @@ func TestGoogleStartFailureSaysCauseAndNext(t *testing.T) {
 		}
 	}
 }
+
+// Each way a finished Google login is refused names its own cause and a next step its page can take (1c), in Korean
+// and English, with status 403. The other-account text is the same for a member and a stranger, no text leaks an
+// internal name, and a refusal no row names gets the safe text.
+func TestGoogleSignInRefusalSaysCauseAndNext(t *testing.T) {
+	now := time.Now().UTC()
+	type world struct {
+		st      *State
+		a, b    string // members' ids; "x" is a Google subject that is no member
+		sa      string // a's session token
+		oa, ob  string
+		attempt *googleAttempt
+		subject string
+	}
+	fresh := func() *world {
+		st := newState()
+		w := &world{st: st}
+		w.sa = st.signIn(googleIssuer, "a", "a@example.com", "", "", now).Session
+		st.signIn(googleIssuer, "b", "b@example.com", "", "", now)
+		w.a, w.b = st.Identities[googleIssuer+"|a"], st.Identities[googleIssuer+"|b"]
+		w.oa, w.ob = st.Members[w.a].Owner, st.Members[w.b].Owner
+		w.attempt = &googleAttempt{CurrentHash: hashToken(w.sa), Exp: now.Add(time.Minute)}
+		return w
+	}
+	full := func(w *world) {
+		for i := len(w.st.Members); i < activeMembers; i++ {
+			w.st.Members[randomToken()] = &Member{Active: true}
+		}
+	}
+	reauth := func(w *world) { w.attempt.Member, w.attempt.Back = w.a, "/home/agents" }
+	recheck := func(w *world) { w.attempt.Member = w.a } // /home/legacy and the web app send no next
+	remote := func(owned bool) func(*world) {
+		return func(w *world) {
+			p := &remoteAttempt{Exp: now.Add(time.Minute)}
+			if owned {
+				p.Owner, w.attempt.Member = w.oa, w.a
+			}
+			w.st.remote().Attempts["att"] = p
+			w.attempt.Remote = "att"
+		}
+	}
+	device := func(owned bool) func(*world) {
+		return func(w *world) {
+			c := &Connection{Device: true, State: "requested", Exp: now.Add(time.Minute)}
+			if owned {
+				c.Owner, w.attempt.Member = w.oa, w.a
+			}
+			w.st.Connections["conn"] = c
+			w.attempt.Connection = "conn"
+		}
+	}
+	ended := func(w *world) { delete(w.st.Sessions, hashToken(w.sa)) }
+	late := func(w *world) { w.attempt.Exp = now.Add(-time.Second) }
+	stop := func(owner func(*world) string) func(*world) {
+		return func(w *world) { w.st.Owners[owner(w)].Active = false }
+	}
+	ownerA, ownerB := func(w *world) string { return w.oa }, func(w *world) string { return w.ob }
+	for _, c := range []struct {
+		row, subject string
+		prep         []func(*world)
+		page         string // what the way's page offers next
+	}{
+		{"web expired", "a", []func(*world){late}, `action="/auth/google"`},
+		{"web capacity", "x", []func(*world){full}, `action="/auth/google"`},
+		{"web inactive", "a", []func(*world){stop(ownerA)}, `action="/auth/google"`},
+		{"reauth expired", "a", []func(*world){reauth, late}, `action="/auth/reauth"`},
+		{"reauth other", "b", []func(*world){reauth}, `action="/auth/reauth"`},
+		{"reauth other", "x", []func(*world){reauth, full}, `action="/auth/reauth"`},
+		{"reauth ended", "a", []func(*world){reauth, ended}, `href="/home/agents"`},
+		{"reauth ended", "b", []func(*world){reauth, ended}, `href="/home/agents"`},
+		{"reauth inactive", "a", []func(*world){reauth, stop(ownerA)}, `href="/home/agents"`},
+		{"recheck expired", "a", []func(*world){recheck, late}, `action="/auth/google"`},
+		{"recheck other", "b", []func(*world){recheck}, `action="/auth/google"`},
+		{"recheck other", "x", []func(*world){recheck, full}, `action="/auth/google"`},
+		{"recheck ended", "a", []func(*world){recheck, ended}, `action="/auth/google"`},
+		{"recheck inactive", "a", []func(*world){recheck, stop(ownerA)}, `action="/auth/google"`},
+		{"remote invalid_auth", "b", []func(*world){remote(true)}, `href="/remote/consent/att"`},
+		{"remote invalid_auth", "x", []func(*world){remote(true), full}, `href="/remote/consent/att"`},
+		{"remote capacity", "x", []func(*world){remote(false), full}, `href="/remote/consent/att"`},
+		{"remote inactive", "b", []func(*world){remote(false), stop(ownerB)}, `href="/remote/consent/att"`},
+		{"remote ended", "a", []func(*world){remote(true), ended}, `href="/remote/consent/att"`},
+		{"remote inactive_bound", "a", []func(*world){remote(true), stop(ownerA)}, `href="/remote/consent/att"`},
+		{"device inactive", "b", []func(*world){device(false), stop(ownerB)}, `action="/auth/google"`},
+		{"device ended", "a", []func(*world){device(true), ended}, `action="/auth/google"`},
+		{"device inactive_bound", "a", []func(*world){device(true), stop(ownerA)}, `action="/auth/google"`},
+	} {
+		w := fresh()
+		for _, prep := range c.prep {
+			prep(w)
+		}
+		result := w.st.finishGoogleLogin(w.attempt, c.subject, c.subject+"@example.com", now)
+		if text, _ := connectFailure(w.attempt, result.Problem); text != "" || result.Session != "" {
+			t.Fatal(c.row, c.subject, "did not reach the refusal", result)
+		}
+		want, text := signInRefusals[c.row], signInRefusal(w.attempt, result)
+		if want == "" || text != want {
+			t.Fatal(c.row, c.subject, result, text)
+		}
+		for _, leak := range []string{"@", "capacity", "inactive", "identity_mismatch", "invalid_auth", "expired", "한도", "자리"} {
+			if strings.Contains(text, leak) || strings.Contains(tr("en", text), leak) {
+				t.Fatal(c.row, "names", leak)
+			}
+		}
+		s := &Service{Google: &GoogleLogin{}}
+		ko, en := refusalPages(t, func(rec *httptest.ResponseRecorder) { s.googleStopped(rec, w.attempt, 403, text) })
+		for _, page := range []struct {
+			rec  *httptest.ResponseRecorder
+			text string
+		}{{ko, text}, {en, tr("en", text)}} {
+			if page.rec.Code != 403 || !strings.Contains(page.rec.Body.String(), page.text) || !strings.Contains(page.rec.Body.String(), c.page) {
+				t.Fatal(c.row, c.subject, page.rec.Code, page.text, page.rec.Body)
+			}
+		}
+		if tr("en", text) == text {
+			t.Fatal(c.row, "untranslated")
+		}
+		// A next step names only what the page offers: the re-check and way-back buttons, the consent link.
+		for step, offer := range map[string]string{"하던 화면": `action="/auth/reauth"`, "다시 확인하세요": `action="/auth/reauth"`, "다시 확인하면서": `action="/auth/reauth"`, "연결 화면을 다시 열고": `href="/remote/consent/`} {
+			if strings.Contains(text, step) && !strings.Contains(ko.Body.String(), offer) {
+				t.Fatal(c.row, c.subject, "asks for", step, "on a page without", offer)
+			}
+		}
+	}
+	seen := map[string]string{}
+	for row, text := range signInRefusals {
+		if other, dup := seen[text]; dup && !strings.HasSuffix(row, "inactive_bound") {
+			t.Fatal(row, "reads the same as", other)
+		}
+		seen[text] = row
+	}
+	for _, r := range []verifyResult{{Problem: "surprise"}, {Problem: "capacity"}, {Problem: "invalid_auth"}} {
+		if text := signInRefusal(&googleAttempt{Member: "m", Back: "/home"}, r); text != signInRefused {
+			t.Fatal("unknown refusal guessed", r, text)
+		}
+	}
+}

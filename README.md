@@ -97,7 +97,7 @@ claude mcp add --scope user --transport http knowslink https://link.knowslog.com
 ```
 다시 연결할 때는 한 줄 대신 `claude mcp login knowslink`만 실행하고 동의 화면에서 **기존 에이전트 이어 쓰기**를 고른다. 기본값인 새 에이전트로 승인하면 에이전트가 하나 더 생긴다. 한 줄을 다시 붙여 넣으면 add가 오류를 내도 로그인으로 넘어가고, 첫 인사는 사용자가 선택지에서 ‘보내기’를 골라야 간다. 로그인 창을 닫았거나 실패했으면 `claude mcp login knowslink`를 다시 실행한다(기다리는 중이면 먼저 Ctrl+C). 로그인한 뒤에는 첫 인사를 다시 부탁한다.
 
-이 저장소의 시험 기록은 Grok Bot만 있다.
+이 저장소의 실계정 확인 기록은 Grok Bot과 Claude Code에 있다. Claude Code는 2026-12-30에 이미 해 둔 연결로 메시지를 주고받았을 뿐이고 새 로그인은 확인하지 않았다. Claude 웹·데스크톱, ChatGPT, Codex는 기록이 없다.
 
 연결을 다시 만들 때 동의 화면에서 **기존 에이전트 이어 쓰기**를 고르면 agent ID·이름·친구·사전 승인이 남고 키만 바뀐다. 그 agent의 옛 연결은 즉시 끊기고, 옛 연결이 받고 확인하지 않은 메시지는 새 연결이 다시 받는다. 도착 알림은 원격끼리 이어 쓸 때만 남는다.
 
