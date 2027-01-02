@@ -1,0 +1,165 @@
+{
+ "version": "9601b04f995b5123432fed61edc14f92f013f91d",
+ "window": "2026-10-04~2027-01-02",
+ "metrics": {
+  "1a": {
+   "value": 0.33,
+   "n": 6,
+   "text": "실계정 기록이 있는 곳은 Claude Code와 Grok 둘. 안내하는 곳은 6곳(‘그 밖의 클라이언트’ 칸을 빼면 5곳, 0.40). 어느 쪽이든 25% 단계",
+   "evidence": "mcp-guide.jsx clients 6줄; Claude Code: ops-guide.md 35-46행과 kl-realaccount-evidence.md(2026-12-30 보내기 1, 받기 1, ack); Grok: SAR-GOOGLE-CONNECT-002-LIVE.md(실계정 왕복), SAR-ORCA-DIAG-001-OPS/ops.r0.md 36-38행(원격 /mcp receive로 받음). Claude 커넥터는 Claude Code 안에서 불러 웹·데스크톱으로 세지 않음. ChatGPT, Codex(원격)는 기록 없음",
+   "wait": "사람: ChatGPT, Codex, Claude 웹의 실계정 로그인"
+  },
+  "1b": {
+   "step": 25,
+   "low": 25,
+   "high": 50,
+   "text": "16개로 셈(권한을 묻는 기본 모드). auto 모드로 시작하면 14개(50% 단계), 친구 코드를 메신저에서 가져오는 세 동작까지 세면 17~19개. 두 가지로 읽혀 낮은 쪽",
+   "evidence": "1 복사 단추, 2 터미널로 옮기기, 3 붙여넣기, 4 Enter, 5 Google 계정 고르기, 6 Google 계속, 7 내 이름 넣기, 8 친구 코드 넣기, 9 동의란, 10 이 설치 연결 승인, 11 터미널로 옮기기, 12 폴더 신뢰 창 ↓, 13 Enter, 14 knowslink_status 허락, 15 선택지에서 2, 16 knowslink_send 허락. 에이전트 이름은 채워져 있고 Google로는 저절로 넘어감(view.js autoGoogle). 공식 문서는 2.1.283부터 auto가 기본 시작 모드라고 함. 안내에 빠진 행동 없음"
+  },
+  "1c": {
+   "step": 100,
+   "low": 75,
+   "high": 100,
+   "n": 20,
+   "text": "20/20. 까닭과 다음 행동이 한국어와 영어로 모두 있음",
+   "evidence": "remote_auth.go authorizeRefused·consentRefused·oauthNext, device.go connectNext(두 언어), member_agents.go safeProblem, capacity.go admissionFailed·capacityResponse, mcp-guide.jsx stuck; 시험 TestConsentRefusalSaysCauseAndWayBack, TestAuthorizeRefusalByClient, TestOAuthRefusalSaysCauseAndNextStep, TestConnectJSONRefusalSaysCauseAndNextStep, TestConnectStopsSayWhyAndWayOn. text/html을 받지 않는 요청에 authorize가 주는 짧은 JSON은 how의 ‘연결 도중 사람이 보는 자리’가 아니라서 세지 않음(브라우저는 화면을 받음)"
+  },
+  "2a": {
+   "step": 100,
+   "low": 75,
+   "high": 100,
+   "n": 20,
+   "text": "20/20. 그 가운데 6개를 훨씬 넘게 실제 Postgres·Redis로 돌림",
+   "evidence": "1 TestPostgresSafety·TestRedisRestartLosesNoTruth; 2 TestRemoteGoogleBindingAndSignedInbox; 3 TestPostgresSafety/last_lease_ack_and_shared_claim_restart; 4 TestConcurrentPullsTakeEachMessageOnce·TestConcurrentReceivesLoseNothing; 5 TestPublicTextTTLAndLeaseFailures·TestRemoteStatusShowsSentState; 6 TestReplyAtTheDeadline; 7 TestEndedRelationDropsWaitingText; 8 TestOwnerQueueLimit·TestFullQueueRefusalNamesUnreadMessages; 9 TestRedisRestartLosesNoTruth·TestReadTextComesOnceAcrossRedisRestart; 10 TestMessagesLiveOnlyInRedis; 11 TestFailedSaveIsNeverSent; 12 TestTwoRelaysKeepEachOthersTexts; 13 TestTakeoverKeepsUnacknowledgedTexts·TestTakeoverNobodyFinishes; 14 TestPostgresSafety·TestPublicTextRoundtripAndCurrentAuth; 15 TestRotateInstallsEndsOldKeyOnly·TestEndedRelationDropsWaitingText; 16 TestRemoteReceiveTakesAllWaiting; 17 TestUnverifiableTextBlocksNoOther; 18 TestPostgresSafety(failed:max_attempts); 19 TestRemoteFriendName; 20 TestPostgresSafety·TestPublicTextRoundtripAndCurrentAuth"
+  },
+  "2b": {
+   "step": 50,
+   "low": 25,
+   "high": 50,
+   "text": "4건. 메시지 자체의 유실·중복을 고친 커밋만 셈",
+   "evidence": "d8bd9c98(이어 쓰기 유실, Redis 재시작 뒤 중복, 검증 실패가 뒤를 막음), 7086cf4c(Redis 재시작 때 기다리던 글 유실), 92551f21(사본을 지우는 순서 때문에 재시작 때 잃을 틈), bcb1dd66(받은함 정리 실패 때 안 읽은 글 유실). 제목이 ‘메시지’ 결함이라 도착 알림만 고친 097a37df, 39357373, 0ffa67af, df1a811b, 05554d04, 8aa6ed80은 세지 않음. 기한을 늘린 0bd377c1, eb031fe3은 정책 변경. how의 git log 68줄을 읽음"
+  },
+  "3a": {
+   "step": 100,
+   "low": 75,
+   "high": 100,
+   "n": 23,
+   "text": "23/23",
+   "evidence": "도구 13개, 인자 없는 status·receive·file_list는 하나씩. remote_refusal.go remoteNext·refusalLimits, remote_tools.go remotePeer·nothingRemoved, files.go fileNameProblem"
+  },
+  "3b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24",
+   "evidence": "how의 명령 출력 24 24 1.0"
+  },
+  "3c": {
+   "value": 14416,
+   "n": 13,
+   "text": "14,416바이트, 도구 13개",
+   "evidence": "wc -c mcp/testdata/catalog.json"
+  },
+  "4a": {
+   "step": 100,
+   "low": 75,
+   "high": 100,
+   "n": 20,
+   "text": "20/20칸. 새로 생긴 자리 없음",
+   "evidence": "catalog.json 설명과 답의 untrusted 표시(remote_tools.go, files.go, memory.go). routine_wake.go는 개수만, text_events.go는 표시값만 냄. TestNamesOfOthersAreMarkedUntrusted"
+  },
+  "4b": {
+   "step": 100,
+   "low": 75,
+   "high": 100,
+   "n": 20,
+   "text": "20/20. 그 가운데 12개 이상을 실제 HTTP로 돌림",
+   "evidence": "1 TestFileAccess·TestPublicMessageHTTPBoundaries; 2 TestHumanPostgres; 3 TestAuthzHTTPAckOfAnotherInbox; 4·5 TestMemoryToolsAndScopes·TestMemoryWeb; 6 TestFileAccess; 7 TestPostgresSafety·TestPublicMessageHTTPBoundaries; 8 TestAuthzHTTPTokenForAnotherAudience; 9 TestGrantAdmitsOnlyLiveOwnerForm; 10 TestAuthzHTTPReplayedRefreshToken; 11 TestPublicMessageHTTPBoundaries·TestGrantWireKeepsOldSignatures; 12 TestReattachRefusals; 13 TestGoogleHTTP·TestRemoteGoogleBindingAndSignedInbox; 14 TestAuthzHTTPSpentCodeAndWrongPKCE; 15 TestAuthzHTTPCSRFApproval·TestMemoryWeb; 16 TestWebUIBrowserKeepsTextAsText; 17 TestApprovalSummaryBoundaries; 18 TestAuthzHTTPAcceptForeignFriendRequest; 19 TestOnlyTheOwnerRevokesAnAgent; 20 TestRemoteWebhookSignatureAndSSRF"
+  },
+  "4c": {
+   "step": 100,
+   "low": 100,
+   "high": 100,
+   "n": 132,
+   "text": "0건. npm audit 두 곳 0건, govulncheck 0건",
+   "evidence": "npm audit --omit=dev: web 0, adapters 0; govulncheck ./...(Go 1.27.5, DB 2026-12-16): No vulnerabilities found. cargo audit은 설치돼 있지 않아 mcp는 더하지 않음(how가 정함). n은 웹 13, adapters 15, Go 모듈 104"
+  },
+  "5a": {
+   "step": 100,
+   "low": 75,
+   "high": 100,
+   "n": 20,
+   "text": "20/20. 모두 실제 Postgres",
+   "evidence": "1-8·19 TestMemoryLimitsAndUsage; 9 TestMemoryFailedSaveKeepsNothing; 10 TestMemoryConcurrentChangesKeepOneWhole; 11 TestMemoryDeleteDuringChange; 12 TestMemoryRefusedChangeKeepsTheOldText; 13 TestMemoryClearKeepsOtherAgent; 14 TestMemorySealing; 15·20 TestMemoryBytesSurviveARestart; 16 TestMemorySealing·TestMemoryWebUnreadable; 17 TestMemoryPages; 18 TestMemoryToolsAndScopes(memory_integration_test.go 143-167, 181행)"
+  },
+  "5b": {
+   "step": 100,
+   "low": 75,
+   "high": 100,
+   "n": 20,
+   "text": "20/20. 모두 실제 HTTP",
+   "evidence": "1·4·7·13·17·20 TestFileRoundTrips; 2 TestFileUploadWithOtherBytes; 3 TestFileUploadCutOff; 5·8·18 TestFileAccess·TestFileAddressRefusalsAreFree; 6 TestFileExpiresBeforeReceipt; 9 TestFileDownloadCutOff; 10 TestFileRecordSaveFails; 11 TestFileDiskFull; 12 TestFileCleanupBesideTransfers; 14 TestFileSurvivesARelayRestart; 15 TestFileBytesLeftByAnEmptiedRedis; 16 TestFileAddressUsedTwiceAtOnce; 17 TestFileNoticeNotSentKeepsFile; 19 TestFileWaitingLimitKeepsEarlierFiles"
+  },
+  "6a": {
+   "value": 1.0,
+   "n": 26,
+   "text": "26/26",
+   "evidence": "how의 명령 출력 26 26 1.0"
+  },
+  "6b": {
+   "step": 100,
+   "low": 75,
+   "high": 100,
+   "n": 20,
+   "text": "0개 틀림(20문장)",
+   "evidence": "README.en.md의 시스템 개요부터 Usage 3번 My agents까지 동작 문장 20개를 코드와 대조. 화면 이름(Where will you use it?, First connection, Continue an existing connection, Continue with Google)은 dict.json과 같음. grants.go createGrant, public_text.go approval_required, remote_tools.go remotePeer, routine_wake.go"
+  },
+  "7a": {
+   "value": 0,
+   "n": 20,
+   "text": "배포되지 않은 제품 커밋 없음",
+   "evidence": "ops-guide.md의 운영 SHA 9601b04f; git log 9601b04f..main -- internal cmd db mcp web 은 0줄"
+  },
+  "8a": {
+   "step": 100,
+   "low": 75,
+   "high": 100,
+   "n": 20,
+   "text": "20/20",
+   "evidence": "누름 수: 1 복사 2, 2 요청 3, 3 수락 2, 4 취소 2, 5 이름 짓기 2, 6 이름 바꾸기 3, 7 첫 글 4, 8 이어 보내기 2, 9 닿았는지 보기 0~1, 10 승인 3, 11 메모리 찾기 2(에이전트 메모리는 3), 12 Claude 부르기 끄기 3, 13 언어 3, 14 로그아웃 2, 15 친구 해제 4, 16 철회 5, 17 메모리 지우기 4, 18 모두 지우기 5, 19 도착 알림 켜기 5, 20 끄기 5. 재확인 뒤에는 저절로 하던 화면으로 돌아옴(google.go google-complete). 390 화면에 메뉴 다섯이 모두 보임"
+  },
+  "8b": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24, 낮은 단추(low44) 0/160",
+   "evidence": "rsi_score_ux.mjs 한 번(Chrome 159, 새 프로필)"
+  },
+  "8c": {
+   "value": 1.0,
+   "n": 24,
+   "text": "24/24, 막힌 화면 없음",
+   "evidence": "같은 실행의 result.json"
+  },
+  "8d": {
+   "step": 100,
+   "low": 75,
+   "high": 100,
+   "n": 20,
+   "text": "20/20",
+   "evidence": "1 home.jsx 에이전트 연결; 2 home.jsx 최근 메시지 안내; 3 talk.jsx 친구 추가; 4 NoPeerAgent; 5 agents.jsx 에이전트 추가; 6 HumanNew; 7·8 HumanConversation; 9·10 memory.jsx EmptyState; 11 human.go nameRefusal; 12·13 human_http.go friends/request; 14 agents.jsx 철회 안의 재확인과 safeProblem; 15 memory_web.go(이미 지움, 목록 링크); 16 sendProblem; 17 limited(시각 뒤 다시); 18 notices expired; 19 app.jsx ErrorPage 다시 시도; 20 http.go gateError. 영어 글은 dict.json·i18n_en_*.go·app-text.js에서 확인"
+  },
+  "8e": {
+   "step": 100,
+   "low": 75,
+   "high": 100,
+   "n": 20,
+   "text": "20/20칸",
+   "evidence": "agents.jsx 에이전트 철회·도착 알림 해제·예약 작업 지우기(각각 그 행동만 든 펼치기와 끝나는 것을 적은 글), talk.jsx 키 철회(endsAgent 구분)·친구 관리(해제·차단)·친구 코드 교체, memory.jsx 1건·모두 지우기, connect.jsx Reattach(새 에이전트가 기본, 고르면 기존 연결이 끊긴다는 경고)"
+  },
+  "8f": {
+   "value": 2096,
+   "n": 20,
+   "text": "p75 2,096ms. 2,500과 1,800의 5% 안이 아니라 한 번만 돌림",
+   "evidence": "같은 실행의 마지막 줄 8f"
+  }
+ }
+}
